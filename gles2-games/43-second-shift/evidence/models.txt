@@ -5,6 +5,7 @@ Officer receipts 252 vs 852; resulting decks y=-0.00 vs 6.69
 Live call SOURCE > ASSIGN > ACK > CORRECT > ARRIVE > CLEAR > CLOSE > DRAFT > SUBMIT > RETURN > SUBMIT > APPROVE > PUBLISH; 3 speakers; resume byte-identical
 Twelve objective fixtures fff, score 1110, callback case 2
 Compact/van metres for drivers 30,31 [3.275706446051821, 2.932641451939652, 3.275706446051821, 2.932641451939652]
+264 roof checks passed for tilted, steering and interpolated near and far patrol cars
 Interrupted install, interrupted rollback and legacy generation recovery passed
 Solid walkers, car noses and tails, angled high-speed approaches, separate decks and 5,400 busy ticks passed
     70  S01 Kit (  0.0   0.0    0.0) door car 0 case 3 Keys in • drive
@@ -62,5 +63,5 @@ Solid walkers, car noses and tails, angled high-speed approaches, separate decks
  21696  S12 Sid ( -1.7   0.0    9.4) walk car -1 case 7 Sid • Supervisor
  21696  S12 Sid ( -1.7   0.0    9.4) final car -1 case 7 Shift complete • +100
 All twelve complete • score 1070 • late mask 0
-  PASS  6.4s
-1/1 games passed, 4 checks passed
+  PASS  6.7s
+1/1 games passed, 5 checks passed

@@ -230,12 +230,10 @@ internal class Scene(private val d:Shift):GLSurfaceView.Renderer{
                 val w=pv[3]*c.x+pv[7]*c.y+pv[11]*c.z+pv[15]
                 if(i!=d.follow&&abs(pv[0]*c.x+pv[4]*c.y+pv[8]*c.z+pv[12])>w+11)continue
                 if(dist>33000)continue
-                d.last[i].draw(moving,c,d.blend,if(i==1||i==2)0x21416a else colors[i%colors.size],dist<1350)
                 if(i==1||i==2){
-                    moving.box(0.0,c.height+.08,0.0,1.15,.11,.24,0x162c4f)
-                    moving.box(-.37,c.height+.17,0.0,.41,.09,.2,if(!d.quiet&&d.city.stage in 2..4&&d.ticks%36<18)0x95ffff else 0x2889d2)
-                    moving.box(.37,c.height+.17,0.0,.41,.09,.2,0xff4b39)
-                }
+                    val responding=if(i==1)d.city.stage in 2..4||d.city.pursuit else d.city.secondary&&!d.city.secondDone
+                    Patrol.draw(moving,d.last[i],c,d.blend,dist<1350,!d.quiet&&responding,d.ticks)
+                }else d.last[i].draw(moving,c,d.blend,colors[i%colors.size],dist<1350)
             }
             crowd.draw(moving,d,pv)
             if(wire){
@@ -243,7 +241,6 @@ internal class Scene(private val d:Shift):GLSurfaceView.Renderer{
                 glEnable(GL_POLYGON_OFFSET_FILL);glPolygonOffset(1f,2f)
                 all(false);glDisable(GL_POLYGON_OFFSET_FILL)
                 glUniform4f(tint,.34f,.94f,.9f,.48f)
-                if(false)glDisable(GL_DEPTH_TEST)
                 all(true);glEnable(GL_DEPTH_TEST)
             }else{
                 if(d.city.shift in 8..10)glUniform4f(tint,.08f,.15f,.34f,.38f) else glUniform4f(tint,0f,0f,0f,0f)
@@ -257,7 +254,7 @@ internal class Scene(private val d:Shift):GLSurfaceView.Renderer{
                 val triangles=if(d.quality<2||d.reviewing)0 else halo.draw(d,pv,program)
                 if(triangles>0){calls++;faces+=triangles;objects+=triangles/2}
             }
-            if(d.mode==2||false)inspect()
+            if(d.mode==2)inspect()
             val c=d.player
             if(vsync>0)android.opengl.EGLExt.eglPresentationTimeANDROID(display,surface,vsync+53_000_000L)
             perf.frame(d.clock.ticks,d.simUs,(System.nanoTime()-start)/1000,d.clock.dropped,
