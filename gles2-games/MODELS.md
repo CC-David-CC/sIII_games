@@ -10,3 +10,10 @@ python3 check_models.py -v 06 15 31 33
 Each game compiles separately in a temporary directory. The runner compiles its production Java files and the Java files directly under `tests/`. It runs every test file with a public static main method and enables assertions. The working directory is the game folder so tests can read bundled assets. Keep each test entry class in a matching filename.
 
 The summary counts games and successful Java programs. Failed tests print their output and produce a nonzero final exit code. Add `-v` to see all output. These checks need no Android SDK or phone. Use `verify_tour.py` separately to test touchscreen controls and rendering on the S III.
+
+## Games 41 and 42
+
+Run `python3 check_models.py 41 42 -v` for both projects.
+
+- [The Fourth Keeper](41-the-fourth-keeper/tests/README.md) checks the same recording with three different shutter outcomes, all twelve floors, seek and branch equivalence, saves and randomized attempts. The [replay guide](41-the-fourth-keeper/tests/ROOMS.md) explains how to trace a new room.
+- [Game 42](42-game-42/tests/README.md) checks driving physics, road and bridge support, collisions, traffic, camera, scoring and ghosts. [Recorded controls](42-game-42/tests/DRIVER.md) exercise timed routes. The Android campaign uses those commands alongside menu taps.

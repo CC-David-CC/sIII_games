@@ -23,3 +23,20 @@ adb shell am instrument -w "$pkg.test/android.test.InstrumentationTestRunner"
 The campaign uses menu taps and recorded analog commands sampled at the fixed tick. It tests independent simulation of the same city on the phone. It cannot establish human comfort. See [reference runs](../evidence/tapes/reference.csv) and [event routes](../EVENTS.md).
 
 The first [moving graybox trace](../evidence/proof/high-road/summary.json) on High Road missed the p95 and p99 goals. The trace retains the original APK hash and indicates that development changes were present. The [earlier roof](../evidence/proof/roof-before.png) was coplanar with the cabin. Lowering the cabin mesh and adjusting the camera restored a [solid roof and unobstructed tail](../evidence/proof/roof-after.png).
+
+## Host physics and timing
+
+[Dynamics and measurements](DYNAMICS.md) lists the JVM commands, tolerances and [recorded handling data](../evidence/handling.csv). Run the model checks with assertions enabled. A failing stress seed saves the input tape in `build/failures`. Repeat that seed by passing its number to `StressTest`.
+
+## Matched inspection views
+
+With both isolated packages installed and the display unlocked in portrait, run the optional survey separately from the timing workload.
+
+```sh
+python3 tests/survey.py build/survey
+python3 tests/survey.py build/survey --verify-only
+```
+
+Choose a fresh directory for each capture. The script sets the isolated `cache/survey` marker and removes it on exit. It leaves ordinary saves alone. Allow about eight minutes. RoadTour taps Free Drive and supplies the same analog commands as the performance driver. It pauses, taps Freeze & inspect and advances one tick at a time to isolate four moments on one continuous drive. The first two show the upper and lower roads at Sail Bridge. The third catches the transition out of flight at the dock ramp. The last records a side contact with the ferry wall.
+
+For each pose the test taps Road test, Wireframe, Collision and Finished. It checks the same tick, state digest, camera and interpolation value after every capture. The output includes sixteen 720 × 1280 PNGs, `survey.csv`, the instrumentation log and the installed APK hash. Compare the wheels and deck edges in each group, then the wall and contact normals. The report verifies the capture sequence and state equality. A person still needs to inspect rendering and label readability.

@@ -390,8 +390,24 @@ final class World {
         sign("GARAGE",12,0,13,0,QUAY);
         sign("PORT",-197,0,86,PI/2,QUAY);
     }
+    /** Center dashes stop short of junctions. The narrower service lanes,
+     * apron and tower plaza remain unmarked. Ramps have their own stripes. */
+    private void streets(){
+        for(double[][] line:Routes.streets()){
+            if(line==Routes.TOWER)continue;
+            for(int i=2;i<line.length-1;i++){
+                double[] a=line[i-1],b=line[i];
+                double x=(a[0]+b[0])*.5,z=(a[2]+b[2])*.5;
+                if(a[1]!=b[1] || (a[1]!=0&&a[1]!=12))continue;
+                if(abs(x)<1&&z>0 || abs(x)==42&&z<0&&z>-50)continue;
+                double dx=(b[0]-a[0])*.25,dz=(b[2]-a[2])*.25;
+                paint(x-dx,a[1],z-dz,x+dx,a[1],z+dz,.16,AMBER);
+            }
+        }
+    }
     private void city(){
         proving();
+        streets();
         bridge();
         ribbon("Switchback",Routes.BENDS,7,0,1);
         ribbon("Express",new Routes.Line(-32,0,-164).grade(-32,12,-236,true).points(),5.5,0,0);

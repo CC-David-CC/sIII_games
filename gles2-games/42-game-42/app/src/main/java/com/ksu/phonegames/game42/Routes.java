@@ -118,4 +118,45 @@ final class Routes {
     static final double[][] JUMP=new Line(148,0,-150).to(148,-114)
         .grade(148,1.3,-105,false).grade(148,0,-100,false)
         .to(148,0).points();
+
+    /** Undirected street links. Endpoints are junctions or dead ends.
+     * Keep grade-separated crossings inside a link. The apron is open space. */
+    static ArrayList<double[][]> streets(){
+        ArrayList<double[][]> links=new ArrayList<>();
+        across(links,0,0,-220,-148,-78,-42,0,42,78,148,220);
+        across(links,0,-50,-220,-148,-78,-42,0,28,42,78,148,220);
+        across(links,0,-150,-100,-32,28,78,148);
+        across(links,12,-250,-220,-153,-92,-32,0,92,220);
+        across(links,12,-320,-92,92);
+        for(int s:new int[]{-1,1}){
+            along(links,s*42,0,0,-50);
+            along(links,s*78,0,0,-50,s>0?-150:-130);
+            along(links,s*148,0,0,-50);
+            along(links,s*92,12,-250,-320);
+            along(links,s*220,0,0,-50);
+            links.add(new Line(0,0,105).to(s*178,105).arc(s*178,63,-90*s).to(s*220,0).points());
+            links.add(new Line(s*220,0,-50).to(s*220,-100)
+                .grade(s*220,12,-236,true).to(s*220,-250).points());
+            links.add(new Line(s*220,12,-250).to(s*220,-278)
+                .arc(s*178,-278,-90*s).to(s*92,-320).points());
+        }
+        along(links,-148,0,-50,-116);
+        along(links,28,0,-50,-150);
+        along(links,0,0,105,0,-50);
+        links.add(new Line(0,0,-50).to(0,-60).grade(0,7,-126,true)
+            .to(0,-174).grade(0,12,-236,true).to(0,-250).points());
+        links.add(new Line(148,0,-150).to(148,-114).grade(148,1.3,-105,false)
+            .grade(148,0,-100,false).to(148,-50).points());
+        links.add(new Line(-32,0,-150).to(-32,-164)
+            .grade(-32,12,-236,true).to(-32,-250).points());
+        links.add(new Line(-100,0,-150).follow(BENDS).to(-153,-250).points());
+        links.add(TOWER);
+        return links;
+    }
+    private static void along(ArrayList<double[][]> links,int x,int y,int... z){
+        for(int i=1;i<z.length;i++)links.add(new Line(x,y,z[i-1]).to(x,z[i]).points());
+    }
+    private static void across(ArrayList<double[][]> links,int y,int z,int... x){
+        for(int i=1;i<x.length;i++)links.add(new Line(x[i-1],y,z).to(x[i],z).points());
+    }
 }

@@ -35,10 +35,11 @@ public class RoadTour extends InstrumentationTestCase {
         dash=find(a.getWindow().getDecorView());
         drive=dash.getD();
     }
+    boolean marked(String key){return new File(dir,key).exists();}
     void tap(int x,int y){
         long t=SystemClock.uptimeMillis();
         for(int a=0;a<2;a++){
-            MotionEvent e=MotionEvent.obtain(t,SystemClock.uptimeMillis(),a,x*2,y*2,0);
+            MotionEvent e=MotionEvent.obtain(t,SystemClock.uptimeMillis(),a,x*dash.getWidth()/360f,y*dash.getHeight()/640f,0);
             e.setSource(InputDevice.SOURCE_TOUCHSCREEN);
             inst.sendPointerSync(e);e.recycle();SystemClock.sleep(90);
         }
@@ -88,9 +89,50 @@ public class RoadTour extends InstrumentationTestCase {
     }
     public void testDrive()throws Exception{
         launch();
-        boolean all=new File(dir,"campaign").exists();
-        tap(303,35);tap(96,500);
-        if(all){
+        assertTrue("isolated test package",inst.getTargetContext().getPackageName().endsWith(".tour"));
+        if(marked("survey")){tap(301,97);RoadSurvey.run(this);return;}
+        if(marked("touch")){TouchTour.run(this);return;}
+        if(marked("restore")){TouchTour.verify(this);return;}
+        tap(301,97);  // skip the first-drive banner
+        boolean all=marked("campaign");
+        tap(303,35);
+        for(int i=0;i<4;i++)if(marked(Drive.MODES[i])){
+            tap(98+152*(i%2),310+60*(i/2));
+            synchronized(drive){assertEquals(i,drive.mode);}
+        }
+        tap(96,500);
+        if(new File(dir,"high").exists()){
+            SystemClock.sleep(5200);
+            dash.getScene().getPerf().start();
+            drive(3,false);
+            dash.getScene().getPerf().end();
+        }else if(new File(dir,"bench").exists()){
+            Workload route=new Workload(drive);
+            Perf perf=dash.getScene().getPerf();
+            int seconds=1020;
+            try(BufferedReader r=new BufferedReader(new FileReader(new File(dir,"length")))){
+                seconds=Integer.parseInt(r.readLine().trim());
+            }catch(IOException ignored){}
+            final int duration=seconds*60;
+            SystemClock.sleep(5500);
+            synchronized(drive){
+                drive.feed=new Drive.InputStream(){
+                    public void sample(Drive d,Controls c){
+                        if(d.ticks==0)perf.start();
+                        route.control(d,c);
+                        if(d.ticks==duration-1)perf.end();
+                    }
+                };
+            }
+            tap(168,167);
+            long limit=SystemClock.uptimeMillis()+seconds*1000L+12000;
+            while(SystemClock.uptimeMillis()<limit){
+                synchronized(drive){if(drive.ticks>=duration)break;}
+                SystemClock.sleep(100);
+            }
+            assertTrue(drive.ticks>=duration);
+            tap(301,34);
+        }else if(all){
             for(int i=1;i<=6;i++){
                 drive(i,false);
                 if(i<6)tap(180,453);

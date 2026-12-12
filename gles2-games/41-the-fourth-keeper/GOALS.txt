@@ -1,0 +1,4 @@
+Game 41 — The Fourth Keeper
+Starting revision a07c70339656f8c4dda08d7c54c326c9e1ca49f3259ed72f15fcb4c6a027606c.
+An original time-loop lighthouse puzzle for Samsung SPH-L710, Android 7.1.2, GLES 2, 720 × 1280 portrait.
+The clock remembers orders, never predetermined positions. Every keeper acts on the same committed machine state. Give one live keeper three earlier selves and thirty seconds. Let the player save a blocked walk and later open the door for their own echo. Make the timeline inspectable, editable and persistent. The lighthouse climbs through twelve hand-built rooms to a beacon requiring all four keepers.

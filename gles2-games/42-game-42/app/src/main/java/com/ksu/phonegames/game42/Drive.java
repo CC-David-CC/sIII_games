@@ -6,6 +6,7 @@ final class Drive implements FixedClock.Step {
     static final int ROAD=0,WIRE=1,COLLISION=2,FINISHED=3;
     static final String[] MODES={"road","wire","collision","finished"};
     final World world=new World();
+    final Ghost ghost=new Ghost();
     final Chase cam=new Chase();
     final FixedClock clock=new FixedClock();
     final Car[] cars=new Car[9];
@@ -20,7 +21,7 @@ final class Drive implements FixedClock.Step {
         this.seed=seed;count=1;
         for(int i=1;i<9;i++){drivers[i]=new Traffic(i,seed,this);count++;}
     }
-    int count=1,model,mode,flags,head,history;
+    int count=1,model,mode=FINISHED,flags,head,history;
     long ticks,simUs;
     int screen; // 0 drive, 1 pause, 2 inspect
     boolean through,overlay;
@@ -37,12 +38,14 @@ final class Drive implements FixedClock.Step {
         else garage(type);
         if(id>=5 && !practice)traffic(42);
         race=new Race(id,practice);
+        if(id!=0&&!practice)ghost.start(player);
     }
     void garage(int type){
         start(type,world.startX,world.startY,world.startZ,world.startYaw);
     }
     void start(int type,double x,double y,double z,double yaw){
         model=type;race=new Race(0,false);ticks=0;seed=0;
+        ghost.clear();
         for(int i=0;i<saved.length;i++)saved[i]=new Car(model);
         count=1;
         player=cars[0]=new Car(type);
@@ -108,6 +111,7 @@ final class Drive implements FixedClock.Step {
         Car.step(world,cars,count);
         Car p=player;
         race.step(last[0],p);
+        if(race.id!=0&&!race.practice)ghost.sample(p,ticks);
         cam.update(world,p,input.look,false);
         if(ticks%24==0 && p.airtime==0 && p.contacts==0 && abs(p.slip)<.7 &&
                 p.supported[0]&&p.supported[1]&&p.supported[2]&&p.supported[3])remember();

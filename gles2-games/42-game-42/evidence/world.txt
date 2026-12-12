@@ -1,0 +1,3 @@
+centerline_km=5.1158 links=55 nodes=36 junctions=32 cycle_rank=20
+garage_to_beacon_m high=250.7 express=340.8 low=902.8 scenic=864.2
+solids=570 surfaces=766 stripes=1360 placements=117339 max_height_error_m=0.1210 max_grade=0.2600

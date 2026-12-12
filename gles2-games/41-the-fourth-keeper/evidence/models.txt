@@ -1,0 +1,24 @@
+Checking 41-the-fourth-keeper
+01   win=168   echoes=0   minimum= 40   single= 815   combined=200
+02   win=210   echoes=1   minimum= 59   single=1016   combined=200
+03   win=180   echoes=1   minimum=720   single=1514   combined=200
+04   win=252   echoes=1   minimum= 61   single= 835   combined=200
+05   win=312   echoes=1   minimum=509   single=1363   combined=200
+06   win=270   echoes=1   minimum= 34   single=1566   combined=200
+07   win=228   echoes=1   minimum= 55   single=1112   combined=200
+07   win=168   echoes=2   minimum=107   single=2607   combined=200
+08   win=420   echoes=1   minimum=115   single=1766   combined=200
+09   win=522   echoes=0   minimum= 46   single= 573   combined=200
+10   win=270   echoes=2   minimum= 49   single= 879   combined=200
+11   win=264   echoes=3   minimum=131   single=2680   combined=200
+12   win=612   echoes=3   minimum= 73   single=1900   combined=200
+Canonical states including alternate stair, 24 keeper permutations, 4 absences and final latch passed
+W at tick 0, cut at tick 90, SHA-256 12177c8e8b5c45c9fa40be815231a3b2bb9d61a11ec521a077f56242ce63e7ef
+Plate order 0, blocked ticks 0, winch first worked 72, live win true at 144
+Plate order 90, blocked ticks 66, winch first worked 138, live win true at 210
+Plate order -1, blocked ticks 864, winch first worked -1, live win false at 900
+Cut, cancel, gates, shared work, relay, last tick, restore, slots, clock and branch passed
+
+1200 seeded attempts, 3600 rewinds, 1200 branches, 65749 rejected rock/outside sets, 14280 same-tick conflicts, 716374 blocked keeper ticks
+  PASS  5.8s
+1/1 games passed, 5 checks passed

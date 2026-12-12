@@ -1,0 +1,20 @@
+The Fourth Keeper • Game 41
+The starting point was a07c703, before Game 42's first local commit. This game
+lives in an independent APK and leaves the shared arcade runtime unchanged.
+
+Replay the discovery on floor 2. Tap W, let the keeper meet the shutter, then
+Keep & rewind. Start the clock. Tap P when the echo is blocked. Once W glows,
+tap X. Retry and go straight to P, or leave it dark and inspect the striped
+wait on the tape. The same recording drives all three outcomes.
+
+On floor 12 the four circuits must stay occupied through 90 ticks. Review lets
+you inspect each order. The command at the branch tick is replaced. Practice
+solves are tracked separately. Best time and fewest echoes are independent.
+See tests/ROOMS.md for timing margins, replay CLI, fixtures and coordinates.
+See tests/README.md for build, touchscreen checks and measurement commands.
+
+Evidence under evidence/touch/initial-* records the first two passing tours of
+the functional layout, before the cutaway artwork. The initial rapid scrub
+test injected a motion and release in the same instant. An observed overshoot
+prompted a second motion event at rest before release. These are automated
+touches on the SPH-L710. A new player has yet to evaluate clarity.

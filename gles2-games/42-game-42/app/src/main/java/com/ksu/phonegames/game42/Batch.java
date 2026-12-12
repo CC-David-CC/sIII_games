@@ -7,6 +7,15 @@ final class Batch {
     final java.nio.ByteBuffer vertices;
     final java.nio.ShortBuffer faces,lines;
     int nv,nf,nl,objects;
+    boolean detail;
+    float xMin=Float.MAX_VALUE,zMin=Float.MAX_VALUE,xMax=-Float.MAX_VALUE,zMax=-Float.MAX_VALUE;
+    boolean visible(float[] m){
+        for(int i=-1;i<=1;i+=2){
+            float a=m[3]+i*m[0],b=m[7]+i*m[4],c=m[11]+i*m[8];
+            if((a>0?xMax:xMin)*a+(b>0?55:-4)*b+(c>0?zMax:zMin)*c+m[15]+i*m[12]<0)return false;
+        }
+        return true;
+    }
     double x0,y0,z0,cs=1,sn,cp=1,sp,cr=1,sr;
     final double[] X=new double[8],Y=new double[8],Z=new double[8];
     Batch(int maxVertices){
@@ -26,6 +35,8 @@ final class Batch {
         X[i]=x0+u*cs+w*sn;Y[i]=y0+v*cp+f*sp;Z[i]=z0+u*sn-w*cs;
     }
     void vertex(double x,double y,double z,int color){
+        xMin=min(xMin,(float)x);zMin=min(zMin,(float)z);
+        xMax=max(xMax,(float)x);zMax=max(zMax,(float)z);
         vertices.putFloat((float)x).putFloat((float)y).putFloat((float)z);
         vertices.putInt(0xff000000|((color&255)<<16)|(color&65280)|((color>>16)&255));
         nv++;
@@ -50,6 +61,18 @@ final class Batch {
     void box(double x,double y,double f,double w,double h,double l,int c){
         for(int i=0;i<8;i++)corner(i,x+((i&1)-.5)*w,y+(((i>>1)&1)-.5)*h,f+((i>>2)-.5)*l);
         block(c);
+    }
+    void taper(double lower,double upper,double w,double l,double f,double w2,double l2,double f2,int color){
+        for(int i=0;i<8;i++){
+            boolean top=(i&2)!=0;
+            corner(i,((i&1)-.5)*(top?w2:w),top?upper:lower,(top?f2:f)+((i>>2)-.5)*(top?l2:l));
+        }
+        block(color);
+    }
+    void panel(double x,double y,double f,double w,double h,int color){
+        corner(0,x-w*.5,y-h*.5,f);corner(1,x+w*.5,y-h*.5,f);
+        corner(2,x+w*.5,y+h*.5,f);corner(3,x-w*.5,y+h*.5,f);
+        quad(0,1,2,3,color);
     }
     void block(int c){
         quad(2,3,7,6,c);

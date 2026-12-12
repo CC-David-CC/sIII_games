@@ -34,3 +34,10 @@ dependencies {
 
 // Host event recordings are test assets only.
 android.sourceSets.getByName("androidTest").assets.srcDir("../evidence/tapes")
+
+val testDriver by tasks.registering(Sync::class) {
+    from("../tests") { include("Pilot.java", "Workload.java") }
+    into(layout.buildDirectory.dir("drivers"))
+}
+android.sourceSets.getByName("androidTest").java.srcDir("build/drivers")
+tasks.matching { it.name == "preDebugAndroidTestBuild" }.configureEach { dependsOn(testDriver) }

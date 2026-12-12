@@ -26,7 +26,7 @@ For games with a tour, see the game's `tests/README.md`. For example, from the B
 python3 ../verify_tour.py 17 --output /tmp/beat-check
 ```
 
-Use an unlocked, idle phone in portrait and a fresh output directory. The test installs separate app and runner packages, drives ordinary touchscreen events and saves screenshots and telemetry. Rebuild without `-PtourTest` before installing the regular APK again. Automated play verifies specific routes and input behavior. Comfort, enjoyment and sound quality still need human feedback.
+Use an unlocked, idle phone in portrait and a fresh output directory. The test installs separate app and runner packages and saves screenshots and telemetry. Most tours inject touchscreen events. Game 42 also replays recorded driving commands. Rebuild without `-PtourTest` before installing the regular APK again. Automated play verifies specific routes and input behavior. Comfort, enjoyment and sound quality still need human feedback.
 
 For repeat testing, add `--runs 2` to start the tour twice. Add `--fresh` to reset the isolated test save before each run. The regular app and its save remain separate. Screenshots from a failed run are retained when available.
 
@@ -112,3 +112,10 @@ See the [family guide](FAMILY.md) for ideas for playing together, from copying a
 | [38. Parade Pals](38-parade-pals/GOALS.txt) | Follow the band through five marches. | Echo the conductor with shape or letter pads. |
 | [39. Tinker Treehouse](39-tinker-treehouse/GOALS.txt) | Trigger a chain reaction or build a machine of your own. | Arrange gadgets, run the machine and adjust. |
 | [40. Firefly Choir](40-firefly-choir/GOALS.txt) | Compose a tune, copy a duet or finish a pattern. | Tap a singer and watch for its light. |
+
+## 41–42 · The lighthouse and the waterfront
+
+| Game | What you do | Controls |
+| --- | --- | --- |
+| [41. The Fourth Keeper](41-the-fourth-keeper/GOALS.txt) | Work with up to three echoes of your past decisions to light a lighthouse across twelve floors. | Tap a destination or winch, keep a recording and drag the clock in Review. |
+| [Game 42](42-game-42/GOALS.txt) | Choose your own streets in Free Drive or race the clock in six city driving events. | Drag to steer with one thumb and slide between accelerator, brake and handbrake with the other. |
