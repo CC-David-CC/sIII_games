@@ -19,9 +19,9 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [09-pocket-nonogram](09-pocket-nonogram/GOALS.txt) | Device tested | No introduction or undo | Twelve patterns, strokes, hints, album and music | All boards twice, cancel, continue | 60.2–60.4 FPS | Soak, human feedback | [cea4e83](https://github.com/CC-David-CC/sIII_games/commit/cea4e83) |
 | [10-word-trail](10-word-trail/GOALS.txt) | Device tested | Ambiguous path errors | 12 boards, backtracking, practice, art and music | All 36 words plus practice | 60.4 FPS sample | Soak, human feedback | [126c92f](https://github.com/CC-David-CC/sIII_games/commit/126c92f) |
 | [11-golf-solitaire](11-golf-solitaire/GOALS.txt) | Device tested | [Audit and plan](11-golf-solitaire/tests/AUDIT.md) | Readable cards, fairway artwork, six deals, undo, practice and audio | See results below | 59.0–60.4 FPS | Soak and human testing | [f6a3abe](https://github.com/CC-David-CC/sIII_games/commit/f6a3abe) |
-| [12-gem-swap](12-gem-swap/GOALS.txt) | Device tested | [Audit and plan](12-gem-swap/tests/AUDIT.md) | Eight mines, combos, animated gems and chimes | See results below | 59.6–60.5 FPS | Soak and human testing | Rebuild pending |
+| [12-gem-swap](12-gem-swap/GOALS.txt) | Device tested | [Audit and plan](12-gem-swap/tests/AUDIT.md) | Eight mines, combos, animated gems and chimes | See results below | 59.6–60.5 FPS | Soak and human testing | [4d544e4](https://github.com/CC-David-CC/sIII_games/commit/4d544e4) |
 | [13-one-button-platformer](13-one-button-platformer/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
-| [14-top-down-space-shooter](14-top-down-space-shooter/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [14-top-down-space-shooter](14-top-down-space-shooter/GOALS.txt) | Device tested | See audit below | Pixel fleet, telegraphed formations, guardian, practice and synth cues | Five waves and practice loss | 60.0–60.4 FPS | Soak and human testing | Rebuild pending |
 | [15-river-crossing](15-river-crossing/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [16-flick-curling](16-flick-curling/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [17-beat-lanes](17-beat-lanes/GOALS.txt) | Device tested | Rushed opener, conflicting clocks, false finale | Count-in, rehearsal, lesson, linked notes, backing and timing | All eight tracks plus failure, calibration and practice | 60.0–60.5 FPS | Listening, soak and human comfort | [a496bfd](https://github.com/CC-David-CC/sIII_games/commit/a496bfd) |
@@ -290,3 +290,7 @@ A drag toward the right on the S III let the trackers line up in the automatic f
 ## 12 · Gem Swap
 
 [Audit, plan and changes](12-gem-swap/tests/AUDIT.md) and [checks](12-gem-swap/tests/README.md). All eight mines cleared by touch, with the opening cascade, invalid swap reversal, pause and resume, final-move loss, retry and unlimited practice checked in 118 seconds. No hints in the eight campaign wins. [Device telemetry](12-gem-swap/evidence/telemetry.txt). 59.6–60.5 FPS in five-second samples. Longest sampled frame 37 ms. PSS samples 29,496–29,846 KiB. Extended soak and human playtesting remain open.
+
+### Space Shooter results
+
+[Checks](14-top-down-space-shooter/tests/README.md) and [S III telemetry](14-top-down-space-shooter/evidence/telemetry.txt). Automated touch steering cleared five waves with three lives intact, after a stationary practice loss, restart and pause. JVM sweep tests cleared the campaign at 16 of 17 steering speeds after tuning the guardian. Five-second samples measured 60.0–60.4 FPS with a 32 ms maximum frame and active PSS around 29,000 KiB. The campaign is short. Human difficulty feedback and extended soak remain open.

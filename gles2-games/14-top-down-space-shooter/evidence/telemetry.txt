@@ -1,0 +1,12 @@
+Arcade  : fps=60.0 frames=300 over34ms=0 maxMs=29 hw=true
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=26 hw=true
+Orbit   : stage=2 cleared=2 lives=0 practice=true seconds=11.008333333333349 won=false
+Arcade  : fps=60.4 frames=302 over34ms=0 maxMs=25 hw=true
+Orbit   : stage=1 cleared=6 lives=3 practice=false seconds=5.925000000000084 won=true
+Orbit   : stage=2 cleared=6 lives=3 practice=false seconds=4.49166666666668 won=true
+Orbit   : stage=3 cleared=8 lives=3 practice=false seconds=4.316666666666671 won=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=32 hw=true
+Orbit   : stage=4 cleared=8 lives=3 practice=false seconds=7.966666666666852 won=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=20 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=21 hw=true
+Orbit   : stage=5 cleared=1 lives=3 practice=false seconds=11.058333333333346 won=true
