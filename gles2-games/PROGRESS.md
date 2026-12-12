@@ -27,11 +27,11 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [16-flick-curling](16-flick-curling/GOALS.txt) | Device tested | [Audit and plan](16-flick-curling/tests/AUDIT.md) | Stone physics, granite art, trajectory guide and impact sounds | See results below | 58.0–61.0 FPS | Soak and human testing | [fbf1584](https://github.com/CC-David-CC/sIII_games/commit/fbf1584) |
 | [17-beat-lanes](17-beat-lanes/GOALS.txt) | Device tested | Rushed opener, conflicting clocks, false finale | Count-in, rehearsal, lesson, linked notes, backing and timing | All eight tracks plus failure, calibration and practice | 60.0–60.5 FPS | Listening, soak and human comfort | [a496bfd](https://github.com/CC-David-CC/sIII_games/commit/a496bfd) |
 | [18-shadow-patrol](18-shadow-patrol/GOALS.txt) | Device tested | [Audit and plan](18-shadow-patrol/tests/AUDIT.md) | Owls and light cones, six galleries, optional seals and original score | See results below | 57.5–59.8 FPS | Soak and human testing | [b3dd643](https://github.com/CC-David-CC/sIII_games/commit/b3dd643) |
-| [19-pocket-pet](19-pocket-pet/GOALS.txt) | Device tested | See audit below | New kitten sprite sheet, snack and yarn games, room palettes and purr cues | See results below | 60.0–60.5 FPS | Soak and human testing | Rebuild pending |
+| [19-pocket-pet](19-pocket-pet/GOALS.txt) | Device tested | See audit below | New kitten sprite sheet, snack and yarn games, room palettes and purr cues | See results below | 60.0–60.5 FPS | Soak and human testing | [5acf6a6](https://github.com/CC-David-CC/sIII_games/commit/5acf6a6) |
 | [20-switchyard](20-switchyard/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [21-garden-defense](21-garden-defense/GOALS.txt) | Device tested | [Audit and plan](21-garden-defense/tests/AUDIT.md) | Three gardens, range preview, rain, beetle art and spray effects | See results below | 60.0–60.4 FPS | Soak and human testing | [a873833](https://github.com/CC-David-CC/sIII_games/commit/a873833) |
 | [22-island-tactics](22-island-tactics/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
-| [23-lantern-dungeon](23-lantern-dungeon/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [23-lantern-dungeon](23-lantern-dungeon/GOALS.txt) | Device tested | See audit below | Six seeds, ghost previews, treasure, torchlight and chamber music | See results below | 57.3–60.2 FPS | Soak and human testing | Rebuild pending |
 | [24-tile-town](24-tile-town/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [25-hill-climb-trial](25-hill-climb-trial/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [26-pocket-pinball](26-pocket-pinball/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
@@ -337,3 +337,7 @@ Use a real orthographic view and indexed building mesh with windows, lighting an
 ## 19 · Willow’s Window
 
 [Checks](19-pocket-pet/tests/README.md). Six routines, incorrect snack, early bedtime, sleep interruption and relaunch, album and palette selection passed on automated touch. Corrected a missed menu tap in the first test and reran all six. The legacy pet save is intentionally unused. [Device telemetry](19-pocket-pet/evidence/telemetry.txt). 60.0–60.5 FPS during active gameplay. Longest sampled frame 35 ms. PSS samples 39,243–41,205 KiB. Extended soak and human playtesting remain open.
+
+## 23 · Lantern Dungeon
+
+[Checks](23-lantern-dungeon/tests/README.md). Automated swipes checked wall turns. After a deliberate loss and retry, ordinary movement buttons collected the crystal and escaped with four hearts on each floor. The scripted paths know the layout. Increased contrast of explored corridors after inspecting the captured map. [Device telemetry](23-lantern-dungeon/evidence/telemetry.txt). 57.3–60.2 FPS during active gameplay. Longest sampled frame 54 ms. PSS samples 30,993–31,255 KiB. Extended soak and human playtesting remain open.

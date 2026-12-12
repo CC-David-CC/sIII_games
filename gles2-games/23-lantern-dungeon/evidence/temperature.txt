@@ -1,0 +1,3 @@
+1797062774 temperature: 348
+1797062794 temperature: 348
+1797062816 temperature: 349
