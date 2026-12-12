@@ -14,8 +14,8 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [04-orchard-snake](04-orchard-snake/GOALS.txt) | Device tested | See audit below | Swipe, keys, routes, shuffle, new art and audio | Three rounds plus loss | 60.2–60.4 FPS | Soak, randomized mode, human feedback | [bc300a9](https://github.com/CC-David-CC/sIII_games/commit/bc300a9) |
 | [05-memory-pairs](05-memory-pairs/GOALS.txt) | Device tested | Stretched symbols, no progression feedback | Sea creature atlas, flips, sound, preview and air | All sizes, challenge loss | 59.6–60.4 FPS | Challenge win, longer soak, human feedback | [f21ccbd](https://github.com/CC-David-CC/sIII_games/commit/f21ccbd) |
 | [06-brick-breaker](06-brick-breaker/GOALS.txt) | Device tested | Seam ties, straight shots, score exploit | Sweep, landing cue, blast, five glass walls, music | 5 clears plus loss and practice | 59.6–60.4 FPS | Soak, human feedback | [c2726ee](https://github.com/CC-David-CC/sIII_games/commit/c2726ee) |
-| [07-sliding-picture](07-sliding-picture/GOALS.txt) | Device tested | Identical tiles, missing final piece | Illustration gallery, optimal hints, sound and practice | Lesson, three optimal solves, preview | 60.2–60.5 FPS | Longer soak and human feedback | Rebuild pending |
-| [08-crate-keeper](08-crate-keeper/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [07-sliding-picture](07-sliding-picture/GOALS.txt) | Device tested | Identical tiles, missing final piece | Illustration gallery, optimal hints, sound and practice | Lesson, three optimal solves, preview | 60.2–60.5 FPS | Longer soak and human feedback | [63decab](https://github.com/CC-David-CC/sIII_games/commit/63decab) |
+| [08-crate-keeper](08-crate-keeper/GOALS.txt) | Device tested | Hidden deliveries, no deadlock warning | Nine rooms, artwork, solver, undo and redo, audio | Nine optimal solves, stuck recovery | 60.0–60.2 FPS | Soak, human feedback | Rebuild pending |
 | [09-pocket-nonogram](09-pocket-nonogram/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [10-word-trail](10-word-trail/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [11-golf-solitaire](11-golf-solitaire/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
@@ -220,3 +220,21 @@ The original S III tray accepted a neighbor and ignored a distant corner. Two id
 [Three illustrated scenes](07-sliding-picture/tests/ART.md) replace repeated tiles. Hardware Canvas crops each tile by identity. The one-move lesson, gold hint, optional numbers, animation and full nine-region preview sit alongside separate personal bests. The old ten-move record remained visible under Previous edition. Assisted solves and practice do not overwrite tour scores. Added original woodblock tones and a looping tune. [Solver tests](07-sliding-picture/tests/README.md) confirmed the 10, 18 and 26 move minima and verified 3,000 shuffled practice boards at depths 4, 8 and 12.
 
 [33-second S III touch tour](07-sliding-picture/evidence/telemetry.txt) ignored a distant tap, cleared the lesson and three gallery boards at par, held preview, paused, resumed and requested a practice hint with numbers. 60.2–60.5 FPS, 27 ms worst sampled frame and 35,354 KiB active PSS. Human image recognition and extended soak remain open.
+
+## 08 · Crate Keeper
+
+### Audit and plan
+
+The S III accepted right, up, up and one undo in the first room. The target and keeper returned correctly, but a placed crate is indistinguishable from an unplaced one. The keeper is a blue square. No animation, blocked feedback or deadlock warning. Any swipe advances results and a shared five-move best is misleading for harder rooms.
+
+1. Preserve the original rooms, add new layouts that require a change of approach, order them by shortest path, and use reverse reachability to flag deadlocks accurately. Keep reversible push and walk history, add redo, reset and optional next-step hints.
+2. Offer swipes and tap directions, animate a small helmeted keeper, wooden crates, target rings, lit deliveries and warehouse walls. Give distinct sound feedback and optional music. Preserve the legacy best and track rooms individually.
+3. Validate every room from start to finish, undo on marked tiles, blocked pushes, deadlock recovery and restart. Use ordinary touch controls with the S III to replay all solutions.
+
+### Warehouse rebuild
+
+Nine hand-built rooms, with the three originals in slots 1, 3 and 5. The illuminated robot, wood crates and hazard-striped pads animate on a hardware Canvas. Delivered crates change to mint with a check mark. Swipe or tap an arrow. Undo and redo keep the last 4,095 steps, including combined walks and pushes. Separate records ignore hinted runs and preserve the old shared best. Step, push, delivery, undo and blocked cues accompany an optional tune.
+
+[Room compiler and tests](08-crate-keeper/tests/README.md) derive reverse distances from every legal solved configuration. Hints choose a shortest next step. A warning appears if the current state has no path to a solution. The JVM verified optimal play, undo, redo, divergence, deadlock recovery, blocked pushes and the history bound.
+
+[67-second S III tour](08-crate-keeper/evidence/telemetry.txt) verified delivery and undo, blocked pushes, deadlock recovery, hints, restart, nine unassisted optimal routes (5 / 6 / 9 / 15 / 17 / 18 / 23 / 24 / 38 steps) and records. Five-second windows averaged 60.0–60.2 FPS, worst frame 46 ms. Active PSS samples 29,717–30,102 KiB. Extended soak and human difficulty feedback remain open.

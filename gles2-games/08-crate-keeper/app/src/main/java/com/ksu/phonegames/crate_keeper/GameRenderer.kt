@@ -1,417 +1,304 @@
 package com.ksu.phonegames.crate_keeper
 
-import com.ksu.phonegames.core.Session
-import android.opengl.GLES20
-import android.opengl.GLSurfaceView
-import android.opengl.Matrix
+import android.content.*
+import android.graphics.*
+import android.os.Bundle
 import android.util.Log
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.nio.FloatBuffer
-import javax.microedition.khronos.egl.EGLConfig
-import javax.microedition.khronos.opengles.GL10
+import android.view.MotionEvent
+import com.ksu.phonegames.core.*
+import kotlin.math.*
 
-/**
- * 08 Crate Keeper: hand-built room. Floor/walls/targets live in one base
- * layer with keeper and crates drawn above it, so a crate moving off a target
- * uncovers the marking. A keeper step and the crate push are one move; undo
- * restores both together. Blocked moves never enter the history.
- */
-class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer, Session {
-
-    private val vertexShaderCode = """
-        uniform mat4 uMvp;
-        attribute vec2 vPosition;
-        attribute vec3 vColor;
-        varying vec3 vColorVar;
-        void main() {
-            vColorVar = vColor;
-            gl_Position = uMvp * vec4(vPosition, 0.0, 1.0);
+internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
+    private val audio:GameAudio<Cue>,saved:Bundle?):ArcadeView(context,audio){
+    private enum class Page{MENU,PLAY,PAUSE,RESULT}
+    private fun bytes(i:Int)=context.assets.open("room$i.bin").use{it.readBytes()}
+    private var level=saved?.getInt("level")?:prefs.getInt("recent",0)
+    @Suppress("DEPRECATION")
+    private var d=(saved?.getSerializable("depot") as? Depot)?.apply{data=bytes(this.level)}
+        ?:Depot(level,bytes(level))
+    private var page=when(saved?.getString("page")){
+        "PLAY","PAUSE"->Page.PAUSE
+        "RESULT"->Page.RESULT
+        else->Page.MENU
+    }
+    private val names=arrayOf("First shift","Around the post","Side by side","Opposite corners","Narrow gate",
+        "The loading bay","Fork in the aisle","Across the hall","Double dispatch")
+    private val lessons=arrayOf("Push one crate up and one down","Walk around a crate to change direction",
+        "You can only push one at a time","Use the central aisle","Clear the gate before crossing",
+        "Leave space behind the crates","Check the approach to each pad","Plan which load crosses first","Fill the far left pad first")
+    private val pars=intArrayOf(5,6,9,15,17,18,23,24,38)
+    private val arrow=arrayOf("↑","→","↓","←")
+    private val dirs=arrayOf("Up","Right","Down","Left")
+    private val ink=0xff182633.toInt()
+    private val metal=0xff355168.toInt()
+    private val rim=0xff607d8a.toInt()
+    private val light=0xfffef5db.toInt()
+    private val gold=0xffffb641.toInt()
+    private val mint=0xff60e8b7.toInt()
+    private val coral=0xffff876e.toInt()
+    private val planks=0xffa25030.toInt()
+    private var prevA=0
+    private var prevB=0
+    private var prevK=0
+    private var time=0f
+    private var hint=-1
+    private var tip=""
+    private var status=""
+    private var finger=-1
+    private var x0=0f
+    private var y0=0f
+    private var ox=0
+    private var oy=0
+    private var blink=0f
+    private fun best(i:Int)=prefs.getInt("room_$i",0)
+    private fun align(){
+        var w=0;var h=0
+        for(i in 0..63)if(d.data[i].toInt()!=35){
+            w=max(w,i%8+2);h=max(h,i/8+2)
         }
-    """.trimIndent()
-
-    private val fragmentShaderCode = """
-        precision mediump float;
-        varying vec3 vColorVar;
-        void main() {
-            gl_FragColor = vec4(vColorVar, 1.0);
+        ox=180-w*20
+        oy=250-h*20
+    }
+    private fun refresh(text:String=""){
+        status="${d.moves} moves   •   Par ${d.par}   •   ${d.placed()} / 2 delivered"
+        tip=when{
+            d.distance()<0->"Stuck! Undo until both crates can reach a pad."
+            text.isNotEmpty()->text
+            hint>=0->"Hint   •   "+dirs[hint]
+            else->lessons[d.level]
         }
-    """.trimIndent()
-
-    // hand-built room: # wall, . floor, T target, C crate, K keeper
-    // optimal move counts verified with a BFS sokoban solver: 5, 9, 17.
-    // room 1 introduces pushing, room 2 teaches approaching a crate from
-    // the side, room 3 forces clearing a shared pillar-gap corridor in order.
-    private val rooms = arrayOf(
-        arrayOf(
-            "#######",
-            "#..T..#",
-            "#.....#",
-            "#..C..#",
-            "#.K...#",
-            "#..C..#",
-            "#..T..#",
-            "#######",
-        ),
-        arrayOf(
-            "#######",
-            "#..T..#",
-            "#.....#",
-            "#.KCC.#",
-            "#..T..#",
-            "#######",
-        ),
-        arrayOf(
-            "########",
-            "#T....T#",
-            "#..C...#",
-            "#.#K#..#",
-            "#..C...#",
-            "#......#",
-            "########",
-        ),
-    )
-    private var room = 0
-    private val map: Array<String> get() = rooms[room]
-    private var rows = rooms[0].size
-    private var cols = rooms[0][0].length
-    private var cell = 2f / cols
-    private var courtH = rows * cell / 2f
-    private enum class State { MENU, PLAY, SOLVED, ALLDONE }
-    private var state = State.MENU
-    private var paused = false
-    override var pushEnd: ((String?) -> Unit)? = null
-    var bestMoves = 0
-    var onSaveBest: ((Int) -> Unit)? = null
-    override val isPlaying: Boolean get() = state == State.PLAY && !paused
-    override val isPaused: Boolean get() = state == State.PLAY && paused
-    override val inMenu: Boolean get() = state == State.MENU
-
-    private var keeperR = 0
-    private var keeperC = 0
-    private val crates = ArrayList<IntArray>()   // [row, col]
-    private val targets = ArrayList<IntArray>()
-    // history entries: [keeperRow, keeperCol, crateFromRow or -1, crateFromCol or -1]
-    private val history = ArrayList<IntArray>()
-    private var solved = false
-
-    private var lastNanos = 0L
-
-    private var program = 0
-    private var uMvp = 0
-    private var aPos = 0
-    private var aCol = 0
-    private val projectionM = FloatArray(16)
-    private var posBuffer: FloatBuffer? = null
-    private var colBuffer: FloatBuffer? = null
-    private val posV = ArrayList<Float>(600)
-    private val colV = ArrayList<Float>(900)
-
-    init {
-        loadRoom(0)
+        contentDescription=when(page){
+            Page.MENU->"Crate Keeper. "+names[level]
+            Page.RESULT->"Delivered|"+d.moves
+            Page.PAUSE->"Paused|"+status
+            Page.PLAY->status+"|"+tip
+        }
     }
-
-    private fun loadRoom(r: Int) {
-        room = r
-        rows = rooms[r].size
-        cols = rooms[r][0].length
-        cell = 2f / cols
-        courtH = rows * cell / 2f
-        reset()
+    private fun show(p:Page){
+        finger=-1
+        clearButtons()
+        page=p
+        refresh()
+        invalidate()
     }
-
-    private fun startGame() {
-        loadRoom(0)
-        state = State.PLAY
-        pushEnd?.invoke(null)
-        Log.i(TAG, "startGame")
+    private fun start(i:Int){
+        level=i
+        prefs.edit().putInt("recent",i).apply()
+        d=Depot(i,bytes(i))
+        time=0f;hint=-1
+        align()
+        show(Page.PLAY)
     }
-
-    private fun nextRoom() {
-        loadRoom(room + 1)
-        state = State.PLAY
-        pushEnd?.invoke(null)
-        Log.i(TAG, "nextRoom ${room + 1}/${rooms.size}")
+    private fun win(){
+        if(!d.assisted && (best(level)==0 || d.moves<best(level)))prefs.edit().putInt("room_$level",d.moves).apply()
+        Log.i("Keeper","stage=${level+1} moves=${d.moves} par=${d.par} assisted=${d.assisted}")
+        audio.play(Cue.WIN)
+        show(Page.RESULT)
     }
-
-    override fun togglePause() {
-        if (state != State.PLAY) return
-        paused = !paused
-        pushEnd?.invoke(if (paused) PAUSE_TEXT else null)
-        Log.i(TAG, if (paused) "pause" else "resume")
+    override fun save(out:Bundle){
+        out.putString("page",page.name)
+        out.putInt("level",level)
+        out.putSerializable("depot",d)
     }
-
-    override fun showMenu() {
-        state = State.MENU
-        paused = false
-        loadRoom(0)
-        pushEnd?.invoke(MENU_TEXT)
-        Log.i(TAG, "menu shown")
+    override fun pause(){
+        if(page==Page.PLAY){
+            time=0f
+            if(d.placed()==2)win() else show(Page.PAUSE)
+        }
     }
-
-    private fun routeInput(): Boolean {
-        when (state) {
-            State.MENU -> { startGame(); return true }
-            State.SOLVED -> { nextRoom(); return true }
-            State.ALLDONE -> { showMenu(); return true }
-            State.PLAY -> if (paused) {
-                paused = false
-                pushEnd?.invoke(null)
-                Log.i(TAG, "resume")
-                return true
+    override fun back():Boolean{
+        when(page){
+            Page.MENU->return false
+            Page.PLAY->pause()
+            Page.PAUSE->show(Page.PLAY)
+            Page.RESULT->show(Page.MENU)
+        }
+        return true
+    }
+    private fun act(key:Int){
+        if(d.placed()==2 && key!=4)return
+        hint=-1
+        prevK=d.keeper;prevA=d.a;prevB=d.b
+        val before=d.placed()
+        val ok=when(key){
+            4->d.undo()
+            5->d.redo()
+            else->d.walk(key)
+        }
+        if(!ok){
+            time=0f
+            audio.play(Cue.BLOCK)
+            refresh(when(key){4->"No earlier move";5->"Nothing to redo";else->"Blocked   •   Try another side"})
+        }else{
+            time=.115f
+            audio.play(when{
+                key==4->Cue.UNDO
+                d.distance()<0->Cue.BLOCK
+                d.placed()>before->Cue.DOCK
+                prevA!=d.a || prevB!=d.b->Cue.PUSH
+                else->Cue.STEP
+            })
+            refresh()
+        }
+        invalidate()
+    }
+    override fun activate(id:Int){
+        when(id){
+            in 0..5->act(id)
+            6->{hint=d.hint();refresh();audio.play(if(hint<0)Cue.BLOCK else Cue.DOCK)}
+            7->pause()
+            8->show(Page.PLAY)
+            9->start(level)
+            10->show(Page.MENU)
+            11->start(level+1)
+            12->{audio.effects=!audio.effects;audio.play(Cue.STEP)}
+            13->audio.music=!audio.music
+            in 15..23->{level=id-15;refresh();audio.play(Cue.STEP)}
+        }
+    }
+    override fun playTouch(e:MotionEvent,x:Float,y:Float){
+        if(page!=Page.PLAY)return
+        when(e.actionMasked){
+            MotionEvent.ACTION_DOWN->if(y>=70){
+                finger=e.getPointerId(0);x0=x;y0=y
+            }
+            MotionEvent.ACTION_CANCEL->finger=-1
+            MotionEvent.ACTION_UP,MotionEvent.ACTION_POINTER_UP->if(e.getPointerId(e.actionIndex)==finger){
+                finger=-1
+                val dx=x-x0;val dy=y-y0
+                if(max(abs(dx),abs(dy))>=18)act(if(abs(dx)>abs(dy))if(dx>0)1 else 3 else if(dy>0)2 else 0)
             }
         }
-        return false
     }
-
-    private fun reset() {
-        keeperR = 0; keeperC = 0
-        crates.clear(); targets.clear(); history.clear(); solved = false
-        for (r in 0 until rows) for (c in 0 until cols) {
-            when (map[r][c]) {
-                'K' -> { keeperR = r; keeperC = c }
-                'C' -> crates.add(intArrayOf(r, c))
-                'T' -> targets.add(intArrayOf(r, c))
+    private fun Canvas.crate(x:Int,y:Int,done:Boolean){
+        val edge=if(done)mint else gold
+        panel(x+2,y+4,36,36,ink,4f)
+        panel(x+3,y+2,34,34,if(done)0xff147965.toInt() else planks,3f)
+        panel(x+5,y+4,30,30,edge,2f)
+        panel(x+8,y+7,24,24,if(done)0xff168670.toInt() else planks,1f)
+        if(done)label("✓",x+20,y+27,23,light)
+        else{
+            for(i in 0..2)panel(x+9+i*8,y+8,6,22,0xffdb8640.toInt(),1f)
+            save()
+            rotate(-45f,x+20f,y+19f)
+            panel(x+4,y+17,32,5,edge,1f)
+            restore()
+        }
+        for(i in 0..1)for(j in 0..1)dot(x+6.5f+i*27,y+5.5f+j*27,1.3f,ink)
+    }
+    private fun Canvas.worker(x:Int,y:Int){
+        panel(x+6,y+30,29,9,ink)
+        panel(x+9,y+19,22,17,0xff3e9fe1.toInt(),4f)
+        panel(x+5,y+19,30,8,ink)
+        panel(x+6,y+8,28,16,0xffc26842.toInt(),5f)
+        panel(x+9,y+12,22,11,ink)
+        for(i in 0..1){
+            panel(x+14+10*i,y+14,3,6,mint)
+            dot(x+7f+i*26,y+27f,4f,gold)
+        }
+        panel(x+7,y,26,13,gold,7f)
+        panel(x+17,y,6,11,light)
+        panel(x+3,y+9,34,4,0xffff9239.toInt())
+        panel(x+14,y+28,12,4,light)
+    }
+    private fun Canvas.settings(){
+        button(12,if(audio.effects)"Sound on" else "Sound off",18,565,158,49,metal,light)
+        button(13,if(audio.music)"Music on" else "Music off",184,565,158,49,metal,light)
+    }
+    private fun Canvas.menu(){
+        label("CRATE KEEPER",180,53,34,gold,slant)
+        crate(103,75,false)
+        worker(160,75)
+        crate(217,75,true)
+        label("Push both crates onto the striped pads.",180,150,16,light)
+        for(i in 0..8){
+            val score=best(i)
+            val text=if(score>0)"${i+1}  ✓ $score" else "${i+1}   •   ${pars[i]}"
+            button(15+i,text,17+i%3*110,178+i/3*60,105,52,if(level==i)gold else metal,
+                if(level==i)ink else if(score>0)mint else light,18)
+        }
+        label("Room   •   Par           ✓   Your best",180,378,15,mint)
+        label(names[level],180,417,23,light,heavy)
+        label(lessons[level],180,446,16,light)
+        button(9,"Enter room ${level+1}",17,464,326,55,gold,ink,20)
+        val legacy=prefs.getInt("best",0)
+        if(legacy>0)label("Previous edition   •   Best $legacy moves",180,545,14,light)
+        settings()
+    }
+    private fun Canvas.field(){
+        label(names[level],141,34,21,light,heavy,260)
+        button(7,"Pause",276,10,76,50,metal,light)
+        label(status,142,65,15,gold,body,260)
+        val data=d.data
+        for(i in 0..63){
+            val x=ox+i%8*40;val y=oy+i/8*40
+            if(data[i].toInt()==35){
+                if(x>=360-ox || y>=500-oy)continue
+                panel(x,y,39,39,metal,3f)
+                panel(x,y,39,32,rim,3f)
+                panel(x+2,y+2,35,3,0xff8ca4af.toInt())
+                panel(x+1,y+17,37,2,metal,0f)
+                panel(x+9,y,2,18,metal,0f)
+                panel(x+27,y+18,2,14,metal,0f)
+            }else{
+                panel(x,y,39,39,if(i%2==i/8%2)0xffb99675.toInt() else 0xffcaa989.toInt(),2f)
+                if(d.target(i)){
+                    panel(x+3,y+3,34,34,ink,5f)
+                    for(j in 0..3){
+                        panel(x+5+j*8,y+5,5,5,gold,0f)
+                        panel(x+5+j*8,y+30,5,5,gold,0f)
+                    }
+                    dot(x+20f,y+20f,6+sin(blink),mint)
+                }
             }
         }
-        Log.i(TAG, "reset: keeper=$keeperR,$keeperC crates=${crates.size} targets=${targets.size}")
-        pushHud()
+        val f=max(0f,time/.115f)
+        fun x(pos:Int,old:Int)=ox+40*(pos%8)+(40*f*(old%8-pos%8)).roundToInt()
+        fun y(pos:Int,old:Int)=oy+40*(pos/8)+(40*f*(old/8-pos/8)).roundToInt()
+        crate(x(d.a,prevA),y(d.a,prevA),d.target(d.a))
+        crate(x(d.b,prevB),y(d.b,prevB),d.target(d.b))
+        worker(x(d.keeper,prevK),y(d.keeper,prevK))
+        label(tip,180,439,16,if(d.distance()<0)coral else mint)
+        label("Swipe or tap arrows   •   Hints disable records",180,466,14,light)
+        for(i in 0..3)button(i,arrow[i],14+84*i,483,79,58,if(i==hint)gold else metal,if(i==hint)ink else light,32)
+        button(4,"Undo",14,557,108,58,if(d.distance()<0)coral else gold,ink,18)
+        button(5,"Redo",126,557,108,58,metal,light,18)
+        button(6,"Hint",238,557,108,58,metal,light,18)
     }
-
-    fun resetClock() { lastNanos = 0L }
-
-    private fun isWall(r: Int, c: Int) = r !in 0 until rows || c !in 0 until cols || map[r][c] == '#'
-
-    private fun crateAt(r: Int, c: Int): Int =
-        crates.indexOfFirst { it[0] == r && it[1] == c }
-
-    private fun isTarget(r: Int, c: Int) = targets.any { it[0] == r && it[1] == c }
-
-    fun swipe(dr: Int, dc: Int) {
-        if (routeInput()) return
-        if (solved) return
-        val nr = keeperR + dr
-        val nc = keeperC + dc
-        if (isWall(nr, nc)) {
-            Log.i(TAG, "blocked: wall at $nr,$nc (not recorded)")
-            return
+    private fun Canvas.report(){
+        val paused=page==Page.PAUSE
+        label(names[level],180,80,23,mint,heavy)
+        worker(160,111)
+        label(if(paused)"Paused" else "Delivered!",180,213,36,gold,heavy)
+        label(status,180,262,18,light)
+        label(when{
+            d.assisted->"Hints used   •   No record saved"
+            best(level)>0->"Personal best   ${best(level)} moves"
+            else->"Best route   ${d.par} moves"
+        },180,295,16,mint)
+        when{
+            paused->button(8,"Resume",28,332,304,54,gold,ink,19)
+            level<8->button(11,"Next   •   "+names[level+1],28,332,304,54,gold,ink,19)
+            else->label("Last dispatch   •   Check your room records",180,367,16,light)
         }
-        val ci = crateAt(nr, nc)
-        if (ci >= 0) {
-            val br = nr + dr
-            val bc = nc + dc
-            if (isWall(br, bc) || crateAt(br, bc) >= 0) {
-                Log.i(TAG, "blocked: crate cannot move to $br,$bc (not recorded)")
-                return
-            }
-            // one move: keeper step + crate push, recorded together
-            history.add(intArrayOf(keeperR, keeperC, crates[ci][0], crates[ci][1]))
-            crates[ci][0] = br
-            crates[ci][1] = bc
-            keeperR = nr
-            keeperC = nc
-            Log.i(TAG, "move push: keeper->$keeperR,$keeperC crate-> $br,$bc history=${history.size}")
-        } else {
-            history.add(intArrayOf(keeperR, keeperC, -1, -1))
-            keeperR = nr
-            keeperC = nc
-            Log.i(TAG, "move step: keeper->$keeperR,$keeperC history=${history.size}")
+        button(9,"Restart room",28,401,304,54,metal,light)
+        button(10,"Choose room",28,470,304,54,metal,light)
+        settings()
+    }
+    init{align();refresh()}
+    override val measuring get()=page==Page.PLAY
+    override fun drawScene(c:Canvas,dt:Double):Boolean=with(c){
+        drawColor(ink)
+        if(page==Page.PLAY){
+            blink=(blink+dt.toFloat()*4)%6.283f
+            time=max(0f,time-dt.toFloat())
+            if(time==0f && d.placed()==2)win()
         }
-        recomputeSolved()
-        pushHud()
-    }
-
-    private val undoRect = floatArrayOf(-0.5f, -1.05f, 0.5f, -1.35f)
-
-    fun tapAt(gx: Float, gy: Float) {
-        if (routeInput()) return
-        val r = undoRect
-        if (gx >= r[0] && gx <= r[2] && gy >= r[3] && gy <= r[1]) undo()
-    }
-
-    fun undo() {
-        if (history.isEmpty()) {
-            Log.i(TAG, "undo: history empty")
-            return
+        when(page){
+            Page.MENU->menu()
+            Page.PLAY->field()
+            else->report()
         }
-        val h = history.removeAt(history.size - 1)
-        if (h[2] >= 0) {
-            // the pushed crate now sits at origin + the delta the keeper moved
-            val dr = keeperR - h[0]
-            val dc = keeperC - h[1]
-            val ci = crateAt(h[2] + dr, h[3] + dc)
-            if (ci >= 0) {
-                crates[ci][0] = h[2]
-                crates[ci][1] = h[3]
-                Log.i(TAG, "undo push: crate back to ${h[2]},${h[3]}")
-            }
-        }
-        keeperR = h[0]
-        keeperC = h[1]
-        recomputeSolved()
-        pushHud()
-        Log.i(TAG, "undo done: keeper=$keeperR,$keeperC history=${history.size} solved=$solved")
-    }
-
-    private fun recomputeSolved() {
-        solved = targets.all { (r, c) -> crateAt(r, c) >= 0 }
-        if (solved && state == State.PLAY) {
-            state = if (room >= rooms.size - 1) State.ALLDONE else State.SOLVED
-            if (bestMoves == 0 || history.size < bestMoves) {
-                bestMoves = history.size
-                onSaveBest?.invoke(bestMoves)
-            }
-            pushEnd?.invoke(if (state == State.ALLDONE)
-                "ALL ${rooms.size} ROOMS SOLVED!\n\nbest room $bestMoves moves\n\nTAP FOR MENU"
-                else "ROOM ${room + 1}/${rooms.size} SOLVED!\n\n${history.size} moves\n" +
-                "best $bestMoves\n\nTAP FOR ROOM ${room + 2}")
-            Log.i(TAG, "room solved! room=$room moves=${history.size} best=$bestMoves state=$state")
-        }
-    }
-
-    private fun pushHud() {
-        val on = targets.count { (r, c) -> crateAt(r, c) >= 0 }
-        val tail = if (solved) "\nROOM SOLVED" else ""
-        onHud("Room ${room + 1}/${rooms.size}  Targets: $on/${targets.size}  Moves: ${history.size}$tail")
-    }
-
-    override fun onSurfaceCreated(gl: GL10, config: EGLConfig?) {
-        GLES20.glClearColor(0.10f, 0.09f, 0.08f, 1f)
-        program = buildProgram(vertexShaderCode, fragmentShaderCode)
-        uMvp = GLES20.glGetUniformLocation(program, "uMvp")
-        aPos = GLES20.glGetAttribLocation(program, "vPosition")
-        aCol = GLES20.glGetAttribLocation(program, "vColor")
-        GLES20.glEnableVertexAttribArray(aPos)
-        GLES20.glEnableVertexAttribArray(aCol)
-        pushHud()
-    }
-
-    override fun onSurfaceChanged(gl: GL10, width: Int, height: Int) {
-        GLES20.glViewport(0, 0, width, height)
-        val h = height.toFloat() / width.toFloat()
-        Matrix.orthoM(projectionM, 0, -1f, 1f, -h, h, -5f, 5f)
-    }
-
-    override fun onDrawFrame(gl: GL10?) {
-        val now = System.nanoTime()
-        val dt = if (lastNanos == 0L) 0f else minOf((now - lastNanos) / 1_000_000_000f, 0.05f)
-        lastNanos = now
-        draw()
-    }
-
-    private fun cellCenter(r: Int, c: Int): Pair<Float, Float> {
-        val x = -1f + (c + 0.5f) * cell
-        val y = courtH - (r + 0.5f) * cell
-        return Pair(x, y)
-    }
-
-    private fun quad(cx: Float, cy: Float, hw: Float, hh: Float, r: Float, g: Float, b: Float) {
-        val xs = floatArrayOf(cx - hw, cx + hw, cx + hw, cx - hw, cx + hw, cx - hw)
-        val ys = floatArrayOf(cy - hh, cy - hh, cy + hh, cy - hh, cy + hh, cy + hh)
-        for (i in 0 until 6) {
-            posV.add(xs[i]); posV.add(ys[i])
-            colV.add(r); colV.add(g); colV.add(b)
-        }
-    }
-
-    private fun draw() {
-        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
-        posV.clear(); colV.clear()
-
-        // base layer: floor, walls, targets
-        for (r in 0 until rows) for (c in 0 until cols) {
-            val (x, y) = cellCenter(r, c)
-            val ch = map[r][c]
-            when {
-                ch == '#' -> quad(x, y, cell / 2f, cell / 2f, 0.25f, 0.25f, 0.28f)
-                else -> quad(x, y, cell / 2f - 0.01f, cell / 2f - 0.01f, 0.35f, 0.30f, 0.25f)
-            }
-            if (ch == 'T') {
-                // target marking stays in the base layer, above floor
-                quad(x, y, cell * 0.30f, cell * 0.30f, 0.9f, 0.8f, 0.2f)
-                quad(x, y, cell * 0.16f, cell * 0.16f, 0.35f, 0.30f, 0.25f)
-            }
-        }
-
-        // upper layer: crates, then keeper
-        for (cr in crates) {
-            val (x, y) = cellCenter(cr[0], cr[1])
-            quad(x, y, cell * 0.38f, cell * 0.38f, 0.65f, 0.45f, 0.2f)
-            quad(x, y, cell * 0.30f, cell * 0.30f, 0.55f, 0.36f, 0.15f)
-        }
-        val (kx, ky) = cellCenter(keeperR, keeperC)
-        quad(kx, ky, cell * 0.30f, cell * 0.30f, 0.3f, 0.7f, 1f)
-
-        // undo bar
-        quad(0f, -1.2f, 0.5f, 0.14f, 0.5f, 0.2f, 0.2f)
-
-        uploadAndDraw()
-    }
-
-    private fun uploadAndDraw() {
-        val pos = FloatArray(posV.size); for (i in pos.indices) pos[i] = posV[i]
-        val col = FloatArray(colV.size); for (i in col.indices) col[i] = colV[i]
-        var pb = posBuffer
-        if (pb == null || pb.capacity() < pos.size) {
-            pb = ByteBuffer.allocateDirect(pos.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
-            posBuffer = pb
-        }
-        var cb = colBuffer
-        if (cb == null || cb.capacity() < col.size) {
-            cb = ByteBuffer.allocateDirect(col.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
-            colBuffer = cb
-        }
-        pb!!.position(0); pb.put(pos); pb.position(0)
-        cb!!.position(0); cb.put(col); cb.position(0)
-
-        GLES20.glUseProgram(program)
-        GLES20.glUniformMatrix4fv(uMvp, 1, false, projectionM, 0)
-        GLES20.glVertexAttribPointer(aPos, 2, GLES20.GL_FLOAT, false, 0, pb)
-        GLES20.glVertexAttribPointer(aCol, 3, GLES20.GL_FLOAT, false, 0, cb)
-        GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, pos.size / 2)
-        val err = GLES20.glGetError()
-        if (err != 0) Log.e(TAG, "GL error: 0x" + Integer.toHexString(err))
-    }
-
-    private fun buildProgram(vsCode: String, fsCode: String): Int {
-        val vs = loadShader(GLES20.GL_VERTEX_SHADER, vsCode)
-        val fs = loadShader(GLES20.GL_FRAGMENT_SHADER, fsCode)
-        val prog = GLES20.glCreateProgram()
-        GLES20.glAttachShader(prog, vs)
-        GLES20.glAttachShader(prog, fs)
-        GLES20.glLinkProgram(prog)
-        val status = IntArray(1)
-        GLES20.glGetProgramiv(prog, GLES20.GL_LINK_STATUS, status, 0)
-        if (status[0] == 0) {
-            val log = GLES20.glGetProgramInfoLog(prog)
-            GLES20.glDeleteProgram(prog)
-            throw RuntimeException("Program link failed: $log")
-        }
-        return prog
-    }
-
-    private fun loadShader(type: Int, code: String): Int {
-        val shader = GLES20.glCreateShader(type)
-        GLES20.glShaderSource(shader, code)
-        GLES20.glCompileShader(shader)
-        val compiled = IntArray(1)
-        GLES20.glGetShaderiv(shader, GLES20.GL_COMPILE_STATUS, compiled, 0)
-        if (compiled[0] == 0) {
-            val log = GLES20.glGetShaderInfoLog(shader)
-            GLES20.glDeleteShader(shader)
-            throw RuntimeException("Shader compile failed: $log")
-        }
-        return shader
-    }
-
-    companion object {
-        const val TAG = "CrateKeeper"
-        val MENU_TEXT = "CRATE KEEPER\n\n" +
-            "swipe to walk and push crates\n" +
-            "crates only move to empty floor\n" +
-            "cover every marked target\n" +
-            "Tap the red bar to undo a push\n\n" +
-            "TAP TO START"
-        val PAUSE_TEXT = "PAUSED\n\ntap or BACK to resume"
+        page==Page.PLAY
     }
 }
