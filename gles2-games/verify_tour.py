@@ -70,6 +70,7 @@ def main():
         if args.fresh:
             if not app.endswith(".tour") or run(*adb,"shell","pm","clear",app).strip() != "Success":
                 raise RuntimeError("Could not reset isolated tour app")
+        run(*adb, "shell", "run-as", app, "mkdir", "-p", "cache")
         # Remove previous test images so evidence belongs to this run.
         for name in run(*adb,"shell","run-as",app,"ls","cache").split():
             if re.fullmatch(r"[a-zA-Z0-9_-]+\.png",name):

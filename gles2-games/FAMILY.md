@@ -1,0 +1,28 @@
+# Play together on the Galaxy S III
+
+Start with a game a child can show someone else how to play. A single imitation, a solved path or a silly tune is a good stopping point. The age ranges below are ideas for getting started. Follow the child's interest and motor skills. None of these games has been evaluated for developmental outcomes.
+
+## Pick a first activity
+
+| Approximate age | Try this together | What to notice |
+| --- | --- | --- |
+| 2–3 | Lay the phone flat. In Firefly Choir, let your child pick one singer. Copy their choice, then let them copy yours. | Turn-taking and noticing what a tap does |
+| 4–5 | Try two singers, an unfinished sound pattern, or a short train route. Use the pictures to predict what comes next. | Imitation, matching and simple sequences |
+| 6–8 | Try moving a vehicle to clear a lane or predicting which gadget will move next. Replay slowly and change one choice. | Spatial planning, cause and effect |
+| 9–12 | Compare two routes, try a shorter solution or compose a tune for a friend to repeat. Add speed only if the child wants a challenge. | Flexible strategies, remembering rules and explaining choices |
+
+These starting points draw on the [Harvard Center on the Developing Child activity guide](https://developingchild.harvard.edu/resources/handouts-tools/activities-guide-enhancing-and-practicing-executive-function-skills/) and the [American Academy of Pediatrics guidance on playing together](https://www.healthychildren.org/English/family-life/Media/Pages/watch-together.aspx). Try the same idea away from the screen with claps, toy cars or a track drawn on paper.
+
+## Seven games
+
+| Game | Invitation |
+| --- | --- |
+| Whistle Woods | Can you trace a railway with your finger before the train leaves? |
+| Otter Rapids | Which side of the river will give the raft more space? Try dragging first. |
+| Parking Picnic | Which vehicle needs to move first to make room for the van? |
+| Moon Bounce | Where will the next acrobat land? |
+| Parade Pals | Can you keep the parade going by matching the pictures? |
+| Tinker Treehouse | What do you think will happen if we move just one piece? |
+| Firefly Choir | Make a tune, play it back and pass the phone to a friend. |
+
+For a child who prefers to keep the phone on a table, use touch controls. For tilt games, set neutral while holding the phone comfortably and lower the edge you want the character or marble to move toward. Use Set neutral again if you change posture.
