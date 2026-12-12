@@ -1,0 +1,1444 @@
+{
+  "offset_s": 0,
+  "duration_s": 900,
+  "mode": "finished",
+  "quality": "harbor",
+  "pacing": "failed",
+  "display": {
+    "min_sliding_1s": 28,
+    "intervals_over_1_24s": 4889,
+    "count": 27195,
+    "fps": 30.21667,
+    "interval_ms": {
+      "p50": 33.0841,
+      "p95": 49.6872,
+      "p99": 49.8398,
+      "max": 66.7786
+    },
+    "worst_window_fps": 30.0,
+    "worst_window_s": 84,
+    "windows_under_29": 0,
+    "over_ms": {
+      "40": 4890,
+      "51": 73,
+      "100": 0
+    },
+    "first_ms": 4.517,
+    "last_gap_ms": 6.0126,
+    "worst_hitch_at_s": 722.2926
+  },
+  "presentation_checks": {
+    "period_ns_poll_counts": {
+      "16666667": 628
+    },
+    "overlapping_polls": 627,
+    "max_poll_gap_s": 1.888,
+    "repeated_rows": 51423,
+    "nonmonotonic": 0,
+    "malformed": 0,
+    "unresolved_present": 0,
+    "missing_ready_or_desired": 0,
+    "ready_minus_desired_ms": {
+      "p50": -24.4251,
+      "p95": -5.3611,
+      "p99": 0.1868,
+      "max": 27.1872
+    },
+    "present_minus_ready_ms": {
+      "p50": 69.4338,
+      "p95": 86.3421,
+      "p99": 93.3008,
+      "max": 109.9344
+    },
+    "warnings": []
+  },
+  "rate_targets": {
+    "average": true,
+    "rolling": true,
+    "p95": false,
+    "p99": true,
+    "longest": true
+  },
+  "submission": {
+    "min_sliding_1s": 28,
+    "intervals_over_1_24s": 2074,
+    "count": 27194,
+    "fps": 30.21556,
+    "interval_ms": {
+      "p50": 33.4808,
+      "p95": 43.5831,
+      "p99": 49.0768,
+      "max": 75.2938
+    },
+    "worst_window_fps": 30.0,
+    "worst_window_s": 83,
+    "windows_under_29": 0,
+    "over_ms": {
+      "40": 3079,
+      "51": 126,
+      "100": 0
+    },
+    "first_ms": 36.2582,
+    "last_gap_ms": 28.2925,
+    "worst_hitch_at_s": 129.9793
+  },
+  "simulation": {
+    "sim_ticks": 53996,
+    "tick_hz": 59.99986,
+    "first_to_last_s": 899.935449,
+    "dropped_ns": 0,
+    "repeated_tick": 1,
+    "repeated_pose_clock": 0,
+    "serial_discontinuities": 0,
+    "regressions": 0,
+    "modes": {
+      "finished": 27194
+    },
+    "longest_stationary_s": 0.6927,
+    "peak_objects": 2058,
+    "active_traffic_min": 8,
+    "active_traffic_max": 8,
+    "sim_us": {
+      "p50": 3875,
+      "p95": 6012,
+      "p99": 7659,
+      "max": 21943
+    },
+    "draw_us": {
+      "p50": 5554,
+      "p95": 13825,
+      "p99": 18617,
+      "max": 31924
+    },
+    "cpu_us": {
+      "p50": 9582,
+      "p95": 18189,
+      "p99": 23193,
+      "max": 33480
+    },
+    "triangles": {
+      "p50": 8054,
+      "p95": 18876,
+      "p99": 20652,
+      "max": 22260
+    },
+    "calls": {
+      "p50": 23,
+      "p95": 39,
+      "p99": 44,
+      "max": 48
+    }
+  },
+  "issues": [],
+  "coverage": "Review segments, events and camera evidence separately before qualification.",
+  "first_5_min": {
+    "min_sliding_1s": 28,
+    "intervals_over_1_24s": 1570,
+    "count": 9064,
+    "fps": 30.21333,
+    "interval_ms": {
+      "p50": 33.0841,
+      "p95": 49.6872,
+      "p99": 49.8703,
+      "max": 66.4429
+    },
+    "worst_window_fps": 30.0,
+    "worst_window_s": 84,
+    "windows_under_29": 0,
+    "over_ms": {
+      "40": 1571,
+      "51": 19,
+      "100": 0
+    },
+    "first_ms": 4.517,
+    "last_gap_ms": 4.6086,
+    "worst_hitch_at_s": 140.9247
+  },
+  "last_5_min": {
+    "min_sliding_1s": 29,
+    "intervals_over_1_24s": 1759,
+    "count": 9066,
+    "fps": 30.22,
+    "interval_ms": {
+      "p50": 33.0841,
+      "p95": 49.6872,
+      "p99": 49.8398,
+      "max": 66.7786
+    },
+    "worst_window_fps": 30.1,
+    "worst_window_s": 6,
+    "windows_under_29": 0,
+    "over_ms": {
+      "40": 1759,
+      "51": 29,
+      "100": 0
+    },
+    "first_ms": 19.4414,
+    "last_gap_ms": 6.0126,
+    "worst_hitch_at_s": 122.2926
+  },
+  "minutes": [
+    {
+      "first_xyz": [
+        -157.24,
+        0.0,
+        107.39
+      ],
+      "last_xyz": [
+        0.01,
+        0.0,
+        25.15
+      ],
+      "distance_m": 614.05,
+      "max_step_m": 1.06,
+      "min_mps": 0.0,
+      "max_mps": 31.53,
+      "peak_traffic": 8,
+      "decks": {
+        "0": 1813
+      },
+      "flag_frames": {
+        "hard_brake": 109,
+        "queue": 45,
+        "airborne": 0,
+        "landing": 0,
+        "wall": 0,
+        "vehicle": 0,
+        "handbrake": 0,
+        "reverse": 0,
+        "steering": 502,
+        "throttle": 415
+      },
+      "events": [],
+      "start_s": 0,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 29,
+        "intervals_over_1_24s": 300,
+        "count": 1813,
+        "fps": 30.21667,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 49.8398,
+          "max": 50.3281
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 2,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 300,
+          "51": 0,
+          "100": 0
+        },
+        "first_ms": 4.517,
+        "last_gap_ms": 16.8473,
+        "worst_hitch_at_s": 13.8037
+      }
+    },
+    {
+      "first_xyz": [
+        0.02,
+        0.0,
+        24.88
+      ],
+      "last_xyz": [
+        4.99,
+        0.78,
+        -72.53
+      ],
+      "distance_m": 517.04,
+      "max_step_m": 0.57,
+      "min_mps": 1.02,
+      "max_mps": 12.97,
+      "peak_traffic": 8,
+      "decks": {
+        "0": 1778,
+        "1": 34
+      },
+      "flag_frames": {
+        "hard_brake": 38,
+        "queue": 24,
+        "airborne": 0,
+        "landing": 0,
+        "wall": 0,
+        "vehicle": 0,
+        "handbrake": 0,
+        "reverse": 0,
+        "steering": 527,
+        "throttle": 874
+      },
+      "events": [],
+      "start_s": 60,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 28,
+        "intervals_over_1_24s": 292,
+        "count": 1812,
+        "fps": 30.2,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 49.8398,
+          "max": 66.1987
+        },
+        "worst_window_fps": 30.0,
+        "worst_window_s": 24,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 293,
+          "51": 1,
+          "100": 0
+        },
+        "first_ms": 15.9011,
+        "last_gap_ms": 22.2494,
+        "worst_hitch_at_s": 32.3132
+      }
+    },
+    {
+      "first_xyz": [
+        4.99,
+        0.84,
+        -72.96
+      ],
+      "last_xyz": [
+        149.6,
+        0.0,
+        -60.27
+      ],
+      "distance_m": 1019.71,
+      "max_step_m": 1.06,
+      "min_mps": 6.59,
+      "max_mps": 31.54,
+      "peak_traffic": 8,
+      "decks": {
+        "1": 1315,
+        "0": 497
+      },
+      "flag_frames": {
+        "hard_brake": 176,
+        "queue": 148,
+        "airborne": 20,
+        "landing": 1,
+        "wall": 0,
+        "vehicle": 0,
+        "handbrake": 0,
+        "reverse": 0,
+        "steering": 699,
+        "throttle": 1307
+      },
+      "events": [],
+      "start_s": 120,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 28,
+        "intervals_over_1_24s": 313,
+        "count": 1812,
+        "fps": 30.2,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 49.8703,
+          "max": 66.4429
+        },
+        "worst_window_fps": 30.0,
+        "worst_window_s": 5,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 313,
+          "51": 10,
+          "100": 0
+        },
+        "first_ms": 10.8042,
+        "last_gap_ms": 10.8653,
+        "worst_hitch_at_s": 20.9247
+      }
+    },
+    {
+      "first_xyz": [
+        149.72,
+        0.0,
+        -60.08
+      ],
+      "last_xyz": [
+        41.27,
+        0.0,
+        -10.88
+      ],
+      "distance_m": 661.65,
+      "max_step_m": 0.96,
+      "min_mps": -4.82,
+      "max_mps": 19.74,
+      "peak_traffic": 8,
+      "decks": {
+        "0": 1813
+      },
+      "flag_frames": {
+        "hard_brake": 87,
+        "queue": 21,
+        "airborne": 0,
+        "landing": 0,
+        "wall": 0,
+        "vehicle": 0,
+        "handbrake": 0,
+        "reverse": 177,
+        "steering": 524,
+        "throttle": 1145
+      },
+      "events": [],
+      "start_s": 180,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 28,
+        "intervals_over_1_24s": 298,
+        "count": 1813,
+        "fps": 30.21667,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 49.9008,
+          "max": 66.3208
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 14,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 298,
+          "51": 6,
+          "100": 0
+        },
+        "first_ms": 5.6462,
+        "last_gap_ms": 32.6263,
+        "worst_hitch_at_s": 57.4196
+      }
+    },
+    {
+      "first_xyz": [
+        41.24,
+        0.0,
+        -10.77
+      ],
+      "last_xyz": [
+        -146.06,
+        0.0,
+        105.02
+      ],
+      "distance_m": 339.91,
+      "max_step_m": 0.43,
+      "min_mps": 2.55,
+      "max_mps": 12.04,
+      "peak_traffic": 8,
+      "decks": {
+        "0": 1813
+      },
+      "flag_frames": {
+        "hard_brake": 0,
+        "queue": 116,
+        "airborne": 0,
+        "landing": 0,
+        "wall": 215,
+        "vehicle": 6,
+        "handbrake": 15,
+        "reverse": 0,
+        "steering": 569,
+        "throttle": 497
+      },
+      "events": [],
+      "start_s": 240,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 29,
+        "intervals_over_1_24s": 367,
+        "count": 1814,
+        "fps": 30.23333,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.7177,
+          "p99": 49.8703,
+          "max": 66.1987
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 24,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 367,
+          "51": 2,
+          "100": 0
+        },
+        "first_ms": 0.5493,
+        "last_gap_ms": 4.6086,
+        "worst_hitch_at_s": 31.9503
+      }
+    },
+    {
+      "first_xyz": [
+        -145.66,
+        0.0,
+        105.01
+      ],
+      "last_xyz": [
+        2.15,
+        0.0,
+        14.86
+      ],
+      "distance_m": 612.84,
+      "max_step_m": 1.58,
+      "min_mps": 0.0,
+      "max_mps": 31.53,
+      "peak_traffic": 8,
+      "decks": {
+        "0": 1813
+      },
+      "flag_frames": {
+        "hard_brake": 109,
+        "queue": 0,
+        "airborne": 0,
+        "landing": 0,
+        "wall": 0,
+        "vehicle": 0,
+        "handbrake": 0,
+        "reverse": 0,
+        "steering": 495,
+        "throttle": 405
+      },
+      "events": [],
+      "start_s": 300,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 28,
+        "intervals_over_1_24s": 340,
+        "count": 1813,
+        "fps": 30.21667,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.7177,
+          "p99": 49.8092,
+          "max": 52.7697
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 2,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 340,
+          "51": 1,
+          "100": 0
+        },
+        "first_ms": 28.5365,
+        "last_gap_ms": 9.7666,
+        "worst_hitch_at_s": 27.6765
+      }
+    },
+    {
+      "first_xyz": [
+        2.29,
+        0.0,
+        14.6
+      ],
+      "last_xyz": [
+        4.97,
+        1.78,
+        -80.09
+      ],
+      "distance_m": 514.07,
+      "max_step_m": 0.64,
+      "min_mps": 1.01,
+      "max_mps": 13.89,
+      "peak_traffic": 8,
+      "decks": {
+        "0": 1762,
+        "1": 51
+      },
+      "flag_frames": {
+        "hard_brake": 33,
+        "queue": 306,
+        "airborne": 0,
+        "landing": 0,
+        "wall": 0,
+        "vehicle": 13,
+        "handbrake": 0,
+        "reverse": 0,
+        "steering": 510,
+        "throttle": 884
+      },
+      "events": [],
+      "start_s": 360,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 29,
+        "intervals_over_1_24s": 267,
+        "count": 1812,
+        "fps": 30.2,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 49.9008,
+          "max": 66.1987
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 0,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 267,
+          "51": 6,
+          "100": 0
+        },
+        "first_ms": 39.9511,
+        "last_gap_ms": 31.4055,
+        "worst_hitch_at_s": 26.0498
+      }
+    },
+    {
+      "first_xyz": [
+        4.97,
+        1.85,
+        -80.56
+      ],
+      "last_xyz": [
+        151.42,
+        0.0,
+        -58.2
+      ],
+      "distance_m": 1014.89,
+      "max_step_m": 1.23,
+      "min_mps": 6.34,
+      "max_mps": 31.54,
+      "peak_traffic": 8,
+      "decks": {
+        "1": 1303,
+        "0": 510
+      },
+      "flag_frames": {
+        "hard_brake": 183,
+        "queue": 94,
+        "airborne": 20,
+        "landing": 1,
+        "wall": 0,
+        "vehicle": 0,
+        "handbrake": 0,
+        "reverse": 0,
+        "steering": 712,
+        "throttle": 1304
+      },
+      "events": [],
+      "start_s": 420,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 28,
+        "intervals_over_1_24s": 293,
+        "count": 1814,
+        "fps": 30.23333,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 50.0229,
+          "max": 66.3513
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 8,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 293,
+          "51": 12,
+          "100": 0
+        },
+        "first_ms": 1.6786,
+        "last_gap_ms": 3.3573,
+        "worst_hitch_at_s": 28.4934
+      }
+    },
+    {
+      "first_xyz": [
+        151.58,
+        0.0,
+        -58.07
+      ],
+      "last_xyz": [
+        42.01,
+        0.0,
+        -22.19
+      ],
+      "distance_m": 647.83,
+      "max_step_m": 0.66,
+      "min_mps": -4.82,
+      "max_mps": 19.76,
+      "peak_traffic": 8,
+      "decks": {
+        "0": 1814
+      },
+      "flag_frames": {
+        "hard_brake": 74,
+        "queue": 166,
+        "airborne": 0,
+        "landing": 0,
+        "wall": 0,
+        "vehicle": 67,
+        "handbrake": 0,
+        "reverse": 178,
+        "steering": 563,
+        "throttle": 1265
+      },
+      "events": [],
+      "start_s": 480,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 29,
+        "intervals_over_1_24s": 312,
+        "count": 1813,
+        "fps": 30.21667,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 49.8092,
+          "max": 66.2903
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 5,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 312,
+          "51": 3,
+          "100": 0
+        },
+        "first_ms": 29.6047,
+        "last_gap_ms": 8.5763,
+        "worst_hitch_at_s": 39.1769
+      }
+    },
+    {
+      "first_xyz": [
+        42.01,
+        0.0,
+        -21.85
+      ],
+      "last_xyz": [
+        -148.96,
+        0.0,
+        105.02
+      ],
+      "distance_m": 348.13,
+      "max_step_m": 0.36,
+      "min_mps": 2.43,
+      "max_mps": 10.87,
+      "peak_traffic": 8,
+      "decks": {
+        "0": 1812
+      },
+      "flag_frames": {
+        "hard_brake": 14,
+        "queue": 44,
+        "airborne": 0,
+        "landing": 0,
+        "wall": 197,
+        "vehicle": 11,
+        "handbrake": 13,
+        "reverse": 0,
+        "steering": 572,
+        "throttle": 477
+      },
+      "events": [],
+      "start_s": 540,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 29,
+        "intervals_over_1_24s": 349,
+        "count": 1813,
+        "fps": 30.21667,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 49.8092,
+          "max": 66.1987
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 0,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 349,
+          "51": 3,
+          "100": 0
+        },
+        "first_ms": 24.5383,
+        "last_gap_ms": 13.368,
+        "worst_hitch_at_s": 44.8966
+      }
+    },
+    {
+      "first_xyz": [
+        -148.59,
+        0.0,
+        105.01
+      ],
+      "last_xyz": [
+        1.13,
+        0.0,
+        17.25
+      ],
+      "distance_m": 613.17,
+      "max_step_m": 1.05,
+      "min_mps": 0.0,
+      "max_mps": 31.53,
+      "peak_traffic": 8,
+      "decks": {
+        "0": 1814
+      },
+      "flag_frames": {
+        "hard_brake": 114,
+        "queue": 0,
+        "airborne": 0,
+        "landing": 0,
+        "wall": 0,
+        "vehicle": 0,
+        "handbrake": 0,
+        "reverse": 0,
+        "steering": 483,
+        "throttle": 415
+      },
+      "events": [],
+      "start_s": 600,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 29,
+        "intervals_over_1_24s": 361,
+        "count": 1813,
+        "fps": 30.21667,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 49.8092,
+          "max": 66.2902
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 6,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 361,
+          "51": 3,
+          "100": 0
+        },
+        "first_ms": 19.4414,
+        "last_gap_ms": 18.5565,
+        "worst_hitch_at_s": 25.0862
+      }
+    },
+    {
+      "first_xyz": [
+        1.22,
+        0.0,
+        16.96
+      ],
+      "last_xyz": [
+        4.98,
+        2.34,
+        -84.3
+      ],
+      "distance_m": 520.75,
+      "max_step_m": 0.49,
+      "min_mps": 1.02,
+      "max_mps": 14.56,
+      "peak_traffic": 8,
+      "decks": {
+        "0": 1753,
+        "1": 60
+      },
+      "flag_frames": {
+        "hard_brake": 38,
+        "queue": 291,
+        "airborne": 0,
+        "landing": 0,
+        "wall": 0,
+        "vehicle": 0,
+        "handbrake": 0,
+        "reverse": 0,
+        "steering": 510,
+        "throttle": 880
+      },
+      "events": [],
+      "start_s": 660,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 29,
+        "intervals_over_1_24s": 310,
+        "count": 1813,
+        "fps": 30.21667,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 49.8092,
+          "max": 66.3513
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 1,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 310,
+          "51": 3,
+          "100": 0
+        },
+        "first_ms": 14.3445,
+        "last_gap_ms": 40.348,
+        "worst_hitch_at_s": 59.4137
+      }
+    },
+    {
+      "first_xyz": [
+        4.98,
+        2.41,
+        -84.79
+      ],
+      "last_xyz": [
+        153.09,
+        0.0,
+        -57.17
+      ],
+      "distance_m": 1012.67,
+      "max_step_m": 1.06,
+      "min_mps": 6.31,
+      "max_mps": 31.55,
+      "peak_traffic": 8,
+      "decks": {
+        "1": 1294,
+        "0": 519
+      },
+      "flag_frames": {
+        "hard_brake": 175,
+        "queue": 0,
+        "airborne": 21,
+        "landing": 1,
+        "wall": 0,
+        "vehicle": 0,
+        "handbrake": 0,
+        "reverse": 0,
+        "steering": 719,
+        "throttle": 1286
+      },
+      "events": [],
+      "start_s": 720,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 29,
+        "intervals_over_1_24s": 369,
+        "count": 1813,
+        "fps": 30.21667,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.7177,
+          "p99": 50.0534,
+          "max": 66.7786
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 9,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 369,
+          "51": 14,
+          "100": 0
+        },
+        "first_ms": 9.2171,
+        "last_gap_ms": 28.9334,
+        "worst_hitch_at_s": 2.2926
+      }
+    },
+    {
+      "first_xyz": [
+        153.28,
+        0.0,
+        -57.09
+      ],
+      "last_xyz": [
+        40.2,
+        0.0,
+        -8.03
+      ],
+      "distance_m": 659.96,
+      "max_step_m": 0.98,
+      "min_mps": -4.82,
+      "max_mps": 19.76,
+      "peak_traffic": 8,
+      "decks": {
+        "0": 1813
+      },
+      "flag_frames": {
+        "hard_brake": 87,
+        "queue": 151,
+        "airborne": 0,
+        "landing": 0,
+        "wall": 0,
+        "vehicle": 0,
+        "handbrake": 0,
+        "reverse": 177,
+        "steering": 529,
+        "throttle": 1149
+      },
+      "events": [],
+      "start_s": 780,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 29,
+        "intervals_over_1_24s": 352,
+        "count": 1814,
+        "fps": 30.23333,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 49.8703,
+          "max": 66.2292
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 4,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 352,
+          "51": 4,
+          "100": 0
+        },
+        "first_ms": 20.7537,
+        "last_gap_ms": 0.8852,
+        "worst_hitch_at_s": 38.9859
+      }
+    },
+    {
+      "first_xyz": [
+        40.15,
+        0.0,
+        -7.93
+      ],
+      "last_xyz": [
+        -147.21,
+        0.0,
+        105.2
+      ],
+      "distance_m": 335.84,
+      "max_step_m": 0.29,
+      "min_mps": 2.34,
+      "max_mps": 8.62,
+      "peak_traffic": 8,
+      "decks": {
+        "0": 1813
+      },
+      "flag_frames": {
+        "hard_brake": 0,
+        "queue": 168,
+        "airborne": 0,
+        "landing": 0,
+        "wall": 221,
+        "vehicle": 16,
+        "handbrake": 15,
+        "reverse": 0,
+        "steering": 618,
+        "throttle": 525
+      },
+      "events": [],
+      "start_s": 840,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 29,
+        "intervals_over_1_24s": 369,
+        "count": 1813,
+        "fps": 30.21667,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 49.8398,
+          "max": 66.1987
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 12,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 369,
+          "51": 5,
+          "100": 0
+        },
+        "first_ms": 32.1378,
+        "last_gap_ms": 6.0126,
+        "worst_hitch_at_s": 43.1173
+      }
+    }
+  ],
+  "samples": [
+    {
+      "total_pss_kib": 41037,
+      "total_heap_alloc_kib": 26200,
+      "native_pss_kib": 5860,
+      "native_heap_alloc_kib": 10474,
+      "dalvik_pss_kib": 5588,
+      "dalvik_heap_alloc_kib": 15726,
+      "egl_pss_kib": 20560,
+      "graphics_pss_kib": 3496,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 2,
+        "health": 2,
+        "level": 69,
+        "scale": 100,
+        "temperature": 346
+      },
+      "measured_s": 0.036,
+      "ns": 228490837995781
+    },
+    {
+      "total_pss_kib": 40317,
+      "total_heap_alloc_kib": 26383,
+      "native_pss_kib": 5880,
+      "native_heap_alloc_kib": 10660,
+      "dalvik_pss_kib": 4840,
+      "dalvik_heap_alloc_kib": 15723,
+      "egl_pss_kib": 20560,
+      "graphics_pss_kib": 3496,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 2,
+        "health": 2,
+        "level": 69,
+        "scale": 100,
+        "temperature": 347
+      },
+      "measured_s": 60.028,
+      "ns": 228550829389029
+    },
+    {
+      "total_pss_kib": 40509,
+      "total_heap_alloc_kib": 26340,
+      "native_pss_kib": 5932,
+      "native_heap_alloc_kib": 10617,
+      "dalvik_pss_kib": 4976,
+      "dalvik_heap_alloc_kib": 15723,
+      "egl_pss_kib": 20560,
+      "graphics_pss_kib": 3496,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 2,
+        "health": 2,
+        "level": 69,
+        "scale": 100,
+        "temperature": 347
+      },
+      "measured_s": 120.02,
+      "ns": 228610821301123
+    },
+    {
+      "total_pss_kib": 40661,
+      "total_heap_alloc_kib": 26311,
+      "native_pss_kib": 5920,
+      "native_heap_alloc_kib": 10588,
+      "dalvik_pss_kib": 5136,
+      "dalvik_heap_alloc_kib": 15723,
+      "egl_pss_kib": 20560,
+      "graphics_pss_kib": 3496,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 2,
+        "health": 2,
+        "level": 69,
+        "scale": 100,
+        "temperature": 346
+      },
+      "measured_s": 180.02,
+      "ns": 228670821881003
+    },
+    {
+      "total_pss_kib": 40641,
+      "total_heap_alloc_kib": 26352,
+      "native_pss_kib": 5916,
+      "native_heap_alloc_kib": 10626,
+      "dalvik_pss_kib": 5120,
+      "dalvik_heap_alloc_kib": 15726,
+      "egl_pss_kib": 20560,
+      "graphics_pss_kib": 3496,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 2,
+        "health": 2,
+        "level": 69,
+        "scale": 100,
+        "temperature": 346
+      },
+      "measured_s": 240.015,
+      "ns": 228730816509411
+    },
+    {
+      "total_pss_kib": 40465,
+      "total_heap_alloc_kib": 26322,
+      "native_pss_kib": 5908,
+      "native_heap_alloc_kib": 10599,
+      "dalvik_pss_kib": 4952,
+      "dalvik_heap_alloc_kib": 15723,
+      "egl_pss_kib": 20560,
+      "graphics_pss_kib": 3496,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 2,
+        "health": 2,
+        "level": 69,
+        "scale": 100,
+        "temperature": 347
+      },
+      "measured_s": 300.005,
+      "ns": 228790806864966
+    },
+    {
+      "total_pss_kib": 40505,
+      "total_heap_alloc_kib": 26393,
+      "native_pss_kib": 5936,
+      "native_heap_alloc_kib": 10670,
+      "dalvik_pss_kib": 4940,
+      "dalvik_heap_alloc_kib": 15723,
+      "egl_pss_kib": 20560,
+      "graphics_pss_kib": 3520,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 2,
+        "health": 2,
+        "level": 69,
+        "scale": 100,
+        "temperature": 346
+      },
+      "measured_s": 360.02,
+      "ns": 228850821972545
+    },
+    {
+      "total_pss_kib": 40609,
+      "total_heap_alloc_kib": 26350,
+      "native_pss_kib": 5880,
+      "native_heap_alloc_kib": 10627,
+      "dalvik_pss_kib": 5120,
+      "dalvik_heap_alloc_kib": 15723,
+      "egl_pss_kib": 20560,
+      "graphics_pss_kib": 3496,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 2,
+        "health": 2,
+        "level": 69,
+        "scale": 100,
+        "temperature": 352
+      },
+      "measured_s": 420.029,
+      "ns": 228910830762405
+    },
+    {
+      "total_pss_kib": 40689,
+      "total_heap_alloc_kib": 26331,
+      "native_pss_kib": 5908,
+      "native_heap_alloc_kib": 10608,
+      "dalvik_pss_kib": 5172,
+      "dalvik_heap_alloc_kib": 15723,
+      "egl_pss_kib": 20560,
+      "graphics_pss_kib": 3496,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 2,
+        "health": 2,
+        "level": 69,
+        "scale": 100,
+        "temperature": 346
+      },
+      "measured_s": 480.001,
+      "ns": 228970803049900
+    },
+    {
+      "total_pss_kib": 40689,
+      "total_heap_alloc_kib": 26342,
+      "native_pss_kib": 5916,
+      "native_heap_alloc_kib": 10619,
+      "dalvik_pss_kib": 5164,
+      "dalvik_heap_alloc_kib": 15723,
+      "egl_pss_kib": 20560,
+      "graphics_pss_kib": 3496,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 2,
+        "health": 2,
+        "level": 69,
+        "scale": 100,
+        "temperature": 345
+      },
+      "measured_s": 540.044,
+      "ns": 229030846236219
+    },
+    {
+      "total_pss_kib": 40473,
+      "total_heap_alloc_kib": 26276,
+      "native_pss_kib": 5880,
+      "native_heap_alloc_kib": 10553,
+      "dalvik_pss_kib": 4984,
+      "dalvik_heap_alloc_kib": 15723,
+      "egl_pss_kib": 20560,
+      "graphics_pss_kib": 3496,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 2,
+        "health": 2,
+        "level": 69,
+        "scale": 100,
+        "temperature": 345
+      },
+      "measured_s": 600.007,
+      "ns": 229090809001357
+    },
+    {
+      "total_pss_kib": 40497,
+      "total_heap_alloc_kib": 26353,
+      "native_pss_kib": 5908,
+      "native_heap_alloc_kib": 10630,
+      "dalvik_pss_kib": 4980,
+      "dalvik_heap_alloc_kib": 15723,
+      "egl_pss_kib": 20560,
+      "graphics_pss_kib": 3496,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 2,
+        "health": 2,
+        "level": 69,
+        "scale": 100,
+        "temperature": 344
+      },
+      "measured_s": 660.028,
+      "ns": 229150830151969
+    },
+    {
+      "total_pss_kib": 40621,
+      "total_heap_alloc_kib": 26330,
+      "native_pss_kib": 5904,
+      "native_heap_alloc_kib": 10612,
+      "dalvik_pss_kib": 5108,
+      "dalvik_heap_alloc_kib": 15718,
+      "egl_pss_kib": 20560,
+      "graphics_pss_kib": 3496,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 2,
+        "health": 2,
+        "level": 69,
+        "scale": 100,
+        "temperature": 342
+      },
+      "measured_s": 720.017,
+      "ns": 229210818859424
+    },
+    {
+      "total_pss_kib": 40697,
+      "total_heap_alloc_kib": 26355,
+      "native_pss_kib": 5916,
+      "native_heap_alloc_kib": 10632,
+      "dalvik_pss_kib": 5172,
+      "dalvik_heap_alloc_kib": 15723,
+      "egl_pss_kib": 20560,
+      "graphics_pss_kib": 3496,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 2,
+        "health": 2,
+        "level": 69,
+        "scale": 100,
+        "temperature": 342
+      },
+      "measured_s": 780.014,
+      "ns": 229270815776859
+    },
+    {
+      "total_pss_kib": 40673,
+      "total_heap_alloc_kib": 26303,
+      "native_pss_kib": 5916,
+      "native_heap_alloc_kib": 10581,
+      "dalvik_pss_kib": 5148,
+      "dalvik_heap_alloc_kib": 15722,
+      "egl_pss_kib": 20560,
+      "graphics_pss_kib": 3496,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 2,
+        "health": 2,
+        "level": 69,
+        "scale": 100,
+        "temperature": 341
+      },
+      "measured_s": 840.011,
+      "ns": 229330812419611
+    },
+    {
+      "total_pss_kib": 40465,
+      "total_heap_alloc_kib": 26351,
+      "native_pss_kib": 5880,
+      "native_heap_alloc_kib": 10628,
+      "dalvik_pss_kib": 4976,
+      "dalvik_heap_alloc_kib": 15723,
+      "egl_pss_kib": 20560,
+      "graphics_pss_kib": 3496,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 2,
+        "health": 2,
+        "level": 69,
+        "scale": 100,
+        "temperature": 340
+      },
+      "measured_s": 900.018,
+      "ns": 229390819530850
+    },
+    {
+      "total_pss_kib": 40517,
+      "total_heap_alloc_kib": 26358,
+      "native_pss_kib": 5912,
+      "native_heap_alloc_kib": 10635,
+      "dalvik_pss_kib": 4992,
+      "dalvik_heap_alloc_kib": 15723,
+      "egl_pss_kib": 20560,
+      "graphics_pss_kib": 3496,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 2,
+        "health": 2,
+        "level": 69,
+        "scale": 100,
+        "temperature": 340
+      },
+      "measured_s": 900.53,
+      "ns": 229391331326974,
+      "final": true
+    }
+  ],
+  "art": {
+    "sample_seconds": 892.082,
+    "bytes_per_s": 12937,
+    "gc_count": 15,
+    "gc_ms": 575,
+    "heap_start": 17534312,
+    "heap_end": 16707528,
+    "heap_peak": 17534312
+  }
+}

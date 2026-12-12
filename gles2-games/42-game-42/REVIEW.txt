@@ -1,7 +1,53 @@
-Game 42 · Quay / Freight / Heights
+Game 42 • Quay, Freight and Heights
+
+Remaining performance issue
+The SPH-L710 sustained the requested 24 FPS floor over every one-second
+window, but missed the original p95 pacing target. On the final native
+profile p95 was 49.69 ms against 35 ms. There were 4,889 intervals longer
+than 1/24 s. The frames can bunch visibly despite the steady throughput.
+
+First drive
+Tap Skip for Free Drive or try the five-part lesson. The right pedal area
+blends drive and brake. Slide the same thumb inward to H for the handbrake.
+Steer by dragging anywhere in the left pad. Pause to switch inspection
+views. Freeze, orbit and tick from the same position. Changing time makes a
+scored run practice. Choose another car or a timed run in Drives & cars.
+
+Hardware test
+Samsung SPH-L710, Android 7.1.2, Adreno 225 GLES 2.0, 720 × 1280, USB power.
+Revision 8cd147d. Isolated APK SHA-256
+68fed72ea3e78d108a1e74265e5ff36c7331f971eb78128d2e7e5e453387f6b7
+Finished city with depth-tested meshes, illuminated signs and selective
+Gaussian lamp glows. No resolution switching. All eight traffic cars active.
+The instrumentation sends steering, pedal, gear and handbrake commands to
+the same 60 Hz simulation. No transforms are replayed on the player.
+
+After two minutes driving, 27,195 unique surface buffers in 900 s gave
+30.2167 FPS. Slowest one-second window 28 frames. Slowest ten-second window
+30.0 FPS (84 s). First and last five minutes averaged 30.213 and 30.220.
+p50 / p95 / p99 / max in ms were 33.08 / 49.69 / 49.84 / 66.78.
+4,890 intervals over 40 ms, 73 over 51 ms, none over 100 ms.
+The maximum was 722.29 s into the timed run. Each of the three bridge and
+jump minutes showed gaps around 66 ms. Static buffers, smaller surfaces,
+batching and different presentation offsets were tested separately.
+See tests/RENDER.md for the comparative data and limitations.
+
+27,194 submissions in the same wall-time window. Simulation ran at 59.99986
+ticks/s between sampled endpoints with no dropped time. One rendered pair
+shared a fixed tick and had different interpolation. Peak 2,058 counted
+objects, 22,260 triangles, 48 calls. Process PSS ranged 40,317–41,037 KiB
+and ended at 40,517 KiB. EGL stayed at 20,560 KiB. Battery peaked at 35.2 °C.
+628 layer polls overlapped 627 times. No unresolved frames, timestamp
+regressions or coverage gaps. Frame-ready time was typically 24 ms ahead
+of requested presentation. No evidence attributes all jitter to GPU fill.
+
+Start in gles2-games. Use tests/README.md for the APK and host suite,
+tests/DRIVER.md for touchscreen and recorded driving, tests/WORLD.md for
+the city survey, and tests/DYNAMICS.md for physical tolerances. See
+evidence/phone/finished for raw samples, APK metadata and minute profiles.
+tests/perf/coverage.py checks all three laps against the host survey.
+A new driver still needs to judge comfort, route discovery and replay value.
+
 Starting revision a07c70339656f8c4dda08d7c54c326c9e1ca49f3259ed72f15fcb4c6a027606c.
-New project. Game 31 provides a local GLES integration precedent. Game 36
-uses the shared Canvas view. This project keeps the GL scene, physics,
-instrumentation and frame pacing local and leaves both games untouched.
-First gate is the untextured proving ground, then a stacked route, then a
-connected city. Keep presentation measurements separate from simulation.
+No shared runtime changes. Game 31 provided a local GLES integration precedent.
+Game 36 uses the shared Canvas view.

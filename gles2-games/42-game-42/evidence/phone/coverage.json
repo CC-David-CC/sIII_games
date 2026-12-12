@@ -1,0 +1,257 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "lap": 1,
+      "phase": 1,
+      "checks": {
+        "traffic": true,
+        "active": true,
+        "boundary": true,
+        "speed": true,
+        "brake": true,
+        "stop": true
+      },
+      "first_tick": 7203,
+      "last_tick": 10801,
+      "from_error_m": 0.44,
+      "to_error_m": 0.12
+    },
+    {
+      "lap": 1,
+      "phase": 2,
+      "checks": {
+        "traffic": true,
+        "active": true,
+        "boundary": true,
+        "queue": true,
+        "junction": true,
+        "steering": true
+      },
+      "first_tick": 10803,
+      "last_tick": 14400,
+      "from_error_m": 0.39,
+      "to_error_m": 0.0
+    },
+    {
+      "lap": 1,
+      "phase": 3,
+      "checks": {
+        "traffic": true,
+        "active": true,
+        "boundary": true,
+        "upper": true,
+        "crest": true,
+        "bend": true,
+        "jump": true,
+        "landing": true
+      },
+      "first_tick": 14402,
+      "last_tick": 18000,
+      "from_error_m": 0.43,
+      "to_error_m": 0.0
+    },
+    {
+      "lap": 1,
+      "phase": 4,
+      "checks": {
+        "traffic": true,
+        "active": true,
+        "boundary": true,
+        "lower": true,
+        "tunnel": true,
+        "alley": true,
+        "reverse": true
+      },
+      "first_tick": 18002,
+      "last_tick": 21600,
+      "from_error_m": 0.225,
+      "to_error_m": 0.0
+    },
+    {
+      "lap": 1,
+      "phase": 5,
+      "checks": {
+        "traffic": true,
+        "active": true,
+        "boundary": true,
+        "car_contact": true,
+        "wall_contact": true,
+        "handbrake": true,
+        "return_to_start": true
+      },
+      "first_tick": 21602,
+      "last_tick": 25199,
+      "from_error_m": 0.114,
+      "to_error_m": 0.2
+    },
+    {
+      "lap": 2,
+      "phase": 1,
+      "checks": {
+        "traffic": true,
+        "active": true,
+        "boundary": true,
+        "speed": true,
+        "brake": true,
+        "stop": true
+      },
+      "first_tick": 25201,
+      "last_tick": 28800,
+      "from_error_m": 0.2,
+      "to_error_m": 0.0
+    },
+    {
+      "lap": 2,
+      "phase": 2,
+      "checks": {
+        "traffic": true,
+        "active": true,
+        "boundary": true,
+        "queue": true,
+        "junction": true,
+        "steering": true
+      },
+      "first_tick": 28802,
+      "last_tick": 32400,
+      "from_error_m": 0.295,
+      "to_error_m": 0.0
+    },
+    {
+      "lap": 2,
+      "phase": 3,
+      "checks": {
+        "traffic": true,
+        "active": true,
+        "boundary": true,
+        "upper": true,
+        "crest": true,
+        "bend": true,
+        "jump": true,
+        "landing": true
+      },
+      "first_tick": 32402,
+      "last_tick": 35999,
+      "from_error_m": 0.47,
+      "to_error_m": 0.106
+    },
+    {
+      "lap": 2,
+      "phase": 4,
+      "checks": {
+        "traffic": true,
+        "active": true,
+        "boundary": true,
+        "lower": true,
+        "tunnel": true,
+        "alley": true,
+        "reverse": true
+      },
+      "first_tick": 36001,
+      "last_tick": 39601,
+      "from_error_m": 0.1,
+      "to_error_m": 0.17
+    },
+    {
+      "lap": 2,
+      "phase": 5,
+      "checks": {
+        "traffic": true,
+        "active": true,
+        "boundary": true,
+        "car_contact": true,
+        "wall_contact": true,
+        "handbrake": true,
+        "return_to_start": true
+      },
+      "first_tick": 39603,
+      "last_tick": 43199,
+      "from_error_m": 0.51,
+      "to_error_m": 0.18
+    },
+    {
+      "lap": 3,
+      "phase": 1,
+      "checks": {
+        "traffic": true,
+        "active": true,
+        "boundary": true,
+        "speed": true,
+        "brake": true,
+        "stop": true
+      },
+      "first_tick": 43201,
+      "last_tick": 46800,
+      "from_error_m": 0.19,
+      "to_error_m": 0.0
+    },
+    {
+      "lap": 3,
+      "phase": 2,
+      "checks": {
+        "traffic": true,
+        "active": true,
+        "boundary": true,
+        "queue": true,
+        "junction": true,
+        "steering": true
+      },
+      "first_tick": 46802,
+      "last_tick": 50400,
+      "from_error_m": 0.304,
+      "to_error_m": 0.0
+    },
+    {
+      "lap": 3,
+      "phase": 3,
+      "checks": {
+        "traffic": true,
+        "active": true,
+        "boundary": true,
+        "upper": true,
+        "crest": true,
+        "bend": true,
+        "jump": true,
+        "landing": true
+      },
+      "first_tick": 50402,
+      "last_tick": 54000,
+      "from_error_m": 0.49,
+      "to_error_m": 0.0
+    },
+    {
+      "lap": 3,
+      "phase": 4,
+      "checks": {
+        "traffic": true,
+        "active": true,
+        "boundary": true,
+        "lower": true,
+        "tunnel": true,
+        "alley": true,
+        "reverse": true
+      },
+      "first_tick": 54002,
+      "last_tick": 57600,
+      "from_error_m": 0.206,
+      "to_error_m": 0.0
+    },
+    {
+      "lap": 3,
+      "phase": 5,
+      "checks": {
+        "traffic": true,
+        "active": true,
+        "boundary": true,
+        "car_contact": true,
+        "wall_contact": true,
+        "handbrake": true,
+        "return_to_start": true
+      },
+      "first_tick": 57602,
+      "last_tick": 61199,
+      "from_error_m": 0.112,
+      "to_error_m": 0.15
+    }
+  ]
+}
