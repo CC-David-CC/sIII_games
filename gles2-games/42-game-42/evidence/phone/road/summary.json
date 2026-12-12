@@ -1,0 +1,273 @@
+{
+  "offset_s": 0,
+  "duration_s": 60,
+  "mode": "road",
+  "quality": "harbor",
+  "pacing": "failed",
+  "display": {
+    "min_sliding_1s": 29,
+    "intervals_over_1_24s": 423,
+    "count": 1813,
+    "fps": 30.21667,
+    "interval_ms": {
+      "p50": 33.0841,
+      "p95": 49.6872,
+      "p99": 49.8092,
+      "max": 66.2597
+    },
+    "worst_window_fps": 30.1,
+    "worst_window_s": 4,
+    "windows_under_29": 0,
+    "over_ms": {
+      "40": 426,
+      "51": 2,
+      "100": 0
+    },
+    "first_ms": 23.9585,
+    "last_gap_ms": 30.8866,
+    "worst_hitch_at_s": 5.8149
+  },
+  "presentation_checks": {
+    "period_ns_poll_counts": {
+      "16666667": 44
+    },
+    "overlapping_polls": 43,
+    "max_poll_gap_s": 1.73,
+    "repeated_rows": 3423,
+    "nonmonotonic": 0,
+    "malformed": 0,
+    "unresolved_present": 0,
+    "missing_ready_or_desired": 0,
+    "ready_minus_desired_ms": {
+      "p50": -29.5436,
+      "p95": -9.9984,
+      "p99": -4.9224,
+      "max": 3.8213
+    },
+    "present_minus_ready_ms": {
+      "p50": 75.4464,
+      "p95": 92.7514,
+      "p99": 99.2523,
+      "max": 104.0134
+    },
+    "warnings": []
+  },
+  "rate_targets": {
+    "average": true,
+    "rolling": true,
+    "p95": false,
+    "p99": true,
+    "longest": true
+  },
+  "submission": {
+    "min_sliding_1s": 29,
+    "intervals_over_1_24s": 73,
+    "count": 1813,
+    "fps": 30.21667,
+    "interval_ms": {
+      "p50": 33.4198,
+      "p95": 41.1415,
+      "p99": 47.3066,
+      "max": 58.416
+    },
+    "worst_window_fps": 30.1,
+    "worst_window_s": 44,
+    "windows_under_29": 0,
+    "over_ms": {
+      "40": 121,
+      "51": 3,
+      "100": 0
+    },
+    "first_ms": 14.4361,
+    "last_gap_ms": 27.3157,
+    "worst_hitch_at_s": 41.7415
+  },
+  "simulation": {
+    "sim_ticks": 3598,
+    "tick_hz": 60.00842,
+    "first_to_last_s": 59.958248,
+    "dropped_ns": 0,
+    "repeated_tick": 0,
+    "repeated_pose_clock": 0,
+    "serial_discontinuities": 0,
+    "regressions": 0,
+    "modes": {
+      "road": 1813
+    },
+    "longest_stationary_s": 0.0,
+    "peak_objects": 1158,
+    "active_traffic_min": 8,
+    "active_traffic_max": 8,
+    "sim_us": {
+      "p50": 4058,
+      "p95": 6469,
+      "p99": 8301,
+      "max": 14161
+    },
+    "draw_us": {
+      "p50": 3174,
+      "p95": 8423,
+      "p99": 13428,
+      "max": 19288
+    },
+    "cpu_us": {
+      "p50": 7414,
+      "p95": 12999,
+      "p99": 18951,
+      "max": 23987
+    },
+    "triangles": {
+      "p50": 5644,
+      "p95": 8640,
+      "p99": 9386,
+      "max": 9896
+    },
+    "calls": {
+      "p50": 14,
+      "p95": 27,
+      "p99": 28,
+      "max": 29
+    }
+  },
+  "issues": [],
+  "coverage": "Review segments, events and camera evidence separately before qualification.",
+  "minutes": [
+    {
+      "first_xyz": [
+        2.4,
+        0.0,
+        -34.96
+      ],
+      "last_xyz": [
+        -133.42,
+        12.0,
+        -252.39
+      ],
+      "distance_m": 513.85,
+      "max_step_m": 0.44,
+      "min_mps": 6.83,
+      "max_mps": 8.78,
+      "peak_traffic": 8,
+      "decks": {
+        "0": 82,
+        "1": 1731
+      },
+      "flag_frames": {
+        "hard_brake": 0,
+        "queue": 0,
+        "airborne": 0,
+        "landing": 0,
+        "wall": 0,
+        "vehicle": 0,
+        "handbrake": 0,
+        "reverse": 0,
+        "steering": 477,
+        "throttle": 764
+      },
+      "events": [],
+      "start_s": 0,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 29,
+        "intervals_over_1_24s": 423,
+        "count": 1813,
+        "fps": 30.21667,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 49.8092,
+          "max": 66.2597
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 4,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 426,
+          "51": 2,
+          "100": 0
+        },
+        "first_ms": 23.9585,
+        "last_gap_ms": 30.8866,
+        "worst_hitch_at_s": 5.8149
+      }
+    }
+  ],
+  "samples": [
+    {
+      "total_pss_kib": 39943,
+      "total_heap_alloc_kib": 26632,
+      "native_pss_kib": 6008,
+      "native_heap_alloc_kib": 10914,
+      "dalvik_pss_kib": 4704,
+      "dalvik_heap_alloc_kib": 15718,
+      "egl_pss_kib": 20560,
+      "graphics_pss_kib": 3092,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 2,
+        "health": 2,
+        "level": 70,
+        "scale": 100,
+        "temperature": 343
+      },
+      "measured_s": 0.014,
+      "ns": 230955054781697
+    },
+    {
+      "total_pss_kib": 40099,
+      "total_heap_alloc_kib": 26404,
+      "native_pss_kib": 5824,
+      "native_heap_alloc_kib": 10686,
+      "dalvik_pss_kib": 4872,
+      "dalvik_heap_alloc_kib": 15718,
+      "egl_pss_kib": 20560,
+      "graphics_pss_kib": 3260,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 2,
+        "health": 2,
+        "level": 70,
+        "scale": 100,
+        "temperature": 343
+      },
+      "measured_s": 60.009,
+      "ns": 231015049776349
+    },
+    {
+      "total_pss_kib": 40091,
+      "total_heap_alloc_kib": 26413,
+      "native_pss_kib": 5800,
+      "native_heap_alloc_kib": 10691,
+      "dalvik_pss_kib": 4888,
+      "dalvik_heap_alloc_kib": 15722,
+      "egl_pss_kib": 20560,
+      "graphics_pss_kib": 3260,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 2,
+        "health": 2,
+        "level": 70,
+        "scale": 100,
+        "temperature": 343
+      },
+      "measured_s": 60.503,
+      "ns": 231015543290771,
+      "final": true
+    }
+  ],
+  "art": {
+    "sample_seconds": 50.134,
+    "bytes_per_s": 6933,
+    "gc_count": 0,
+    "gc_ms": 0,
+    "heap_start": 16259368,
+    "heap_end": 16603456,
+    "heap_peak": 16603456
+  }
+}
