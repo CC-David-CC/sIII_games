@@ -271,9 +271,52 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         button(5,if(practice)"Practice on   /   Slow + unlimited" else "Practice off   /   Three balls",16,490,328,55,if(practice)mint else navy,if(practice)night else silver,17)
         settings()
     }
+    private val orbitInk=Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style=Paint.Style.STROKE
+        strokeWidth=1.1f
+    }
+    private fun Canvas.backglass(tint:Int){
+        val rgb=tint and 0xffffff
+        // Printed ornament stays dim. Only white-edged rails bounce the ball.
+        save()
+        clipRect(23,84,304,425)
+        rotate(-21f,161f,250f)
+        orbitInk.color=0x34000000 or rgb
+        for(k in 0..2){
+            val r=84f+36*k
+            drawOval(161-r,250-r*.62f,161+r,250+r*.62f,orbitInk)
+        }
+        planet(161f,250f,if(g.stage==3)52f else 40f,0x66000000 or rgb)
+        for(k in 0..2){
+            val phase=(g.stage*1.4+k*2.1)
+            val r=84+36*k
+            val x=161f+r*cos(phase).toFloat()
+            val y=250f+r*.62f*sin(phase).toFloat()
+            dot(x,y,6f,0x66000000 or rgb)
+            dot(x+1,y+1,4.5f,navy)
+        }
+        restore()
+        // Inlaid progress lamps repeat the three bumper numbers above the drain.
+        for(k in 0..2){
+            val x=163+(k-1)*32
+            val lit=(g.lit and (1 shl k))!=0
+            val lamp=if(lit)gold else 0x55000000 or rgb
+            val y=409-abs(1-k)*6
+            panel(x-12,y-8,24,16,lamp,6f)
+            label(names[k],x,y+5,13,if(lit)night else silver,heavy)
+        }
+        for(side in -1..1 step 2){
+            for(k in 0..2){
+                val x=163f+side*(62+k*13)
+                val y=398f-k*4
+                line(x+side*3,y-6f,x,y,2f,0x66000000 or rgb)
+                line(x+side*6,y+3f,x,y,2f,0x66000000 or rgb)
+            }
+        }
+    }
     private fun Canvas.playfield(){
         val tint=accent[g.stage]
-        planet(161f,250f,if(g.stage==3)52f else 40f,indigo)
+        backglass(tint)
         for(i in 0..3){
             val x=table.x[i].toFloat()
             val y=table.y[i].toFloat()
@@ -304,11 +347,17 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             val b=w[1].toFloat()
             val c=w[2].toFloat()
             val d=w[3].toFloat()
+            line(a,b,c,d,10f,(tint and 0xffffff) or 0x26000000)
             line(a,b,c,d,6f,tint)
             line(a,b,c,d,2f,white)
             dot(a,b,2f,night)
         }
-        for(i in 0..7)panel(318,224+i*35,11,3,indigo)
+        for(i in 0..7){
+            val y=224f+i*35f
+            val color=if(g.state==Pin.READY&&i==7-(clock*7).toInt()%8)tint else indigo
+            line(318f,y+4,323.5f,y-1,3f,color)
+            line(329f,y+4,323.5f,y-1,3f,color)
+        }
         for(i in 0..1){
             val a=Pin.PIVOT[i].toFloat()
             val b=Pin.BASE.toFloat()
