@@ -1,0 +1,26 @@
+Tinker  : stage=1 houses=0 pieces=0 state=2 star=false beats=2
+Arcade  : fps=59.4 frames=298 over34ms=1 maxMs=38 hw=true
+Tinker  : stage=1 houses=1 pieces=1 state=3 star=true beats=3
+Tinker  : stage=2 houses=1 pieces=2 state=3 star=true beats=4
+Arcade  : fps=59.9 frames=300 over34ms=0 maxMs=31 hw=true
+Tinker  : stage=3 houses=1 pieces=1 state=3 star=true beats=3
+Tinker  : stage=4 houses=1 pieces=3 state=3 star=false beats=4
+Arcade  : fps=59.6 frames=299 over34ms=0 maxMs=30 hw=true
+Tinker  : stage=4 houses=1 pieces=3 state=3 star=true beats=4
+Arcade  : fps=60.0 frames=300 over34ms=0 maxMs=30 hw=true
+Tinker  : stage=5 houses=2 pieces=3 state=3 star=true beats=4
+Tinker  : stage=6 houses=2 pieces=3 state=3 star=true beats=3
+Arcade  : fps=59.8 frames=299 over34ms=0 maxMs=32 hw=true
+Arcade  : fps=56.9 frames=285 over34ms=0 maxMs=31 hw=true
+Tinker  : stage=7 houses=3 pieces=6 state=3 star=true beats=5
+Arcade  : fps=55.9 frames=280 over34ms=1 maxMs=62 hw=true
+Tinker  : stage=8 houses=3 pieces=7 state=3 star=true beats=5
+Arcade  : fps=58.6 frames=293 over34ms=1 maxMs=36 hw=true
+Tinker  : stage=9 houses=3 pieces=5 state=3 star=true beats=6
+Arcade  : fps=57.3 frames=287 over34ms=0 maxMs=27 hw=true
+Arcade  : fps=48.3 frames=242 over34ms=1 maxMs=54 hw=true
+Tinker  : stage=10 houses=4 pieces=9 state=3 star=true beats=8
+Arcade  : fps=56.5 frames=283 over34ms=0 maxMs=26 hw=true
+Tinker  : stage=11 houses=3 pieces=8 state=3 star=false beats=6
+Tinker  : stage=11 houses=3 pieces=8 state=3 star=false beats=6
+Arcade  : fps=51.5 frames=258 over34ms=3 maxMs=37 hw=true

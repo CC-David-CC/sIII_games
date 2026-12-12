@@ -1,0 +1,11 @@
+New game with no previous release or save format. The principal risks are
+making a placement puzzle too dependent on text, allowing only the designer's
+one solution and advancing a chain too quickly for young players to follow.
+
+Use distinct forms and colors for each gadget and show the direction on
+the tile. Keep the first machine small, show a suggested socket and allow
+instant repairs. Branches must not obscure each other. Prevent repeated
+activation from looping forever. Let a player pause or stop, inspect the
+last run, undo and try another idea. Check item limits, persistence, branching
+and the optional challenge on every machine. Observe comprehension with
+children separately from automated route tests.

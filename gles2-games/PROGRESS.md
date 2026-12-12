@@ -44,7 +44,7 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [36-parking-picnic](36-parking-picnic/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
 | [37-moon-bounce](37-moon-bounce/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
 | [38-parade-pals](38-parade-pals/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
-| [39-tinker-treehouse](39-tinker-treehouse/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
+| [39-tinker-treehouse](39-tinker-treehouse/GOALS.txt) | Device tested | [Audit and plan](39-tinker-treehouse/tests/AUDIT.md) | Ten chain reaction machines, creative workshop, illustrated squirrel, acorn trails and music | See results below | 48.3–60.0 FPS | Soak and human testing | Rebuild pending |
 | [40-firefly-choir](40-firefly-choir/GOALS.txt) | Device tested | [Audit and plan](40-firefly-choir/tests/AUDIT.md) | Four animated singers, free recording, duet, two speeds and untimed pattern play | See results below | 60.2–60.5 FPS | Soak and human testing | [2ebb2e4](https://github.com/CC-David-CC/sIII_games/commit/2ebb2e4) |
 
 ## 31 · Kart Time Trial
@@ -438,3 +438,7 @@ The courier now faces each step and stays facing that way when waiting. The phon
 ### 15-river-crossing follow-up
 
 Frog turns with accepted hops and faces upstream on recovery. Five crossings, moving logs, drift, traffic, restarting and practice passed. [S III retest](15-river-crossing/evidence/retest/telemetry.txt) measured 55.4–59.2 FPS with scripted touch input.
+
+## 39 · Tinker Treehouse
+
+[Audit, plan and changes](39-tinker-treehouse/tests/AUDIT.md) and [checks](39-tinker-treehouse/tests/README.md). Corrected the expected workshop piece count in the test and enlarged the source star artwork for API 25. All ten star layouts lit their cottages. Also verified a failed build, repair, alternate solution, pause and the same eight-piece custom machine before and after relaunch. [Device telemetry](39-tinker-treehouse/evidence/telemetry.txt). 48.3–60.0 FPS during active gameplay. Longest sampled frame 62 ms. PSS samples 35,455–37,896 KiB. Extended soak and human playtesting remain open.
