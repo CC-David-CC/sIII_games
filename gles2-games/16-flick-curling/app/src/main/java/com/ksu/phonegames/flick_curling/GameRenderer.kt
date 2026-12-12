@@ -1,549 +1,334 @@
 package com.ksu.phonegames.flick_curling
 
-import com.ksu.phonegames.core.Session
-import android.opengl.GLES20
-import android.opengl.GLSurfaceView
-import android.opengl.Matrix
+import android.content.Context
+import android.content.SharedPreferences
+import android.graphics.*
+import android.os.Bundle
 import android.util.Log
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.math.sqrt
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.nio.FloatBuffer
-import javax.microedition.khronos.egl.EGLConfig
-import javax.microedition.khronos.opengles.GL10
+import android.view.MotionEvent
+import com.ksu.phonegames.core.*
+import kotlin.math.*
 
-/**
- * 16 Flick Curling: two players alternate three stones each on one ice sheet.
- * Pull back and release to flick; an aim line shows heading and launch speed
- * while holding. Friction slows stones until they settle, circular contacts
- * resolve with impulses, and the next turn starts only when every stone stops.
- */
-class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer, Session {
+internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
+                           private val audio:GameAudio<Cue>,saved:Bundle?):ArcadeView(context,audio) {
+    private enum class Page { CLUB, PLAY, PAUSED }
+    private val navy=0xff092035.toInt()
+    private val steel=0xff214562.toInt()
+    private val mist=0xffadcde1.toInt()
+    private val ice=0xffe8f7ff.toInt()
+    private val mint=0xff57edc9.toInt()
+    private val gold=0xffffcf66.toInt()
+    private val red=0xffec3d51.toInt()
+    private val blue=0xff196dcd.toInt()
+    private val teams=arrayOf("Red","Blue")
+    private val bends=arrayOf("Bend left","Straight","Bend right")
+    private val numbers=Array(6){(it+1).toString()}
+    @Suppress("DEPRECATION")
+    private var s=saved?.getSerializable("sheet") as? Sheet ?: Sheet(0)
+    private var selection=saved?.getInt("selection")?:0
+    private var page=if(saved?.getBoolean("started")==true)Page.PAUSED else Page.CLUB
+    private var frames=0
+    private var began=0L
+    private var previous=0L
+    private var slow=0
+    private var worst=0L
+    private var finger=-1
+    private var startX=0f
+    private var startY=0f
+    private var heading=""
+    private var caption=""
+    private var detail=""
+    private var tally=""
+    private var banner=""
+    private var action=""
+    private val records=IntArray(6){prefs.getInt("best$it",-1)}
+    private var best=""
+    override val measuring get()=page==Page.PLAY && (s.state==Sheet.MOVING || finger>=0)
 
-    private val vertexShaderCode = """
-        uniform mat4 uMvp;
-        attribute vec2 vPosition;
-        attribute vec3 vColor;
-        varying vec3 vColorVar;
-        void main() {
-            vColorVar = vColor;
-            gl_Position = uMvp * vec4(vPosition, 0.0, 1.0);
-        }
-    """.trimIndent()
+    init { show(page) }
 
-    private val fragmentShaderCode = """
-        precision mediump float;
-        varying vec3 vColorVar;
-        void main() {
-            gl_FragColor = vec4(vColorVar, 1.0);
-        }
-    """.trimIndent()
-
-    private val cx = 0f
-    private val cy = 0.55f
-    private val ringOut = 0.55f
-    private val ringMid = 0.35f
-    private val ringIn = 0.15f
-    private val throwY = -1.45f
-    private val stoneR = 0.09f
-    private val fric = 0.9f
-    private val boardX = 0.95f
-    private val boardY = 1.7f
-
-    private class Stone {
-        var active = false
-        var x = 0f; var y = 0f
-        var vx = 0f; var vy = 0f
-        var player = 0
-        var moving = false
-    }
-
-    private val stones = Array(6) { Stone() }
-    private var throwsUsed = 0
-    private var done = false
-    private enum class State { MENU, PLAY, END }
-    private var state = State.MENU
-    private var paused = false
-    override var pushEnd: ((String?) -> Unit)? = null
-    private var endsPlayed = 0
-    private val matchWins = intArrayOf(0, 0)
-    private val maxEnds = 3
-    override val isPlaying: Boolean get() = state == State.PLAY && !paused
-    override val isPaused: Boolean get() = state == State.PLAY && paused
-    override val inMenu: Boolean get() = state == State.MENU
-    private var sliding = false
-    private var holding = false
-    private var holdX = 0f
-    private var holdY = 0f
-    private var downWX = 0f
-    private var downWY = 0f
-    private var drillMode = false
-    private var blankTest = false
-    private var practiceActive = false
-    private var practiceEnded = false
-    private var drillT = 0f
-    private var script: List<() -> Unit> = emptyList()
-    private var stepIdx = 0
-
-    fun startPractice() {
-        drillMode = true
-        endsPlayed = 0
-        restart()
-        practiceActive = true
-        practiceEnded = false
-        state = State.PLAY
-        pushEnd?.invoke(null)
-        script = buildPracticeScript()
-        stepIdx = 0
-        Log.i(TAG, "practice: solo sequence start (weight / draw around guard / takeout)")
-    }
-
-    /** On-phone check: six weak throws leave an empty house; the end must score BLANK. */
-    fun startBlankTest() {
-        drillMode = true
-        endsPlayed = 0
-        restart()
-        practiceActive = true
-        blankTest = true
-        practiceEnded = false
-        state = State.PLAY
-        pushEnd?.invoke(null)
-        script = List(6) { { launch(0f, 1.0f, "blank-test") } }
-        stepIdx = 0
-        Log.i(TAG, "blank test: six weak throws, house stays empty")
-    }
-
-    private fun clearStones() {
-        for (st in stones) { st.active = false; st.moving = false; st.vx = 0f; st.vy = 0f }
-    }
-
-    private fun buildPracticeScript(): List<() -> Unit> = listOf(
-        {
-            Log.i(TAG, "practice stage 1: weight control (three weights)")
-            clearStones(); throwsUsed = 0
-        },
-        { launch(0f, 1.90f, "weight-button") },
-        { clearStones() },
-        { launch(0f, 1.55f, "weight-short") },
-        { clearStones() },
-        { launch(0f, 2.30f, "weight-long") },
-        {
-            Log.i(TAG, "practice stage 2: draw around a guard stone")
-            clearStones(); throwsUsed = 0
-            val g = stones[5]
-            g.active = true; g.moving = false; g.vx = 0f; g.vy = 0f
-            g.x = 0f; g.y = 0.30f; g.player = 1
-            Log.i(TAG, "practice: guard placed at (0.00,0.30)")
-        },
-        { launch(0.35f, 1.82f, "draw-around-guard") },
-        {
-            Log.i(TAG, "practice stage 3: takeout")
-            clearStones(); throwsUsed = 0
-            val t = stones[5]
-            t.active = true; t.moving = false; t.vx = 0f; t.vy = 0f
-            t.x = 0f; t.y = 0.55f; t.player = 1
-            Log.i(TAG, "practice: target on the button at (0.00,0.55)")
-        },
-        { launch(0f, 2.30f, "takeout") },
-    )
-
-    private fun playerOf(i: Int) = i % 2
-
-    fun resetClock() { lastNanos = 0L }
-
-    fun holdAt(gx: Float, gy: Float) {
-        if (routeInput(gy)) return
-        if (done || sliding || practiceActive) return
-        if (!holding) { downWX = gx; downWY = gy }
-        holding = true
-        holdX = gx; holdY = gy
-    }
-
-    /** Launch velocity from the pull-back drag delta (release flicks opposite). */
-    private fun pullVx() = (downWX - holdX) * 3f
-    private fun pullVy() = (downWY - holdY) * 3f
-
-    fun cancelHold() { holding = false }
-
-    fun release() {
-        if (!holding) return
-        holding = false
-        if (done || sliding) return
-        // pull back and release: launch opposite the drag
-        var vx = pullVx()
-        var vy = pullVy()
-        val sp = sqrt(vx * vx + vy * vy)
-        if (sp > 2.4f) { vx *= 2.4f / sp; vy *= 2.4f / sp }
-        if (sp < 0.3f) {
-            Log.i(TAG, "flick too weak - no throw (stone stays in hand)")
-            return
-        }
-        launch(vx, vy, "flick")
-    }
-
-    private fun launch(vx: Float, vy: Float, how: String) {
-        val s = stones[throwsUsed]
-        s.active = true
-        s.x = 0f; s.y = throwY
-        s.vx = vx; s.vy = vy
-        s.moving = true
-        s.player = playerOf(throwsUsed)
-        sliding = true
-        Log.i(TAG, "stone ${throwsUsed + 1}/6 P${s.player} launched ($how) v=(%.2f,%.2f)".format(vx, vy))
-        pushHud()
-    }
-
-    private fun routeInput(gy: Float = -9f): Boolean {
-        when (state) {
-            State.MENU -> {
-                // top half of the menu = solo practice, rest = two-player match
-                if (gy > 0f) startPractice() else startMatch()
-                return true
-            }
-            State.END -> {
-                if (endsPlayed >= maxEnds) showMenu() else nextEnd()
-                return true
-            }
-            State.PLAY -> if (paused) {
-                paused = false
-                pushEnd?.invoke(null)
-                Log.i(TAG, "resume")
-                return true
-            }
-        }
-        return false
-    }
-
-    private fun startMatch() {
-        endsPlayed = 0
-        matchWins[0] = 0
-        matchWins[1] = 0
-        restart()
-        state = State.PLAY
-        pushEnd?.invoke(null)
-        Log.i(TAG, "startMatch: 3 ends")
-    }
-
-    private fun nextEnd() {
-        restart()
-        state = State.PLAY
-        pushEnd?.invoke(null)
-        Log.i(TAG, "nextEnd $endsPlayed/$maxEnds")
-    }
-
-    override fun togglePause() {
-        if (state != State.PLAY) return
-        holding = false
-        paused = !paused
-        pushEnd?.invoke(if (paused) PAUSE_TEXT else null)
-        Log.i(TAG, if (paused) "pause" else "resume")
-    }
-
-    override fun showMenu() {
-        state = State.MENU
-        paused = false
-        restart()
-        pushEnd?.invoke(MENU_TEXT)
-        Log.i(TAG, "menu shown")
-    }
-
-    private fun physics(dt: Float) {
-        if (paused || state != State.PLAY) return
-        if (done) return
-        if (practiceActive && !sliding && stepIdx < script.size) {
-            drillT += dt
-            if (drillT >= 0.6f) {
-                drillT = 0f
-                script[stepIdx++]()
-            }
-        }
-        if (!sliding) return
-        for (s in stones) {
-            if (!s.active || !s.moving) continue
-            val sp = sqrt(s.vx * s.vx + s.vy * s.vy)
-            if (sp < 0.05f) {
-                s.vx = 0f; s.vy = 0f; s.moving = false
-                continue
-            }
-            val ns = sp - fric * dt
-            if (ns <= 0.05f) {
-                s.vx = 0f; s.vy = 0f; s.moving = false
-                continue
-            }
-            s.vx *= ns / sp; s.vy *= ns / sp
-            s.x += s.vx * dt; s.y += s.vy * dt
-            if (s.y > boardY) { s.y = boardY; s.vx = 0f; s.vy = 0f; s.moving = false; Log.i(TAG, "stone reached board edge") }
-            if (s.y < -boardY) { s.y = -boardY; s.vx = 0f; s.vy = 0f; s.moving = false }
-            if (s.x > boardX) { s.x = boardX; s.vx = 0f; s.vy = 0f; s.moving = false; Log.i(TAG, "stone reached board side") }
-            if (s.x < -boardX) { s.x = -boardX; s.vx = 0f; s.vy = 0f; s.moving = false }
-        }
-        // circular contacts
-        for (i in 0 until 6) for (j in i + 1 until 6) {
-            val a = stones[i]; val b = stones[j]
-            if (!a.active || !b.active) continue
-            var dx = b.x - a.x
-            var dy = b.y - a.y
-            var d = sqrt(dx * dx + dy * dy)
-            if (d >= 2 * stoneR || d < 1e-6f) continue
-            val nx = dx / d; val ny = dy / d
-            val overlap = 2 * stoneR - d
-            a.x -= nx * overlap / 2f; a.y -= ny * overlap / 2f
-            b.x += nx * overlap / 2f; b.y += ny * overlap / 2f
-            val vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny
-            if (vn < 0f) {
-                val jimp = -(1 + 0.92f) * vn / 2f
-                a.vx -= jimp * nx; a.vy -= jimp * ny
-                b.vx += jimp * nx; b.vy += jimp * ny
-                a.moving = a.vx != 0f || a.vy != 0f
-                b.moving = b.vx != 0f || b.vy != 0f
-                Log.i(TAG, "stone contact resolved (P${a.player} <-> P${b.player})")
-            }
-        }
-        // next turn only when all stones have stopped
-        if (stones.none { it.active && it.moving }) {
-            sliding = false
-            Log.i(TAG, "all stones stopped")
-            if (practiceActive) {
-                for (st in stones) if (st.active) {
-                    val db = sqrt((st.x - cx) * (st.x - cx) + (st.y - cy) * (st.y - cy))
-                    var extra = ""
-                    val g = stones[5]
-                    if (g.active && g !== st) {
-                        val dg = sqrt((st.x - g.x) * (st.x - g.x) + (st.y - g.y) * (st.y - g.y))
-                        extra = " dGuard=%.2f".format(dg)
-                    }
-                    Log.i(TAG, "practice rest: P${st.player} (x=%.2f y=%.2f) dButton=%.2f$extra"
-                        .format(st.x, st.y, db))
+    private fun distance(d:Double)=if(d.isFinite())d.roundToInt().toString() else "out"
+    private fun show(next:Page){
+        clearButtons()
+        finger=-1
+        s.valid=false
+        page=next
+        frames=0
+        val team=teams[s.actor]
+        val solo=s.solo()
+        heading=if(solo)"Drill ${s.lesson+1}   /   6" else "End ${s.end+1}   /   3"
+        tally=if(solo)Sheet.TITLES[s.lesson] else "Red  ${s.score[0]}      Blue  ${s.score[1]}"
+        best=if(records[selection]<0)"No clear yet" else "Best distance   ${records[selection]}"
+        when(s.state){
+            Sheet.AIM -> {
+                banner="$team ready"
+                caption=if(solo)Sheet.TASKS[s.lesson] else "Closest center inside the rings earns one point."
+                detail=when {
+                    solo -> Sheet.TIPS[s.lesson]
+                    s.shortShot -> "Last shot short. Clear the red line."
+                    s.off -> "Last shot out. Stay inside the rails."
+                    else -> "Stone ${s.throwsUsed+1} of 6   •   Pull down and release."
                 }
             }
-            throwsUsed++
-            if (practiceActive) {
-                if (stepIdx >= script.size && !practiceEnded) {
-                    practiceEnded = true
-                    if (blankTest) {
-                        finishEnd()
-                    } else {
-                        endsPlayed = maxEnds
-                        done = true
-                        state = State.END
-                        Log.i(TAG, "practice complete: weight / draw / takeout all thrown")
-                        pushEnd?.invoke("PRACTICE COMPLETE!\n\nweight, draw and takeout\nall thrown\n\nTAP FOR MENU")
-                    }
+            Sheet.MOVING -> {
+                banner="$team sliding"
+                caption=if(solo)Sheet.TASKS[s.lesson] else "Stone ${s.throwsUsed+1} of 6"
+                detail="Wait for the stones to settle"
+            }
+            Sheet.RESULT -> if(solo){
+                banner=if(s.passed)"Passed" else "Try again"
+                caption=when {
+                    s.passed -> "Distance  ${distance(s.precision)}   •   $best"
+                    s.shortShot -> "Too short. Clear the red line."
+                    s.off -> "Out of play. Stay inside the rails."
+                    s.contactCount>0 && (s.lesson==1 || s.lesson==4) -> "Contact! Try a wider route."
+                    else -> Sheet.TASKS[s.lesson]
                 }
-            } else if (throwsUsed >= 6) {
-                finishEnd()
-            } else {
-                pushHud()
+                detail=if(s.passed)Sheet.TITLES[s.lesson] else Sheet.TIPS[s.lesson]
+                action=if(!s.passed)"Retry" else if(s.lesson==5)"Drills" else "Next drill"
+            }else{
+                val end=if(s.winner<0)"Blank end" else "${teams[s.winner]} +1"
+                banner=when{
+                    s.end<2 -> end
+                    s.score[0]==s.score[1] -> "Match tied"
+                    s.score[0]>s.score[1] -> "Red wins"
+                    else -> "Blue wins"
+                }
+                caption="Nearest   •   Red ${distance(s.nearest[0])}    Blue ${distance(s.nearest[1])}"
+                detail=if(s.end<2)"${teams[1-s.end]} opens next. Ring limit 86." else "Final end   •   $end"
+                action=if(s.end<2)"Next end" else "Rematch"
+            }
+        }
+        contentDescription=when(page){
+            Page.CLUB -> "Flick Curling. ${Sheet.TITLES[selection]}. $best"
+            Page.PAUSED -> "Paused. $heading. $tally"
+            Page.PLAY -> "$heading. $tally. $banner. $caption. $detail"
+        }
+        invalidate()
+    }
+
+    override fun save(out:Bundle){
+        out.putSerializable("sheet",s)
+        out.putInt("selection",selection)
+        out.putBoolean("started",page!=Page.CLUB)
+    }
+    override fun pause(){if(page==Page.PLAY)show(Page.PAUSED)}
+    override fun back():Boolean{
+        if(page==Page.CLUB)return false
+        if(page==Page.PAUSED || s.state==Sheet.RESULT)show(Page.CLUB) else pause()
+        return true
+    }
+    private fun begin(lesson:Int){
+        if(lesson>=0)selection=lesson
+        s=Sheet(lesson)
+        show(Page.PLAY)
+    }
+    override fun activate(id:Int){
+        audio.play(Cue.PICK)
+        when(id){
+            in 1..6 -> { selection=id-1;show(Page.CLUB) }
+            7 -> begin(selection)
+            8 -> begin(-1)
+            9 -> audio.effects=!audio.effects
+            10 -> audio.music=!audio.music
+            11 -> pause()
+            12 -> show(Page.PLAY)
+            13 -> show(Page.CLUB)
+            14 -> begin(s.lesson)
+            15 -> when{
+                s.solo() && !s.passed -> begin(selection)
+                s.solo() && selection==5 -> show(Page.CLUB)
+                s.solo() -> begin(selection+1)
+                s.end==2 -> begin(-1)
+                else -> { s.nextEnd();show(Page.PLAY) }
+            }
+            in 16..18 -> if(finger<0 && s.state==Sheet.AIM)s.curve=17-id
+        }
+    }
+    override fun playTouch(e:MotionEvent,x:Float,y:Float){
+        if(page!=Page.PLAY || s.state!=Sheet.AIM)return
+        when(e.actionMasked){
+            MotionEvent.ACTION_DOWN -> if(x in 16f..344f && y in 330f..488f){
+                finger=e.getPointerId(0)
+                startX=x
+                startY=y
+            }
+            MotionEvent.ACTION_CANCEL -> {finger=-1;s.valid=false}
+            MotionEvent.ACTION_MOVE -> {
+                val i=e.findPointerIndex(finger)
+                if(i>=0)s.aim((e.getX(i)*360/width-startX).toDouble(),(e.getY(i)*640/height-startY).toDouble())
+            }
+            MotionEvent.ACTION_UP,MotionEvent.ACTION_POINTER_UP -> if(e.getPointerId(e.actionIndex)==finger){
+                finger=-1
+                s.aim((x-startX).toDouble(),(y-startY).toDouble())
+                if(s.deliver()){
+                    audio.play(Cue.SLIDE)
+                    show(Page.PLAY)
+                }
             }
         }
     }
 
-    private fun finishEnd() {
-        done = true
-        var best0 = 99f; var best1 = 99f
-        var in0 = 99f; var in1 = 99f
-        for (s in stones) {
-            if (!s.active) continue
-            val d = sqrt((s.x - cx) * (s.x - cx) + (s.y - cy) * (s.y - cy))
-            if (s.player == 0) { best0 = Math.min(best0, d); if (d <= ringOut) in0 = Math.min(in0, d) }
-            else { best1 = Math.min(best1, d); if (d <= ringOut) in1 = Math.min(in1, d) }
+    private fun tick(dt:Double){
+        val now=System.nanoTime()
+        if(frames==0){
+            began=now
+            slow=0
+            worst=0
+        }else{
+            worst=maxOf(worst,now-previous)
+            if(now-previous>34_000_000)slow++
         }
-        // empty house or an exact tie scores as a blank end: nobody gets the win
-        val blank = in0 > ringOut && in1 > ringOut
-        val tie = !blank && in0 == in1
-        val winner = if (blank || tie) -1 else if (in0 < in1) 0 else 1
-        Log.i(TAG, "end: P0 closest=%.2f (in rings %.2f) P1 closest=%.2f (in rings %.2f) %s"
-            .format(best0, in0, best1, in1, if (blank) "BLANK empty house" else if (tie) "TIE exact" else ""))
-        endsPlayed++
-        if (winner >= 0) matchWins[winner]++
-        done = true
-        state = State.END
-        val matchOver = endsPlayed >= maxEnds
-        val head = if (winner < 0) {
-            if (blank) "END $endsPlayed/$maxEnds: BLANK - no stone in the rings"
-            else "END $endsPlayed/$maxEnds: exact tie"
-        } else {
-            "END $endsPlayed/$maxEnds: player $winner closest\n" +
-                "P0 %.2f vs P1 %.2f from the button".format(in0, in1)
+        previous=now
+        frames++
+        s.step(dt)
+        if(s.soundHit){audio.play(Cue.STONE);s.soundHit=false}
+        if(s.state==Sheet.MOVING)return
+        if(frames>1)Log.i("Curl","fps=${(frames-1)*1000000000L/(now-began)} frames=$frames over34ms=$slow maxMs=${worst/1000000} hw=$isHardwareAccelerated")
+        if(s.state==Sheet.RESULT){
+            if(s.passed && (records[selection]<0 || records[selection]>s.precision.roundToInt())){
+                records[selection]=s.precision.roundToInt()
+                prefs.edit().putInt("best$selection",records[selection]).apply()
+            }
+            audio.play(if(s.passed || s.winner>=0)Cue.WIN else Cue.MISS)
+            Log.i("Curl","stage=${if(s.solo())s.lesson+1 else s.end+1} solo=${s.solo()} pass=${s.passed} hits=${s.contactCount} winner=${s.winner} score=${s.score[0]}-${s.score[1]}")
         }
-        pushEnd?.invoke(if (matchOver) {
-            val mw = if (matchWins[0] == matchWins[1]) "TIE MATCH!"
-            else "PLAYER ${if (matchWins[0] > matchWins[1]) 0 else 1} WINS THE MATCH!"
-            "$mw\n\nmatch $matchWins[0] - $matchWins[1]\n\nTAP FOR MENU"
-        } else "$head\nmatch $matchWins[0] - $matchWins[1]\n\nTAP FOR NEXT END")
-        Log.i(TAG, "end $endsPlayed/$maxEnds winner ${if (winner < 0) "BLANK" else "P$winner"} match=${matchWins[0]}-${matchWins[1]}")
-        pushHud()
+        show(Page.PLAY)
     }
 
-    fun tapUp() {
-        if (routeInput(-9f)) return
-        if (done) restart()
-    }
-
-    fun restart() {
-        for (s in stones) { s.active = false; s.moving = false }
-        holding = false
-        throwsUsed = 0
-        done = false
-        sliding = false
-        practiceActive = false
-        blankTest = false
-        practiceEnded = false
-        drillT = 0f
-        script = emptyList()
-        stepIdx = 0
-        Log.i(TAG, "restart: 6 stones back in hand, P0 to throw")
-        pushHud()
-    }
-
-    private fun pushHud() {
-        if (done) return
-        onHud("Stone ${throwsUsed + 1}/6  Player ${playerOf(throwsUsed)} (${if (playerOf(throwsUsed) == 0) "red" else "blue"})")
-    }
-
-    private var lastNanos = 0L
-    private val STEP = 1f / 120f
-    private var acc = 0f
-    private var program = 0
-    private var uMvp = 0
-    private var aPos = 0
-    private var aCol = 0
-    private val projectionM = FloatArray(16)
-    private var posBuffer: FloatBuffer? = null
-    private var colBuffer: FloatBuffer? = null
-    private val posV = ArrayList<Float>(4000)
-    private val colV = ArrayList<Float>(6000)
-
-    override fun onSurfaceCreated(gl: GL10, config: EGLConfig?) {
-        GLES20.glClearColor(0.82f, 0.87f, 0.92f, 1f)
-        program = buildProgram(vertexShaderCode, fragmentShaderCode)
-        uMvp = GLES20.glGetUniformLocation(program, "uMvp")
-        aPos = GLES20.glGetAttribLocation(program, "vPosition")
-        aCol = GLES20.glGetAttribLocation(program, "vColor")
-        GLES20.glEnableVertexAttribArray(aPos)
-        GLES20.glEnableVertexAttribArray(aCol)
-        pushHud()
-    }
-
-    override fun onSurfaceChanged(gl: GL10, width: Int, height: Int) {
-        GLES20.glViewport(0, 0, width, height)
-        val h = height.toFloat() / width.toFloat()
-        Matrix.orthoM(projectionM, 0, -1f, 1f, -h, h, -5f, 5f)
-    }
-
-    override fun onDrawFrame(gl: GL10?) {
-        val now = System.nanoTime()
-        val dt = if (lastNanos == 0L) 0f else minOf((now - lastNanos) / 1_000_000_000f, 0.05f)
-        lastNanos = now
-        acc += dt
-        while (acc >= STEP) { physics(STEP); acc -= STEP }
-        draw()
-    }
-
-    private fun quad(cx0: Float, cy0: Float, hw: Float, hh: Float, r: Float, g: Float, b: Float) {
-        val xs = floatArrayOf(cx0 - hw, cx0 + hw, cx0 + hw, cx0 - hw, cx0 + hw, cx0 - hw)
-        val ys = floatArrayOf(cy0 - hh, cy0 - hh, cy0 + hh, cy0 - hh, cy0 + hh, cy0 + hh)
-        for (i in 0 until 6) {
-            posV.add(xs[i]); posV.add(ys[i])
-            colV.add(r); colV.add(g); colV.add(b)
+    override fun drawScene(c:Canvas,dt:Double):Boolean{
+        if(page==Page.PLAY && s.state==Sheet.MOVING)tick(dt)
+        c.drawColor(navy)
+        when(page){
+            Page.CLUB -> c.club()
+            Page.PAUSED -> c.breakRoom()
+            Page.PLAY -> c.rink()
         }
+        return page==Page.PLAY && s.state==Sheet.MOVING
     }
 
-    private fun disc(cx0: Float, cy0: Float, rad: Float, r: Float, g: Float, b: Float) {
-        val seg = 28
-        for (i in 0 until seg) {
-            val a0 = 2f * Math.PI.toFloat() * i / seg
-            val a1 = 2f * Math.PI.toFloat() * (i + 1) / seg
-            posV.add(cx0); posV.add(cy0)
-            posV.add(cx0 + rad * cos(a0).toFloat()); posV.add(cy0 + rad * sin(a0).toFloat())
-            posV.add(cx0 + rad * cos(a1).toFloat()); posV.add(cy0 + rad * sin(a1).toFloat())
-            for (k in 0 until 3) { colV.add(r); colV.add(g); colV.add(b) }
+    private fun Canvas.soundControls(){
+        button(9,if(audio.effects)"Sound on" else "Sound off",16,567,158,52,steel,ice)
+        button(10,if(audio.music)"Music on" else "Music off",186,567,158,52,steel,ice)
+    }
+    private fun Canvas.stone(x:Float,y:Float,team:Int,scale:Float=1f){
+        save()
+        translate(x,y)
+        scale(scale,scale)
+        dot(0f,2f,14f,0x46102c4a)
+        dot(0f,0f,14f,navy)
+        dot(0f,-.6f,12.7f,0xff708598.toInt())
+        dot(0f,-1.7f,11.7f,mist)
+        dot(0f,-1f,10.4f,navy)
+        dot(0f,-1f,9.4f,if(team==0)red else blue)
+        rotate(if(team==0)-32f else 32f)
+        panel(-7,-3,14,6,navy,3f)
+        panel(-7,-5,14,5,ice,3f)
+        panel(-5,-4,10,3,if(team==0)red else blue,2f)
+        restore()
+    }
+    private fun Canvas.club(){
+        panel(16,19,328,149,steel,18f)
+        dot(180f,91f,66f,blue)
+        dot(180f,91f,48f,ice)
+        dot(180f,91f,29f,red)
+        dot(180f,91f,11f,ice)
+        stone(95f,107f,0,3.2f)
+        stone(250f,78f,1,3.2f)
+        label("FLICK CURLING",180,210,36,ice,slant)
+        label("SOLO   /   SELECT A DRILL",180,243,15,mint,heavy)
+        for(i in 0..5)button(i+1,numbers[i],18+55*i,258,49,48,
+            if(i==selection)mint else steel,if(i==selection)navy else if(records[i]>=0)gold else ice,19)
+        label(Sheet.TITLES[selection],180,338,22,ice,heavy)
+        label(Sheet.TASKS[selection],180,362,16,mist,body,324)
+        button(7,"Practice",16,379,158,55,mint,navy,18)
+        label(best,265,412,16,gold,body,153)
+        button(8,"Two players   /   3 ends",16,458,328,55,ice,navy,18)
+        label("Share the phone. Three stones each per end.",180,539,15,mist)
+        soundControls()
+    }
+    private fun Canvas.breakRoom(){
+        stone(180f,93f,s.actor,3.7f)
+        label("Paused",180,200,32,ice,heavy)
+        label(heading,180,234,17,mint)
+        label(tally,180,262,20,ice)
+        button(12,"Resume",36,296,288,58,mint,navy,20)
+        button(14,if(s.solo())"Restart drill" else "Restart match",36,368,288,58,steel,ice)
+        button(13,"Club menu",36,440,288,58,steel,ice)
+        soundControls()
+    }
+    private fun Canvas.guide(){
+        var x=180f
+        var y=456f
+        val pieces=(s.travel/4).toInt()
+        for(i in 1..pieces){
+            val f=i.toDouble()/pieces
+            val px=s.pointX(f)
+            val py=s.pointY(f)
+            if(px<=30 || px>=330 || py<=94)break
+            if(s.stones.any{it.active && hypot(it.x-px,it.y-py)<28})break
+            x=px.toFloat()
+            y=py.toFloat()
+            if(i%3==0){
+                dot(x,y,3f,navy)
+                dot(x,y,1.5f,gold)
+            }
         }
+        brush.style=Paint.Style.STROKE
+        brush.strokeWidth=2.5f
+        dot(x,y,14f,navy)
+        brush.style=Paint.Style.FILL
+        dot(x,y,4f,gold)
     }
-
-    private fun draw() {
-        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
-        posV.clear(); colV.clear()
-        // sheet borders
-        quad(0f, 0f, 1f, boardY + 0.05f, 0.72f, 0.78f, 0.85f)
-        disc(cx, cy, ringOut, 0.25f, 0.45f, 0.8f)
-        disc(cx, cy, ringMid, 0.92f, 0.94f, 0.96f)
-        disc(cx, cy, ringIn, 0.85f, 0.25f, 0.25f)
-        quad(0f, throwY, 1f, 0.01f, 0.4f, 0.45f, 0.5f)  // hack line
-        for (s in stones) {
-            if (!s.active) continue
-            val (r, g, b) = if (s.player == 0)
-                Triple(0.8f, 0.2f, 0.2f) else Triple(0.2f, 0.4f, 0.85f)
-            disc(s.x, s.y, stoneR, r, g, b)
+    private fun Canvas.rink(){
+        label(heading,81,28,17,mint,heavy,145)
+        label(tally,81,55,17,ice,body,145)
+        panel(160,13,111,49,if(s.state==Sheet.RESULT)steel else if(s.actor==0)0xffbc233c.toInt() else blue)
+        label(banner,215,43,16,ice,heavy,101)
+        button(11,"Pause",278,13,73,49,steel,ice)
+        panel(10,74,340,420,steel,7f)
+        panel(16,80,328,408,ice,0f)
+        for(i in 0..35){
+            brush.color=0x125073a9
+            brush.strokeWidth=1f
+            drawLine(20f+i*8,88f,53f+i*8,483f,brush)
         }
-        // the stone currently in hand
-        if (!done && !sliding && throwsUsed < stones.size) {
-            if (playerOf(throwsUsed) == 0) disc(0f, throwY, stoneR, 0.8f, 0.2f, 0.2f)
-            else disc(0f, throwY, stoneR, 0.2f, 0.4f, 0.85f)
+        dot(180f,189f,86f,blue)
+        dot(180f,189f,63f,ice)
+        dot(180f,189f,40f,red)
+        dot(180f,189f,17f,ice)
+        panel(16,188,328,2,0x703d526e,0f)
+        panel(179,80,2,375,0x703d526e,0f)
+        dot(180f,189f,3f,navy)
+        if(s.lesson==4){
+            dot(124f,189f,13f,navy)
+            dot(124f,189f,11f,gold)
+            dot(124f,189f,3f,navy)
         }
-        // aim line while holding
-        if (holding && !sliding && !done) {
-            var vx = pullVx()
-            var vy = pullVy()
-            val sp = sqrt(vx * vx + vy * vy)
-            if (sp > 2.4f) { vx *= 2.4f / sp; vy *= 2.4f / sp }
-            val len = 0.15f + sp * 0.25f
-            val n = if (sp < 1e-4f) 0f else 1f / sp
-            val ux = vx * n; val uy = vy * n
-            quad(ux * len / 2f, throwY + uy * len / 2f, len / 2f * Math.abs(ux) + 0.008f,
-                len / 2f * Math.abs(uy) + 0.008f, 0.1f, 0.1f, 0.1f)
+        panel(16,403,328,3,red,0f)
+        if(s.state==Sheet.AIM){
+            panel(16,407,328,81,0xffc4e8f9.toInt(),0f)
+            label("PULL",92,451,19,steel,heavy)
+            label("DOWN",268,451,19,steel,heavy)
+            label("Release to throw",180,428,14,steel)
+            if(s.valid)guide()
+            stone(180f,456f,s.actor)
         }
-        uploadAndDraw()
-    }
-
-    private fun uploadAndDraw() {
-        val pos = FloatArray(posV.size); for (i in pos.indices) pos[i] = posV[i]
-        val col = FloatArray(colV.size); for (i in col.indices) col[i] = colV[i]
-        if (posBuffer == null || posBuffer!!.capacity() < pos.size) {
-            posBuffer = ByteBuffer.allocateDirect(pos.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
-            colBuffer = ByteBuffer.allocateDirect(col.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
+        for(a in s.stones)if(a.active)stone(a.x.toFloat(),a.y.toFloat(),a.team)
+        label(caption,180,519,17,ice,body,330)
+        label(detail,180,544,16,if(s.state==Sheet.RESULT)gold else mist,body,330)
+        when(s.state){
+            Sheet.AIM -> for(i in 0..2){
+                val on=s.curve==1-i
+                button(16+i,bends[i],16+i*112,564,104,55,if(on)mint else steel,if(on)navy else ice)
+            }
+            Sheet.MOVING -> label("ON THE ICE",180,600,20,mint,slant)
+            Sheet.RESULT -> {
+                button(13,"Menu",16,564,87,55,steel,ice)
+                if(s.passed)button(14,"Retry",111,564,87,55,steel,ice)
+                val x=if(s.passed)206 else 111
+                button(15,action,x,564,344-x,55,mint,navy,18)
+            }
         }
-        val pb = posBuffer!!; val cb = colBuffer!!
-        pb.clear(); pb.put(pos); pb.position(0)
-        cb.clear(); cb.put(col); cb.position(0)
-        GLES20.glUseProgram(program)
-        GLES20.glUniformMatrix4fv(uMvp, 1, false, projectionM, 0)
-        GLES20.glVertexAttribPointer(aPos, 2, GLES20.GL_FLOAT, false, 0, pb)
-        GLES20.glVertexAttribPointer(aCol, 3, GLES20.GL_FLOAT, false, 0, cb)
-        GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, posV.size / 2)
-    }
-
-    private fun buildProgram(vs: String, fs: String): Int {
-        val v = loadShader(GLES20.GL_VERTEX_SHADER, vs)
-        val f = loadShader(GLES20.GL_FRAGMENT_SHADER, fs)
-        val p = GLES20.glCreateProgram()
-        GLES20.glAttachShader(p, v); GLES20.glAttachShader(p, f)
-        GLES20.glLinkProgram(p)
-        GLES20.glDeleteShader(v); GLES20.glDeleteShader(f)
-        return p
-    }
-
-    private fun loadShader(type: Int, code: String): Int {
-        val s = GLES20.glCreateShader(type)
-        GLES20.glShaderSource(s, code)
-        GLES20.glCompileShader(s)
-        return s
-    }
-
-    companion object {
-        const val TAG = "Curling"
-        val MENU_TEXT = "FLICK CURLING\n\n" +
-            "pull back and release to\n" +
-            "flick the stone\n" +
-            "2 players, 3 stones each\n" +
-            "closest to the button scores\n" +
-            "3 ends decide the match\n" +
-            "empty house = blank end\n" +
-            "Tap top: watch practice shots\n" +
-            "Tap bottom: play with a friend\n\n" +
-            "TAP TO START"
-        val PAUSE_TEXT = "PAUSED\n\ntap or BACK to resume"
     }
 }

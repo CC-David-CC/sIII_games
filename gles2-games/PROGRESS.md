@@ -21,9 +21,9 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [11-golf-solitaire](11-golf-solitaire/GOALS.txt) | Device tested | [Audit and plan](11-golf-solitaire/tests/AUDIT.md) | Readable cards, fairway artwork, six deals, undo, practice and audio | See results below | 59.0–60.4 FPS | Soak and human testing | [f6a3abe](https://github.com/CC-David-CC/sIII_games/commit/f6a3abe) |
 | [12-gem-swap](12-gem-swap/GOALS.txt) | Device tested | [Audit and plan](12-gem-swap/tests/AUDIT.md) | Eight mines, combos, animated gems and chimes | See results below | 59.6–60.5 FPS | Soak and human testing | [4d544e4](https://github.com/CC-David-CC/sIII_games/commit/4d544e4) |
 | [13-one-button-platformer](13-one-button-platformer/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
-| [14-top-down-space-shooter](14-top-down-space-shooter/GOALS.txt) | Device tested | See audit below | Pixel fleet, telegraphed formations, guardian, practice and synth cues | Five waves and practice loss | 60.0–60.4 FPS | Soak and human testing | Rebuild pending |
+| [14-top-down-space-shooter](14-top-down-space-shooter/GOALS.txt) | Device tested | See audit below | Pixel fleet, telegraphed formations, guardian, practice and synth cues | Five waves and practice loss | 60.0–60.4 FPS | Soak and human testing | [0fc4db7](https://github.com/CC-David-CC/sIII_games/commit/0fc4db7) |
 | [15-river-crossing](15-river-crossing/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
-| [16-flick-curling](16-flick-curling/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [16-flick-curling](16-flick-curling/GOALS.txt) | Device tested | [Audit and plan](16-flick-curling/tests/AUDIT.md) | Stone physics, granite art, trajectory guide and impact sounds | See results below | 58.0–61.0 FPS | Soak and human testing | Rebuild pending |
 | [17-beat-lanes](17-beat-lanes/GOALS.txt) | Device tested | Rushed opener, conflicting clocks, false finale | Count-in, rehearsal, lesson, linked notes, backing and timing | All eight tracks plus failure, calibration and practice | 60.0–60.5 FPS | Listening, soak and human comfort | [a496bfd](https://github.com/CC-David-CC/sIII_games/commit/a496bfd) |
 | [18-shadow-patrol](18-shadow-patrol/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [19-pocket-pet](19-pocket-pet/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
@@ -294,3 +294,13 @@ A drag toward the right on the S III let the trackers line up in the automatic f
 ### Space Shooter results
 
 [Checks](14-top-down-space-shooter/tests/README.md) and [S III telemetry](14-top-down-space-shooter/evidence/telemetry.txt). Automated touch steering cleared five waves with three lives intact, after a stationary practice loss, restart and pause. JVM sweep tests cleared the campaign at 16 of 17 steering speeds after tuning the guardian. Five-second samples measured 60.0–60.4 FPS with a 32 ms maximum frame and active PSS around 29,000 KiB. The campaign is short. Human difficulty feedback and extended soak remain open.
+
+## 19 · Pocket Pet audit and plan
+
+The S III resumed an orange disk in bed at energy 82. It hit 100 while still resting, with three apparently live buttons doing nothing, a largely empty room and meters under the HUD. The source lets rapid taps interrupt actions, and one routine largely repeats with different starting numbers. The earlier fixes added prerequisites and foreground saves but left little interaction.
+
+Build a ginger kitten with a cached expressive animation sheet and a furnished window seat. Give it a visible food request to match, a moving yarn ball to catch and a bedtime ritual. Vary the order, portions and motion over six days. Let misses be recoverable and reward careful play with ribbons and selectable room themes. Show why early bedtime fails. Following the user’s direction, start with a new kitten and leave legacy data unused. Freeze on interruption and verify full days, recovery, sleep and replay with JVM and phone tests. Add purr, bounce and bedtime cues and optional music.
+
+## 16 · Flick Curling
+
+[Audit, plan and changes](16-flick-curling/tests/AUDIT.md) and [checks](16-flick-curling/tests/README.md). Six drills, canceled gestures, pause in motion and a shared three-end match including a blank, takeouts and a 1–1 tie passed with automated touches. Timing sampled per throw. [Device telemetry](16-flick-curling/evidence/telemetry.txt). 58.0–61.0 FPS during active gameplay. Longest sampled frame 39 ms. PSS samples 28,137–28,479 KiB. Extended soak and human playtesting remain open.
