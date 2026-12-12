@@ -1,0 +1,24 @@
+26. Pocket Pinball
+==================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Launch one ball onto a small pinball table. Use the left and right halves of the
+screen to work the flippers. Light all three bumpers before draining three balls to
+win.
+
+Technical goals
+
+- Track fingers by pointer ID so either flipper can be held and released
+  independently. Draw each flipper around the same pivot used by its collision
+  shape.
+- Advance the ball and flippers in small physics steps or sweep the ball along its
+  path. A fast ball should bounce off a thin rail, and a single bumper contact
+  should register one hit.
+
+On-phone check
+
+Hold both flippers up and release one finger. Only its flipper should fall. Send
+the fastest launch into the outer rail and verify that the ball stays on the table.

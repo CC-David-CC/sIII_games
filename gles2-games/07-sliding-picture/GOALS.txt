@@ -1,0 +1,23 @@
+07. Sliding Picture
+===================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Split a picture into a three-by-three tray with one empty space. Tap an adjacent
+tile to slide it into the gap. Finish when the image is restored and show the
+number of moves used.
+
+Technical goals
+
+- Draw every tile from a different region of one image. Keep a tile's texture
+  coordinates attached to its identity as its position changes.
+- Start each puzzle with legal slides from the solved board and make sure the final
+  arrangement is scrambled. Count a move once its slide is accepted.
+
+On-phone check
+
+Start with a one-slide scramble. Tap a distant tile and verify the counter stays at
+zero. Slide the correct neighbor and check that the complete picture and one-move
+result appear.

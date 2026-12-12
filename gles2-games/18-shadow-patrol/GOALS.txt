@@ -1,0 +1,23 @@
+18. Shadow Patrol
+=================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Tap a neighboring floor tile to move a courier through a small gallery. Watch the
+guards' routes, hide behind pillars, and reach the exit. Getting spotted sends the
+courier back to the entrance.
+
+Technical goals
+
+- Give each guard a short repeating patrol and a limited viewing angle and
+  distance. Trace visibility against the gallery walls.
+- Draw each guard's visible area as a translucent triangle fan clipped by those
+  same walls. Draw the courier over the floor overlay so hiding places are legible.
+
+On-phone check
+
+Stop behind a pillar while a guard looks toward it. The visible area should stop at
+the pillar and the courier should stay hidden. Step past the edge into view and
+check that the alarm triggers.

@@ -1,0 +1,18 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+The baseline campaign restarted the same six lanes. The working copy now contains
+three layouts, including separate rest-island and rapids sections. It also uses
+the frog's current visible column when hopping off a drifting log. The remaining
+question is whether players have enough safe time to read and cross each new
+layout.
+
+High-level fix plan
+
+Play all three crossings on the Galaxy S III and tune car gaps, log overlap, and
+drift speeds. Use the first crossing to teach riding one log and the second to
+teach waiting on a safe bank. Check that a fast swipe off a moving log lands
+close to the visible frog and that each layout has several usable crossing
+windows.

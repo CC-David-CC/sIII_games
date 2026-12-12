@@ -1,0 +1,24 @@
+14. Top-Down Space Shooter
+==========================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Drag the ship along the lower edge while it fires automatically. Dodge incoming
+shots and clear three small drone formations with three lives. Each wave introduces
+a different movement pattern.
+
+Technical goals
+
+- Store ships, drones, and bullets in a shared sprite atlas and submit groups of
+  quads together. Keep the ship slightly above the fingertip so the player can see
+  an incoming shot.
+- Reuse a bounded set of bullets and release each one after a hit or when it goes
+  offscreen. End a wave when every scheduled drone has appeared and been cleared.
+
+On-phone check
+
+Watch a shot remove one drone, clear a formation, and reach the next wave. On
+restarting a run, the first wave should start with a clear playfield and all three
+lives.

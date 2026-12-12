@@ -1,0 +1,25 @@
+23. Lantern Dungeon
+===================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Explore a small grid dungeon one step at a time. A lantern reveals nearby floors
+and creatures. Find the key and reach the locked stairs with at least one heart
+left. Creatures get a turn each time the player makes a legal move.
+
+Technical goals
+
+- Generate rooms and corridors from a seed. Check that the entrance can reach the
+  key and that the key can reach the stairs. Expose the seed so a good layout can
+  be replayed.
+- Track visible and previously explored tiles separately and draw each with its own
+  brightness. Advance creatures once per player move and keep their turn order
+  stable.
+
+On-phone check
+
+Play the same seed twice. The entrance, key, and stairs should match, and the same
+opening moves should produce the same creature positions. Walking into a wall
+should leave the turn unchanged.

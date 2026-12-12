@@ -1,0 +1,17 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+Each cycle begins with the same actions. Putting the pet to bed immediately
+advances the cycle after twelve seconds, even if the player never fed or played
+with it. Restoring activity from storage can also be undercut by starting a
+cycle, which sets the pet to waiting again.
+
+High-level fix plan
+
+Make later routines differ, such as helping a hungry pet or settling an
+overexcited pet. Let the expression and pose show what it needs. Save the current
+activity and its elapsed time alongside hunger and energy. Test waking,
+interruption and resumption, and an attempted bedtime before the routine is
+complete.

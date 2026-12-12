@@ -1,0 +1,16 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+The three waves already change enemy movement. Each still spawns five drones on
+the same cadence, fires on a common timer pattern, and ends by clearing the whole
+group. Auto-fire plus a fixed horizontal lane can make tracking enemies feel
+similar across the waves.
+
+High-level fix plan
+
+Make one wave about tracking targets, one about reading aimed shots with advance
+warning, and one about moving between distinct formations. Introduce each pattern
+with a safe first example. Test that the change is visible within the first few
+seconds of a wave and that restart clears old shots.

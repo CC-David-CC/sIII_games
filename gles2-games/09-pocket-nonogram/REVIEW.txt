@@ -1,0 +1,16 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+The three 5-by-5 pictures are different, and a search over clue-compatible rows
+verified that each has one solution. All three contain an entire filled row and
+conspicuous symmetric clues, so the campaign stays at a similar difficulty and
+offers little guidance on deduction.
+
+High-level fix plan
+
+Use the first picture for a worked example of a full or overlapping run, then
+select a second puzzle with mixed runs and a third that needs several alternating
+row and column deductions. Keep the mark-empty option and visually distinguish
+completed clues. Recheck uniqueness for every new image.

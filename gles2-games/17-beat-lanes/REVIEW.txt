@@ -1,0 +1,22 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+Eight tracks build notes procedurally while shortening intervals and narrowing
+scoring windows. An entire track can be missed and still advance the campaign.
+Taps are judged against the playhead at processing time, so a delay during the
+touch event can count against the player.
+
+Later charts require two lanes at once, but the activity only handles the first
+finger-down event. A second finger cannot reliably register at the same time.
+
+High-level fix plan
+
+Author a few short percussion phrases with recognizable rhythmic changes, and let
+a player retry a track from its results. Use touch timestamps aligned to the
+audio clock with an optional timing calibration. Verify that playing the visible
+beat and pausing across a beat both give fair judgments on the phone.
+
+Handle subsequent finger-down events and test a two-thumb chord before using
+chords as a campaign requirement.

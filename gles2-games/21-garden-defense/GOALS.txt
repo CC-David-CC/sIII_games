@@ -1,0 +1,23 @@
+21. Garden Defense
+==================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Spend a small water budget on sprinklers beside a winding garden path. Pick between
+a short-range fast spray and a slower long-range spray. Protect the vault through
+three beetle waves, earning water between waves.
+
+Technical goals
+
+- Have each beetle follow a shared list of path waypoints. Give sprinklers a range,
+  cooldown, and a consistent rule for choosing among beetles in reach.
+- Show the selected sprinkler's range before purchase. Batch repeated beetle
+  sprites and set a maximum number of beetles for the largest wave.
+
+On-phone check
+
+Place a sprinkler beside a bend and let a beetle enter and leave its range. Sprays
+should occur only in range and at the chosen interval. A beetle reaching the vault
+should cost exactly one vault point.

@@ -1,0 +1,24 @@
+31. Kart Time Trial
+===================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Steer and brake through one low-poly circuit with automatic acceleration. Cut onto
+grass and the kart slows down. Finish a full lap to record a time, then try to
+improve it on the next lap.
+
+Technical goals
+
+- Build the track ribbon and roadside markers from a closed centerline. Move one
+  kart on the ground plane and follow it with a camera that turns smoothly through
+  bends.
+- Validate a lap by crossing each checkpoint in order and the finish in the forward
+  direction. Keep the current timer separate from the saved best time.
+
+On-phone check
+
+Cross the finish backward, then take a shortcut that skips a checkpoint. Neither
+should record a lap. Drive one full lap in order and check that its time becomes
+available to beat.

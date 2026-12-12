@@ -1,0 +1,15 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+Every town starts with the same empty grid, town hall location, and 60 coins.
+Later towns raise only the home count. After one connected house earns tax,
+unlimited day advances let players wait out the budget constraint.
+
+High-level fix plan
+
+Use different sites with permanent features such as a river or a blocked lot, and
+ask each town for a distinct layout objective. Add a day or spending goal so
+saving versus building is a real decision. Offer undo for an early planning
+mistake and verify that the same starter layout cannot solve every town.

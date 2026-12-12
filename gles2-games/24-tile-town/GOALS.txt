@@ -1,0 +1,24 @@
+24. Tile Town
+=============
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Start with a town hall and enough coins for a few roads and homes. Connected homes
+pay tax at the end of each day. Spend the earnings to connect four homes and place
+a park beside one of them to complete the town.
+
+Technical goals
+
+- Render roads, lots, and buildings in tile layers. Show the prospective building,
+  its cost, and whether its cell is available as the player chooses a site.
+- Recompute road connections from the town hall when the layout changes. Count each
+  home touching that network once, even when it touches two roads, and award tax on
+  the daily tick.
+
+On-phone check
+
+Build a home one road short of the hall and advance a day. It should pay no tax.
+Complete the road, advance again, and check that the same home now contributes
+exactly one payment.

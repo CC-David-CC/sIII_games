@@ -1,0 +1,16 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+Each shift resets the exact same three trains, arrival times, and switch routes.
+The documented opening schedule gives a player only about 0.3 seconds between the
+first train releasing one switch and the next one locking it. The HUD mostly
+reports switch state and deliveries.
+
+High-level fix plan
+
+Give the first shift generous windows and show a preview of destination symbols
+in arrival order. Use a new order and closer trains in shift two, and several
+overlapping trains for the finale. Simulate each shift with a reference switch
+schedule and leave enough slack for real taps on the phone.

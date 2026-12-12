@@ -1,0 +1,24 @@
+17. Beat Lanes
+==============
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Play a short local drum loop with an authored sequence of notes. Tap the matching
+lane as each note reaches the strike line. Award a higher score near the beat,
+break the combo on a miss, and show the result at the end of the track.
+
+Technical goals
+
+- Use the audio playhead to position note quads relative to the strike line. A
+  slower frame should advance the notes to the current beat.
+- Judge touch event times against the chart on the same time base as playback. Give
+  a note at most one judgment and resume both the sound and chart from the same
+  beat after pausing.
+
+On-phone check
+
+Include four widely spaced practice beats. Hit one, tap the wrong lane on one, and
+let one pass. Pause before the fourth, resume, and check that the fourth reaches
+the line with its drum hit.

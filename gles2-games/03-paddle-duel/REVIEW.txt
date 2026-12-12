@@ -1,0 +1,15 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+Every match uses the same court, CPU speed, opening serve direction, and
+five-point target. The series tracks results across matches, but a rematch offers
+the same opponent behavior and little feedback about how to beat it.
+
+High-level fix plan
+
+Make individual rallies more expressive first. Tune angled returns, show where
+the next serve will go, and let the beginner opponent react late to a sharp edge
+shot. Use a second opponent that rewards a different placement, then compare
+rally length and repeat wins for both.

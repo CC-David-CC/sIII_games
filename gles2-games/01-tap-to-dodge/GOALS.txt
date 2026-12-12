@@ -1,0 +1,22 @@
+01. Tap-to-Dodge
+================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Start with the triangle from gles2-test. Put it in one of two lanes and let a tap
+move it to the other. A block falls down one lane at a time. Earn one point when it
+passes the triangle. A hit ends the run, and a fresh tap starts another.
+
+Technical goals
+
+- Draw the triangle and block with the existing color shader. Position both in the
+  same game coordinates used to check for overlap.
+- Make each new touch switch lanes once, even if the finger stays down. Move the
+  block using elapsed time and reset the clock when play resumes.
+
+On-phone check
+
+Hold a finger down and watch for exactly one lane change. Dodge a block for one
+point, deliberately hit the next one, then restart at zero.

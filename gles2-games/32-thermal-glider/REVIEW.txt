@@ -1,0 +1,22 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+All flights start at the same position and use the same rings, thermals, and
+airstrip. Ring credit comes from entering a horizontal radius at the correct
+altitude, so a side approach can count even when the displayed ring opening was
+never crossed.
+
+The display is a 2D overhead map. The visible rings are circles on that map, so
+it offers no direct view of the intended flight altitude or approach angle.
+
+High-level fix plan
+
+Use short training flights to teach bank and lift before requiring a full
+landing, then author different routes and approach headings. Place visible
+thermal markers and an altitude target. Detect crossings against each ring's
+oriented plane and verify that flying alongside the opening gives no credit.
+
+Use a small depth-tested scene so the glider, ring openings, thermals, and
+runway have visible height relationships.

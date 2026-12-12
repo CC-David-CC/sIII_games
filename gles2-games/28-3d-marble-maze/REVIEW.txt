@@ -1,0 +1,21 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+Later rounds add holes and enlarge them on the same board, with the same internal
+walls and exit. Once the player learns the main path, the next round mostly asks
+for the same motion with tighter aim.
+
+The board, walls, and marble are drawn as overhead 2D shapes despite the 3D
+brief.
+
+High-level fix plan
+
+Make distinct routes for gentle steering, a narrow S-turn, and a final fork with
+a risky shortcut. Give the player an easy calibration reset and put the first
+steep challenge after an obvious safe space. Check each route physically on the
+phone, especially axis direction, stopping distance, and collisions.
+
+Use a single depth-tested board scene with a raised wall mesh and marble, using
+the existing collision plane.

@@ -1,0 +1,16 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+Every round uses the same random deal rules and starts with a five on the
+discard. Random deals can run out of moves before all columns are cleared, and
+the play state has a win path without an equivalent no-moves ending after the
+stock runs out.
+
+High-level fix plan
+
+Add a no-moves result that still allows the last legal exposed card to play from
+an empty stock. Curate or solver-check three campaign deals that teach building
+runs, clearing short columns, and choosing when to draw. Keep fresh random deals
+as an optional replay mode.

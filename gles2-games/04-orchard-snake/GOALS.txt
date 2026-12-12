@@ -1,0 +1,23 @@
+04. Orchard Snake
+=================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Swipe to turn a three-segment snake on a small orchard grid. Each apple adds one
+segment. Collect eight apples to win the round. Hitting the fence or the snake's
+body ends it.
+
+Technical goals
+
+- Advance the snake one cell per movement tick and accept at most one turn per
+  tick. The display can refresh several times between moves.
+- Draw cells from the same grid used for movement. Track the occupied cells so a
+  new apple always lands on an open square.
+
+On-phone check
+
+Eat one apple and count four body segments. Swipe straight back toward the neck and
+verify the snake keeps its heading. A later turn into the fence should end the
+round.

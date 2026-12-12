@@ -1,0 +1,23 @@
+05. Memory Pairs
+================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Lay twelve cards face down. Tap two to reveal their symbols. A match stays visible,
+and a mismatch stays visible briefly before both cards turn back over. Clear all
+six pairs in as few turns as possible.
+
+Technical goals
+
+- Draw the card backs and six different silhouettes from one texture atlas, a
+  single image containing the card art. Use the layout rectangles for touch
+  selection as well as drawing.
+- Track the first pick, second pick, and reveal delay. Ignore taps on matched cards
+  and hold further picks until the current pair resolves.
+
+On-phone check
+
+Tap a mismatched pair and quickly tap a third card. Only the first two should turn
+over and count as one turn. Find a matching pair and verify it stays face up.

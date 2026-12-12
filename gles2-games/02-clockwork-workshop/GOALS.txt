@@ -1,0 +1,23 @@
+02. Clockwork Workshop
+======================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Tap a workbench to make one gear per tap. Spend five gears on an automatic press
+that makes one gear each second while the workshop is open. Fill a twenty-gear
+order to finish the first shift.
+
+Technical goals
+
+- Use the click-counter project as a reference for the tap interaction. Draw the
+  press arm with a rotation and the order gauge with a scaled rectangle.
+- Track gear balance, press ownership, and elapsed production time independently of
+  the animation. Save the balance and purchase together so reopening the workshop
+  preserves them.
+
+On-phone check
+
+Make five gears, buy the press, and watch the balance drop to zero and then climb
+without tapping. Reopen the workshop and fill the order with the same press.

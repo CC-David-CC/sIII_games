@@ -1,0 +1,23 @@
+15. River Crossing
+==================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Swipe in four directions to move a frog one tile at a time. Cross traffic lanes,
+land on drifting logs, and reach the far bank. A car hit, a water landing, or
+drifting off the edge costs a life.
+
+Technical goals
+
+- Repeat each lane's cars or logs beyond the visible edge with predictable spacing.
+  Touch steps happen on the grid while the lane objects travel continuously.
+- While the frog is resting on a log, carry it by that log's displacement. End the
+  ride when the frog hops away or the log leaves the play area.
+
+On-phone check
+
+Land on a log and lift your finger. The frog should drift with it at the same
+speed. Hop onto the bank, wait for the log to move farther, and check that the frog
+stays on land.

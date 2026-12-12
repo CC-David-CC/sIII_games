@@ -1,0 +1,24 @@
+29. Mini Golf 3D
+================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Pull back from the ball and release to putt on three flat greens. The second hole
+introduces an angled bank, and the third places the cup behind a barrier. Record
+strokes per hole and show the total after the third cup.
+
+Technical goals
+
+- Project the touch positions through the angled camera onto the green's plane.
+  Draw an aim guide in that plane so the displayed direction matches the putt from
+  anywhere on screen.
+- Roll the ball against the rails with friction. Allow another stroke once the ball
+  settles and count the cup only on a sufficiently slow approach.
+
+On-phone check
+
+Aim a bank shot from a far corner of the screen. The ball should start along the
+guide and rebound off the rail. A slow entry into the cup should advance one hole
+and retain the stroke total.

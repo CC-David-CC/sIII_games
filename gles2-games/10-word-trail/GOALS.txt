@@ -1,0 +1,23 @@
+10. Word Trail
+==============
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Find three listed words on a four-by-four letter board. Drag through horizontal,
+vertical, or diagonal neighbors to spell each word. A path can use a cell once, and
+a found word counts once.
+
+Technical goals
+
+- Convert the continuous drag into an ordered list of cells and draw a connected
+  highlight through their centers. Handle repeated touch samples within the current
+  cell.
+- Use a small local word list and a board known to contain its targets. Check the
+  completed path on release and clear the highlight for the next attempt.
+
+On-phone check
+
+Trace a listed word that includes a diagonal. Trace it again and confirm it still
+counts just once. A path that jumps over a cell should never earn the word.

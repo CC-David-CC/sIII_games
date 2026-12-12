@@ -1,0 +1,24 @@
+25. Hill Climb Trial
+====================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Hold the throttle or brake to drive a buggy across one hilly track. Ease off over
+crests to keep the wheels on the ground. Reach the finish upright, then try to beat
+the recorded time. Rolling onto the roof ends the attempt.
+
+Technical goals
+
+- Build the ground from short connected line segments and fill the visible terrain
+  below them with triangles. Follow the buggy with a camera that leaves room to see
+  the next slope.
+- Sample the ground beneath each wheel and use the contacts to move and rotate one
+  chassis on a fixed physics step. Let the wheels lose contact at a crest.
+
+On-phone check
+
+Crawl up a slope, then approach the same crest at speed. The chassis should follow
+the slope at low speed and briefly become airborne at high speed. Restarting should
+reset the timer and pose.

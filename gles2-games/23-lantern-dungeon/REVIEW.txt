@@ -1,0 +1,16 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+Seed changes move four similarly sized rooms by a tile, but the rooms always
+connect in the same quadrant order, with the key and exit assigned to the same
+respective rooms. Therefore the map can look random while the exploration and
+route remain predictable.
+
+High-level fix plan
+
+Generate a small room graph with a real branch, a route choice, and one optional
+reward. Vary where the key and stairs land and keep each retry reproducible.
+Check reachability and a playable encounter layout across many seeds, then walk
+several seeds on the phone to see whether route choices feel different.

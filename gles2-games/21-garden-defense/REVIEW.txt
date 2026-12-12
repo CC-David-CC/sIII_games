@@ -1,0 +1,15 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+All three waves use one path and the same regular beetle type, speed, and spawn
+interval. The count rises from 6 to 9 to 12. A reliable early sprinkler placement
+can make the following waves play out in much the same way.
+
+High-level fix plan
+
+Give the player a build phase and preview each wave. Introduce a quick low-health
+beetle and a slow durable beetle on separate waves, then combine them. Add a
+second path layout once both sprinkler types have demonstrably useful roles.
+Check whether two different opening placements can win.

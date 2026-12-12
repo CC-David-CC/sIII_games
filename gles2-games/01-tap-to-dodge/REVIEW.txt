@@ -1,0 +1,16 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+Every stage uses one falling block and the same two lanes. The score target goes
+from 8 to 12 to 16 and the block speeds up. A random lane on every respawn
+provides variety within a run, but gives the player few new timing decisions as
+the level number climbs.
+
+High-level fix plan
+
+Keep the opening round slow and use a short authored pattern to teach the lane
+switch. Introduce staggered blocks and alternating pairs in the next two stages.
+Keep a visible warning at each spawn, guarantee a safe route between blocks, and
+compare how each stage feels with the same player on the phone.

@@ -1,0 +1,25 @@
+28. 3D Marble Maze
+==================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Hold the phone comfortably and set that angle as neutral. Tilt to roll a marble
+between raised walls, avoid the holes, and reach a marked exit. Falling into a hole
+resets the marble at the start.
+
+Technical goals
+
+- Map the accelerometer axes to the board's two horizontal axes in the game's
+  orientation. Measure tilt relative to the neutral reading and smooth small sensor
+  fluctuations.
+- Use a perspective camera and depth-tested meshes for the board, walls, and
+  marble. Simulate motion on the board plane, using the visible wall footprints and
+  marble radius for contact.
+
+On-phone check
+
+Calibrate with the phone held at a comfortable angle. The marble should rest there,
+move right when tilted right, and stop against a wall. Roll into a hole and check
+that it returns to the start.

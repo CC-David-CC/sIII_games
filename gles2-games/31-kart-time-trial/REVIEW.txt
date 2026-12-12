@@ -1,0 +1,22 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+The three tracks are genuinely different, but all are variations on one oval with
+different amounts of wobble. Even with sharper corners the player mostly drives
+the same sequence, and a shared best time has little meaning across different
+centerline lengths.
+
+The camera shows a fixed overhead view of the full track. The planned chase
+view and trackside depth are missing.
+
+High-level fix plan
+
+Keep the first oval and add tracks that ask for different braking or steering,
+such as a hairpin circuit and a wider sweep with a late apex. Track best laps per
+circuit and show where a checkpoint was missed. Test shortcuts and backward
+crossings as well as a clean run for each layout.
+
+Build a chase camera over the same track collision data and test its visibility
+through the hairpin on the Galaxy S III.

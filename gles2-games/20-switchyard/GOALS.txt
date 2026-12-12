@@ -1,0 +1,23 @@
+20. Switchyard
+==============
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Tap switches on a small railway diagram to guide three trains to depots marked with
+matching symbols. Read the incoming train order and plan ahead. A wrong delivery or
+a collision ends the shift.
+
+Technical goals
+
+- Store the railway as connected track segments. Draw rails and move trains along
+  the same segments so the displayed switch position predicts the route.
+- Lock a junction while a train is crossing it. Track occupied stretches of rail so
+  two trains entering the same stretch trigger the collision rule.
+
+On-phone check
+
+Change a switch just before one train enters and check which branch it takes. Tap
+while it is crossing and verify that the indicated route stays fixed until the
+junction is clear.

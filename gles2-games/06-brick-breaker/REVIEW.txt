@@ -1,0 +1,15 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+All five walls are the same full rectangle. Ball speed increases, but the opening
+shot and the problem of reaching the last brick are essentially the same every
+time.
+
+High-level fix plan
+
+Author separate masks for an opening wall, a staggered wall with lanes, and a
+wall with a pocket reachable by a bank shot. Put the same masks into drawing and
+collision, then tune speed per wall. Verify that holes are real and that the
+final brick on each layout has a practical shot.

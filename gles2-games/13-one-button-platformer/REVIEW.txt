@@ -1,0 +1,16 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+The three courses really have different platforms, but nearly all progression is
+the same jump across a roughly equal-width gap. Falling resets the full course,
+and a tap just before landing is ignored, making otherwise readable timing feel
+strict.
+
+High-level fix plan
+
+Build an opening gap course, a raised-platform sequence, and a finale with
+alternating low and high landings. Add a short jump input buffer and a forgiving
+edge window. Show a distant hazard early enough to react and test each gap using
+both intended and slightly late jump timing.

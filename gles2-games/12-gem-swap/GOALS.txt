@@ -1,0 +1,23 @@
+12. Gem Swap
+============
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Swap two neighboring gems to make a horizontal or vertical line of at least three.
+Matched gems vanish, the survivors fall, and new gems enter from above. Clear
+twenty gems in ten valid swaps, including any follow-on matches.
+
+Technical goals
+
+- Resolve each board in stages for the swap, removal, fall, and refill. Animate
+  between grid positions and accept the next gesture only after the board settles.
+- Count each removed cell once where lines intersect. Reverse an unproductive swap
+  without spending a move and deal a playable arrangement if the player runs out of
+  legal swaps.
+
+On-phone check
+
+Use a practice board where one swap creates a second match as gems fall. Both
+removals should count toward twenty while the move counter decreases by one.

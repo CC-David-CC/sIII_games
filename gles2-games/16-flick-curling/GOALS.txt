@@ -1,0 +1,24 @@
+16. Flick Curling
+=================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Two people share the phone and alternate shots on one overhead sheet of ice. Pull
+back and release to deliver a stone. Each side gets three stones, and the stone
+nearest the center within the scoring rings wins the end.
+
+Technical goals
+
+- Draw an aim line while the player holds the stone. Use the drag direction and
+  length to choose heading and launch speed in rink coordinates.
+- Apply friction until stones settle and resolve their circular contacts. Begin the
+  next turn only when all stones have stopped, then measure final distances from
+  the center.
+
+On-phone check
+
+Deliver a stone near the center and use the opponent's shot to knock it away. After
+all six stones settle, the winner should reflect their final positions, including
+the displaced stone.

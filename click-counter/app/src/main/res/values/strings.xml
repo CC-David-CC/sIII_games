@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Click Counter</string>
+    <string name="click_me">Click me!</string>
+    <string name="clicked_times">Clicked %1$d time%2$s</string>
+</resources>

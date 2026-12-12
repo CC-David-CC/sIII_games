@@ -1,0 +1,22 @@
+08. Crate Keeper
+================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Swipe to walk one square or push one crate. Crates can move only into empty floor
+squares. Put a crate on every marked target to solve a hand-built room. An undo
+button lets the player recover from a bad push.
+
+Technical goals
+
+- Keep floor, walls, and targets in one layer, with the keeper and crates above it.
+  Moving a crate off a target should uncover the original marking.
+- Treat the keeper's step and the crate's push as a single move. Store enough state
+  to undo both together and keep blocked moves out of the history.
+
+On-phone check
+
+Push a crate onto a target and undo once. The crate and keeper should return to
+their earlier squares and the exposed target should still be marked.

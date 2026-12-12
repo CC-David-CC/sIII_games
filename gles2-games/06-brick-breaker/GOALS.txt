@@ -1,0 +1,24 @@
+06. Brick Breaker
+=================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Drag the paddle and tap to serve. Knock out every brick with the bouncing ball
+before losing three balls down the bottom edge. A missed ball costs one life and
+leaves the remaining wall in place.
+
+Technical goals
+
+- Extend the paddle rebound from Paddle Duel to a grid of bricks. Find the first
+  surface the moving ball reaches in a step so a fast shot can still hit a thin
+  brick.
+- Build the rectangles for the surviving bricks into a shared vertex buffer. Update
+  the wall when a brick breaks and use its same live grid for collision.
+
+On-phone check
+
+Break a brick, miss the next return, and serve again. The gap should still be there
+and the ball should pass through it. Clearing the last brick should end the round
+immediately.

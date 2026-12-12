@@ -1,0 +1,24 @@
+22. Island Tactics
+==================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Two players share a six-by-six map with two scouts each. On a turn, move one scout
+up to two movement points, then pass the phone. Grass costs one point and hills
+cost two. Occupied squares block travel. Reach the rival lighthouse to win.
+
+Technical goals
+
+- Search outward from the selected scout using the terrain costs. Highlight the
+  reachable cells and validate the final tap with the same set.
+- Keep selection and remaining actions with the active side. Draw terrain,
+  destination highlights, unit symbols, and the active player's marker in a
+  consistent order.
+
+On-phone check
+
+From level ground, select a scout beside a hill. The hill should be reachable while
+a square beyond it that costs three points by every route should stay out of reach.
+End the turn and try selecting the previous side's scout.

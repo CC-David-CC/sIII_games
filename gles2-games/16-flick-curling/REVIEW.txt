@@ -1,0 +1,16 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+The rink and three shots per side stay the same each end, which suits a rematch
+but gives the player no solo practice or progression. The score code gives Player
+0 the end when both stones are equally close, including when neither side puts a
+stone in the rings.
+
+High-level fix plan
+
+Score an empty house or exact tie as a blank end. Add a short solo practice
+sequence for weight, a draw around a guard stone, and a takeout. Keep the
+two-player match and make the final stone positions easy to compare. Verify
+blanks, displaced stones, and the closest in-ring winner.

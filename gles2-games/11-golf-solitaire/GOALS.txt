@@ -1,0 +1,24 @@
+11. Golf Solitaire
+==================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Move an exposed card to the discard pile when its rank is one above or below the
+top discard. Aces are low and kings are high. Draw from the stock when stuck. Win
+by clearing all seven columns.
+
+Technical goals
+
+- Keep the stock, discard, and columns as ordered piles. A move changes which card
+  is exposed and can reveal a legal move even after the last stock card has been
+  drawn.
+- Draw overlapping cards from back to front. Use the exposed end card's screen
+  bounds for selection so touching a covered card cannot play it.
+
+On-phone check
+
+Deal a practice layout with a six exposed and a five on the discard. Play the six
+to reveal the next card. A king on an ace should stay put, and a last legal play
+with an empty stock should still count.

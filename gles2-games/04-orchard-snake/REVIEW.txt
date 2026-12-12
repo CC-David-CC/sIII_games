@@ -1,0 +1,16 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+All three rounds use the same orchard and basic movement. The apple goal grows
+from 8 to 10 to 12, so later rounds mainly lengthen the opening challenge. The
+completion overlay reads the target after advancing the campaign and can report
+the next round's apple quota.
+
+High-level fix plan
+
+Keep the first orchard open. Add a small island of fence posts for the second and
+a wider route around obstacles for the third. Include the posts in apple
+placement and movement tests. Capture the completed round's target before
+advancing and verify it against the HUD.

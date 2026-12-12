@@ -1,0 +1,16 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+Each board shuffles the same six pairs over the same twelve positions. The card
+locations change, while the memory load and reveal rhythm stay the same. The best
+single-board move count is easy to understand now and would become misleading if
+board sizes differed.
+
+High-level fix plan
+
+Build a short practice deck, the standard six-pair deck, and a final board with
+more pairs. Keep symbols distinct at phone size and track best turns by board or
+pair count. Test fast taps during the mismatch delay and watch whether the reveal
+lasts long enough to recognize both symbols.

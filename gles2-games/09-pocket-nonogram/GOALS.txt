@@ -1,0 +1,25 @@
+09. Pocket Nonogram
+===================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Numbers along each row and column describe runs of filled squares in a hidden
+picture. Switch between filling a square and marking it empty. Solve a small,
+hand-authored puzzle to reveal its subject.
+
+Technical goals
+
+- Derive row and column clues from the stored picture and select a puzzle with a
+  unique solution. Check completion from the filled cells so marking every empty
+  square is optional.
+- Reserve screen space for the clues and use the remaining rectangle for both grid
+  drawing and touch selection. Distinguish a filled square from a crossed-out
+  square by shape.
+
+On-phone check
+
+Tap the top-left and bottom-right cells and check that neither touch changes a clue
+or a neighbor. Complete the picture with some empty squares unmarked and verify it
+is recognized.

@@ -1,0 +1,25 @@
+30. First-Person Key Hunt
+=========================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Explore a few connected rooms from eye level. Use a left-thumb control to walk and
+drag with the right thumb to turn. Find a brass key and return to the locked exit.
+Open it to complete the level.
+
+Technical goals
+
+- Build low-poly floors, walls, and doorways from a small map. Use the map for both
+  solid boundaries and visible meshes, with a circular player footprint to keep the
+  camera clear of walls.
+- Track walking and looking as independent touches. Store key ownership and door
+  state in the level so the change is visible when the player walks back to the
+  exit.
+
+On-phone check
+
+Visit the exit before finding the key and try walking through it. Pick up the key
+while exploring, then return to open it. Walking while turning should work with
+both thumbs held down.

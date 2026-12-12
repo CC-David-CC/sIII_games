@@ -1,0 +1,23 @@
+03. Paddle Duel
+===============
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Drag the bottom paddle across the screen to return the ball. A computer paddle at
+the top chases it at a limited speed. Score when the opponent misses, serve again
+from the center, and win by reaching five points first.
+
+Technical goals
+
+- Convert finger positions to court coordinates and keep both paddles inside the
+  sidelines. Draw the court to the same proportions on different surface sizes.
+- Use the impact point on a paddle to steer the rebound. Resolve each paddle hit or
+  goal once before advancing the ball again.
+
+On-phone check
+
+Return a ball near the center and another near an edge. The edge shot should leave
+at a sharper angle. Let a serve pass and check that the opponent earns exactly one
+point.

@@ -1,0 +1,25 @@
+32. Thermal Glider
+==================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Guide a glider around a small island with a thumb control for banking and pitch.
+The glider gradually loses height. Fly through marked thermals to climb, pass five
+rings in order, then touch down on the airstrip.
+
+Technical goals
+
+- Use a simple flight model for forward speed, turning, sink, and lift. Detect a
+  ring by crossing its plane within the opening so circling beside it gives no
+  credit.
+- Split the low-poly island into reusable terrain meshes and skip chunks outside
+  the camera view. Record frame times for the view over the whole island and use
+  them to choose scenery density on the phone.
+
+On-phone check
+
+Glide outside a thermal, then bank into it and watch the altitude change from
+falling to rising. Fly past the edge of a ring and then through its center. Only
+the crossing through the opening should advance the route.

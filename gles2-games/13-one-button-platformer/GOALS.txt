@@ -1,0 +1,24 @@
+13. One-Button Platformer
+=========================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+The runner moves forward automatically. Tap while on the ground to jump over gaps
+and onto ledges. Reach the flag at the end of one short course. A fall restarts the
+course so the player can learn its rhythm.
+
+Technical goals
+
+- Keep the runner and platforms in world coordinates and move a camera to follow
+  the runner. Draw only the part of the course visible on the screen.
+- Advance gravity and forward speed on a fixed time step. Land when the runner's
+  feet cross a platform top while descending, and allow the next jump after
+  landing.
+
+On-phone check
+
+Build one gap followed by a raised platform. Jump the gap, tap again in midair, and
+land on the ledge. The extra tap should give no lift, and the next grounded tap
+should work.

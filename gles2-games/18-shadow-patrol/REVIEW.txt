@@ -1,0 +1,17 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+The baseline campaign used the same map, exit, and patrol routes three times. The
+working copy now has three galleries with different routes and resets the guards
+on restart. A grid check found a walkable entrance-to-exit path in each gallery.
+Patrol timing still needs to be tested during play.
+
+High-level fix plan
+
+Play through the three galleries and verify there is a readable window in each
+patrol. Have the first teach pillar cover, then make later rooms ask the player
+to wait for two patrols or choose a route. Add clear feedback when the courier is
+spotted and check that the vision fan agrees with detected positions near
+corners.

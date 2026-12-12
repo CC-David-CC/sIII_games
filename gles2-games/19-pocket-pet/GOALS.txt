@@ -1,0 +1,22 @@
+19. Pocket Pet
+==============
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+Care for a pet through one short wake-to-sleep cycle. Feed it when hungry, play
+while it has energy, then settle it in its bed. Its pose and expression should tell
+the player what it needs before they read the meters.
+
+Technical goals
+
+- Represent hunger, energy, and the current activity in the pet's state. Draw an
+  animation from a sprite sheet for eating, playing, resting, or waiting.
+- Save the pet's current needs and activity when leaving. Use foreground play time
+  for this first cycle so returning to the app picks up at a recognizable moment.
+
+On-phone check
+
+Play until the pet looks tired, leave the app, and return. Its energy and pose
+should still agree. Put it to bed and watch the sleep animation complete the cycle.

@@ -1,0 +1,16 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+Every level asks for ten floors, uses the same oscillation and timing, and
+narrows the starting base. A small early mistake compounds through all remaining
+floors, so a later round can feel decided several drops before it officially
+ends.
+
+High-level fix plan
+
+Start wide with clear feedback for a near-perfect drop, then introduce a
+different approach pattern or speed in later levels. Consider rewarding
+consecutive accurate drops with a small recovery in width. Test with imperfect
+timing and check that the player can tell when and how to recover.

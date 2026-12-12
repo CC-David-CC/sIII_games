@@ -1,0 +1,16 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+The three rooms are distinct and solvable. A grid search found shortest solutions
+of 7, 9, and 5 keeper moves respectively, so the last room is the quickest and
+can feel like a step backward. Crates pushed into a dead corner leave the player
+to diagnose the mistake.
+
+High-level fix plan
+
+Use the short room to introduce pushing, then build a room that teaches
+approaching a crate from the side and a finale that requires clearing a shared
+corridor. Keep undo visible. Verify each room is solvable and watch a player
+recover from a dead corner in one or two taps.

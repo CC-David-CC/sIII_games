@@ -1,0 +1,16 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+All six tracks reuse the same sequence of hills and only multiply their height.
+The same landmarks arrive in the same order and steepening all of them can make
+handling more punishing without giving the player anything new to learn. Best
+time is presented without naming a specific course.
+
+High-level fix plan
+
+Make a rolling practice track, a course that teaches easing off before a crest,
+and a short sprint with a landing challenge. Save best times per route. Verify
+that slow driving can finish the beginner route and that successful high-speed
+landings feel repeatable on the phone.

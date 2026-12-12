@@ -1,0 +1,25 @@
+27. Stack the Skyline
+=====================
+
+Samsung Galaxy S III (SPH-L710) | Android 7.1.2 (API 25) | OpenGL ES 2.0
+
+Game goal
+
+A floor slides above a tower. Tap to place it. Only the part overlapping the floor
+below stays, and that smaller footprint sets the size of the next floor. The travel
+axis alternates each level. Stack ten floors to win, or miss completely to end the
+run.
+
+Technical goals
+
+- Draw colored boxes from one indexed mesh with a model transform per floor. Use an
+  angled orthographic camera and a depth buffer so near faces hide far faces.
+- Compute the overlap on the moving axis in world space. Use the result for both
+  the next floor's footprint and its visible box, and raise the camera as the tower
+  grows.
+
+On-phone check
+
+Place one floor about halfway off the edge. It should become visibly narrower along
+just that axis, and the next floor should start with that width. A complete miss
+should end the run.

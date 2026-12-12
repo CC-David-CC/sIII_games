@@ -1,0 +1,15 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+The same image and 3-by-3 tray repeat across all three levels. A longer random
+walk from the solved state can loop back toward easy positions, so more scramble
+moves do not reliably mean a harder puzzle.
+
+High-level fix plan
+
+Choose three visually distinct images and verify each scramble's shortest
+solution length with a small solver. Offer an optional preview of the completed
+picture. Try each at phone size and make the difficulty rise by solving effort
+measured in moves.

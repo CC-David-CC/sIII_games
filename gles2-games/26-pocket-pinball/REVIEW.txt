@@ -1,0 +1,16 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+The tables reuse the same flippers, rails, and three bumper locations. Later
+levels mainly give fewer balls, even though the overlays describe a series of
+tables. Lighting the last random bumper can depend more on luck than choosing a
+shot.
+
+High-level fix plan
+
+Author separate tables with a simple first bumper lane, a bank lane, and a final
+table with a controlled return path. Give each table an aimable goal and save
+separate scores. Check that all bumpers have deliberate shots and test
+independent flipper input and fast-ball rail contact.

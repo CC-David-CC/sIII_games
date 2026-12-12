@@ -1,0 +1,22 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+The campaign rebuilds the same dividing walls, doorways, and exit. It reuses the
+key hunt through the same rooms, so a player who remembers the route has little
+left to discover. The location and look controls also need landmarks that help
+the player relate motion to the map.
+
+The current view is an overhead map. Looking turns the player marker but never
+changes to the promised eye-level view.
+
+High-level fix plan
+
+Build three compact layouts with different routes and recognizable landmarks.
+Teach simultaneous walking and looking in the first room, then use one optional
+dead end and a return route in later maps. Verify key and exit reachability and
+play each map with two thumbs on the actual phone.
+
+Render an eye-level camera inside low-poly rooms, and keep the overhead view as
+a small navigation aid only if players need it.

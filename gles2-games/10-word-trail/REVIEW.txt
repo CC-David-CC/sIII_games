@@ -1,0 +1,16 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+Four rounds use two boards. The board index wraps, so rounds 3 and 4 exactly
+repeat rounds 1 and 2, including ACE, TOP, and DOG. Touch positions just above
+the board may also resolve to row zero because the coordinate conversion
+truncates toward zero.
+
+High-level fix plan
+
+Store a separate board and target list for each round and introduce paths that
+bend across multiple rows. Validate each word with a search for adjacent cells.
+Check the rectangle before converting touch coordinates, then test outside-edge
+taps and fast traces on the phone.

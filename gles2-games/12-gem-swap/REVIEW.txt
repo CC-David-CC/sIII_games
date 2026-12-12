@@ -1,0 +1,16 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+The rounds change swap limits and gem quotas on the same random grid. The board
+generator limits retries, but it can still return after 50 attempts without a
+legal move. The initial match-removal pass can also leave a match if every
+candidate conflicts with already placed gems.
+
+High-level fix plan
+
+Author opening boards with no existing matches and intended first moves, and give
+later rounds a different goal such as clearing marked cells. Fill random boards
+in a stable order and use a verified fallback if the retry cap is reached. Test a
+cascade, a rejected swap, and the no-moves reshuffle.

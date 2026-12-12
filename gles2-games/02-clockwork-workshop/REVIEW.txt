@@ -1,0 +1,15 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+All five shifts use the same workbench, one press, and the same order
+interaction. The quota rises by ten each shift. Once the press is available, the
+remaining loop largely asks the player to repeat taps or wait for more gears.
+
+High-level fix plan
+
+Use the first order to teach tapping and buying the press. Give later orders a
+new production decision, such as choosing a faster press or spending gears on a
+second part. Keep orders short, and test that a saved workshop resumes at the
+same decision after reopening.

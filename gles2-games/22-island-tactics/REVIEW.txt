@@ -1,0 +1,15 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+The rematch reloads the same terrain and start positions. Both players are human,
+so solo practice is unavailable. A winning route risks feeling solved once the
+terrain and opening moves are familiar.
+
+High-level fix plan
+
+Keep the local two-player match and add two balanced maps with different route
+choices. Alternate who opens each map, make control changes obvious, and offer a
+small practice opponent if solo play is a goal. Verify equal travel costs toward
+each lighthouse and look for dominant openings.

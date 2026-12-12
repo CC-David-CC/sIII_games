@@ -1,0 +1,22 @@
+Gameplay and level review
+=========================
+
+What's wrong
+
+There are three individual hole designs, but each round resets the same tees,
+cups, and obstacles. The menu says the bank and barrier change by round, while
+the geometry is selected only by hole number. Repeating the round is mostly
+replaying a known shot.
+
+The green is drawn from overhead in 2D, so the sloped bank and angled view
+described in the brief are missing from normal play.
+
+High-level fix plan
+
+Make the existing three holes one course. Add another course only when its hole
+or bank geometry creates a new shot. Show par and per-hole strokes, and use the
+same physics as gameplay to test that every hole has both a straightforward and a
+lower-stroke route.
+
+Draw the bank as part of a small 3D mesh and project touch positions onto the
+playing surface.
