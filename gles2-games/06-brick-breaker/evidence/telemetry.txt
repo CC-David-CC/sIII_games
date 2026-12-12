@@ -1,0 +1,22 @@
+Prism   : stage=1 practice=false left=21 lives=0 returns=0 points=30
+Arcade  : fps=60.0 frames=301 over34ms=2 maxMs=42 hw=true
+Arcade  : fps=60.0 frames=301 over34ms=0 maxMs=32 hw=true
+Arcade  : fps=60.0 frames=300 over34ms=0 maxMs=33 hw=true
+Arcade  : fps=60.1 frames=301 over34ms=1 maxMs=34 hw=true
+Prism   : stage=1 practice=false left=0 lives=3 returns=12 points=470
+Arcade  : fps=59.6 frames=299 over34ms=2 maxMs=44 hw=true
+Arcade  : fps=60.0 frames=301 over34ms=0 maxMs=29 hw=true
+Arcade  : fps=59.9 frames=300 over34ms=0 maxMs=32 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=32 hw=true
+Prism   : stage=2 practice=false left=0 lives=3 returns=15 points=470
+Arcade  : fps=60.0 frames=301 over34ms=1 maxMs=39 hw=true
+Arcade  : fps=59.8 frames=300 over34ms=1 maxMs=34 hw=true
+Arcade  : fps=59.8 frames=300 over34ms=0 maxMs=30 hw=true
+Prism   : stage=3 practice=false left=0 lives=3 returns=10 points=445
+Arcade  : fps=59.6 frames=299 over34ms=2 maxMs=47 hw=true
+Arcade  : fps=60.0 frames=301 over34ms=0 maxMs=33 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=29 hw=true
+Prism   : stage=4 practice=false left=0 lives=3 returns=10 points=370
+Arcade  : fps=59.6 frames=299 over34ms=0 maxMs=33 hw=true
+Arcade  : fps=60.1 frames=301 over34ms=1 maxMs=37 hw=true
+Prism   : stage=5 practice=false left=0 lives=3 returns=10 points=415

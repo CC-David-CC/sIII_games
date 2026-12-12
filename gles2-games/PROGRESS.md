@@ -13,7 +13,7 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [03-paddle-duel](03-paddle-duel/GOALS.txt) | Device tested | See audit below | Serve and rebound physics, opponents, Cup, audio | Three opponents, Cup and practice loss | 59.6–60.5 FPS | Soak and human feedback | [350d081](https://github.com/CC-David-CC/sIII_games/commit/350d081) |
 | [04-orchard-snake](04-orchard-snake/GOALS.txt) | Device tested | See audit below | Swipe, keys, routes, shuffle, new art and audio | Three rounds plus loss | 60.2–60.4 FPS | Soak, randomized mode, human feedback | [bc300a9](https://github.com/CC-David-CC/sIII_games/commit/bc300a9) |
 | [05-memory-pairs](05-memory-pairs/GOALS.txt) | Device tested | Stretched symbols, no progression feedback | Sea creature atlas, flips, sound, preview and air | All sizes, challenge loss | 59.6–60.4 FPS | Challenge win, longer soak, human feedback | [f21ccbd](https://github.com/CC-David-CC/sIII_games/commit/f21ccbd) |
-| [06-brick-breaker](06-brick-breaker/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [06-brick-breaker](06-brick-breaker/GOALS.txt) | Device tested | Seam ties, straight shots, score exploit | Sweep, landing cue, blast, five glass walls, music | 5 clears plus loss and practice | 59.6–60.4 FPS | Soak, human feedback | Rebuild pending |
 | [07-sliding-picture](07-sliding-picture/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [08-crate-keeper](08-crate-keeper/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [09-pocket-nonogram](09-pocket-nonogram/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
@@ -24,7 +24,7 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [14-top-down-space-shooter](14-top-down-space-shooter/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [15-river-crossing](15-river-crossing/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [16-flick-curling](16-flick-curling/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
-| [17-beat-lanes](17-beat-lanes/GOALS.txt) | Device tested | Rushed opener, conflicting clocks, false finale | Count-in, rehearsal, lesson, linked notes, backing and timing | All eight tracks plus failure, calibration and practice | 60.0–60.5 FPS | Listening, soak and human comfort | Rebuild pending |
+| [17-beat-lanes](17-beat-lanes/GOALS.txt) | Device tested | Rushed opener, conflicting clocks, false finale | Count-in, rehearsal, lesson, linked notes, backing and timing | All eight tracks plus failure, calibration and practice | 60.0–60.5 FPS | Listening, soak and human comfort | [a496bfd](https://github.com/CC-David-CC/sIII_games/commit/a496bfd) |
 | [18-shadow-patrol](18-shadow-patrol/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [19-pocket-pet](19-pocket-pet/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [20-switchyard](20-switchyard/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
@@ -186,3 +186,21 @@ A replay of the finale recorded 0/34 hits and correctly offered another attempt.
 The slow rehearsal of Two thumbs recorded 18/18 hits at 98% without a campaign pass. The calibration screen registered all ten taps. The [195-second tour](17-beat-lanes/evidence/telemetry.txt) sampled 60.0–60.5 FPS with one 36 ms frame. Battery temperature started at 32.7 °C. Longer soak, actual speaker latency and human learning curve remain open.
 
 [Separate repeat of Night train](17-beat-lanes/evidence/empty.png) recorded 34 misses and zero extra taps. It offered slow practice, replay and track selection. The six stray taps did not recur.
+
+## 06 · Brick Breaker
+
+### Audit and plan
+
+On the S III the opening serve almost on the central seam broke the left brick despite starting to the right. Moving away cost a life and correctly kept the gap, but left a square ball, a plain line paddle and no guidance for reaching the other edge. Source review found row-order penetration checks, straight repeated serves, variable speed after paddle contact, a paddle that can rescue a shot from below, cumulative points on retry, and forced single-brick intents in the earlier evidence.
+
+1. Preserve the five wall patterns and three lives. Use swept collision against the actual square gem, wall edges, bricks and paddle top. Preserve speed and reflect at contact, stop immediately on the last brick and keep broken gaps after a loss. Cache the wall drawing from the same geometry.
+2. Add a launch guide, a thumb strip below the paddle and a landing cue. Reward central catches with a blast and help steer toward the last few bricks. Use a slower practice mode and separate per-wall scores. Create luminous glass tile artwork, a drone paddle, particle effects, brick chimes and optional music.
+3. Test seams, sides, fast shots, corners, paddle misses and returns, preserving holes and immediate victory. Clear every wall from its full starting layout, test loss and replay, and check frame time on the S III.
+
+### Prism walls rebuild
+
+Swept square against expanded brick faces, seam ties resolved by distance, constant-speed paddle rebounds and a top-only catch. Five original masks feed collision and a cached bitmap of beveled tiles drawn by hardware Canvas. This replaces the prototype's explicit GL vertex buffer. A launch guide shows the first target, a landing arrow gives 496–695 ms before a vertical return, and the paddle fits above the drag strip. Center hits charge a cross blast. Two empty returns or three remaining tiles enable aim assistance. Original effects, optional music, personal bests, wall selection and slower unlimited practice.
+
+[Collision tests](06-brick-breaker/tests/README.md) include 1,500 full regular and practice walls at varied frame lengths. Another 2,500 scored runs allowed 300 ms to react with noisy paddle positioning. All cleared. These estimates use an automated player. Human reliability and comfort remain unmeasured.
+
+[108-second S III run](06-brick-breaker/evidence/telemetry.txt) lost all lives, served through a gap, paused a live shot and cleared all five full walls with 12, 15, 10, 10 and 10 returns. Also tested a missed practice ball. 59.6–60.4 FPS in five-second samples, worst individual frame 47 ms. Active PSS samples 30,010–31,514 KiB. Longer soak remains open.

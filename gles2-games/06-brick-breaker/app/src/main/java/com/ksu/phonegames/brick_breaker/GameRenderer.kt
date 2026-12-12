@@ -1,477 +1,296 @@
 package com.ksu.phonegames.brick_breaker
 
-import com.ksu.phonegames.core.Session
-import android.opengl.GLES20
-import android.opengl.GLSurfaceView
-import android.opengl.Matrix
+import android.content.*
+import android.graphics.*
+import android.os.Bundle
 import android.util.Log
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.nio.FloatBuffer
-import javax.microedition.khronos.egl.EGLConfig
-import javax.microedition.khronos.opengles.GL10
+import android.view.MotionEvent
+import com.ksu.phonegames.core.*
+import kotlin.math.*
 
-/**
- * 06 Brick Breaker: drag the paddle, tap to serve. The ball is stepped in
- * sub-steps so the first surface reached in a move is always found (fast
- * shots cannot tunnel through thin bricks). Surviving brick rectangles are
- * rebuilt into a shared vertex buffer whenever the wall changes, and the same
- * live grid drives collision.
- */
-class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer, Session {
-
-    private val vertexShaderCode = """
-        uniform mat4 uMvp;
-        attribute vec2 vPosition;
-        attribute vec3 vColor;
-        varying vec3 vColorVar;
-        void main() {
-            vColorVar = vColor;
-            gl_Position = uMvp * vec4(vPosition, 0.0, 1.0);
+internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
+    private val audio:GameAudio<Cue>,saved:Bundle?):ArcadeView(context,audio){
+    private enum class Page{MENU,PLAY,PAUSE,RESULT}
+    @Suppress("DEPRECATION")
+    private var w=saved?.getSerializable("wall") as? Wall ?: Wall(0,false)
+    private var page=when(saved?.getString("page")){
+        "PAUSE","PLAY"->Page.PAUSE
+        "RESULT"->Page.RESULT
+        else->Page.MENU
+    }
+    private var level=saved?.getInt("level")?:prefs.getInt("level",0)
+    private val names=arrayOf("First light","Switchback","The vault","Twin towers","Crown")
+    private val hues=intArrayOf(0xffa087ff.toInt(),0xffff709e.toInt(),0xffffba55.toInt(),0xff57ead9.toInt())
+    private val gold=hues[2]
+    private val aqua=hues[3]
+    private val dark=0xff080f26.toInt()
+    private val blue=0xff253861.toInt()
+    private val ice=0xffe2f6ff.toInt()
+    private val sky=LinearGradient(0f,0f,190f,640f,0xff251948.toInt(),dark,Shader.TileMode.CLAMP)
+    private val tiles=Bitmap.createBitmap(720,252,Bitmap.Config.ARGB_8888)
+    private val target=Rect(0,115,360,241)
+    private val dust=FloatArray(32){1f}
+    private var finger=-1
+    private var initial=0.0
+    private var down=0f
+    private var moved=false
+    private var readout=""
+    private var update=true
+    private var cue=-2
+    private var flash=0f
+    private var message=""
+    private var stamp=0f
+    private var preview=Wall(level,false)
+    override val measuring get()=page==Page.PLAY && w.state==Wall.LIVE
+    private fun best(i:Int)=prefs.getInt("wall_$i",0)
+    private fun show(p:Page){
+        finger=-1
+        clearButtons()
+        page=p
+        update=true
+        invalidate()
+    }
+    private fun start(i:Int,practice:Boolean){
+        level=i
+        w=Wall(i,practice)
+        if(!practice)prefs.edit().putInt("level",i).apply()
+        dust.fill(1f)
+        stamp=0f
+        flash=0f
+        redraw()
+        show(Page.PLAY)
+    }
+    private fun menu(){
+        preview=Wall(level,false)
+        show(Page.MENU)
+    }
+    override fun save(out:Bundle){
+        out.putSerializable("wall",w)
+        out.putString("page",page.name)
+        out.putInt("level",level)
+    }
+    override fun pause(){if(page==Page.PLAY)show(Page.PAUSE)}
+    override fun back():Boolean{
+        when(page){
+            Page.PLAY->pause()
+            Page.PAUSE->show(Page.PLAY)
+            Page.RESULT->menu()
+            else->return false
         }
-    """.trimIndent()
-
-    private val fragmentShaderCode = """
-        precision mediump float;
-        varying vec3 vColorVar;
-        void main() {
-            gl_FragColor = vec4(vColorVar, 1.0);
+        return true
+    }
+    override fun activate(id:Int){
+        when(id){
+            in 0..4->{level=id;preview=Wall(level,false);audio.play(Cue.RETURN_HIT)}
+            5,6->start(level,id==6)
+            7->pause()
+            8->show(Page.PLAY)
+            9->start(level,w.practice)
+            10->menu()
+            11->start(level+1,w.practice)
+            12->{audio.effects=!audio.effects;audio.play(Cue.SMASH)}
+            13->audio.music=!audio.music
         }
-    """.trimIndent()
-
-    private val cols = 8
-    private val rows = 4
-    private val brickW = 0.23f
-    private val brickH = 0.12f
-    private val rowH = 0.16f
-    private val topY = 0.95f
-    private val paddleHalf = 0.25f
-    private val paddleY = -1.3f
-    private val ballR = 0.05f
-    private var ballSpeed = 1.6f
-    private val maxVx = 1.1f
-
-    // authored wall masks: '#' brick, '.' hole. The same live grid seeded from
-    // these masks drives both drawing and collision.
-    private val MASKS = arrayOf(
-        // wall 1: opening wall, solid intro block
-        arrayOf(
-            "########",
-            "########",
-            "########",
-            "........"),
-        // wall 2: staggered wall with zigzag lanes
-        arrayOf(
-            "########",
-            "##.##.##",
-            "###..###",
-            "##.##.##"),
-        // wall 3: pockets with bank-shot entries
-        arrayOf(
-            "########",
-            "##....##",
-            "##.##.##",
-            "##....##"),
-        // wall 4: hanging pillars over an open pocket
-        arrayOf(
-            "########",
-            "#..##..#",
-            "#......#",
-            "##....##"),
-        // wall 5: pyramid finale
-        arrayOf(
-            "########",
-            ".######.",
-            "..####..",
-            "...##..."),
-    )
-
-    // tuned per wall: slower openers, controlled pocket walls, brisk finale
-    private val SPEEDS = floatArrayOf(1.5f, 1.7f, 1.85f, 2.0f, 2.1f)
-
-    private enum class State { MENU, SERVE, PLAY, OVER, WIN }
-
-    // live grid: the single source of truth for drawing and collision
-    private val alive = Array(rows) { BooleanArray(cols) }
-    private var lastBrick: IntArray? = null
-
-    private var paddleX = 0f
-    private var ballX = 0f
-    private var ballY = 0f
-    private var ballVx = 0f
-    private var ballVy = 0f
-    private var lives = 3
-    private var score = 0
-    private var state = State.MENU
-    private var lastNanos = 0L
-    private var paused = false
-    var wall = 1
-    val maxWall = 5
-    override var pushEnd: ((String?) -> Unit)? = null
-    override val isPlaying: Boolean get() = (state == State.SERVE || state == State.PLAY) && !paused
-    override val isPaused: Boolean get() = (state == State.SERVE || state == State.PLAY) && paused
-    override val inMenu: Boolean get() = state == State.MENU
-
-    // shared vertex buffer for the surviving wall; rebuilt when it changes
-    private val brickVerts = ArrayList<Float>()
-    private var wallDirty = true
-
-    private var program = 0
-    private var uMvp = 0
-    private var aPos = 0
-    private var aCol = 0
-    private val projectionM = FloatArray(16)
-    private var posBuffer: FloatBuffer? = null
-    private var colBuffer: FloatBuffer? = null
-    private val posV = ArrayList<Float>(3000)
-    private val colV = ArrayList<Float>(4500)
-
-    init {
-        reset()
     }
-
-    private fun reset() {
-        val mask = MASKS[(wall - 1) % MASKS.size]
-        ballSpeed = SPEEDS[(wall - 1) % SPEEDS.size]
-        var count = 0
-        for (r in 0 until rows) for (c in 0 until cols) {
-            alive[r][c] = mask[r][c] == '#'
-            if (alive[r][c]) count++
-        }
-        lastBrick?.let { (r, c) ->
-            for (rr in 0 until rows) for (cc in 0 until cols) alive[rr][cc] = false
-            alive[r][c] = true
-            count = 1
-        }
-        Log.i(TAG, "wall=$wall mask bricks=$count speed=%.2f".format(ballSpeed))
-        lives = 3
-        state = State.SERVE
-        paddleX = 0f
-        ballX = paddleX; ballY = paddleY + 0.12f
-        ballVx = 0f; ballVy = 0f
-        wallDirty = true
-        pushHud()
-    }
-
-    // drill helper: clear the shell overlay without starting the ball
-    fun debugSkipMenu() {
-        pushEnd?.invoke(null)
-    }
-
-    // set when an intent starts a drill; suppresses the auto start menu so
-    // onSurfaceCreated cannot overwrite the drilled state
-    var drillMode = false
-
-    // drill helper: park the paddle under brick column c and serve straight up
-    fun debugServeUnder(c: Int) {
-        paddleX = (-1f + (c + 0.5f) * (2f / cols)).coerceIn(-1f + paddleHalf, 1f - paddleHalf)
-        ballX = paddleX
-        ballY = paddleY + 0.12f
-        serve()
-    }
-
-    fun forceWall(w: Int) {
-        wall = w.coerceIn(1, maxWall)
-        reset()
-        Log.i(TAG, "forced wall=$wall")
-    }
-
-    fun forceLastBrick(r: Int, c: Int) {
-        lastBrick = intArrayOf(r, c)
-        reset()
-        Log.i(TAG, "forced last brick at row=$r col=$c")
-    }
-
-    fun resetClock() { lastNanos = 0L }
-
-    fun drag(gx: Float) {
-        if (state == State.MENU || state == State.OVER || state == State.WIN) return
-        if (paused) return
-        paddleX = gx.coerceIn(-1f + paddleHalf, 1f - paddleHalf)
-        if (state == State.SERVE) { ballX = paddleX; ballY = paddleY + 0.12f }
-    }
-
-    fun serve() {
-        when (state) {
-            State.MENU -> { score = 0; startWall(1); return }
-            State.OVER -> { startWall(wall); return }
-            State.WIN -> {
-                if (wall >= maxWall) showMenu() else startWall(wall + 1)
-                return
+    override fun playTouch(e:MotionEvent,x:Float,y:Float){
+        if(page!=Page.PLAY)return
+        when(e.actionMasked){
+            MotionEvent.ACTION_DOWN,MotionEvent.ACTION_POINTER_DOWN->if(finger<0 && y>=72){
+                finger=e.getPointerId(e.actionIndex)
+                down=x
+                initial=w.paddle
+                moved=false
+                if(w.state==Wall.LIVE)w.drag(x.toDouble())
             }
-            State.SERVE -> {
-                state = State.PLAY
-                ballVx = 0f
-                ballVy = ballSpeed
-                Log.i(TAG, "serve from paddle x=%.2f".format(paddleX))
-                pushHud()
-            }
-            State.PLAY -> if (paused) {
-                paused = false
-                pushEnd?.invoke(null)
-                Log.i(TAG, "resume")
-            }
-        }
-    }
-
-    private fun startWall(w: Int) {
-        wall = w
-        reset()
-        pushEnd?.invoke(null)
-        Log.i(TAG, "startWall $w/$maxWall speed=%.2f".format(ballSpeed))
-    }
-
-    private fun endOver() {
-        state = State.OVER
-        pushEnd?.invoke("GAME OVER\n\nwall $wall/$maxWall\nscore $score\nlives lost\n\nTAP TO RETRY")
-        Log.i(TAG, "game over on wall $wall")
-    }
-
-    override fun togglePause() {
-        if (state != State.SERVE && state != State.PLAY) return
-        paused = !paused
-        pushEnd?.invoke(if (paused) PAUSE_TEXT else null)
-        Log.i(TAG, if (paused) "pause" else "resume")
-    }
-
-    override fun showMenu() {
-        state = State.MENU
-        paused = false
-        pushEnd?.invoke(MENU_TEXT)
-        Log.i(TAG, "menu shown")
-    }
-
-    private fun pushHud() {
-        val remaining = alive.sumOf { row -> row.count { it } }
-        val tail = when (state) {
-            State.MENU -> ""
-            State.OVER -> "\nGAME OVER - tap to restart"
-            State.WIN -> "\nWALL CLEARED - tap to restart"
-            State.SERVE -> "\ntap to serve"
-            State.PLAY -> ""
-        }
-        onHud("Wall $wall/$maxWall  Lives: $lives  Score: $score  Bricks: $remaining$tail")
-    }
-
-    override fun onSurfaceCreated(gl: GL10, config: EGLConfig?) {
-        GLES20.glClearColor(0.06f, 0.06f, 0.10f, 1f)
-        program = buildProgram(vertexShaderCode, fragmentShaderCode)
-        uMvp = GLES20.glGetUniformLocation(program, "uMvp")
-        aPos = GLES20.glGetAttribLocation(program, "vPosition")
-        aCol = GLES20.glGetAttribLocation(program, "vColor")
-        GLES20.glEnableVertexAttribArray(aPos)
-        GLES20.glEnableVertexAttribArray(aCol)
-        pushHud()
-    }
-
-    override fun onSurfaceChanged(gl: GL10, width: Int, height: Int) {
-        GLES20.glViewport(0, 0, width, height)
-        val h = height.toFloat() / width.toFloat()
-        Matrix.orthoM(projectionM, 0, -1f, 1f, -h, h, -5f, 5f)
-    }
-
-    override fun onDrawFrame(gl: GL10?) {
-        val now = System.nanoTime()
-        val dt = if (lastNanos == 0L) 0f else minOf((now - lastNanos) / 1_000_000_000f, 0.05f)
-        lastNanos = now
-        if (state == State.PLAY && !paused) stepBall(dt)
-        draw()
-    }
-
-    private fun stepBall(dt: Float) {
-        // sub-step so the first surface reached in a move is always found
-        val dist = Math.hypot(ballVx.toDouble(), ballVy.toDouble()).toFloat() * dt
-        val steps = maxOf(1, (dist / (ballR * 0.5f)).toInt())
-        val sdt = dt / steps
-        repeat(steps) {
-            ballX += ballVx * sdt
-            ballY += ballVy * sdt
-
-            if (ballX - ballR < -1f) { ballX = -1f + ballR; ballVx = -ballVx }
-            if (ballX + ballR > 1f) { ballX = 1f - ballR; ballVx = -ballVx }
-            if (ballY + ballR > 1.6f) { ballY = 1.6f - ballR; ballVy = -ballVy }
-
-            // paddle
-            if (ballVy < 0f &&
-                ballY - ballR <= paddleY + 0.04f &&
-                ballY - ballR >= paddleY - 0.08f &&
-                Math.abs(ballX - paddleX) <= paddleHalf + ballR
-            ) {
-                val offset = ((ballX - paddleX) / paddleHalf).coerceIn(-1f, 1f)
-                ballY = paddleY + 0.04f + ballR
-                ballVy = -ballVy
-                ballVx = offset * maxVx
-            }
-
-            // bricks: first surface reached in this sub-step
-            if (hitBrick()) return@repeat
-        }
-
-        if (ballY < -1.75f) {
-            lives--
-            Log.i(TAG, "life lost, lives=$lives")
-            if (lives <= 0) {
-                endOver()
-            } else {
-                state = State.SERVE
-                ballX = paddleX; ballY = paddleY + 0.12f
-                ballVx = 0f; ballVy = 0f
-            }
-            pushHud()
-        }
-    }
-
-    private fun hitBrick(): Boolean {
-        for (r in 0 until rows) for (c in 0 until cols) {
-            if (!alive[r][c]) continue
-            val cx = -1f + (c + 0.5f) * (2f / cols)
-            val cy = topY - r * rowH
-            val dx = ballX - cx
-            val dy = ballY - cy
-            val ox = (brickW / 2f + ballR) - Math.abs(dx)
-            val oy = (brickH / 2f + ballR) - Math.abs(dy)
-            if (ox > 0f && oy > 0f) {
-                alive[r][c] = false
-                score += 10
-                wallDirty = true
-                // reflect on the axis of least penetration
-                if (ox < oy) ballVx = -ballVx else ballVy = -ballVy
-                val remaining = alive.sumOf { row -> row.count { it } }
-                Log.i(TAG, "brick broken row=$r col=$c remaining=$remaining")
-                if (remaining == 0) {
-                    state = State.WIN
-                    pushEnd?.invoke(if (wall >= maxWall)
-                        "ALL $maxWall WALLS CLEARED!\n\nscore $score\nbricks gone, ball safe\n\nTAP FOR MENU"
-                        else "WALL $wall/$maxWall CLEARED!\n\nlives left $lives  score $score\n\n" +
-                        "TAP FOR WALL ${wall + 1}")
-                    Log.i(TAG, "wall cleared wall=$wall")
+            MotionEvent.ACTION_MOVE->{
+                val index=e.findPointerIndex(finger)
+                if(index>=0){
+                    val px=e.getX(index)*360/width
+                    if(abs(down-px)>9)moved=true
+                    if(moved || w.state==Wall.LIVE)w.drag(px.toDouble())
                 }
-                pushHud()
-                return true
+            }
+            MotionEvent.ACTION_UP,MotionEvent.ACTION_POINTER_UP->if(e.getPointerId(e.actionIndex)==finger){
+                if(w.state==Wall.LIVE || moved)w.drag(x.toDouble())
+                if(!moved && abs(down-x)<10 && y>=72 && w.state==Wall.SERVE)w.launch()
+                finger=-1
+                update=true
+            }
+            MotionEvent.ACTION_CANCEL->{
+                if(finger>=0 && w.state==Wall.SERVE)w.drag(initial)
+                finger=-1
             }
         }
-        return false
     }
-
-    private fun quad(cx: Float, cy: Float, hw: Float, hh: Float, r: Float, g: Float, b: Float) {
-        val xs = floatArrayOf(cx - hw, cx + hw, cx + hw, cx - hw, cx + hw, cx - hw)
-        val ys = floatArrayOf(cy - hh, cy - hh, cy + hh, cy - hh, cy + hh, cy + hh)
-        for (i in 0 until 6) {
-            posV.add(xs[i]); posV.add(ys[i])
-            colV.add(r); colV.add(g); colV.add(b)
+    private fun redraw(){
+        tiles.eraseColor(Color.TRANSPARENT)
+        with(Canvas(tiles)){
+            scale(2f,2f)
+            translate(0f,-115f)
+            for(i in 0..31)if(w.alive[i]){
+                val x=Wall.cx(i)-19
+                val y=Wall.cy(i)-11
+                val hue=hues[(i/8+w.stage)%4]
+                panel(x,y,38,22,hue,1f)
+                panel(x+2,y+2,34,18,0x48080832,1f)
+                panel(x+3,y+3,32,12,hue,2f)
+                panel(x+2,y+1,34,2,0xb0ffffff.toInt())
+                panel(x+5,y+5,10,2,0x75ffffff)
+                panel(x+3,y+17,32,2,0x4cffffff)
+            }
         }
     }
-
-    private fun rebuildWall() {
-        brickVerts.clear()
-        for (r in 0 until rows) for (c in 0 until cols) {
-            if (!alive[r][c]) continue
-            val cx = -1f + (c + 0.5f) * (2f / cols)
-            val cy = topY - r * rowH
-            val cr = 0.4f + 0.15f * r
-            val cg = 0.5f
-            val cb = 0.9f - 0.15f * r
-            val hw = brickW / 2f
-            val hh = brickH / 2f
-            // two triangles, interleaved x,y,r,g,b per vertex
-            addVert(cx - hw, cy - hh, cr, cg, cb)
-            addVert(cx + hw, cy - hh, cr, cg, cb)
-            addVert(cx + hw, cy + hh, cr, cg, cb)
-            addVert(cx - hw, cy - hh, cr, cg, cb)
-            addVert(cx + hw, cy + hh, cr, cg, cb)
-            addVert(cx - hw, cy + hh, cr, cg, cb)
+    private fun step(dt:Double){
+        flash-=dt.toFloat()
+        stamp-=dt.toFloat()
+        for(i in dust.indices)dust[i]+=dt.toFloat()
+        w.step(dt)
+        val ev=w.events
+        if(ev==0)return
+        update=true
+        if(ev and Wall.LAUNCH!=0)audio.play(Cue.SERVE)
+        if(ev and Wall.RETURN!=0){
+            audio.play(Cue.RETURN_HIT)
+            flash=.24f
+            if(w.charged){message="Charged!";stamp=.44f}
         }
-        wallDirty = false
-    }
-
-    private fun addVert(x: Float, y: Float, r: Float, g: Float, b: Float) {
-        brickVerts.add(x); brickVerts.add(y)
-        brickVerts.add(r); brickVerts.add(g); brickVerts.add(b)
-    }
-
-    private fun draw() {
-        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
-        posV.clear(); colV.clear()
-
-        // shared vertex buffer contents: surviving wall first
-        if (wallDirty) rebuildWall()
-        for (i in brickVerts.indices step 5) {
-            posV.add(brickVerts[i]); posV.add(brickVerts[i + 1])
-            colV.add(brickVerts[i + 2]); colV.add(brickVerts[i + 3]); colV.add(brickVerts[i + 4])
+        if(ev and Wall.HIT!=0){
+            val burst=ev and Wall.BURST!=0
+            audio.play(if(burst)Cue.BLAST else Cue.SMASH)
+            for(i in 0..31)if(w.broken and (1 shl i)!=0)dust[i]=0f
+            if(burst){message="Pulse blast";stamp=.48f}
+            w.broken=0
+            redraw()
         }
-
-        // paddle and ball on top
-        quad(paddleX, paddleY, paddleHalf, 0.04f, 0.3f, 0.7f, 1f)
-        quad(ballX, ballY, ballR, ballR, 1f, 0.95f, 0.4f)
-
-        uploadAndDraw()
-    }
-
-    private fun uploadAndDraw() {
-        val pos = FloatArray(posV.size); for (i in pos.indices) pos[i] = posV[i]
-        val col = FloatArray(colV.size); for (i in col.indices) col[i] = colV[i]
-        var pb = posBuffer
-        if (pb == null || pb.capacity() < pos.size) {
-            pb = ByteBuffer.allocateDirect(pos.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
-            posBuffer = pb
+        if(ev and Wall.FALL!=0){
+            audio.play(Cue.FALL)
+            finger=-1
+            message="Missed the paddle"
+            stamp=1.2f
         }
-        var cb = colBuffer
-        if (cb == null || cb.capacity() < col.size) {
-            cb = ByteBuffer.allocateDirect(col.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
-            colBuffer = cb
+        w.events=0
+        if(w.state>=Wall.WON){
+            if(w.state==Wall.WON){
+                audio.play(Cue.CLEAR)
+                if(!w.practice && w.score>best(level))prefs.edit().putInt("wall_$level",w.score).apply()
+            }
+            Log.i("Prism","stage=${level+1} practice=${w.practice} left=${w.left} lives=${w.lives} returns=${w.returns} points=${w.score}")
+            show(Page.RESULT)
         }
-        pb!!.position(0); pb.put(pos); pb.position(0)
-        cb!!.position(0); cb.put(col); cb.position(0)
-
-        GLES20.glUseProgram(program)
-        GLES20.glUniformMatrix4fv(uMvp, 1, false, projectionM, 0)
-        GLES20.glVertexAttribPointer(aPos, 2, GLES20.GL_FLOAT, false, 0, pb)
-        GLES20.glVertexAttribPointer(aCol, 3, GLES20.GL_FLOAT, false, 0, cb)
-        GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, pos.size / 2)
-        val err = GLES20.glGetError()
-        if (err != 0) Log.e(TAG, "GL error: 0x" + Integer.toHexString(err))
     }
-
-    private fun buildProgram(vsCode: String, fsCode: String): Int {
-        val vs = loadShader(GLES20.GL_VERTEX_SHADER, vsCode)
-        val fs = loadShader(GLES20.GL_FRAGMENT_SHADER, fsCode)
-        val prog = GLES20.glCreateProgram()
-        GLES20.glAttachShader(prog, vs)
-        GLES20.glAttachShader(prog, fs)
-        GLES20.glLinkProgram(prog)
-        val status = IntArray(1)
-        GLES20.glGetProgramiv(prog, GLES20.GL_LINK_STATUS, status, 0)
-        if (status[0] == 0) {
-            val log = GLES20.glGetProgramInfoLog(prog)
-            GLES20.glDeleteProgram(prog)
-            throw RuntimeException("Program link failed: $log")
+    private fun Canvas.settings(){
+        button(12,if(audio.effects)"Sound on" else "Sound off",20,567,154,48,blue,ice)
+        button(13,if(audio.music)"Music on" else "Music off",186,567,154,48,blue,ice)
+    }
+    private fun Canvas.home(){
+        contentDescription="Brick Breaker "+names[level]
+        label("BRICK BREAKER",180,57,35,ice,slant)
+        for(i in 0..31)if(preview.alive[i]){
+            val x=49+i%8*33
+            val y=86+i/8*19
+            panel(x,y,30,16,hues[(i/8+level)%4],3f)
+            panel(x+2,y+2,26,3,0x85ffffff.toInt())
         }
-        return prog
+        label(names[level],180,201,24,aqua,heavy)
+        label("Best  ${best(level)} pts    •    3 lives",180,228,16,ice)
+        for(i in 0..4)button(i,(i+1).toString(),17+66*i,250,62,52,if(level==i)gold else blue,if(level==i)dark else ice,21)
+        label("Tap to serve. Drag below the paddle.",180,340,17,ice)
+        label("Catch in the gold zone to blast nearby tiles.",180,366,16,gold)
+        button(5,"Play wall ${level+1}",20,399,320,59,aqua,dark,20)
+        button(6,"Practice   •   Slower, unlimited lives",20,473,320,54,blue,ice)
+        settings()
     }
-
-    private fun loadShader(type: Int, code: String): Int {
-        val shader = GLES20.glCreateShader(type)
-        GLES20.glShaderSource(shader, code)
-        GLES20.glCompileShader(shader)
-        val compiled = IntArray(1)
-        GLES20.glGetShaderiv(shader, GLES20.GL_COMPILE_STATUS, compiled, 0)
-        if (compiled[0] == 0) {
-            val log = GLES20.glGetShaderInfoLog(shader)
-            GLES20.glDeleteShader(shader)
-            throw RuntimeException("Shader compile failed: $log")
+    private fun Canvas.field(){
+        if(update){
+            readout="${w.left} tiles     ${w.score} pts     "+if(w.practice)"Practice" else "${w.lives} lives"
         }
-        return shader
+        label(names[level],139,31,22,ice,heavy)
+        label(readout,139,57,16,aqua)
+        button(7,"Pause",275,10,78,48,blue,ice)
+        panel(2,72,356,4,blue)
+        panel(2,72,4,470,blue)
+        panel(354,72,4,470,blue)
+        drawBitmap(tiles,null,target,null)
+        for(i in 0..31){
+            val t=dust[i]
+            if(t>.36f)continue
+            for(j in -2..2){
+                val x=Wall.cx(i)+j*t*57
+                val y=Wall.cy(i)-t*(135-abs(j)*30)+t*t*370
+                dot(x,y,4f-10*t,hues[(i/8+w.stage)%4])
+            }
+        }
+        val px=w.paddle.roundToInt()
+        val x=w.x.roundToInt()
+        val y=w.y.roundToInt()
+        val land=w.landing().roundToInt()
+        if(land!=cue || update){
+            cue=land
+            contentDescription=readout+"|"+when{
+                w.state==Wall.SERVE->"Serve"
+                land>=0->"Catch $land"
+                else->"In flight"
+            }
+            update=false
+        }
+        if(land>=0){
+            for(i in 0..2)panel(land-10+i*3,481+i*5,20-i*6,3,aqua)
+            panel(land-2,531,4,13,aqua)
+        }
+        if(w.state==Wall.SERVE){
+            val i=w.target()
+            for(j in 0..22){
+                val t=j/24f
+                dot(x+(Wall.cx(i)-x)*t,y+(Wall.cy(i)-y)*t,1.9f,0x90ffffff.toInt())
+            }
+            panel(59,335,242,63,dark)
+            label(if(stamp>0)message else "Tap to serve",180,361,20,gold,heavy)
+            label("Drag to aim, then tap to launch",180,386,15,ice)
+        }else if(stamp>0)label(message,180,106,18,gold,heavy)
+        panel(px-w.half,510,w.half*2,15,if(flash>0)ice else aqua,3f)
+        panel(px-w.half+4,515,w.half*2-8,8,blue,2f)
+        panel(px-w.half*3/10,510,w.half*6/10,15,gold,2f)
+        panel(px-9,513,18,3,ice)
+        for(i in 1..4)if(w.state==Wall.LIVE){
+            val f=i*.012
+            dot((x-w.vx*f).toFloat(),(y-w.vy*f).toFloat(),6-i*.96f,0x55aaffff)
+        }
+        panel(x-6,y-6,12,12,if(w.charged)gold else ice,0f)
+        panel(x-3,y-3,6,6,if(w.charged)hues[1] else hues[0],1f)
+        panel(8,551,344,79,blue)
+        panel(px-20,560,40,4,aqua)
+        label(if(w.left<=3)"Final tiles   •   Assisted aim" else "Drag here   •   Follow the arrow",180,593,17,ice,heavy)
+        label("Gold catches charge your next hit",180,617,14,gold)
     }
-
-    companion object {
-        const val TAG = "BrickBreaker"
-        val MENU_TEXT = "BRICK BREAKER\n\n" +
-            "drag to move the paddle\n" +
-            "tap to serve the ball\n" +
-            "5 walls: lanes, pockets,\n" +
-            "a pyramid finale\n" +
-            "3 lives\n\n" +
-            "TAP TO START"
-        val PAUSE_TEXT = "PAUSED\n\ntap or BACK to resume"
+    private fun Canvas.report(){
+        val paused=page==Page.PAUSE
+        val won=w.state==Wall.WON
+        val title=if(paused)"Paused" else if(won)"Wall cleared" else "Out of lives"
+        contentDescription=title+"|"+w.left
+        label(names[level],180,92,22,aqua)
+        label(title,180,165,36,ice,heavy)
+        label("${w.score} pts",180,225,29,gold,heavy)
+        label("${w.returns} returns   •   ${w.left} tiles left",180,261,18,ice)
+        label(if(w.practice)"Practice   •   Unranked" else "Best clear   ${best(level)} pts",180,300,16,aqua)
+        if(paused)button(8,"Resume",34,346,292,51,aqua,dark)
+        else if(won && level<4)button(11,"Next   •   "+names[level+1],34,346,292,51,aqua,dark)
+        else if(!won)button(6,"Slow practice",34,346,292,51,aqua,dark)
+        button(9,"Retry wall",34,410,292,51,gold,dark)
+        button(10,"Choose wall",34,474,292,51,blue,ice)
+        settings()
+    }
+    init{redraw()}
+    override fun drawScene(c:Canvas,dt:Double):Boolean=with(c){
+        if(page==Page.PLAY)step(dt)
+        brush.shader=sky
+        drawRect(0f,0f,360f,640f,brush)
+        brush.shader=null
+        for(i in 1..63)dot((i*67%360).toFloat(),(i*i*43%640).toFloat(),i%3*.45f+.45f,0x487adfff)
+        when(page){
+            Page.MENU->home()
+            Page.PLAY->field()
+            else->report()
+        }
+        page==Page.PLAY
     }
 }
