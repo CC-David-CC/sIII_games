@@ -28,6 +28,8 @@ python3 ../verify_tour.py 17 --output /tmp/beat-check
 
 Use an unlocked, idle phone in portrait and a fresh output directory. The test installs separate app and runner packages, drives ordinary touchscreen events and saves screenshots and telemetry. Rebuild without `-PtourTest` before installing the regular APK again. Automated play verifies specific routes and input behavior. Comfort, enjoyment and sound quality still need human feedback.
 
+For repeat testing, add `--runs 2` to start the tour twice. Add `--fresh` to reset the isolated test save before each run. The regular app and its save remain separate. Screenshots from a failed run are retained when available.
+
 ## 01–06 · First games
 
 | Game | What you do | Technical focus |

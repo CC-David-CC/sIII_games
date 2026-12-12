@@ -3,6 +3,10 @@ plugins {
     id("org.jetbrains.kotlin.android") version "2.3.10"
 }
 
+// Each standalone game includes this library. Isolate generated classes so
+// concurrent game builds never overwrite one another.
+layout.buildDirectory.set(rootProject.layout.projectDirectory.dir("build/shared-core"))
+
 android {
     namespace = "com.ksu.phonegames.core"
     compileSdk = 36

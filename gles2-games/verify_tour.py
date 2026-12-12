@@ -37,6 +37,8 @@ def main():
     parser.add_argument("--runs", type=int, default=1)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--fresh", action="store_true",
+                        help="clear only the isolated .tour sandbox before each run")
     args = parser.parse_args()
     if not re.fullmatch(r"[0-9]{2}(-[a-z0-9-]+)?", args.game) or args.runs < 1:
         parser.error("Expected a game number or folder and a positive repeat count")
@@ -65,6 +67,9 @@ def main():
     for n in range(args.runs):
         out = args.output/f"{folder.name}-{n+1}"
         out.mkdir(parents=True,exist_ok=False)
+        if args.fresh:
+            if not app.endswith(".tour") or run(*adb,"shell","pm","clear",app).strip() != "Success":
+                raise RuntimeError("Could not reset isolated tour app")
         # Remove previous test images so evidence belongs to this run.
         for name in run(*adb,"shell","run-as",app,"ls","cache").split():
             if re.fullmatch(r"[a-zA-Z0-9_-]+\.png",name):
@@ -74,6 +79,7 @@ def main():
             # Resets only the dedicated instrumentation sandbox.
             run(*adb,"shell","pm","clear",app)
             tests = ["WorkshopTour#test"+suffix for suffix in ("Purchase","Orders","Production")]
+        failed = False
         for i,test in enumerate(tests):
             command = [*adb,"shell","am","instrument","-w"]
             if test:
@@ -107,7 +113,8 @@ def main():
             report = (out/f"test-{i}.txt").read_text()
             print(report,flush=True)
             if process.returncode or not re.search(r"OK \(\d+ tests?\)",report):
-                raise RuntimeError("Touch tour did not pass")
+                failed = True
+                break
         for name in run(*adb,"shell","run-as",app,"ls","cache").split():
             if not re.fullmatch(r"[a-zA-Z0-9_-]+\.png",name):
                 continue
@@ -118,6 +125,8 @@ def main():
                     break
             else:
                 raise RuntimeError("Invalid screen capture "+name)
+        if failed:
+            raise RuntimeError("Touch tour did not pass")
 
 
 if __name__=="__main__":
