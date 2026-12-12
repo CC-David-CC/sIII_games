@@ -1,0 +1,7 @@
+# First-Person Key Hunt checks
+
+From 30-first-person-key-hunt run `sh tests/check.sh` with Java 17. It compiles the production Vault rules, searches the maps, walks the routes through normal step actions, visits the locked gate before collecting a key, closes out the optional crystal route on every map, checks saved state and follows guided routes after a quarter-turn. Three hundred more routes per steering mode use free stick and look inputs with noisy directions and 150 ms steering intervals. Randomized walk and turn tests check the circle against the walls after 360,000 physics steps.
+
+Build normally with `./gradlew --offline :app:assembleDebug`. To run the isolated instrumentation package on an unlocked 720 × 1280 S III, run `python3 ../verify_tour.py 30 --offline --output /tmp/keys-run` with a fresh directory. The test uses two simultaneous drags, pause and restart, a visit to a locked gate, quarter-turn controls, then the visible step buttons for each of the six normal crystal routes. It reads screen descriptions and saves screenshots. A separate guided run uses one left step to line up with the hut, then walks the five legs to the key and gate with the analog control. The log tag Courtyard measures GLES frames and Arcade measures the HUD.
+
+`python3 tests/music.py` regenerates the music box loop and bell and footstep sounds. These automated checks leave human comfort, orientation and sustained performance for further testing.

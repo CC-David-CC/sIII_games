@@ -1,0 +1,53 @@
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=20 hw=true
+Courtyard: fps=60.3 frames=302 maxMs=40 GLES
+Courtyard: fps=60.4 frames=303 maxMs=37 GLES
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=20 hw=true
+Courtyard: fps=60.0 frames=301 maxMs=34 GLES
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=22 hw=true
+KeyHunt : stage=1 seconds=11.6s crystal=false guide=true dualFrames=0 faceTravel=false
+Courtyard: fps=59.6 frames=299 maxMs=35 GLES
+Arcade  : fps=60.5 frames=303 over34ms=0 maxMs=26 hw=true
+Courtyard: fps=60.0 frames=300 maxMs=36 GLES
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=26 hw=true
+Courtyard: fps=59.3 frames=297 maxMs=59 GLES
+Arcade  : fps=60.1 frames=301 over34ms=0 maxMs=33 hw=true
+KeyHunt : stage=1 seconds=17.5s crystal=true guide=false dualFrames=0 faceTravel=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=19 hw=true
+Courtyard: fps=60.1 frames=301 maxMs=39 GLES
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=22 hw=true
+Courtyard: fps=59.8 frames=300 maxMs=45 GLES
+KeyHunt : stage=2 seconds=14.4s crystal=true guide=false dualFrames=0 faceTravel=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=21 hw=true
+Courtyard: fps=59.8 frames=300 maxMs=41 GLES
+Arcade  : fps=60.2 frames=302 over34ms=1 maxMs=37 hw=true
+Courtyard: fps=59.7 frames=299 maxMs=48 GLES
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=22 hw=true
+Courtyard: fps=59.7 frames=299 maxMs=38 GLES
+KeyHunt : stage=3 seconds=14.1s crystal=true guide=false dualFrames=0 faceTravel=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=20 hw=true
+Courtyard: fps=60.1 frames=301 maxMs=37 GLES
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=24 hw=true
+Courtyard: fps=59.8 frames=300 maxMs=40 GLES
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=25 hw=true
+Courtyard: fps=60.4 frames=303 maxMs=27 GLES
+KeyHunt : stage=4 seconds=19.8s crystal=true guide=false dualFrames=0 faceTravel=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=24 hw=true
+Courtyard: fps=59.9 frames=300 maxMs=46 GLES
+Courtyard: fps=59.8 frames=299 maxMs=55 GLES
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=23 hw=true
+Courtyard: fps=60.2 frames=302 maxMs=35 GLES
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=22 hw=true
+Courtyard: fps=59.4 frames=298 maxMs=44 GLES
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=25 hw=true
+Courtyard: fps=60.1 frames=301 maxMs=49 GLES
+Arcade  : fps=60.5 frames=303 over34ms=0 maxMs=21 hw=true
+KeyHunt : stage=5 seconds=20.7s crystal=true guide=false dualFrames=0 faceTravel=true
+Courtyard: fps=60.6 frames=303 maxMs=34 GLES
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=22 hw=true
+Courtyard: fps=59.8 frames=300 maxMs=38 GLES
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=20 hw=true
+Courtyard: fps=59.6 frames=298 maxMs=36 GLES
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=22 hw=true
+Courtyard: fps=59.9 frames=300 maxMs=36 GLES
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=22 hw=true
+KeyHunt : stage=6 seconds=20.6s crystal=true guide=false dualFrames=0 faceTravel=true

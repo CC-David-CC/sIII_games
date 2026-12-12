@@ -38,7 +38,7 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [27-stack-the-skyline](27-stack-the-skyline/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [28-3d-marble-maze](28-3d-marble-maze/GOALS.txt) | Device tested | See audit below | Corrected tilt projection, 3D wooden boards, live neutral indicator and chimes | See results below | 59.0–60.0 FPS | Soak and human testing | [8f8c3f6](https://github.com/CC-David-CC/sIII_games/commit/8f8c3f6) |
 | [29-mini-golf-3d](29-mini-golf-3d/GOALS.txt) | Device tested | [Audit and plan](29-mini-golf-3d/tests/AUDIT.md) | Nine greens, trajectory previews, timber rails and original cup sounds | See results below | 59.0–61.0 FPS | Soak and human testing | [26a73dc](https://github.com/CC-David-CC/sIII_games/commit/26a73dc) |
-| [30-first-person-key-hunt](30-first-person-key-hunt/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [30-first-person-key-hunt](30-first-person-key-hunt/GOALS.txt) | Device tested | [Audit and plan](30-first-person-key-hunt/tests/AUDIT.md) | Six stone courtyards, auto-facing movement, manual look, map and key chimes | See results below | 59.3–60.6 FPS | Soak and human testing | Rebuild pending |
 | [34-whistle-woods](34-whistle-woods/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
 | [35-otter-rapids](35-otter-rapids/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
 | [36-parking-picnic](36-parking-picnic/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
@@ -398,3 +398,7 @@ Aim labels now leave the line of play clear. Retested the six drills and three e
 ### 23-lantern-dungeon follow-up
 
 The explorer turns on a successful step, keeps facing the same way on a wait or blocked swipe, and carries the lantern on the leading side. Inspected all four direction captures. The phone run included a blocked swipe, pause, loss and six escapes with treasure. [S III retest](23-lantern-dungeon/evidence/retest/telemetry.txt) measured 59.0–60.4 FPS with scripted touch input.
+
+## 30 · First-Person Key Hunt
+
+[Audit, plan and changes](30-first-person-key-hunt/tests/AUDIT.md) and [checks](30-first-person-key-hunt/tests/README.md). The S III turned east on a rightward drag, kept the heading when switching modes, took two simultaneous inputs, met a locked gate, completed a guided analog route and escaped all six maps with crystals in auto-turn mode. Courtyard measured GL rendering at 59.3–60.6 FPS and Arcade measured the overlay at 60.1–60.5 FPS. [Device telemetry](30-first-person-key-hunt/evidence/telemetry.txt). 59.3–60.6 FPS during active gameplay. Longest sampled frame 59 ms. PSS samples 36,237–38,896 KiB. Extended soak and human playtesting remain open.
