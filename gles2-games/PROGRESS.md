@@ -8,6 +8,7 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [31-kart-time-trial](31-kart-time-trial/GOALS.txt) | In progress | See audit below | Rebuilt tracks, physics, UI, sound | Three laps per circuit via touchscreen | 59.7–60.6 FPS retest | Long soak and human feedback | [ee03a72](https://github.com/CC-David-CC/sIII_games/commit/ee03a72) |
 | [32-thermal-glider](32-thermal-glider/GOALS.txt) | In progress | See audit below | New routes, stick, sailplane, sound | Six flights twice via touch | 58.2–60.5 FPS | Soak, process death, human feedback | [e5ddf01](https://github.com/CC-David-CC/sIII_games/commit/e5ddf01) |
+| [33-last-train-home](33-last-train-home/GOALS.txt) | Queued | New game | Night train mysteries | Pending | Unmeasured | Design, build and test | New |
 | [01-tap-to-dodge](01-tap-to-dodge/GOALS.txt) | Device tested | See audit below | Courier runs, trains, drones, practice, audio | 3 routes plus endless sample | 59.6–60.5 FPS | Soak, restoration, human feedback | [c51c6c1](https://github.com/CC-David-CC/sIII_games/commit/c51c6c1) |
 | [02-clockwork-workshop](02-clockwork-workshop/GOALS.txt) | Device tested | See audit below | Assembly, timed crafting, brass workshop, audio | 5 shifts and time trial | 59.8–60.5 FPS production | Soak and human feedback | [a5fb59d](https://github.com/CC-David-CC/sIII_games/commit/a5fb59d) |
 | [03-paddle-duel](03-paddle-duel/GOALS.txt) | Device tested | See audit below | Serve and rebound physics, opponents, Cup, audio | Three opponents, Cup and practice loss | 59.6–60.5 FPS | Soak and human feedback | [350d081](https://github.com/CC-David-CC/sIII_games/commit/350d081) |
@@ -22,8 +23,8 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [12-gem-swap](12-gem-swap/GOALS.txt) | Device tested | [Audit and plan](12-gem-swap/tests/AUDIT.md) | Eight mines, combos, animated gems and chimes | See results below | 59.6–60.5 FPS | Soak and human testing | [4d544e4](https://github.com/CC-David-CC/sIII_games/commit/4d544e4) |
 | [13-one-button-platformer](13-one-button-platformer/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [14-top-down-space-shooter](14-top-down-space-shooter/GOALS.txt) | Device tested | See audit below | Pixel fleet, telegraphed formations, guardian, practice and synth cues | Five waves and practice loss | 60.0–60.4 FPS | Soak and human testing | [0fc4db7](https://github.com/CC-David-CC/sIII_games/commit/0fc4db7) |
-| [15-river-crossing](15-river-crossing/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
-| [16-flick-curling](16-flick-curling/GOALS.txt) | Device tested | [Audit and plan](16-flick-curling/tests/AUDIT.md) | Stone physics, granite art, trajectory guide and impact sounds | See results below | 58.0–61.0 FPS | Soak and human testing | Rebuild pending |
+| [15-river-crossing](15-river-crossing/GOALS.txt) | Device tested | [Audit and plan](15-river-crossing/tests/AUDIT.md) | Animated frog, logs, fireflies, new score and six sounds | See results below | 54.6–59.7 FPS | Soak and human testing | Rebuild pending |
+| [16-flick-curling](16-flick-curling/GOALS.txt) | Device tested | [Audit and plan](16-flick-curling/tests/AUDIT.md) | Stone physics, granite art, trajectory guide and impact sounds | See results below | 58.0–61.0 FPS | Soak and human testing | [fbf1584](https://github.com/CC-David-CC/sIII_games/commit/fbf1584) |
 | [17-beat-lanes](17-beat-lanes/GOALS.txt) | Device tested | Rushed opener, conflicting clocks, false finale | Count-in, rehearsal, lesson, linked notes, backing and timing | All eight tracks plus failure, calibration and practice | 60.0–60.5 FPS | Listening, soak and human comfort | [a496bfd](https://github.com/CC-David-CC/sIII_games/commit/a496bfd) |
 | [18-shadow-patrol](18-shadow-patrol/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [19-pocket-pet](19-pocket-pet/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
@@ -304,3 +305,13 @@ Build a ginger kitten with a cached expressive animation sheet and a furnished w
 ## 16 · Flick Curling
 
 [Audit, plan and changes](16-flick-curling/tests/AUDIT.md) and [checks](16-flick-curling/tests/README.md). Six drills, canceled gestures, pause in motion and a shared three-end match including a blank, takeouts and a 1–1 tie passed with automated touches. Timing sampled per throw. [Device telemetry](16-flick-curling/evidence/telemetry.txt). 58.0–61.0 FPS during active gameplay. Longest sampled frame 39 ms. PSS samples 28,137–28,479 KiB. Extended soak and human playtesting remain open.
+
+## 23 · Lantern Dungeon audit and plan
+
+On the S III two swipes moved the yellow block out and back. The player resembles the key and the HUD gives no route or threat cues. Source review found an incorrect visited index at the start of reachability tests, overlap with creatures, damage after stair victory, unbounded generation retries and floor seed drift after death. The old scripted check only proves individual routes.
+
+Use a finite seeded room and corridor generator, a lantern-bearing explorer, readable key and stairs, fog memory, telegraphed creature movement and safe exits. Give players a wait action, optional treasure, selectable expeditions, repeatable retries and a practice mode. Test normal movement and turn rules, solve all selectable floors and exercise phone swipes, walls, defeat and recovery. Add animated torchlight and chamber sounds.
+
+## 15 · River Crossing
+
+[Audit, plan and changes](15-river-crossing/tests/AUDIT.md) and [checks](15-river-crossing/tests/README.md). Automated touch cleared five crossings, checked traffic and water failures, drift, pause and a practice run. JVM jitter trials also reached each flag at ±100 ms. [Device telemetry](15-river-crossing/evidence/telemetry.txt). 54.6–59.7 FPS during active gameplay. Longest sampled frame 72 ms. PSS samples 29,310–29,881 KiB. Extended soak and human playtesting remain open.

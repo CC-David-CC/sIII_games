@@ -1,0 +1,5 @@
+1797061925 temperature: 343
+1797061946 temperature: 343
+1797061966 temperature: 343
+1797061986 temperature: 343
+1797062007 temperature: 342
