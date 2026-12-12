@@ -12,7 +12,7 @@ import kotlin.math.*
 internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                             private val audio:GameAudio<Cue>,saved:Bundle?):ArcadeView(context,audio) {
     private enum class Page { PORT, READY, RUN, PAUSE, REPORT }
-    private var stage=prefs.getInt("route",0)
+    private var stage=prefs.getInt("route",0).coerceIn(0,3)
     private var run=saved?.getSerializable("run") as? Run ?: Run(stage,false,0)
     private var page=when {
         saved?.containsKey("run")!=true -> Page.PORT
@@ -20,7 +20,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         else -> Page.PAUSE
     }
     private var timer=0.0
-    private val open get()=prefs.getInt("open",0)
+    private val open get()=prefs.getInt("open",0).coerceIn(0,3)
     private val best get()=prefs.getInt("record$stage",0)
     override val measuring get()=page==Page.RUN
     private val night=0xff0a0a22.toInt()
@@ -128,11 +128,35 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             dot(x,y,if(i%6==0)1.4f else .8f,if(i%6==0)violet else 0xff625691.toInt())
         }
     }
+    private val planets=intArrayOf(0xff352d79.toInt(),0xff702c52.toInt(),0xff2c5571.toInt(),0xff492067.toInt())
+    private fun Canvas.orbit(){
+        // The twilight planet moves behind the separate freight lanes.
+        val x=if(stage%2==0)356f else 4f
+        val y=255f+36f*sin((run.time*.19).toFloat())
+        save()
+        translate(x,y)
+        rotate(-18f)
+        dot(0f,0f,106f,0x255965bf)
+        dot(0f,0f,98f,planets[stage])
+        dot(17f,13f,92f,0xff1a1439.toInt())
+        drawArc(-164f,-35f,164f,35f,0f,180f,false,brush.apply {
+            style=Paint.Style.STROKE
+            strokeWidth=6f
+            color=0x526661ad
+        })
+        brush.style=Paint.Style.FILL
+        dot(if(stage%2==0)-126f else 126f,22f,5f,0xff8077b8.toInt())
+        restore()
+    }
     private fun Canvas.ship(x:Float,y:Float,scale:Float=1f){
         save()
         translate(x,y)
         scale(scale,scale)
         val fire=(7+sin(run.time*48)*3).toInt()
+        for(s in -1..1 step 2){
+            panel(12*s-2,16,4,fire+4,0x6669fff8,2f)
+            dot(s*12f,20f,2f,teal)
+        }
         panel(-6,19,12,fire+11,0x7756fff5,4f)
         panel(-3,20,6,fire+5,teal,3f)
         brush.color=white
@@ -198,6 +222,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     }
     private fun Canvas.play(){
         val t=run.time
+        orbit()
         val next=run.queue[0]
         for(lane in 0..1){
             val mid=103+154*lane
@@ -235,9 +260,22 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             panel(warn-54,71,108,24,hue,5f)
             label(if(next.drone)"CROSSING" else if(next.half>30)"TRAIN" else "CARGO",warn,88,13,night,heavy)
             val alert=next.lane==run.lane
+            // Show the real approach on the threatened rail, then the remaining
+            // contact span. A white bar means the cargo still overlaps the ship.
+            val entry=next.entry()
+            val now=(if(t<entry)1.0+t-entry else (next.exit()-t)/(next.exit()-entry)).coerceIn(0.0,1.0)
+            panel(warn-48,97,96,3,dark,1f)
+            panel(warn-48,97,(96*now).toInt(),3,if(t<entry)hue else white,1f)
+            if(stage<3){
+                val step=160/run.target
+                repeat(run.target){i->
+                    panel(12+i*step,52,step-2,5,if(i<run.score)teal else if(i==run.score)gold else dark,2f)
+                }
+            }
             val label=when {
                 page==Page.READY -> "WATCH THE SIGNAL"
                 alert -> "TAP  •  SWITCH"
+                t>=entry -> "STAY  •  LET IT PASS"
                 else -> "HOLD LANE"
             }
             label(label,180,606,20,if(alert)gold else teal,heavy)
@@ -248,7 +286,8 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         when(page){
             Page.READY ->{
                 panel(84,238,192,95,night)
-                label(if(timer>.8)"2" else "1",180,297,33,gold,slant)
+                label(if(timer>.8)"2" else "1",180,282,33,gold,slant)
+                label("Avoid the marked rail",180,313,16,white)
             }
             Page.PAUSE ->{
                 drawColor(0x99000011.toInt())

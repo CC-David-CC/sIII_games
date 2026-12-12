@@ -11,7 +11,7 @@ import kotlin.math.*
 internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private val audio:GameAudio<Cue>,saved:Bundle?):ArcadeView(context,audio){
     private enum class Page{MENU,PLAY,PAUSE,RESULT}
-    private var level=saved?.getInt("level")?:prefs.getInt("last",0)
+    private var level=(saved?.getInt("level")?:prefs.getInt("last",0)).coerceIn(0,Trail.NAMES.lastIndex)
     @Suppress("DEPRECATION")
     private var t=saved?.getSerializable("trail") as? Trail ?: Trail(level,false)
     private var page=when(saved?.getString("page")){
@@ -39,6 +39,16 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private var notice=""
     private var linger=0f
     private var wave=0f
+    private val amber=0xffffb87f.toInt()
+    private val correctPrefix=BooleanArray(3)
+    private var valid=false
+    private fun checkPath(){
+        valid=false
+        for(i in 0..2){
+            correctPrefix[i]=!t.found[i] && t.length>0 && t.error==0 && t.targets[i].startsWith(typed)
+            if(correctPrefix[i])valid=true
+        }
+    }
     private fun best(i:Int)=prefs.getLong("best_$i",0)
     private fun format(v:Long)="${v/60000}:"+((v/1000)%60).toString().padStart(2,'0')
     private fun refresh(){
@@ -126,7 +136,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         when(e.actionMasked){
             MotionEvent.ACTION_DOWN->if(t.begin(x,y)){
                 finger=e.getPointerId(0)
-                linger=0f;notice="";typed=t.text()
+                linger=0f;notice="";typed=t.text();checkPath()
                 audio.play(Cue.LEAF)
                 refresh()
             }
@@ -139,6 +149,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                 }
                 if(t.move(e.getX(index)*360/width,e.getY(index)*640/height) || changed || t.error!=0){
                     typed=if(t.error==0)t.text() else feedback(t.error)
+                    checkPath()
                     if(t.error==0)audio.play(Cue.LEAF)
                     refresh()
                 }
@@ -212,12 +223,26 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             tick=t.elapsed/1000
             status=Trail.NAMES[level]+"   •   "+if(t.practice)"Practice" else format(t.elapsed)
         }
+        // A trail map grows across the lower edge of the board as words are found.
+        for(i in 0..10){
+            val h=(i*13+level*17)%33
+            peak(i*36,627-h,58,54+h,if(i%2==0)pine else fern)
+        }
+        for(i in 0..2){
+            val x=48+i*132
+            if(i<2)panel(x,616,132,3,if(i<t.count-1)moss else fern,1f)
+            dot(x.toFloat(),618f,8f,ink)
+            dot(x.toFloat(),618f,5f,if(i<t.count)gold else fern)
+        }
         label(status,135,39,20,cream,heavy,255)
         button(14,"Pause",274,10,77,48,fern,cream)
         for(i in 0..2){
             val x=16+111*i
             panel(x,70,105,39,if(t.found[i])moss else pine)
             label(t.targets[i]+if(t.found[i])" ✓" else "",x+52,96,18,if(t.found[i])ink else cream,heavy,97)
+            if(t.length>0 && correctPrefix[i]){
+                panel(x+6,102,93*t.length/t.targets[i].length,4,gold,2f)
+            }
         }
         val guide=hint.isNotEmpty() && t.length==0
         label(when{
@@ -243,13 +268,22 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                 dot(x+(v-a)*(Trail.x(hint[a+1])-x),y+(v-a)*(Trail.y(hint[a+1])-y),10f,gold)
             }
         }
+        val stroke=if(valid)gold else amber
         for(i in 0 until t.length){
             val k=t.path[i]
-            if(i>0)link(t.path[i-1],k,gold)
-            dot(Trail.x(k).toFloat(),Trail.y(k)-2f,30f,gold)
+            if(i>0)link(t.path[i-1],k,stroke)
+            dot(Trail.x(k).toFloat(),Trail.y(k)-2f,30f,stroke)
+            if(i==0)dot(Trail.x(k)-26f,Trail.y(k)-26f,5f,fern)
         }
         for(i in 0..15)label(glyph[t.grid[i]-'A'],Trail.x(i),Trail.y(i)+9,32,ink,heavy)
-        label("Slide back one tile to correct a letter.",180,525,16,moss)
+        val help=when{
+            t.length==0->"Slide back one tile to correct a letter."
+            t.error!=0->"Lift to start a new trail."
+            !valid->"No match yet. Slide back to correct."
+            typed in t.targets->"Lift to submit this word"
+            else->"Follow the letters in the marked word"
+        }
+        label(help,180,525,16,moss)
         if(!t.practice)button(21,"Show path   •   No best time",32,549,296,53,fern,cream)
         else label("Follow the path. Lift to submit.",180,583,18,cream)
     }

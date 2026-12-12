@@ -19,6 +19,8 @@ final class Orchard implements Serializable {
     final boolean[] post=new boolean[81];
     final int[] body=new int[81];
     int size=3,dir,queued=-1,apple,count,moves,crash=-1;
+    // Encoded as direction + 1, so older serialized games load with an empty second slot.
+    int second;
     String reason="";
     Orchard(int level,boolean practice,boolean shuffle,long seed){
         this.level=level;
@@ -49,28 +51,40 @@ final class Orchard implements Serializable {
         for(int p=0;p<81;p++)if(free(p) && random.nextInt(++seen)==0)apple=p;
     }
     boolean turn(int d){
-        if(done() || d<0 || d>3 || queued>=0 || d==dir || (d+2)%4==dir)return false;
-        queued=d;
+        int from=queued>=0?queued:dir;
+        if(done() || d<0 || d>3 || second>0 || d==from || (d+2)%4==from)return false;
+        if(queued<0)queued=d;
+        else second=d+1;
         return true;
     }
     double period(){return (practice?.69:.46-level*.035)-.004*count;}
+    int nextCell(){
+        int d=queued>=0?queued:dir;
+        int x=body[0]%9+DX[d], y=body[0]/9+DY[d];
+        return x<0 || x>=9 || y<0 || y>=9?-1:y*9+x;
+    }
+    boolean blocked(int cell){
+        if(cell<0 || post[cell])return true;
+        for(int i=0;i<size-1;i++)if(body[i]==cell)return true;
+        return false;
+    }
     void step(){
         if(done())return;
+        int next=nextCell();
         if(queued>=0)dir=queued;
-        queued=-1;
-        int x=body[0]%9+DX[dir], y=body[0]/9+DY[dir];
+        queued=second-1;
+        second=0;
         moves++;
-        if(x<0 || x>=9 || y<0 || y>=9){
+        if(next<0){
             reason="Fence hit. Turn one square earlier.";
             return;
         }
-        int next=y*9+x;
         if(post[next]){
             crash=next;
             reason="Tree ahead. Take the gap between trunks.";
             return;
         }
-        for(int i=0;i<size-1;i++)if(body[i]==next){
+        if(blocked(next)){
             reason="Caught your tail. Leave a wider loop.";
             crash=next;
             return;

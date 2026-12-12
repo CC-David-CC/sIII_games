@@ -65,6 +65,21 @@ final class Depot implements Serializable {
         moves++;
         return true;
     }
+    // Undo to the most recent reachable configuration without discarding redo.
+    // If it aged out of the ring, leave the board untouched.
+    boolean recover(){
+        if(distance()>=0)return false;
+        for(int i=size-1;i>=0;i--){
+            int code=trail[(head+i)%trail.length];
+            if(data[index(code/4096,code/64%64,code%64)]!=0){
+                restore(code);
+                moves-=size-i;
+                size=i;
+                return true;
+            }
+        }
+        return false;
+    }
     boolean undo(){
         if(size==0)return false;
         restore(trail[(head+ --size)%trail.length]);

@@ -13,7 +13,7 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
     private val audio:GameAudio<Cue>,saved:Bundle?):ArcadeView(context,audio){
     private enum class Page{MENU,PLAY,PAUSE,RESULT}
     private val rng=Random()
-    private var hole=saved?.getInt("hole")?:prefs.getInt("recent",0)
+    private var hole=(saved?.getInt("hole")?:prefs.getInt("recent",0)).coerceIn(0,5)
     @Suppress("DEPRECATION")
     private var h=saved?.getSerializable("hand") as? Hand ?: Hand(hole,rng)
     private var page=when(saved?.getString("page")){
@@ -45,7 +45,7 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
     private var option=""
     private var call=""
     private var flash=0f
-    private var guide=-1
+    private var guide=saved?.getInt("suggestion",-1)?:-1
     private var move=0f
     private var sourceX=0
     private var sourceY=0
@@ -109,6 +109,7 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
         out.putSerializable("hand",h)
         out.putString("page",page.name)
         out.putInt("hole",hole)
+        out.putInt("suggestion",guide)
     }
     override fun back():Boolean{
         when(page){
@@ -137,6 +138,7 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
     private fun x(i:Int)=6+i*50
     private fun y(i:Int)=123+i*42
     private fun play(i:Int){
+        if(i in 0..6 && h.sizes[i]==0)return
         if(!h.legal(i)){
             advise(when{
                 i==Hand.DRAW->"Stock empty. Look for a playable card."
@@ -283,6 +285,37 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
         label("Random deals may be unwinnable.",180,557,14,ivory)
         settings()
     }
+    private fun Canvas.flag(x:Int){
+        // A cleared pile leaves its own putting green on the table.
+        panel(x,123,48,68,teal,6f)
+        brush.color=0xff51a77f.toInt()
+        drawOval(x+4f,165f,x+44f,179f,brush)
+        brush.color=ink
+        drawOval(x+14f,169f,x+26f,175f,brush)
+        panel(x+19,134,2,38,ivory,1f)
+        hill.rewind()
+        hill.moveTo(x+21f,134f)
+        hill.lineTo(x+40f,141f)
+        hill.lineTo(x+21f,148f)
+        hill.close()
+        brush.color=gold
+        drawPath(hill,brush)
+        dot(x+31f,171f,2.7f,cream)
+    }
+    private fun Canvas.fairway(){
+        val off=if(random || lesson)0 else Hand.PAR[h.hole]
+        val len=h.stock.size
+        val dx=280f/len
+        for(i in 0 until len){
+            val played=i<h.draws
+            val hue=if(!played)teal else if(off>0 && i>=off)coral else ivory
+            val x=40f+i*dx
+            brush.color=hue
+            drawRect(x,381f,x+dx-2,385f,brush)
+        }
+        if(off>0)panel((40+off*dx).roundToInt()-2,377,4,12,gold,2f)
+        dot(40f+h.draws*dx,383f,3.5f,cream)
+    }
     private fun Canvas.table(dt:Float){
         tick=(tick+dt*4)%6.2832f
         if(flash>0){
@@ -302,8 +335,7 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
         for(i in 0..6){
             val x=x(i)
             if(h.sizes[i]==0){
-                panel(x,123,48,68,teal)
-                label("✓",x+24,165,24,green)
+                flag(x)
                 continue
             }
             for(j in 0 until h.sizes[i]){
@@ -316,10 +348,16 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
                 card(h.piles[i][j],x,y,exposed)
             }
         }
+        fairway()
         panel(12,394,336,95,ink)
         if(suggested==Hand.DRAW || h.hint()==Hand.DRAW)panel(19,403,56,76,gold,7f)
         button(Hand.DRAW,"",23,407,48,68,felt,green,16,6f)
-        if(h.remaining()>0)deck(23,407) else label("0",47,449,20,ivory)
+        if(h.remaining()>0){
+            for(i in min(3,h.remaining()-1) downTo 1){
+                panel(23+i*2,407+i*2,48,68,if(i%2==0)ivory else teal,6f)
+            }
+            deck(23,407)
+        }else label("0",47,449,20,ivory)
         label("STOCK",47,513,15,ivory)
         label("DISCARD",132,513,15,ivory)
         card(h.discard[if(move>0 && h.steps>0)h.steps-1 else h.steps],108,407)
@@ -339,7 +377,11 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
         }
         button(8,"Undo",15,536,110,53,teal,ivory)
         button(9,if(lesson)"Show move" else "Hint   •   No record",135,536,210,53,teal,ivory)
-        label("Tap the lowest card. Draw from stock when stuck.",180,618,15,ivory)
+        label(when{
+            h.remaining()==1 && h.hint()!=Hand.DRAW->"One draw left. Check the exposed cards first."
+            !random && !lesson && h.draws>0->"The gold post marks par. Fewer draws are better."
+            else->"Tap the lowest card. Draw from stock when stuck."
+        },180,618,15,ivory)
     }
     private fun Canvas.report(){
         val paused=page==Page.PAUSE

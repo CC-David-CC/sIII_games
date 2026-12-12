@@ -13,7 +13,7 @@ import kotlin.math.sin
 internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                             private val audio:GameAudio<Cue>,saved:Bundle?):ArcadeView(context,audio) {
     private enum class Page { MAP, PLAY, PAUSE, END }
-    private var level=prefs.getInt("grove",0)
+    private var level=prefs.getInt("grove",0).coerceIn(0,2)
     private var g=saved?.getSerializable("orchard") as? Orchard ?: Orchard(level,false,false,0)
     private var page=when{
         saved?.containsKey("orchard")!=true ->Page.MAP
@@ -41,7 +41,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private val arrows=arrayOf("→","↓","←","↑")
     private val hints=arrayOf("Follow the apples around the field.",
         "Turn around the trees in the middle.","Use the top path to cross the orchard.")
-    private val open get()=prefs.getInt("open",0)
+    private val open get()=prefs.getInt("open",0).coerceIn(0,2)
     override val measuring get()=page==Page.PLAY
     private var appleLabel=""
     private var lengthLabel=""
@@ -89,7 +89,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     }
     private fun turn(d:Int){
         if(g.turn(d))audio.play(Cue.TURN)
-        else if((g.dir+2)%4==d){
+        else if(g.second==0 && ((if(g.queued>=0)g.queued else g.dir)+2)%4==d){
             error=.43
             audio.play(Cue.NOPE)
         }
@@ -116,7 +116,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                     turn(if(abs(dx)>abs(dy))if(dx>0)0 else 2 else if(dy>0)1 else 3)
                     pilot=-1
                 }
-                if(e.actionMasked==MotionEvent.ACTION_UP)pilot=-1
+                if(e.actionMasked!=MotionEvent.ACTION_MOVE && e.actionIndex==index)pilot=-1
             }
         }
     }
@@ -258,6 +258,14 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             val x=36f+i%9*36
             val y=124f+i/9*36
             panel(x.toInt()-18,y.toInt()-18,36,36,if(i%2==0)grass[level] else light[level],0f)
+            // Small grass tufts and fallen petals belong to the board, never a pickup.
+            if((i*11+level)%7==2){
+                brush.color=0x50649942
+                brush.strokeWidth=2f
+                drawLine(x-7,y+8,x-10,y+4,brush)
+                drawLine(x-7,y+8,x-5,y+3,brush)
+                if(level==1)dot(x+8,y-8,2f,cream)
+            }
             if(g.post[i])tree(x,y)
         }
         apple(36f+g.apple%9*36,124f+g.apple/9*36,if(flash>0)1.12f else 1f)
@@ -275,16 +283,34 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                 dot(x-3,y-5,3.5f,mint)
             }else head(x,y,g.dir)
         }
+        val cell=g.nextCell()
+        val danger=g.blocked(cell)
+        if(!ready){
+            val dir=if(g.queued<0)g.dir else g.queued
+            val dx=Orchard.DX[dir]
+            val dy=Orchard.DY[dir]
+            val x=36f+g.body[0]%9*36+dx*(if(cell<0)19f else 27f)
+            val y=124f+g.body[0]/9*36+dy*(if(cell<0)19f else 27f)
+            if(danger){
+                dot(x,y,9f,red)
+                label("!",x.toInt(),y.toInt()+5,15,cream,heavy)
+            }else if(cell!=g.apple){
+                dot(x,y,3.5f,green)
+                dot(x+6*dx,y+6*dy,2f,teal)
+            }
+        }
         val note=when {
             error>0->"No reversing"
             ready->"Get ready   •   Swipe to steer"
+            danger && g.queued<0 ->"Turn now!"
+            g.second>0->"Turning   ${arrows[g.queued]}   then   ${arrows[g.second-1]}"
             g.queued>=0->"Turning   ${arrows[g.queued]}"
             flash>0->"Apple collected!"
             else->"Swipe or tap a direction"
         }
         label(note,180,470,17,if(error>0)yellow else cream)
         panel(20,484,320,7,teal,3f)
-        panel(20,484,(320*minOf(1.0,remaining/g.period())).toInt(),7,yellow,3f)
+        panel(20,484,(320*minOf(1.0,remaining/g.period())).toInt(),7,if(danger)red else yellow,3f)
         for(i in 0..3){
             val d=when(i){0->2;1->3;2->1;else->0}
             val active=if(g.queued>=0)g.queued else g.dir
@@ -302,7 +328,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         label(if(paused)"PAUSED" else if(success)"HARVEST!" else "ROUND OVER",180,223,27,green,heavy)
         label("${g.count} / ${g.goal()} apples    •    ${g.moves} moves",180,265,18,green)
         label(when{
-            paused->"Your next turn stays queued."
+            paused->if(g.queued>=0)"Your planned turns are saved." else "Get ready to turn when you resume."
             !success->g.reason
             g.practice->"Practice complete"
             g.shuffle->"Shuffle complete"

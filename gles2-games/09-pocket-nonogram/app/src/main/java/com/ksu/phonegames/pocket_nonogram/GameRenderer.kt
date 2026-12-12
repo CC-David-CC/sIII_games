@@ -11,7 +11,7 @@ import kotlin.math.*
 internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private val audio:GameAudio<Cue>,saved:Bundle?):ArcadeView(context,audio){
     private enum class Page{MENU,PLAY,PAUSE,RESULT}
-    private var level=saved?.getInt("level")?:prefs.getInt("last",0)
+    private var level=(saved?.getInt("level")?:prefs.getInt("last",0)).coerceIn(0,Pattern.NAMES.lastIndex)
     @Suppress("DEPRECATION")
     private var p=saved?.getSerializable("pattern") as? Pattern ?: Pattern(level)
     private var page=when(saved?.getString("page")){
@@ -29,12 +29,13 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private val step get()=270/p.n
     private val x0=76
     private val y0=156
-    private var tool=1
-    private var hint:IntArray?=null
+    private var tool=(saved?.getInt("tool",1)?:1).coerceIn(1,2)
+    private var hint:IntArray?=saved?.getIntArray("hint")
     private var finger=-1
     private var anchor=-1
     private var before=byteArrayOf()
     private var axis=0
+    private var tipCell=-1
     private var tip=""
     private var detail=""
     private var status=""
@@ -59,10 +60,10 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             h!=null && h[2]==0->"Erase the highlighted mistake"
             h!=null->(if(h[0]<p.n)"Row " else "Column ")+(h[0]%p.n+1)+"   •   "+
                 if(h[2]==1)"Fill the gold square" else "Cross the gold square"
-            impossible->"Red clue   •   Something conflicts"
+            impossible->"Look for ! beside a conflicting clue"
             level==0 && p.strokes==0->"Row 2 says 5. Fill the entire row."
             level==0 && p.strokes<5->"1 1 means two separate filled cells."
-            else->"Green means the filled runs fit."
+            else->"A tick means the filled runs fit."
         }
         detail=when{
             h!=null && h[2]==0->"Select its tool and tap again."
@@ -90,7 +91,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         p=Pattern(i)
         prefs.edit().putInt("last",i).apply()
         val data=prefs.getString("progress_$i",null)
-        if(!reset && data!=null && data.length==p.cells.size){
+        if(!reset && data!=null && data.length==p.cells.size && data.all{it in '0'..'2'}){
             for(j in p.cells.indices)p.cells[j]=(data[j]-'0').toByte()
             p.strokes=prefs.getInt("moves_$i",0)
             p.elapsed=prefs.getLong("elapsed_$i",0)
@@ -117,6 +118,8 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     }
     override fun save(out:Bundle){
         cancel()
+        out.putInt("tool",tool)
+        out.putIntArray("hint",hint)
         out.putSerializable("pattern",p)
         out.putInt("level",level)
         out.putString("page",page.name)
@@ -158,6 +161,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         val dy=row-anchor/p.n
         if(axis==0 && (dx!=0 || dy!=0))axis=if(abs(dx)>=abs(dy))1 else p.n
         val amount=if(axis==1)dx else dy
+        tipCell=anchor+axis*amount
         before.copyInto(p.cells)
         val value=if(before[anchor].toInt()==tool)0 else tool
         for(i in min(0,amount)..max(0,amount))p.cells[anchor+axis*i]=value.toByte()
@@ -248,21 +252,39 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         val width=p.n*step
         panel(x0-2,y0-2,width+4,width+4,plum,4f)
         val h=hint
+        val activeRow=if(finger>=0)tipCell/p.n else -1
+        val activeCol=if(finger>=0)tipCell%p.n else -1
         for(i in 0 until p.n){
             val x=x0+i*step
             val y=y0+i*step
+            if(i==activeRow)panel(4,y+2,66,step-4,peach)
+            if(i==activeCol)panel(x+2,72,step-4,80,peach)
             if(h!=null && h[0]==i)panel(3,y+1,69,step-2,yellow)
             if(h!=null && h[0]==p.n+i)panel(x+1,73,step-2,80,yellow)
-            label(p.clues[i],38,y+step/2+6,18,clueColor(i),heavy,66)
+            label(p.clues[i],37,y+step/2+6,18,clueColor(i),heavy,61)
+            // Marks live beside the clue and under its column, even when muted.
+            val rowState=p.state[i].toInt()
+            val columnState=p.state[p.n+i].toInt()
+            if(rowState!=0)label(if(rowState>0)"✓" else "!",65,y+step-3,13,clueColor(i),heavy)
+            if(columnState!=0)label(if(columnState>0)"✓" else "!",x+step/2,y0+width+15,15,clueColor(p.n+i),heavy)
             val col=cols[i]
             for(k in col.indices)label(col[k],x+step/2,y0-10-(col.size-1-k)*19,17,clueColor(i+p.n),heavy)
             for(j in 0 until p.n){
                 val xx=x0+j*step
                 val k=i*p.n+j
                 val focus=h!=null && h[1]==k
-                panel(xx+1,y+1,step-2,step-2,if(focus)yellow else if((i+j)%2==0)ivory else 0xffffebd5.toInt(),1f)
+                val fabric=when{
+                    focus->yellow
+                    i==activeRow || j==activeCol->peach
+                    (i+j)%2==0->ivory
+                    else->0xffffebd5.toInt()
+                }
+                panel(xx+1,y+1,step-2,step-2,fabric,1f)
                 when(p.cells[k].toInt()){
-                    1->{val pad=if(focus)6 else 3;panel(xx+pad,y+pad,step-2*pad,step-2*pad,plum,4f)}
+                    1->{
+                        val pad=if(focus)6 else 2
+                        stitch(xx+pad,y+pad,step-2*pad,if(p.state[i].toInt()==1 && p.state[p.n+j].toInt()==1)leaf else plum)
+                    }
                     2->label("×",xx+step/2,y+step/2+10,34,pink,heavy)
                 }
                 if(focus)dot(xx+step-7f,y+7f,4+sin(pulse),leaf)
@@ -282,7 +304,12 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         if(paused){
             label("Your stitches are saved.",180,168,21,leaf)
             label("Tap with the same tool to erase.",180,209,17,plum)
-        }else motif(level,180-w*p.n/2,91,w)
+        }else{
+            val side=w*p.n
+            panel(170-side/2,81,side+20,side+20,peach,14f)
+            panel(176-side/2,87,side+8,side+8,ivory,10f)
+            motif(level,180-side/2,91,w)
+        }
         label("${p.strokes} strokes     •     "+format(p.elapsed),180,330,22,plum,heavy)
         label(if(p.assisted)"Hints used   •   No best time" else if(best(level)>0)
             "Personal best   "+format(best(level)) else "Unassisted",180,361,16,leaf)

@@ -41,13 +41,21 @@ final class Match implements Serializable {
         react=0;
         target=180;
     }
-    double project(double line){
+    private static double reflect(double px){
         double span=RIGHT-LEFT-2*R;
-        double d=(x-LEFT-R+vx*(line-y)/vy)%(span*2);
+        double d=(px-LEFT-R)%(span*2);
         if(d<0)d+=2*span;
         return LEFT+R+min(d,2*span-d);
     }
+    double project(double line){return reflect(x+vx*(line-y)/vy);}
     double landing(){return project(HOME-END-R);}
+    // Face contact. Same horizontal velocity ratio and wall reflection as tick().
+    static final double DEFLECTION=.86;
+    double returnTarget(){
+        double hit=landing();
+        double distance=HOME-AWAY-2*(END+R);
+        return reflect(hit+distance*DEFLECTION*clamp((hit-player)/HALF,-1,1));
+    }
     private void opponent(){
         react-=STEP;
         if(react<=0){
@@ -103,10 +111,14 @@ final class Match implements Serializable {
                     // Opponents attack different sides instead of repeating a
                     // straight, stationary exchange indefinitely.
                     double side=style==1?(player<180?1:-1):(rng.nextBoolean()?1:-1);
-                    angle=clamp(.5*angle+side*(.32+.08*style),-1,1);
+                    // Nico starts to attack wider after three exchanges.
+                    // A fixed attack can repeat the same two lanes forever.
+                    double attack=.32+.08*style;
+                    if(style==1 && rally>=6)attack+=rng.nextDouble()*.42;
+                    angle=clamp(.5*angle+side*attack,-1,1);
                 }
                 double speed=min(396,pace()+rally*10);
-                vx=angle*speed*.86;
+                vx=angle*speed*DEFLECTION;
                 vy=home?-speed:speed;
                 if(home){
                     target=cpu;

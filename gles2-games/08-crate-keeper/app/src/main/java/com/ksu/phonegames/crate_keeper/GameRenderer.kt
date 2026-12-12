@@ -12,7 +12,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private val audio:GameAudio<Cue>,saved:Bundle?):ArcadeView(context,audio){
     private enum class Page{MENU,PLAY,PAUSE,RESULT}
     private fun bytes(i:Int)=context.assets.open("room$i.bin").use{it.readBytes()}
-    private var level=saved?.getInt("level")?:prefs.getInt("recent",0)
+    private var level=(saved?.getInt("level")?:prefs.getInt("recent",0)).coerceIn(0,8)
     @Suppress("DEPRECATION")
     private var d=(saved?.getSerializable("depot") as? Depot)?.apply{data=bytes(this.level)}
         ?:Depot(level,bytes(level))
@@ -42,6 +42,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private var prevK=0
     private var time=0f
     private var hint=-1
+    private var outOfHistory=false
     private var tip=""
     private var status=""
     private var finger=-1
@@ -60,9 +61,11 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         oy=250-h*20
     }
     private fun refresh(text:String=""){
-        status="${d.moves} moves   •   Par ${d.par}   •   ${d.placed()} / 2 delivered"
+        val moves=if(d.moves==1)"1 move" else "${d.moves} moves"
+        status="$moves   •   Par ${d.par}   •   ${d.placed()} / 2 delivered"
         tip=when{
-            d.distance()<0->"Stuck! Undo until both crates can reach a pad."
+            d.distance()<0 && outOfHistory->"Stuck! Pause and restart this room."
+            d.distance()<0->"Stuck! Rescue rolls back the trapping push."
             text.isNotEmpty()->text
             hint>=0->"Hint   •   "+dirs[hint]
             else->lessons[d.level]
@@ -86,7 +89,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         prefs.edit().putInt("recent",i).apply()
         facing=2
         d=Depot(i,bytes(i))
-        time=0f;hint=-1
+        time=0f;hint=-1;outOfHistory=false
         align()
         show(Page.PLAY)
     }
@@ -149,7 +152,16 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     override fun activate(id:Int){
         when(id){
             in 0..5->act(id)
-            6->{hint=d.hint();refresh();audio.play(if(hint<0)Cue.BLOCK else Cue.DOCK)}
+            6->if(d.distance()<0){
+                val moves=d.moves
+                time=0f;hint=-1
+                outOfHistory=!d.recover()
+                val n=moves-d.moves
+                refresh(if(n==1)"Trapping push undone" else "Rolled back $n moves")
+                audio.play(if(outOfHistory)Cue.BLOCK else Cue.UNDO)
+            }else{
+                hint=d.hint();refresh();audio.play(if(hint<0)Cue.BLOCK else Cue.DOCK)
+            }
             7->pause()
             8->show(Page.PLAY)
             9->start(level)
@@ -238,6 +250,17 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         button(7,"Pause",276,10,76,50,metal,light)
         label(status,142,65,15,gold,body,260)
         val data=d.data
+        // Delivery lamps above the warehouse roof reflect live occupancy.
+        val delivered=d.placed()
+        panel(ox,oy-14,360-ox*2,12,metal,3f)
+        for(i in 0..1){
+            val color=if(delivered>i)mint else if(d.distance()<0)coral else ink
+            panel(157+26*i,oy-12,20,8,color,3f)
+        }
+        for(i in 0..4){
+            panel(ox+6+i*7,oy-11,4,6,gold,1f)
+            panel(350-ox-i*7,oy-11,4,6,gold,1f)
+        }
         for(i in 0..63){
             val x=ox+i%8*40;val y=oy+i/8*40
             if(data[i].toInt()==35){
@@ -246,6 +269,10 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                 panel(x,y,39,32,rim,3f)
                 panel(x+2,y+2,35,3,0xff8ca4af.toInt())
                 panel(x+1,y+17,37,2,metal,0f)
+                if(i%3==1){
+                    dot(x+32f,y+8f,2f,metal)
+                    dot(x+6f,y+25f,2f,metal)
+                }
                 panel(x+9,y,2,18,metal,0f)
                 panel(x+27,y+18,2,14,metal,0f)
             }else{
@@ -271,7 +298,8 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         for(i in 0..3)button(i,arrow[i],14+84*i,483,79,58,if(i==hint)gold else metal,if(i==hint)ink else light,32)
         button(4,"Undo",14,557,108,58,if(d.distance()<0)coral else gold,ink,18)
         button(5,"Redo",126,557,108,58,metal,light,18)
-        button(6,"Hint",238,557,108,58,metal,light,18)
+        if(d.distance()<0)button(6,"Rescue",238,557,108,58,coral,ink,18)
+        else button(6,"Hint",238,557,108,58,metal,light,18)
     }
     private fun Canvas.report(){
         val paused=page==Page.PAUSE

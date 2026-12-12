@@ -11,7 +11,12 @@ final class Run implements Serializable {
     static final int RUNNING=0, SAFE=1, SHORT=2, MISSED=3;
     static final int HOP=1, BOUNCE=2, LAND=4, SUN=8;
     static final int HALF=7, HEIGHT=26, GRACE=12, BUFFER=15, CUE=38;
-    static final double G=96.0/1800;
+    static final int GUIDE=17;
+    static final double G=96.0/1800, JUMP_SPEED=-3.2;
+
+    static double jumpHeight(int tick){
+        return JUMP_SPEED*tick+G*.5*tick*tick;
+    }
 
     static final class Island {
         final int left,right,top,kind;
@@ -97,7 +102,7 @@ final class Run implements Serializable {
     }
     private void launch(boolean spring){
         leapt=true;
-        vy=spring?-4.08:-3.2;
+        vy=spring?-4.08:JUMP_SPEED;
         grounded=false;
         grace=buffer=0;
         if(spring){bounces++;events|=BOUNCE;}

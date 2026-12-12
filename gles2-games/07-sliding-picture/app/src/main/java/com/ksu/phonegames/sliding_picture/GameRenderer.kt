@@ -17,7 +17,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private val rng=Random()
     @Suppress("DEPRECATION")
     private var board=saved?.getSerializable("tray") as? Tray ?: Tray(0,0,table,rng)
-    private var level=saved?.getInt("level")?:prefs.getInt("recent",0)
+    private var level=(saved?.getInt("level")?:prefs.getInt("recent",0)).coerceIn(0,2)
     private var page=when(saved?.getString("page")){
         "PLAY","PAUSE"->Page.PAUSE
         "RESULT"->Page.RESULT
@@ -30,6 +30,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private val paper=0xffe8d8b8.toInt()
     private val rust=0xffb64027.toInt()
     private val gold=0xffffd65c.toInt()
+    private val frames=intArrayOf(0xff875546.toInt(),0xff28506c.toInt(),0xff994724.toInt())
     private val labels=Array(9){(it+1).toString()}
     private var numbers=prefs.getBoolean("numbers",false)
     private var preview=-1
@@ -166,8 +167,22 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             label(labels[id],x.toInt()+17,y.toInt()+22,15,cream)
         }
     }
+    private fun Canvas.mount(x:Int,y:Int,width:Int){
+        panel(x,y+4,width,width,0x40153535,7f)
+        panel(x,y,width,width,frames[level],7f)
+        for(a in 0..1)for(b in 0..1){
+            val left=x+a*(width-21)
+            val top=y+b*(width-21)
+            panel(left,top+16*b,21,5,gold,1f)
+            panel(left+16*a,top,5,21,gold,1f)
+            dot(left+2.5f+16*a,top+2.5f+16*b,1.25f,ink)
+        }
+    }
+    private fun moves()=if(board.moves==1)"1 move" else "${board.moves} moves"
     private var pulse=0f
     private fun Canvas.tray(dt:Float){
+        // A saved task can have already committed its winning move mid-animation.
+        if(slide<=0 && board.solved()){finish();return}
         pulse=(pulse+dt*3)%6.283f
         if(warning>0){
             warning-=dt
@@ -181,7 +196,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             }
         }
         if(refresh){
-            text="${board.moves} moves    •    Par ${board.par}"+when{
+            text="${moves()}    •    Par ${board.par}"+when{
                 board.assisted->"    •    Assisted"
                 practice->"    •    Practice"
                 else->""
@@ -202,7 +217,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         label(names[level],144,42,23,ink,heavy,254)
         button(16,"Pause",277,11,75,47,paper,ink)
         label(text,180,92,18,teal)
-        panel(12,131,336,336,ink)
+        mount(12,131,336)
         if(preview>=0){
             art.draw(this,level,18f,137f,324)
         }else{
@@ -218,7 +233,22 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                 if(slide<=0)button(i,"",x,y,108,108,rim,teal,r=1f)
                 val id=board.tiles[i]
                 if(id==8){
+                    panel(x+2,y+2,104,104,ink,1f)
                     dot(x+54f,y+54f,7+2*sin(pulse),teal)
+                    if(slide<=0){
+                        // Only display an arrow where a real adjacent tile can enter.
+                        for(k in 0..8)if(Tray.near(i,k)){
+                            save()
+                            translate(x+54f,y+54f)
+                            rotate(when(k-i){1->0f;-1->180f;3->90f;else->-90f})
+                            val u=27f+2f*sin(pulse)
+                            brush.color=if(board.hint==k || lesson && k==8)gold else 0xff88cbaf.toInt()
+                            brush.strokeWidth=3.6f
+                            drawLine(u+8,-8f,u,1f,brush)
+                            drawLine(u+8,8f,u,-1f,brush)
+                            restore()
+                        }
+                    }
                 }else if(slide<=0 || moving!=i){
                     tile(id,x.toFloat(),y.toFloat())
                     if(hint || warning>0 && bad==i){
@@ -257,16 +287,17 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         contentDescription=title+"|"+board.moves
         label(title,180,43,28,ink,heavy)
         if(!paused){
-            panel(44,59,272,272,ink)
+            mount(42,57,276)
             art.draw(this,level,48f,63f,264)
         }else{
             label(names[level],180,155,24,teal,heavy)
             label("Return to the same tray.",180,201,17,ink)
         }
-        label("${board.moves} moves   •   Par ${board.par}",180,365,20,ink,heavy)
+        label("${moves()}   •   Par ${board.par}",180,365,20,ink,heavy)
         label(when{
             board.assisted->"Assisted solve"
-            lesson || practice->"Practice   •   No record saved"
+            lesson && !paused->"That’s how to slide. Try a full picture!"
+            practice->"Practice   •   No record saved"
             best(level)>0->"Personal best   ${best(level)} moves"
             else->"Match the picture in as few slides as possible."
         },180,392,16,teal)

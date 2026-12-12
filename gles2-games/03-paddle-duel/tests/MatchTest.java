@@ -13,6 +13,12 @@ class MatchTest {
         return m;
     }
     static void boundaries(){
+        for(int offset=-35;offset<=35;offset++){
+            Match m=shot(offset);
+            double target=m.returnTarget();
+            check(m.tick()==Match.PLAYER);
+            check(Math.abs(target-m.project(Match.AWAY+Match.END+Match.R))<1e-6);
+        }
         Match center=shot(0);
         check(center.tick()==Match.PLAYER);
         check(center.vx==0 && center.vy<0);
@@ -35,8 +41,33 @@ class MatchTest {
         }
     }
 
+    static void steadyReturns(int rival,boolean alternate){
+        // A uniform edge drill once outlasted the phone tour's entire deadline.
+        int longest=0;
+        for(int seed=0;seed<500;seed++){
+            Match m=new Match(rival,false,seed);
+            boolean ready=true;
+            while(!m.over() && m.elapsed<160){
+                if(m.vy>0 && ready){
+                    int aim=(int)m.landing();
+                    int edge=Math.min(aim-29,331-aim);
+                    int offset=rival==0?32:(int)((edge+(rival==2?62:0))/7.4);
+                    m.drag(aim+(alternate?(m.hitCount%2==0?32:-32):(aim<180?offset:-offset)));
+                    ready=false;
+                }
+                if(m.vy<0)ready=true;
+                m.tick();
+            }
+            if(!m.won())throw new AssertionError(Match.NAMES[rival]+" return drill, seed "+seed);
+            longest=Math.max(longest,(int)Math.ceil(m.elapsed));
+        }
+        System.out.println(Match.NAMES[rival]+" 500 matches, alternate="+alternate+" longest "+longest+" seconds");
+    }
+
     public static void main(String[] args){
         boundaries();
+        steadyReturns(1,true);
+        for(int i=0;i<3;i++)steadyReturns(i,false);
         for(int i=0;i<300;i++) {
             Match idle=new Match(i%3,false,17L*i);
             for(int j=0;j<180*120 && !idle.over();j++)idle.tick();

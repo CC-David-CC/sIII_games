@@ -80,7 +80,7 @@ public class DuelTour extends InstrumentationTestCase {
         }
     }
 
-    private String match(boolean defend) {
+    private String match(int rival,boolean defend) {
         long until=SystemClock.uptimeMillis()+160000;
         int px=180, n=0;
         String last="";
@@ -91,7 +91,11 @@ public class DuelTour extends InstrumentationTestCase {
             if(last.equals("Returning")) returned=true;
             if(last.startsWith("Landing ") && returned) {
                 int aim=Integer.parseInt(last.split(" ")[1]);
-                int x=defend?aim+((n%2==0)?32:-32):(aim<180?303:57);
+                // Edge against Rio, sideline against Nico, bank against Cleo.
+                // About 7.4 pixels of sideways travel per pixel of offset.
+                int edge=Math.min(aim-29,331-aim);
+                int offset=rival==0?32:(int)((edge+(rival==2?62:0))/7.4);
+                int x=defend?aim+(aim<180?offset:-offset):(aim<180?303:57);
                 x=Math.max(30,Math.min(330,x));
                 SystemClock.sleep(143);
                 drag(px,x);
@@ -114,7 +118,7 @@ public class DuelTour extends InstrumentationTestCase {
         for(int i=0;i<3;i++){
             tap(358,830);
             SystemClock.sleep(320);
-            assertEquals("Won",match(true));
+            assertEquals("Won",match(i,true));
             capture("opponent"+i);
             tap(360,983);
             SystemClock.sleep(300);
@@ -131,7 +135,7 @@ public class DuelTour extends InstrumentationTestCase {
         assertEquals("Paused",label());
         capture("pause");
         tap(360,684);
-        assertEquals("Lost",match(false));
+        assertEquals("Lost",match(0,false));
         capture("loss");
     }
 
@@ -139,7 +143,7 @@ public class DuelTour extends InstrumentationTestCase {
         launch();
         tap(360,961);
         for(int n=0;n<3;n++){
-            assertEquals(n==1?"Lost":"Won",match(n!=1));
+            assertEquals(n==1?"Lost":"Won",match(n,n!=1));
             SystemClock.sleep(500);
             capture("cup"+n);
             if(n<2)tap(360,682);

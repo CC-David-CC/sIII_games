@@ -20,7 +20,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private val gold=0xffffd269.toInt()
     private val rose=0xffff93aa.toInt()
     private val sky=LinearGradient(0f,0f,0f,640f,0xff342658.toInt(),dark,Shader.TileMode.CLAMP)
-    private var level=saved?.getInt("level")?:prefs.getInt("last",0)
+    private var level=(saved?.getInt("level")?:prefs.getInt("last",0)).coerceIn(0,Mine.NAMES.lastIndex)
     @Suppress("DEPRECATION")
     private var m=saved?.getSerializable("board") as? Mine ?: Mine(level,false)
     private var page=when(saved?.getString("page")){
@@ -32,14 +32,14 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private var down=-1
     private var x0=0f
     private var y0=0f
-    private var selected=-1
+    private var selected=(saved?.getInt("selected",-1)?:-1).let{if(it in 0..35)it else -1}
     private var hint=-1
     private var info=""
     private var progress=""
     private var title=""
     private var budget=""
     private var pulse=0f
-    private var invalid=false
+    private var invalid=saved?.getBoolean("invalid")?:false
     private fun best(i:Int)=prefs.getInt("moves_$i",0)
     private fun preview(i:Int)=when(i){
         0->"Clear 20 gems"
@@ -49,7 +49,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         5->"Collect 12 rubies and clear 6 sockets"
         else->"Collect 14 stars and clear 14 sockets"
     }
-    private fun refresh(){
+    private fun refresh(feedback:String?=null){
         val i=m.level
         val count=when(i){
             0->m.removed
@@ -66,9 +66,9 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         }
         budget=if(m.practice)"Practice   •   ${m.moves} swaps" else "${m.left()} swaps left"
         title="${i+1}   "+Mine.NAMES[i]
-        info=when{
-            m.stage==Mine.RETURN || invalid->"No match   •   Swap returned"
-            m.stage==Mine.DEAL->"No moves   •   New board"
+        info=feedback?:when{
+            m.stage==Mine.RETURN || invalid->"No match   •   Swap refunded"
+            m.stage==Mine.DEAL->"Fresh stones   •   Goals kept"
             m.stage==Mine.SHIFT->"Swapping"
             m.stage==Mine.SPARK || m.stage==Mine.DROP->
                 (if(m.blast)"Cross blast!" else "Matched!")+if(m.chain>1)"    ×${m.chain} cascade" else ""
@@ -112,6 +112,8 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         out.putInt("level",level)
         out.putString("page",page.name)
         out.putInt("hint",hint)
+        out.putInt("selected",selected)
+        out.putBoolean("invalid",invalid)
     }
     override fun pause(){if(page==Page.PLAY)show(Page.PAUSED)}
     override fun back():Boolean{
@@ -171,8 +173,11 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                 invalid=false
                 if(max(abs(dx),abs(dy))>=18f){
                     val dir=if(abs(dx)>=abs(dy))if(dx>0)1 else -1 else if(dy>0)6 else -6
-                    if(min(abs(dx),abs(dy))>.82f*max(abs(dx),abs(dy)))return
-                    if(!m.request(first,first+dir))return
+                    if(min(abs(dx),abs(dy))>.82f*max(abs(dx),abs(dy)) || !m.request(first,first+dir)){
+                        refresh("Swipe up, down, left or right.")
+                        audio.play(Cue.BACK)
+                        return
+                    }
                 }else if(!m.request(selected,first)){
                     selected=if(selected==first)-1 else first
                     audio.play(Cue.PICK);refresh();return
@@ -207,18 +212,55 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         button(9,"Practice   •   Hints and unlimited swaps",17,498,326,49,violet,white,15)
         settings()
     }
+    private fun Canvas.goalBar(x:Int,width:Int,value:Int,goal:Int,hue:Int){
+        if(goal<=0)return
+        panel(x,130,width,7,bed,3f)
+        val filled=width*min(value,goal)/goal
+        if(filled>0)panel(x,130,filled,7,hue,3f)
+        if(value>=goal){
+            dot(x+width-3f,133f,9f,mint)
+            label("✓",x+width-3,138,14,dark,heavy)
+        }
+    }
+    private fun Canvas.goals(){
+        val l=m.level
+        when(l){
+            0->goalBar(28,304,m.removed,Mine.GOAL[l],mint)
+            1,2,6->goalBar(28,304,m.total-m.remaining(),m.total,gold)
+            3->goalBar(28,304,m.collected[1],Mine.GOAL[l],mint)
+            4->{
+                goalBar(28,142,m.collected[1],Mine.GOAL[l],mint)
+                goalBar(190,142,m.collected[2],Mine.GOAL[l],0xff64b7ff.toInt())
+            }
+            5,7->{
+                goalBar(28,142,m.collected[Mine.COLOR[l]],Mine.GOAL[l],if(l==5)rose else gold)
+                goalBar(190,142,m.total-m.remaining(),m.total,gold)
+            }
+        }
+    }
     private fun Canvas.field(){
         label(title,136,36,21,white,heavy,253)
         button(10,"Pause",274,9,76,47,violet,white)
         label(progress,180,83,20,gold,heavy)
         label(budget,180,115,19,if(!m.practice && m.left()<=2)rose else mint,heavy)
+        goals()
         panel(12,149,336,336,dark,15f)
         for(i in 0..35){
             val x=18+54*(i%6);val y=155+54*(i/6)
             val mark=(m.sockets and (1L shl i))!=0L
             val outlined=i==down || i==selected || hint>=0 && (i==hint/36 || i==hint%36)
             panel(x+1,y+1,52,52,if(mark)gold else if((i/6+i%6)%2==0)bed else 0xff2c2952.toInt(),9f)
-            if(mark)panel(x+4,y+4,46,46,0xff61402c.toInt(),7f)
+            if(selected>=0 && down<0 && Mine.neighbors(selected,i)){
+                // Small corner brackets mark legal directions, not guaranteed matches.
+                panel(x+3,y+3,13,3,white,1f)
+                panel(x+3,y+3,3,13,white,1f)
+            }
+            if(mark){
+                panel(x+4,y+4,46,46,0xff61402c.toInt(),7f)
+                val glint=2.3f+sin(pulse+i)
+                dot(x+5f,y+5f,glint,white)
+                dot(x+49f,y+49f,glint,gold)
+            }
             if(outlined){
                 val w=if(i==down || i==selected)5 else 4
                 panel(x+2,y+2,50,50,if(i==selected || i==down)white else mint,8f)
@@ -254,8 +296,22 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             if(scale>0f)gems.draw(this,m.cells[i],x,y,scale)
         }
         restore()
+        if(m.stage==Mine.READY && hint>=0 && down<0 && selected<0){
+            // The outline identifies both stones, the double arrow shows the axis.
+            val a=hint/36
+            val b=hint%36
+            val x=45+27*(a%6+b%6)
+            val y=182+27*(a/6+b/6)
+            dot(x.toFloat(),y.toFloat(),12f,dark)
+            label(if(a/6==b/6)"↔" else "↕",x,y+6,18,mint,heavy)
+        }
         label(info,180,518,17,if(invalid)rose else mint,heavy)
-        label("Swipe one space or tap two neighbors.",180,545,15,white)
+        label(when{
+            invalid->"No swap spent. Line up three to score."
+            m.stage==Mine.READY && selected>=0->"Tap the same gem to put it back."
+            m.stage==Mine.READY && !m.practice && m.left()==1->"Last move! Check your goal before swapping."
+            else->"Swipe one space or tap two neighbors."
+        },180,545,15,white)
         if(m.stage==Mine.READY && !m.practice)
             button(17,"Hint   •   No record",68,565,224,50,violet,white)
         else label(if(m.practice)"Practice   •   Follow the mint outlines" else "Wait for the gems to settle",180,598,16,gold)

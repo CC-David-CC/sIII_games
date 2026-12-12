@@ -27,6 +27,14 @@ public class DepotTest {
         check(d.undo() && d.placed()==0 && d.walk(3) && !d.redo());
         d.walk(2);d.walk(1);d.walk(1);
         check(d.distance()<0 && d.undo() && d.distance()>0);
+        check(!d.recover() && d.redo() && d.distance()<0);
+        int jam=d.moves;
+        check(d.walk(3)&&d.walk(1)&&d.distance()<0);
+        check(d.recover() && d.distance()>0 && d.moves==jam-1);
+        check(d.redo()&&d.redo()&&d.redo()&&d.distance()<0);
+        for(int i=0;i<4096;i++)check(d.walk(i%2==0?3:1));
+        int trapped=d.keeper, moves=d.moves;
+        check(!d.recover() && d.distance()<0 && d.keeper==trapped && d.moves==moves);
         d=room(0);
         for(int i=0;i<10000;i++)check(d.walk(i%2==0?1:3));
         int count=0;while(d.undo())count++;

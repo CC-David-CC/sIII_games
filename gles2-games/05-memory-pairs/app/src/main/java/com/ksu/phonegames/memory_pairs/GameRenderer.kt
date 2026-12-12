@@ -20,8 +20,8 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         b.finished->Page.RESULT
         else->Page.PAUSE
     }
-    private var level=b.level
-    private val flip=FloatArray(16)
+    private var level=(saved?.getInt("chosen",b.level)?:b.level).coerceIn(0,2)
+    private val flip=FloatArray(16){i->if(i<b.deck.size && b.face(i))1f else 0f}
     private val names=arrayOf("Sunlit reef","Kelp forest","Midnight sea")
     private val modes=arrayOf("Reef tour","Practice","Air challenge")
     private val ocean=LinearGradient(0f,0f,0f,640f,0xff126d87.toInt(),0xff051330.toInt(),Shader.TileMode.CLAMP)
@@ -52,6 +52,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         show(Page.PLAY)
     }
     override fun save(out:Bundle){
+        out.putInt("chosen",level)
         out.putSerializable("deck",b)
         out.putBoolean("home",page==Page.MENU)
     }
@@ -101,6 +102,32 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         button(27,if(audio.effects)"Sound on" else "Sound off",27,569,148,46,sea,pale)
         button(28,if(audio.music)"Music on" else "Music off",185,569,148,46,sea,pale)
     }
+    private fun Canvas.reef(){
+        // Keep fronds below the hint, and tune the silhouette to the depth.
+        val tint=when(level){0->0xff248894.toInt();1->0xff1f9585.toInt();else->0xff564697.toInt()}
+        for(side in -1..1 step 2){
+            save()
+            translate(if(side<0)360f else 0f,640f)
+            scale(side.toFloat(),1f)
+            for(i in 0..5){
+                val x=6f+15*i
+                val height=if(level==1)71f-4*i else 39f+10*(i%3)-i*3
+                val bend=4*sin((wave+x)*.046f)
+                brush.strokeWidth=4f
+                brush.color=tint
+                drawLine(x,0f,x+bend,-height,brush)
+                for(j in 1..3){
+                    val leaf=x+bend*j*.25f
+                    val y=-height*j*.25f
+                    val off=if(j%2==0)6f else -6f
+                    drawLine(leaf,y,leaf+off,y-7,brush)
+                }
+                dot(x+bend,-height,3f,if(level==0)rose else mint)
+                dot(x,0f,11f,0xff143959.toInt())
+            }
+            restore()
+        }
+    }
     override fun drawScene(c:Canvas,dt:Double):Boolean=with(c){
         brush.shader=ocean
         drawRect(0f,0f,360f,640f,brush)
@@ -112,6 +139,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             dot(x,y,2f+i%6,0x287afaff)
             dot(x-1,y-1,1f,0x88ffffff.toInt())
         }
+        if(page==Page.PLAY)reef()
         when(page) {
             Page.MENU->{
                 contentDescription="Memory Pairs. "+names[level]
@@ -141,7 +169,8 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                 label(names[b.level],145,39,23,pale,heavy,248)
                 button(22,"Pause",276,9,77,45,navy,pale)
                 if(refresh){
-                    status="${b.pairs} / ${b.deck.size/2} pairs     •     ${b.turns} turns     •     "+
+                    val turnWord=if(b.turns==1)"turn" else "turns"
+                    status="${b.pairs} / ${b.deck.size/2} pairs     •     ${b.turns} $turnWord     •     "+
                         if(b.mode==2)"Air ${b.air()}" else "Streak ${b.streak}"
                     hint=when{
                         b.preview>0->"Remember their places   ${ceil(b.preview).toInt()}"
@@ -152,6 +181,18 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                 }
                 label(status,180,82,17,gold)
                 label(modes[b.mode],180,115,15,mint)
+                if(b.mode==Board.CHALLENGE){
+                    for(i in 0 until 3+b.level){
+                        val bx=19f+i*18
+                        dot(bx,110f,7f,if(i<b.air())mint else sea)
+                        if(i<b.air())dot(bx-2,108f,2f,Color.WHITE)
+                    }
+                }
+                if(b.preview>0){
+                    val total=if(b.mode==Board.CHALLENGE)4.0 else 2.5
+                    panel(250,108,94,4,navy,2f)
+                    panel(250,108,(94*b.preview/total).roundToInt(),4,gold,2f)
+                }
                 val top=270-b.level*48
                 var changed=refresh
                 for(i in b.deck.indices){
@@ -182,9 +223,26 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                     }
                     refresh=false
                 }
+                if(b.second>=0 && b.found[b.second]){
+                    // The two equal cards each release a burst of bubbles.
+                    val t=1f-b.wait.toFloat()/.4f
+                    repeat(2){k->
+                        val card=if(k==0)b.first else b.second
+                        for(j in 0..4){
+                            val bx=29f+card%4*84+12*j
+                            val by=top+card/4*96-16f-t*(32+j%2*19)
+                            dot(bx,by,1.5f+(1f-t)*2.6f,mint)
+                        }
+                    }
+                }
                 label(hint,180,552,19,if(b.second>=0 && !b.found[b.second])rose else pale,heavy)
-                if(b.mode==1)button(29,"Peek",104,570,152,47,sea,pale)
-                else label(if(b.mode==2)"Each miss costs 1 air" else "Gold marks your pick. Green means matched.",180,599,15,mint)
+                if(b.mode==1){
+                    if(b.preview<=0 && b.second<0)button(29,"Peek",104,570,152,47,sea,pale)
+                    else label(if(b.preview>0)"Study the reef" else "Peek after this turn",180,599,15,mint)
+                }else{
+                    panel(62,578,236,33,navy,13f)
+                    label(if(b.mode==2)"Each miss costs 1 air" else "Gold pick   •   Green pair",180,600,15,mint)
+                }
             }
             Page.PAUSE,Page.RESULT->{
                 val paused=page==Page.PAUSE

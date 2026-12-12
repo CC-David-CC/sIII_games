@@ -24,6 +24,13 @@ public class OrchardTest {
         check(!g.turn(2) && g.turn(1) && !g.turn(3),"turn lock");
         g.step();
         check(g.dir==1,"pending turn");
+        Orchard corner=new Orchard(0,false,false,1);
+        check(corner.turn(1)&&corner.turn(2)&&!corner.turn(3),"buffer limit");
+        check(corner.nextCell()==49,"first preview");
+        corner.step();
+        check(corner.body[0]==49&&corner.nextCell()==48,"second preview");
+        corner.step();
+        check(corner.body[0]==48&&corner.queued<0&&corner.second==0,"buffer consumed");
         for(int i=0;i<5;i++)g.step();
         check(g.done() && !g.won(),"fence");
         g=new Orchard(1,false,false,1);

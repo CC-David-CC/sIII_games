@@ -38,12 +38,20 @@ public class RunTest {
         for(int i=0;i<Run.COURSES.length;i++){
             for(int ahead=-18;ahead<=Run.CUE;ahead++)play(new Run(i,false),ahead,null,true);
             for(int random=0;random<800;random++)play(new Run(i,false),0,rng,false);
-            Run r=play(new Run(i,false),17,null,false);
+            Run r=play(new Run(i,false),Run.GUIDE,null,false);
             check(r.suns==r.course().available,"Suns "+i+" got "+r.suns);
             check(r.jumps+r.bounces==r.suns,"Launch count");
             System.out.println(r.course().name+" / "+r.jumps+" jumps / "+r.bounces+" flowers / "+r.suns+" suns");
             r.tap();r.step();
             check(r.state==Run.SAFE,"Results must freeze");
+        }
+        Run preview=new Run(0,true);
+        while(preview.remaining()>Run.GUIDE)preview.step();
+        int top=preview.current().top;
+        preview.tap();
+        for(int t=1;t<=120;t++){
+            preview.step();
+            check(Math.abs(preview.feet-top-Run.jumpHeight(t))<1e-6,"Practice guide drift at "+t);
         }
         Run r=new Run(0,false);
         while(r.remaining()>17)r.step();

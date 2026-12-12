@@ -18,7 +18,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         "RESULT"->Page.RESULT
         else->Page.MENU
     }
-    private var level=saved?.getInt("level")?:prefs.getInt("level",0)
+    private var level=(saved?.getInt("level")?:prefs.getInt("level",0)).coerceIn(0,4)
     private val names=arrayOf("First light","Switchback","The vault","Twin towers","Crown")
     private val hues=intArrayOf(0xffa087ff.toInt(),0xffff709e.toInt(),0xffffba55.toInt(),0xff57ead9.toInt())
     private val gold=hues[2]
@@ -30,6 +30,9 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private val tiles=Bitmap.createBitmap(720,252,Bitmap.Config.ARGB_8888)
     private val target=Rect(0,115,360,241)
     private val dust=FloatArray(32){1f}
+    private val pathX=FloatArray(6)
+    private val pathY=FloatArray(6)
+    private var pathCount=0
     private var finger=-1
     private var initial=0.0
     private var down=0f
@@ -45,6 +48,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private fun best(i:Int)=prefs.getInt("wall_$i",0)
     private fun show(p:Page){
         finger=-1
+        pathCount=0
         clearButtons()
         page=p
         update=true
@@ -137,6 +141,10 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                 panel(x+2,y+1,34,2,0xb0ffffff.toInt())
                 panel(x+5,y+5,10,2,0x75ffffff)
                 panel(x+3,y+17,32,2,0x4cffffff)
+                // Each hue has a different embossed edge, readable without color.
+                repeat(1+(i/8+w.stage)%4){j->
+                    panel(x+30-4*j,y+9,2,5,0x8824204f.toInt(),1f)
+                }
             }
         }
     }
@@ -144,6 +152,15 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         flash-=dt.toFloat()
         stamp-=dt.toFloat()
         for(i in dust.indices)dust[i]+=dt.toFloat()
+        if(w.state==Wall.LIVE){
+            for(i in min(5,pathCount) downTo 1){
+                pathX[i]=pathX[i-1]
+                pathY[i]=pathY[i-1]
+            }
+            pathX[0]=w.x.toFloat()
+            pathY[0]=w.y.toFloat()
+            pathCount=min(6,pathCount+1)
+        }else pathCount=0
         w.step(dt)
         val ev=w.events
         if(ev==0)return
@@ -158,7 +175,15 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             val burst=ev and Wall.BURST!=0
             audio.play(if(burst)Cue.BLAST else Cue.SMASH)
             for(i in 0..31)if(w.broken and (1 shl i)!=0)dust[i]=0f
-            if(burst){message="Pulse blast";stamp=.48f}
+            val evTiles=w.broken
+            if(burst || w.combo>=2){
+                message=when{
+                    burst && Integer.bitCount(evTiles)>1 -> "Pulse blast   •   ${Integer.bitCount(evTiles)} tiles"
+                    burst -> "Pulse blast"
+                    else -> "${w.combo} in a row!"
+                }
+                stamp=.54f
+            }
             w.broken=0
             redraw()
         }
@@ -234,11 +259,20 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             update=false
         }
         if(land>=0){
-            for(i in 0..2)panel(land-10+i*3,481+i*5,20-i*6,3,aqua)
-            panel(land-2,531,4,13,aqua)
+            val charge=abs(w.landing()-w.paddle)<=w.half*.30
+            val color=if(charge)gold else aqua
+            for(i in 0..2)panel(land-10+i*3,481+i*5,20-i*6,3,color)
+            panel(land-2,531,4,13,color)
+            if(charge)panel(px-14,531,28,3,gold)
         }
         if(w.state==Wall.SERVE){
             val i=w.target()
+            val tx=Wall.cx(i)
+            val ty=Wall.cy(i)
+            for(side in -1..1 step 2){
+                panel(tx+side*21-1,ty-11,2,22,ice,1f)
+                panel(tx-19,ty+side*13-1,38,2,ice,1f)
+            }
             for(j in 0..22){
                 val t=j/24f
                 dot(x+(Wall.cx(i)-x)*t,y+(Wall.cy(i)-y)*t,1.9f,0x90ffffff.toInt())
@@ -251,9 +285,10 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         panel(px-w.half+4,515,w.half*2-8,8,blue,2f)
         panel(px-w.half*3/10,510,w.half*6/10,15,gold,2f)
         panel(px-9,513,18,3,ice)
-        for(i in 1..4)if(w.state==Wall.LIVE){
-            val f=i*.012
-            dot((x-w.vx*f).toFloat(),(y-w.vy*f).toFloat(),6-i*.96f,0x55aaffff)
+        if(w.state==Wall.LIVE){
+            for(i in pathCount-1 downTo 0)dot(pathX[i],pathY[i],5.5f-i*.8f,
+                if(w.charged)0x88ffca59.toInt() else 0x55aaffff)
+            if(w.charged)dot(x.toFloat(),y.toFloat(),11f,0x44ffbc38)
         }
         panel(x-6,y-6,12,12,if(w.charged)gold else ice,0f)
         panel(x-3,y-3,6,6,if(w.charged)hues[1] else hues[0],1f)

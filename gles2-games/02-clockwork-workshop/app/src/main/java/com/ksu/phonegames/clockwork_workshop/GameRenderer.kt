@@ -120,6 +120,8 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             }
             1 ->{
                 made=s.craft()
+                // A new stroke supersedes a stale “need more gears” notice.
+                duration=0.0
                 swing=.33
                 cue=if(made>if(s.doubleDie)2 else 1)Cue.BONUS else Cue.CRAFT
             }
@@ -191,13 +193,24 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         val angle=if(active)shop.partial.toFloat()*30 else 0f
         val down=if(active) (cos(shop.partial*2*PI)*10).toInt() else -9
         panel(-116,-60,232,136,deep,21f)
+        for(n in -2..2){
+            panel(n*42-19,-56,38,109,0x18137876,5f)
+            dot(n*42f,62f,3f,brass)
+        }
         panel(-106,55,212,16,wood,4f)
         panel(-100,52,200,7,brass,2f)
         panel(44,-48,42,100,sea,6f)
+        for(i in 0..2)dot(72f,-21f+i*12,4f,if(i<shop.tier)mint else deep)
         panel(15,-58,82,24,brass,6f)
         panel(23,-42,23,63+down,steel,2f)
+        panel(28,-33,5,49+down,cream,2f)
         panel(6,down+13,56,16,if(active)gold else steel,3f)
         panel(2,40,67,11,steel,4f)
+        if(active && screen==Screen.WORK){
+            val out=(shop.partial*39).toFloat()
+            cog(39f+out,41f-out*.09f,10f,out*5,gold)
+            if(shop.partial<.15)for(i in 0..2)dot(58f+i*6,32f-i*3,2f,cream)
+        }
         cog(-49f,-3f,47f,angle,if(active)gold else steel)
         cog(6f,-43f,22f,15-angle*2,brass)
         dot(-104f,-47f,3f,cream)
@@ -252,7 +265,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         label(stockLabel,112,109,19,ink,heavy,174)
         panel(31,123,162,10,0xffc8a980.toInt(),5f)
         panel(31,123,(162.0*min(s.balance,s.needed())/s.needed().coerceAtLeast(1)).toInt(),10,sea,5f)
-        label(if(s.level==0)"Fill your first order" else partsLabel,112,162,15,ink)
+        label(if(s.level==0)"Fill your first order" else partsLabel,112,162,15,ink,body,174)
         button(6,"DELIVER",205,90,128,78,if(s.ready())sea else wood,cream)
         machine(249,.88f)
         button(2,speedLabel,15,322,160,50,gold,ink,15)
@@ -268,10 +281,13 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                 s.faces>=s.faceGoal() ->"DIALS  ✓"
                 else ->"DIAL   •   4 gears"
             },185,381,160,47,deep,cream,14)
-        }else label("Five gears buys a press that works every second.",180,411,15,cream)
+        }else label(if(s.tier==0)"Spend 5 gears to start an automatic press." else
+            "Your press makes one gear every second.",180,411,15,cream)
         val hint=when {
-            duration>0 ->feedback
             s.ready() ->"Order ready   •   Deliver above"
+            duration>0 ->feedback
+            s.springs<s.springGoal() && s.balance>=3 ->"Spend 3 gears to wind a spring"
+            s.faces<s.faceGoal() && s.balance>=4 ->"Spend 4 gears to fit a dial"
             s.level==0 ->"Tap the workbench to make gears"
             else ->"Tap in the green zone for a bonus gear"
         }
@@ -279,7 +295,9 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         if(s.level>0){
             panel(28,473,304,13,deep)
             panel(148,473,64,13,mint)
-            panel(177+(((s.elapsed%1.5)/1.5-.5)*304).toInt(),468,6,23,cream)
+            val cursor=177+(((s.elapsed%1.5)/1.5-.5)*304).toInt()
+            panel(cursor,468,6,23,if(s.bonus())ink else cream)
+            if(s.bonus())dot(cursor+3f,480f,3f,gold)
         }
         panel(15,519,330,98,ink)
         val y=if(swing>.22)515 else 508
@@ -291,7 +309,54 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     }
     private fun Canvas.receipt(){
         panel(16,66,328,477,cream,16f)
-        cog(180f,137f,44f,15f,brass)
+        // Each finished mechanism appears on its own delivery slip.
+        save()
+        translate(180f,137f)
+        panel(-126,-2,252,4,0x44b97039,2f)
+        dot(0f,0f,54f,deep)
+        dot(0f,0f,51f,gold)
+        dot(0f,0f,48f,sea)
+        when(shop.level){
+            0,2->{
+                if(shop.level==2)panel(-6,-45,12,11,brass,3f)
+                dot(0f,0f,38f,brass);dot(0f,0f,34f,cream)
+                repeat(12){panel(-1,-32,2,6,ink,1f);rotate(30f)}
+                rotate(53f);panel(-2,-25,4,26,ink,2f)
+                rotate(-110f);panel(-2,-18,4,21,ink,2f)
+                dot(0f,0f,4f,brass)
+            }
+            1->{
+                panel(-30,-22,24,34,brass,3f)
+                panel(-25,-17,14,12,mint,2f)
+                panel(-4,-7,36,20,gold,6f)
+                panel(14,-21,9,15,gold,1f)
+                panel(11,-23,15,6,cream,1f)
+                panel(-34,10,68,6,ink,3f)
+                for(x in -24..24 step 24){dot(x.toFloat(),17f,10f,brass);dot(x.toFloat(),17f,5f,cream)}
+                dot(18f,-31f,4f,mint)
+                dot(8f,-37f,6f,mint)
+            }
+            3->{
+                dot(0f,-26f,6f,cream)
+                dot(0f,20f,10f,brass)
+                panel(-23,-25,46,46,gold,20f)
+                panel(-23,-3,46,24,gold,4f)
+                panel(-30,15,60,8,cream,4f)
+                panel(-16,-14,6,22,cream,3f)
+            }
+            else->{
+                dot(0f,0f,12f,gold)
+                for(i in 0..2){
+                    brush.strokeWidth=1.5f
+                    brush.style=Paint.Style.STROKE
+                    dot(0f,0f,21f+i*10,steel)
+                    brush.style=Paint.Style.FILL
+                    rotate(113f)
+                    dot(0f,21f+i*10,5f,if(i==1)cream else mint)
+                }
+            }
+        }
+        restore()
         label(if(shop.level==4)"WORKSHOP COMPLETE" else "ORDER FILLED",180,225,24,ink,heavy)
         label(Shop.TITLES[shop.level],180,263,22,sea)
         label("${shop.strokes} taps   •   ${shop.perfect} timed bonuses",180,300,17,ink)

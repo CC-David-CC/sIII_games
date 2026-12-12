@@ -18,7 +18,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         "END"->Page.END
         else->Page.MENU
     }
-    private var selected=saved?.getInt("pick")?:0
+    private var selected=(saved?.getInt("pick")?:0).coerceIn(0,4)
     private var finger=-1
     private val names=arrayOf("Trackers","Beacon bay","Switchback","Orbit rings","The guardian")
     private val tips=arrayOf("Sweep to catch returning drones","Leave the marked line before the pulse",
@@ -71,9 +71,16 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             1->start(true)
             2->pause()
             3->show(Page.PLAY)
-            4->start(o.practice)
+            4->{
+                if(o.practice)selected=o.stage
+                start(o.practice)
+            }
             5->show(Page.MENU)
-            6->{o.next(o.stage+1);show(Page.PLAY)}
+            6->{
+                o.next(o.stage+1)
+                if(o.practice)selected=o.stage
+                show(Page.PLAY)
+            }
             7->{audio.effects=!audio.effects;audio.play(Cue.CHIME)}
             8->audio.music=!audio.music
             in 10..14->{selected=id-10;audio.play(Cue.CHIME)}
@@ -138,6 +145,33 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         button(1,"Slow practice   •   "+names[selected],18,487,324,54,pane,mint,17)
         settings()
     }
+    private val planets=intArrayOf(0xff343370.toInt(),0xff472954.toInt(),0xff26476b.toInt(),
+        0xff2d4452.toInt(),0xff482748.toInt())
+    private fun Canvas.planet(index:Int){
+        // Low-contrast backdrop, kept away from the steering strip.
+        val x=if(index%2==0)302f else 42f
+        val y=284f+index*23f
+        save()
+        translate(x,y)
+        rotate(if(index%2==0)-16f else 21f)
+        dot(0f,0f,77f,0x26545cb8)
+        dot(0f,0f,72f,planets[index])
+        dot(16f,8f,62f,0x5913183c)
+        panel(-55,-38,104,7,0x157cb4de,3f)
+        panel(-61,-27,72,4,0x167cb4de,2f)
+        panel(-69,8,133,8,0x167cb4de,4f)
+        panel(-118,18,236,6,0x328984cc,3f)
+        panel(-103,27,206,2,0x369c9be3,1f)
+        dot(-92f,-55f,9f,planets[index])
+        dot(-89f,-53f,7f,0x5913183c)
+        restore()
+    }
+    private fun Canvas.warning(x:Float,soon:Boolean){
+        if(x !in 0f..360f)return
+        val c=if(soon)coral else amber
+        panel(x.toInt()-15,540,30,4,c,2f)
+        panel(x.toInt()-3,534,6,6,c,2f)
+    }
     private fun Canvas.field(){
         val key=o.lives*100000+o.points
         if(key!=prev){
@@ -149,19 +183,27 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         label(hud,135,56,16,mint)
         button(2,"Pause",276,10,76,48,pane,light)
         if(o.time<2.6)label(tips[o.stage],180,85,15,amber)
-        if(o.stage==4 && o.spawned>0)panel(45,93,o.drones[0].hp*270/14,5,coral)
+        if(o.stage==4 && o.spawned>0)
+            for(i in 0 until 14)panel(48+i*19,93,16,5,if(i<o.drones[0].hp)coral else pane,2f)
+        else if(o.stage<4)
+            for(i in 0 until count)panel(14+i*245/count,62,245/count-3,4,if(i<o.cleared)mint else pane,2f)
         for(b in o.drones)if(b.live){
             val x=b.x.toFloat();val y=b.y.toFloat()
             if(b.alarm>0){
                 val aim=b.aim.toFloat()
                 for(j in 1..16)dot(x+(aim-x)*j/16,y+(505-y)*j/16,2f,coral)
-                dot(aim,537f,7f,coral)
+                warning(aim,false)
                 dot(x,y,o.radius()+5f+sin(b.alarm*22).toFloat()*2,amber)
             }
             fleet.draw(this,o.stage+1,b.x,b.y,o.radius())
             if(o.stage==3 && b.hp>1)dot(x,y-18,3f,light)
         }
-        for(b in o.orbs)if(b.live)fleet.draw(this,7,b.x,b.y,9)
+        for(b in o.orbs)if(b.live){
+            // Project the released pulse, including both sides of the guardian fan.
+            val remaining=(Orbit.LINE-b.y)/b.vy
+            if(remaining>=0)warning((b.x+b.vx*remaining).toFloat(),remaining<.6)
+            fleet.draw(this,7,b.x,b.y,9)
+        }
         for(b in o.rays)if(b.live)fleet.draw(this,6,b.x,b.y,9)
         for(b in o.stars)if(b.live)dot(b.x.toFloat(),b.y.toFloat(),2f,amber)
         val x=o.x.toFloat()
@@ -174,9 +216,24 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         dot(x,505f,9f,mint)
         dot(x,505f,5f,light)
         panel(9,548,342,81,pane)
+        panel(21,556,318,2,ink,1f)
+        if(finger!=-1 || abs(o.target-o.x)>4){
+            val target=o.target.roundToInt()
+            panel(target-5,551,10,11,light,2f)
+            panel(target-2,553,4,7,pane,1f)
+        }
         panel(x.roundToInt()-15,554,30,5,mint)
-        label(if(flash>0)"Shield hit" else "Drag to steer",180,586,18,light,heavy)
-        label(if(o.shield>0)"Shield active" else "Avoid orange pulses",180,610,14,amber)
+        label(if(flash>0)"Core hit" else "Drag to steer",180,586,18,light,heavy)
+        label(when{
+            o.shield>0->"Shield active"
+            o.stage==0->"Keep the bright core clear"
+            else->"Stay clear of the marked zones"
+        },180,610,14,amber)
+        if(o.shield>0){
+            val span=if(o.time<1)1.0 else 1.6
+            panel(100,617,160,4,ink,2f)
+            panel(100,617,(160*o.shield/span).roundToInt().coerceIn(0,160),4,mint,2f)
+        }
     }
     private fun Canvas.report(){
         val paused=page==Page.PAUSE
@@ -207,6 +264,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         brush.shader=bg
         drawRect(0f,0f,360f,640f,brush)
         brush.shader=null
+        planet(if(page==Page.MENU)selected else o.stage)
         for(i in 0..75)dot((i*71%360).toFloat(),(i*i*13+stars)%630,
             if(i%3==0)1.4f else .8f,0x687b96d5)
         when(page){

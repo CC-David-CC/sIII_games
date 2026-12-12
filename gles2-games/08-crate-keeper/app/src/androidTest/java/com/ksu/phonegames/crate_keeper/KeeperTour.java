@@ -103,7 +103,7 @@ public class KeeperTour extends InstrumentationTestCase {
         assertTrue(label(),label().startsWith("2 moves") && label().contains("1 / 2"));
         capture("dock");
         tap(130,1171);SystemClock.sleep(200);
-        assertTrue(label(),label().startsWith("1 moves") && label().contains("0 / 2"));
+        assertTrue(label(),label().startsWith("1 move ") && label().contains("0 / 2"));
         capture("undo");
         tap(360,1171);SystemClock.sleep(200);
         assertTrue(label(),label().contains("1 / 2"));
@@ -111,6 +111,10 @@ public class KeeperTour extends InstrumentationTestCase {
         for(char c:"DRR".toCharArray())step(c,false);
         assertTrue(label(),label().contains("Stuck"));
         capture("stuck");
+        tap(573,1170);SystemClock.sleep(200);
+        assertTrue(label(),label().startsWith("2 moves") && label().contains("Trapping push undone"));
+        tap(360,1171);SystemClock.sleep(200);
+        assertTrue(label(),label().contains("Stuck"));
         tap(130,1171);SystemClock.sleep(200);
         assertFalse(label().contains("Stuck"));
         tap(573,1170);SystemClock.sleep(170);

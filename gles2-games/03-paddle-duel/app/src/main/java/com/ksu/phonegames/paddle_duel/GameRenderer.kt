@@ -17,7 +17,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         m.over() ->Page.RESULT
         else ->Page.BREAK
     }
-    private var selected=saved?.getInt("rival")?:prefs.getInt("rival",0)
+    private var selected=(saved?.getInt("rival")?:prefs.getInt("rival",0)).coerceIn(0,2)
     private var series=saved?.getBoolean("series")?:false
     private var home=saved?.getInt("home")?:0
     private var away=saved?.getInt("away")?:0
@@ -41,7 +41,11 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private val rally=Array(401){"RALLY  $it"}
     private val trailX=FloatArray(10)
     private val trailY=FloatArray(10)
-    private var lastScore=""
+    private var lastScore=when(m.lastPoint){
+        Match.WIN->"YOUR POINT"
+        Match.LOSS->"POINT TO ${names[m.style]}"
+        else->"FIRST TO FIVE"
+    }
     private var record=prefs.getInt("rally",0)
     override val measuring get()=page==Page.COURT && countdown<=0
     private fun change(next:Page){
@@ -213,11 +217,42 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         settings()
         contentDescription=names[selected]
     }
+    private fun Canvas.courtPaint(){
+        // Let each club keep its own surface. Leave the sightline down the net open.
+        when(m.style){
+            0->for(i in 0..5)panel(20,84+i*76,320,38,0x0effffff,0f)
+            1->{
+                brush.color=0x1193ecff
+                brush.strokeWidth=3f
+                for(y in 184..444 step 52){
+                    for(i in 0..7){
+                        val x=20f+40*i
+                        drawLine(x,y-4f,x+20,y+4f,brush)
+                        drawLine(x+20,y+4f,x+40,y-4f,brush)
+                    }
+                }
+            }
+            2->{
+                brush.style=Paint.Style.STROKE
+                brush.strokeWidth=3f
+                for(i in 0..4)dot(180f,314f,34f+i*28,0x17ffd6ef)
+                brush.style=Paint.Style.FILL
+            }
+        }
+        for(i in 0..4){
+            panel(17+13*i,67,9,4,if(i<m.points)mint else water,2f)
+            panel(204+13*i,67,9,4,if(i<m.against)coral else water,2f)
+        }
+        if(series)for(i in 0..1){
+            dot(113f+i*10,63f,3.5f,if(home>i)mint else water)
+            dot(153f+i*10,63f,3.5f,if(away>i)coral else water)
+        }
+    }
     private fun Canvas.court(){
         drawColor(navy)
         panel(16,80,328,468,sand,5f)
         panel(20,84,320,460,courts[m.style],1f)
-        for(i in 0..5)panel(20,84+i*76,320,38,0x09ffffff,0f)
+        courtPaint()
         panel(179,154,2,320,0x66ffedca,0f)
         for(i in 0..1)panel(20,154+i*320,320,2,0x66ffedca,0f)
         panel(20,307,320,14,0x55233944,0f)
@@ -238,7 +273,27 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         }
         if(m.vy>0 && !m.past){
             val end=m.landing().toInt()
-            panel(end-7,491,14,5,lemon,2f)
+            val aligned=kotlin.math.abs(m.landing()-m.player)<=Match.HALF-Match.END
+            if(m.practice){
+                // Keep the incoming path up to date, including wall reflections.
+                for(i in 1..12){
+                    val row=m.y+(Match.HOME-Match.END-Match.R-m.y)*i/13
+                    if(row>m.y && (m.delay<=0 || row>Match.NET+162))
+                        dot(m.project(row).toFloat(),row.toFloat(),2f,0xaaffffbd.toInt())
+                }
+            }
+            if(aligned){
+                panel(end-8,491,16,5,mint,2f)
+                // Target only a face return. The rounded paddle ends can
+                // deflect differently, so hide the prediction on a graze.
+                val aim=m.returnTarget().toInt()
+                panel(aim.coerceIn(40,320)-18,84,36,15,navy,3f)
+                label("AIM",aim.coerceIn(40,320),96,12,sand,heavy)
+                panel(aim-6,100,12,3,mint,1f)
+            }else{
+                panel(end-7,491,14,5,lemon,2f)
+                panel(end-2,485,4,4,lemon,2f)
+            }
             contentDescription=labels[end]
         }else contentDescription="Returning"
         paddle(m.cpu,Match.AWAY,m.halfCPU(),coral)
@@ -251,7 +306,14 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         }
         for(i in 9 downTo 1)dot(trailX[i],trailY[i],(10-i)*.9f,0x44ffff83)
         ball(m.x.toFloat(),m.y.toFloat(),9f)
-        label("DRAG HERE   •   AIM WITH THE EDGES",180,589,15,mint,heavy)
+        val prompt=when{
+            m.vy>0 && !m.past && m.player+Match.HALF<m.landing()->"DRAG RIGHT   ››"
+            m.vy>0 && !m.past && m.player-Match.HALF>m.landing()->"‹‹   DRAG LEFT"
+            m.rally>=4->Match.TIPS[m.style]
+            m.practice->"TRACK THE DOTS   •   AIM WITH EDGES"
+            else->"DRAG HERE   •   AIM WITH THE EDGES"
+        }
+        label(prompt,180,589,15,mint,heavy)
         panel(54,609,252,4,water)
         panel(m.player.toInt()-14,603,28,16,mint,8f)
         if(countdown>0){
@@ -266,7 +328,11 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         label("${m.points}   –   ${m.against}",180,166,52,water,heavy)
         label("YOU      /      ${names[m.style]}",180,201,16,navy)
         label("Longest rally   ${m.longest}",180,237,18,navy)
-        if(series)label("CUP    $home – $away",180,268,19,water,heavy)
+        if(series)label(when{
+            home==2->"CHAMPION    $home – $away"
+            home==1 && away==1 && !paused->"CUP    1 – 1    •    DECIDING MATCH NEXT"
+            else->"CUP    $home – $away"
+        },180,268,18,water,heavy,320)
         else label(if(m.practice)"Practice   •   Unranked" else Match.TIPS[m.style],180,271,16,navy)
         if(paused)button(8,"RESUME",20,314,320,56,water,sand)
         else if(series && home<2 && away<2)button(11,"NEXT RIVAL",20,314,320,56,water,sand)

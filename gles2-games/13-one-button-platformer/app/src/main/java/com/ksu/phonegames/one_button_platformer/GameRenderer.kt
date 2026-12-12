@@ -182,6 +182,22 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                 triangle(u,v,205f,252f,0x580e3a60)
                 triangle(u,v,41f,50f,0xadf3fff7.toInt())
             }
+            // The distant mail tram moves with the mountain layer.
+            val cable=0x8a21445a.toInt()
+            brush.color=cable
+            brush.strokeWidth=1.5f
+            drawLine(0f,193f,650f,116f,brush)
+            drawLine(0f,197f,650f,120f,brush)
+            for(i in 0..2){
+                val x=74+208*i
+                val y=193-x*77/650
+                panel(x-2,y,4,12,cable,1f)
+                panel(x-14,y+10,28,21,0xffab5158.toInt(),5f)
+                panel(x-15,y+9,30,3,cream,1f)
+                for(j in 0..2)panel(x-11+8*j,y+14,6,8,cyan,1f)
+                panel(x-9,y+25,18,2,gold,1f)
+            }
+            brush.strokeWidth=0f
         }
         woodland.eraseColor(Color.TRANSPARENT)
         with(trees){
@@ -269,6 +285,23 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             panel(fx+6,y-70,15,10,cream,1f)
         }
     }
+    // A sample jump from the centre of the band. Stop showing it as
+    // soon as the runner takes off. The actual tap always owns the jump.
+    private fun Canvas.practiceArc(){
+        val p=r.current()
+        if(!r.practice || p.kind!=Run.JUMP || !r.grounded || r.remaining()>225)return
+        val takeoff=p.right-Run.GUIDE
+        val next=r.course().islands[r.platform+1]
+        for(t in 0..160 step 8){
+            val x=takeoff+t-r.x+70f
+            val y=p.top+Run.jumpHeight(t).toFloat()
+            if(t>60 && y>=next.top)break
+            if(x in 0f..360f && x>=70f){
+                dot(x,y-2f,3.3f,blue)
+                dot(x,y-2f,1.9f,gold)
+            }
+        }
+    }
     private fun prompts(){
         val p=r.current()
         val next=when{
@@ -285,7 +318,11 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         if(next==cue)return
         cue=next
         hint=when(next){
-            "Ready"->if(checkpoint)"Restarting at your last landing" else r.course().lesson
+            "Ready"->when{
+                checkpoint->"Restarting at your last landing"
+                r.practice && level==0->"The dots show a jump from the gold band."
+                else->r.course().lesson
+            }
             "Jump!"->"Tap once now"
             "Queued"->"Jump if you land in time"
             "Walk off"->"Blue edge   •   No tap needed"
@@ -298,6 +335,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     }
     private fun Canvas.field(){
         scenery(r.x)
+        practiceArc()
         for(i in r.course().islands.indices)island(r.course().islands[i],i)
         val y=r.feet.toFloat()
         if(puff>0)for(i in 1..4)dot(70f-i*5,y-i*(.22f-puff)*12,1f+puff*8,cream)
@@ -310,12 +348,26 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         label(status,104,31,18,cream,heavy,197)
         panel(14,48,169,7,blue)
         panel(14,48,min(169,r.x*169/r.course().finish),7,mint)
+        for((i,p) in r.course().islands.withIndex()){
+            val u=14f+p.left*169f/r.course().finish
+            dot(u,51f,5.5f,ink)
+            dot(u,51f,3.7f,when{ i<r.platform->mint;i==r.platform->gold;else->cream })
+        }
         token(207f,39f)
         label(goal,244,44,15,gold)
         button(8,"Pause",275,10,77,50,blue,cream)
         panel(0,520,360,120,ink,0f)
         prompts()
         val tint=when(cue){"Jump!"->gold;"Walk off"->cyan;"Auto bounce"->berry;else->mint}
+        if(r.current().kind==Run.JUMP && r.ready()){
+            // Meter and gold band share the same clock as the world above.
+            val remaining=r.remaining()
+            val span=Run.CUE+Run.HALF+Run.GRACE
+            panel(20,524,320,6,blue)
+            panel(340-span*2,524,span*2,6,gold)
+            val mark=(340-2*(remaining+Run.HALF+Run.GRACE)).coerceIn(20,340)
+            panel(mark-3,522,6,10,cream,2f)
+        }
         panel(20,535,320,51,if(pulse>0)cream else tint)
         label(cue,180,569,24,ink,heavy)
         label(hint,180,615,17,cream)
@@ -357,6 +409,17 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         panel(22,25,316,58,cream,25f)
         label(title,180,67,32,ink,heavy)
         panda(181f,185f,2.9f,false)
+        if(success){
+            panel(215,120,54,38,tail,6f)
+            panel(218,123,48,32,cream,4f)
+            brush.color=tail
+            brush.strokeWidth=2f
+            drawLine(219f,126f,242f,142f,brush)
+            drawLine(242f,142f,265f,126f,brush)
+            brush.strokeWidth=0f
+            dot(242f,142f,5f,tail)
+            dot(242f,142f,3f,gold)
+        }
         panel(0,185,360,455,ink,0f)
         panel(0,185,360,6,mint,0f)
         label(status,180,230,20,cream,heavy)
