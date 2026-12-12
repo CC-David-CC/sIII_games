@@ -1,0 +1,13 @@
+Trail   : stage=1 practice=true words=3 errors=1 aided=false
+Trail   : stage=1 practice=false words=3 errors=0 aided=false
+Trail   : stage=2 practice=false words=3 errors=0 aided=false
+Trail   : stage=3 practice=false words=3 errors=0 aided=false
+Trail   : stage=4 practice=false words=3 errors=0 aided=false
+Trail   : stage=5 practice=false words=3 errors=0 aided=false
+Trail   : stage=6 practice=false words=3 errors=0 aided=false
+Trail   : stage=7 practice=false words=3 errors=0 aided=false
+Trail   : stage=8 practice=false words=3 errors=0 aided=false
+Trail   : stage=9 practice=false words=3 errors=0 aided=false
+Trail   : stage=10 practice=false words=3 errors=0 aided=false
+Trail   : stage=11 practice=false words=3 errors=0 aided=false
+Trail   : stage=12 practice=false words=3 errors=0 aided=false

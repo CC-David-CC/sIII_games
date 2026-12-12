@@ -16,8 +16,8 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [06-brick-breaker](06-brick-breaker/GOALS.txt) | Device tested | Seam ties, straight shots, score exploit | Sweep, landing cue, blast, five glass walls, music | 5 clears plus loss and practice | 59.6–60.4 FPS | Soak, human feedback | [c2726ee](https://github.com/CC-David-CC/sIII_games/commit/c2726ee) |
 | [07-sliding-picture](07-sliding-picture/GOALS.txt) | Device tested | Identical tiles, missing final piece | Illustration gallery, optimal hints, sound and practice | Lesson, three optimal solves, preview | 60.2–60.5 FPS | Longer soak and human feedback | [63decab](https://github.com/CC-David-CC/sIII_games/commit/63decab) |
 | [08-crate-keeper](08-crate-keeper/GOALS.txt) | Device tested | Hidden deliveries, no deadlock warning | Nine rooms, artwork, solver, undo and redo, audio | Nine optimal solves, stuck recovery | 60.0–60.2 FPS | Soak, human feedback | [6fea4a6](https://github.com/CC-David-CC/sIII_games/commit/6fea4a6) |
-| [09-pocket-nonogram](09-pocket-nonogram/GOALS.txt) | Device tested | No introduction or undo | Twelve patterns, strokes, hints, album and music | All boards twice, cancel, continue | 60.2–60.4 FPS | Soak, human feedback | Rebuild pending |
-| [10-word-trail](10-word-trail/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [09-pocket-nonogram](09-pocket-nonogram/GOALS.txt) | Device tested | No introduction or undo | Twelve patterns, strokes, hints, album and music | All boards twice, cancel, continue | 60.2–60.4 FPS | Soak, human feedback | [cea4e83](https://github.com/CC-David-CC/sIII_games/commit/cea4e83) |
+| [10-word-trail](10-word-trail/GOALS.txt) | Device tested | Ambiguous path errors | 12 boards, backtracking, practice, art and music | All 36 words plus practice | 60.4 FPS sample | Soak, human feedback | Rebuild pending |
 | [11-golf-solitaire](11-golf-solitaire/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [12-gem-swap](12-gem-swap/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [13-one-button-platformer](13-one-button-platformer/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
@@ -254,3 +254,21 @@ The top left and bottom right selections registered accurately on the S III. The
 Twelve pictures including the original three, worked first row, clue completion and contradiction colors, straight-line drag with cancellation and whole-stroke undo. Crosses are optional. A saved tray per picture retains time and assisted status across visits. A stitched picture appears on completion and in the album. Original stitch tones and optional music. [Deduction checks](09-pocket-nonogram/tests/README.md) forced all 440 cells from clues without guessing. Revised the sailboat design after an initial version required guesses.
 
 Both S III campaigns solved twelve pictures. The tests also exercised corner cells, a cancelled stroke, undo, hints, restarting, continuing a saved grid and leaving blank cells unmarked. Replaced X-shaped highlights inside filled squares after inspection. The [repeat run](09-pocket-nonogram/evidence/telemetry.txt) measured 60.2 FPS on the final pattern, worst frame 29 ms, with active PSS samples of 28,549 and 29,449 KiB. A [separate drag check](09-pocket-nonogram/evidence/drag-samples.txt) before that adjustment sampled 60.3–60.4 FPS. Longer soak and human testing remain open.
+
+## 10 · Word Trail
+
+### Audit and plan
+
+Two swipes across ACE on the S III correctly counted once. The word just disappears from the tiny target list. There is no visible duplicate or invalid feedback. A line covers the letters, most of the screen outside the grid is empty, no record or practice is available and jump samples can be ignored while an earlier valid prefix still scores. Motion history, backtracking and ownership of the original finger need work. Prior proofs relied on forced rounds.
+
+1. Preserve four boards and grow to twelve with themed sets of longer paths. Verify every target by search and add a practice mode with guided traces and saved unassisted times.
+2. Use generous center zones, historical samples, diagonal clearance and immediate reversal to correct mistakes. Reject jumps and invalid reuse, keep the word above the finger and show a clear reason when an attempt misses. Add trail map and forest art, layered wooden letter buttons, musical feedback and optional music.
+3. Test actual drags through bends, diagonals, repeats, fast strokes, outside touches, skips, cancellation, assistance, pause and every board on the S III.
+
+### Forest trail rebuild
+
+A forest map, wooden tiles, a spelling readout above the finger, guided practice, explicit invalid and duplicate feedback, personal bests and original sounds. Twelve boards span 36 targets, ending with six-letter routes. Tracing reads event history, accepts a one-step reversal, rejects skipped or reused cells and clears cancelled paths. Removed forced-round and word-entry intents.
+
+[Layout and input tests](10-word-trail/tests/README.md) cover each route with 29 offsets. The [47-second S III test](10-word-trail/evidence/telemetry.txt) cleared guided practice, rejected a jump after a valid prefix, checked cancellation, backtracking, duplication and pause, then completed all twelve normal boards with zero errors. Active PSS samples 30,080 and 30,088 KiB.
+
+The short rounds ended too soon for a five-second sample. [Additional drags](10-word-trail/evidence/drag.txt) in guided practice sampled 60.4 FPS. Longer soak and human testing remain open.

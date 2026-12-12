@@ -1,84 +1,17 @@
 package com.ksu.phonegames.word_trail
 
-import android.app.Activity
-import android.opengl.GLSurfaceView
+import android.content.Context
 import android.os.Bundle
-import android.view.Gravity
-import android.view.MotionEvent
-import android.widget.FrameLayout
-import android.widget.TextView
-import com.ksu.phonegames.core.UiShell
+import com.ksu.phonegames.core.*
 
-class MainActivity : Activity() {
-
-    private lateinit var glSurfaceView: GLSurfaceView
-    private lateinit var hud: TextView
-    private lateinit var renderer: GameRenderer
-    private val shell = UiShell(this)
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        val root = FrameLayout(this)
-        hud = TextView(this).apply {
-            setTextColor(0xFFFFFFFF.toInt())
-            setPadding(24, 32, 24, 24)
-            textSize = 16f
-            gravity = Gravity.CENTER_HORIZONTAL
-        }
-        renderer = GameRenderer { text -> runOnUiThread { hud.text = text } }
-        glSurfaceView = GLSurfaceView(this).apply {
-            setEGLContextClientVersion(2)
-            setRenderer(renderer)
-            renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
-        }
-        shell.attach(renderer)
-        // drill hooks run after attach so the shell's start menu cannot
-        // overwrite the drilled round
-        intent.getIntExtra("force_round", 0).let {
-            if (it > 0) {
-                renderer.drillMode = true
-                renderer.debugRound(it)
-                intent.getStringExtra("trace")?.let { t -> renderer.debugTrace(t) }
-            }
-        }
-        root.addView(glSurfaceView, FrameLayout.LayoutParams(-1, -1))
-        root.addView(hud, FrameLayout.LayoutParams(-1, -2))
-        shell.addTo(root, hud)
-        setContentView(root)
+class MainActivity:ArcadeActivity() {
+    override fun createGame(saved:Bundle?):ArcadeView {
+        val prefs=getSharedPreferences("word_trail",Context.MODE_PRIVATE)
+        val audio=GameAudio(this,prefs,Cue.values(),R.raw.theme){it.id}
+        return GameRenderer(this,prefs,audio,saved)
     }
+}
 
-    @Deprecated("override in later APIs")
-    override fun onBackPressed() {
-        if (!shell.onBackPressed()) finish()
-    }
-
-    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-        if (shell.isPaused) return super.dispatchTouchEvent(event)
-        val w = glSurfaceView.width.toFloat()
-        val h = glSurfaceView.height.toFloat()
-        if (w <= 0 || h <= 0) return super.dispatchTouchEvent(event)
-        val hh = h / w
-        val gx = event.x / w * 2f - 1f
-        val gy = (1f - event.y / h * 2f) * hh
-        when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> renderer.touchDown(gx, gy)
-            MotionEvent.ACTION_MOVE -> renderer.touchMove(gx, gy)
-            MotionEvent.ACTION_UP -> renderer.touchUp(gx, gy)
-            MotionEvent.ACTION_CANCEL -> renderer.cancelTrace()
-        }
-        return super.dispatchTouchEvent(event)
-    }
-
-    override fun onResume() {
-        super.onResume()
-        renderer.resetClock()
-        glSurfaceView.onResume()
-    }
-
-    override fun onPause() {
-        if (renderer.isPlaying) renderer.togglePause()
-        glSurfaceView.onPause()
-        super.onPause()
-    }
+internal enum class Cue(val id:Int) {
+    LEAF(R.raw.leaf), GOOD(R.raw.good), ERROR(R.raw.error), FINISH(R.raw.finish), HINT(R.raw.hint)
 }
