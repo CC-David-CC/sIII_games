@@ -271,7 +271,7 @@ internal class Scene(private val d:Drive):GLSurfaceView.Renderer{
             }
             if(d.mode==Drive.COLLISION||d.overlay)inspect()
             val c=d.player
-            if(vsync>0)android.opengl.EGLExt.eglPresentationTimeANDROID(display,surface,vsync+56_000_000L)
+            if(vsync>0)android.opengl.EGLExt.eglPresentationTimeANDROID(display,surface,vsync+53_000_000L)
             perf.frame(d.ticks,d.simUs,(System.nanoTime()-start)/1000,d.clock.dropped,
                 if(d.screen==0)Drive.MODES[d.mode] else "paused",d.count-1,c.x,c.y,c.z,c.speed(),objects,faces,calls,c.deck,d.flags,d.blend)
             d.flags=0;d.simUs=0

@@ -69,3 +69,11 @@ was unavailable. Retained native resolution. The trim experiment isolated a
 problem with the shorter presentation offset. It saw 392 intervals over 40 ms
 compared with 151 on Light. The next experiment moved the presentation
 request later and batched the animated geometry into contiguous writes.
+
+[Asphalt](../evidence/render/asphalt/perf/summary.json) added mipmapped
+pavement and streaming geometry with a 56 ms presentation request. On the
+same route it averaged 30.20 displayed FPS with a 28-frame minimum sliding
+second. The p95 CPU cost was 17.0 ms. It had 309 gaps over 40 ms, so the
+default requests the 53 ms offset from Light. The van shots here deliberately
+use the saved vehicle from the touch tour. Native-resolution compact
+comparisons are captured separately from timing.
