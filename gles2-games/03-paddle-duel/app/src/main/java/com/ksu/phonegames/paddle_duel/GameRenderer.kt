@@ -1,403 +1,288 @@
 package com.ksu.phonegames.paddle_duel
 
-import com.ksu.phonegames.core.Session
-import android.opengl.GLES20
-import android.opengl.GLSurfaceView
-import android.opengl.Matrix
+import android.content.Context
+import android.content.SharedPreferences
+import android.graphics.*
+import android.os.Bundle
 import android.util.Log
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.nio.FloatBuffer
-import javax.microedition.khronos.egl.EGLConfig
-import javax.microedition.khronos.opengles.GL10
+import android.view.MotionEvent
+import com.ksu.phonegames.core.*
 
-/**
- * 03 Paddle Duel: drag the bottom paddle, CPU paddle chases at limited speed.
- * Court is defined in width-relative units (x in [-1,1], y in [-HC, HC]) so it
- * keeps the same proportions on any surface size. Impact point on a paddle
- * steers the rebound; hits and goals resolve once per frame.
- */
-class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer, Session {
-
-    private val vertexShaderCode = """
-        uniform mat4 uMvp;
-        attribute vec2 vPosition;
-        attribute vec3 vColor;
-        varying vec3 vColorVar;
-        void main() {
-            vColorVar = vColor;
-            gl_Position = uMvp * vec4(vPosition, 0.0, 1.0);
+internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
+                            private val audio:GameAudio<Cue>,saved:Bundle?):ArcadeView(context,audio) {
+    private enum class Page { CLUB, COURT, BREAK, RESULT }
+    private var m=saved?.getSerializable("match") as? Match ?: Match(0,false,0)
+    private var page=when {
+        saved?.containsKey("match")!=true ->Page.CLUB
+        m.over() ->Page.RESULT
+        else ->Page.BREAK
+    }
+    private var selected=saved?.getInt("rival")?:prefs.getInt("rival",0)
+    private var series=saved?.getBoolean("series")?:false
+    private var home=saved?.getInt("home")?:0
+    private var away=saved?.getInt("away")?:0
+    private var pointer=-1
+    private var accum=0.0
+    private var countdown=.0
+    private var splash=.0
+    private var sx=.0f
+    private var sy=.0f
+    private val navy=0xff142c44.toInt()
+    private val water=0xff286d82.toInt()
+    private val fern=0xff248578.toInt()
+    private val mint=0xff81ffce.toInt()
+    private val coral=0xffff855c.toInt()
+    private val sand=0xffffedca.toInt()
+    private val lemon=0xffffe948.toInt()
+    private val names=arrayOf("RIO","NICO","CLEO")
+    private val courts=intArrayOf(fern,water,0xff4b528f.toInt())
+    private val digits=Array(10){it.toString()}
+    private val labels=Array(361){ "Landing $it" }
+    private val rally=Array(401){"RALLY  $it"}
+    private val trailX=FloatArray(10)
+    private val trailY=FloatArray(10)
+    private var lastScore=""
+    private var record=prefs.getInt("rally",0)
+    override val measuring get()=page==Page.COURT && countdown<=0
+    private fun change(next:Page){
+        clearButtons()
+        page=next
+        pointer=-1
+        trailY.fill(-100f)
+        invalidate()
+    }
+    override fun save(out:Bundle){
+        out.putInt("rival",selected)
+        if(page==Page.CLUB)return
+        out.putSerializable("match",m)
+        out.putBoolean("series",series)
+        out.putInt("home",home)
+        out.putInt("away",away)
+    }
+    override fun back():Boolean{
+        when(page){
+            Page.CLUB->return false
+            Page.COURT->pause()
+            else->change(Page.CLUB)
         }
-    """.trimIndent()
-
-    private val fragmentShaderCode = """
-        precision mediump float;
-        varying vec3 vColorVar;
-        void main() {
-            gl_FragColor = vec4(vColorVar, 1.0);
+        return true
+    }
+    override fun pause(){
+        if(page==Page.COURT)change(Page.BREAK)
+    }
+    private fun start(style:Int,practice:Boolean){
+        m=Match(style,practice,System.nanoTime())
+        countdown=0.0
+        splash=.0
+        accum=.0
+        lastScore="FIRST TO FIVE"
+        change(Page.COURT)
+    }
+    private fun fresh(cup:Boolean,practice:Boolean){
+        series=cup
+        home=0
+        away=0
+        start(if(cup)0 else selected,practice)
+    }
+    override fun activate(id:Int){
+        when(id){
+            0,1->{selected=(selected+if(id==0)2 else 1)%3;prefs.edit().putInt("rival",selected).apply()}
+            2->fresh(false,false)
+            3->fresh(false,true)
+            4->fresh(true,false)
+            5->audio.effects=!audio.effects
+            6->audio.music=!audio.music
+            7->pause()
+            8->{countdown=1.2;change(Page.COURT)}
+            9->change(Page.CLUB)
+            10->start(m.style,m.practice)
+            11->start(home+away,false)
         }
-    """.trimIndent()
-
-    private val hc = 1.5f                 // court half-height (width-relative)
-    private val wallX = 1.0f              // sidelines
-    private val padHalf = 0.28f
-    private val padThick = 0.08f
-    private val playerY = -1.35f
-    private val cpuY = 1.35f
-    private val ballR = 0.06f
-    private val ballSpeed = 1.5f
-    private val maxVx = 1.1f
-    private val cpuSpeed = 0.85f
-    private val winScore = 5
-
-    private enum class State { MENU, SERVE, PLAY, OVER }
-
-    private var state = State.MENU
-    private var serveTimer = 0.7f
-    private var playerX = 0f
-    private var cpuX = 0f
-    private var ballX = 0f
-    private var ballY = 0f
-    private var ballVx = 0f
-    private var ballVy = -ballSpeed
-    private var playerScore = 0
-    private var cpuScore = 0
-    private var serveDir = 0f
-    private var cpuTarget = 0f
-    private var cpuReactT = 0f
-    private var matchNo = 0
-    private var style = 0
-    private val rand = java.util.Random()
-    private var lastNanos = 0L
-    private var paused = false
-    override var pushEnd: ((String?) -> Unit)? = null
-    var wins = 0
-    var losses = 0
-    private val seriesWins = intArrayOf(0, 0)
-    private var seriesOver = false
-    var onSaveRecord: ((Int, Int) -> Unit)? = null
-    override val isPlaying: Boolean get() = (state == State.SERVE || state == State.PLAY) && !paused
-    override val isPaused: Boolean get() = (state == State.SERVE || state == State.PLAY) && paused
-    override val inMenu: Boolean get() = state == State.MENU
-
-    private var program = 0
-    private var uMvp = 0
-    private var aPos = 0
-    private var aCol = 0
-    private val projectionM = FloatArray(16)
-    private var posBuffer: FloatBuffer? = null
-    private var colBuffer: FloatBuffer? = null
-    private val posV = ArrayList<Float>(600)
-    private val colV = ArrayList<Float>(900)
-
-    fun resetClock() { lastNanos = 0L }
-
-    fun drag(gx: Float, gy: Float) {
-        when (state) {
-            State.MENU -> { startSeries(); return }
-            State.OVER -> {
-                if (seriesOver) showMenu() else startMatch()
-                return
+        audio.play(Cue.WALL)
+    }
+    override fun playTouch(e:MotionEvent,x:Float,y:Float) {
+        if(page!=Page.COURT)return
+        when(e.actionMasked){
+            MotionEvent.ACTION_DOWN,MotionEvent.ACTION_POINTER_DOWN ->if(pointer<0) {
+                pointer=e.getPointerId(e.actionIndex)
+                m.drag(x.toDouble())
             }
-            State.SERVE, State.PLAY -> if (paused) {
-                paused = false
-                pushEnd?.invoke(null)
-                Log.i(TAG, "resume")
-                return
+            MotionEvent.ACTION_MOVE ->{
+                val p=e.findPointerIndex(pointer)
+                if(p>=0)m.drag(e.getX(p)*360.0/width)
             }
+            MotionEvent.ACTION_UP,MotionEvent.ACTION_POINTER_UP ->if(e.getPointerId(e.actionIndex)==pointer)pointer=-1
+            MotionEvent.ACTION_CANCEL->pointer=-1
         }
-        playerX = gx.coerceIn(-wallX + padHalf, wallX - padHalf)
     }
 
-    private fun startSeries() {
-        seriesWins[0] = 0
-        seriesWins[1] = 0
-        seriesOver = false
-        startMatch()
-    }
-
-    private fun startMatch() {
-        playerScore = 0
-        cpuScore = 0
-        paused = false
-        state = State.SERVE
-        serveTimer = 0.8f
-        ballX = 0f; ballY = 0f; ballVx = 0f; ballVy = -ballSpeed
-        matchNo++
-        style = matchNo % 2
-        serveDir = (rand.nextFloat() * 2f - 1f) * 0.6f
-        cpuTarget = 0f
-        cpuReactT = 0f
-        pushEnd?.invoke(null)
-        pushHud()
-        Log.i(TAG, "startMatch style=$style (match $matchNo)")
-    }
-
-    override fun togglePause() {
-        if (state != State.SERVE && state != State.PLAY) return
-        paused = !paused
-        pushEnd?.invoke(if (paused) PAUSE_TEXT else null)
-        Log.i(TAG, if (paused) "pause" else "resume")
-    }
-
-    override fun showMenu() {
-        seriesOver = false
-        state = State.MENU
-        paused = false
-        pushEnd?.invoke(MENU_TEXT)
-        Log.i(TAG, "menu shown record=$wins-$losses")
-    }
-
-    private fun pushHud() {
-        val tail = when (state) {
-            State.MENU -> ""
-            State.OVER -> if (playerScore > cpuScore) "\nYOU WIN! tap to reset" else "\nCPU WINS! tap to reset"
-            State.SERVE -> "\nserving..."
-            State.PLAY -> ""
-        }
-        onHud("You: $playerScore   ${if (style == 0) "ROOKIE" else "VETERAN"}: $cpuScore$tail")
-    }
-
-    override fun onSurfaceCreated(gl: GL10, config: EGLConfig?) {
-        GLES20.glClearColor(0.04f, 0.10f, 0.08f, 1f)
-        program = buildProgram(vertexShaderCode, fragmentShaderCode)
-        uMvp = GLES20.glGetUniformLocation(program, "uMvp")
-        aPos = GLES20.glGetAttribLocation(program, "vPosition")
-        aCol = GLES20.glGetAttribLocation(program, "vColor")
-        GLES20.glEnableVertexAttribArray(aPos)
-        GLES20.glEnableVertexAttribArray(aCol)
-        pushHud()
-    }
-
-    override fun onSurfaceChanged(gl: GL10, width: Int, height: Int) {
-        GLES20.glViewport(0, 0, width, height)
-        val h = height.toFloat() / width.toFloat()
-        Matrix.orthoM(projectionM, 0, -1f, 1f, -h, h, -5f, 5f)
-    }
-
-    override fun onDrawFrame(gl: GL10?) {
-        val now = System.nanoTime()
-        val dt = if (lastNanos == 0L) 0f else minOf((now - lastNanos) / 1_000_000_000f, 0.05f)
-        lastNanos = now
-        update(dt)
-        draw()
-    }
-
-    private fun update(dt: Float) {
-        if (paused) return
-        when (state) {
-            State.MENU, State.OVER -> return
-            State.SERVE -> {
-                serveTimer -= dt
-                if (serveTimer <= 0f) {
-                    state = State.PLAY
-                    ballX = 0f; ballY = 0f
-                    ballVx = serveDir * maxVx * 0.5f
-                    ballVy = -ballSpeed   // served at the announced angle
-                    pushHud()
-                }
+    private fun update(dt:Double){
+        if(countdown>0){countdown-=dt;return}
+        accum+=dt
+        splash-=dt
+        while(accum>=Match.STEP && !m.over()){
+            accum-=Match.STEP
+            val x=m.x
+            val y=m.y
+            val event=m.tick()
+            if(event==Match.NONE)continue
+            audio.play(when(event){
+                Match.WALL -> Cue.WALL
+                Match.PLAYER -> Cue.HOME
+                Match.CPU -> Cue.AWAY
+                Match.WIN -> Cue.POINT
+                Match.LOSS -> Cue.MISS
+                else -> Cue.SERVE
+            })
+            if(event<=Match.CPU){
+                sx=x.toFloat()
+                sy=y.toFloat()
+                splash=.18
             }
-            State.PLAY -> {
-                // Opponent styles: the rookie samples late and moves quick, so
-                // sharp angles slip past during its blind window; the veteran
-                // predicts the landing point but misreads fast sideways shots.
-                cpuReactT -= dt
-                if (cpuReactT <= 0f) {
-                    cpuReactT = if (style == 0) 0.30f else 0.12f
-                    cpuTarget = if (style == 0) ballX
-                    else predictLandingX() + 0.10f * ballVx
-                }
-                val diff = cpuTarget - cpuX
-                val sp = if (style == 0) 0.95f else 0.75f
-                cpuX += diff.coerceIn(-sp * dt, sp * dt)
-                cpuX = cpuX.coerceIn(-wallX + padHalf, wallX - padHalf)
-
-                // advance ball once
-                ballX += ballVx * dt
-                ballY += ballVy * dt
-
-                // sideline bounce, resolved once
-                if (ballX - ballR < -wallX) { ballX = -wallX + ballR; ballVx = -ballVx }
-                if (ballX + ballR > wallX) { ballX = wallX - ballR; ballVx = -ballVx }
-
-                // player paddle hit (ball moving down), resolved once
-                if (ballVy < 0f &&
-                    ballY - ballR <= playerY + padThick / 2 &&
-                    ballY - ballR >= playerY - padThick &&
-                    Math.abs(ballX - playerX) <= padHalf + ballR
-                ) {
-                    val offset = ((ballX - playerX) / padHalf).coerceIn(-1f, 1f)
-                    ballVy = ballVy * -1f
-                    ballVx = offset * maxVx
-                    Log.i(TAG, "player hit offset=%.2f vx=%.2f".format(offset, ballVx))
-                }
-                // cpu paddle hit (ball moving up), resolved once
-                if (ballVy > 0f &&
-                    ballY + ballR >= cpuY - padThick / 2 &&
-                    ballY + ballR <= cpuY + padThick &&
-                    Math.abs(ballX - cpuX) <= padHalf + ballR
-                ) {
-                    val offset = ((ballX - cpuX) / padHalf).coerceIn(-1f, 1f)
-                    ballVy = ballVy * -1f
-                    ballVx = offset * maxVx
-                    Log.i(TAG, "cpu hit offset=%.2f vx=%.2f".format(offset, ballVx))
-                }
-
-                // goals, resolved once
-                if (ballY < -hc - 0.2f) {
-                    cpuScore++
-                    Log.i(TAG, "goal: cpu, score you=$playerScore cpu=$cpuScore")
-                    afterPoint()
-                } else if (ballY > hc + 0.2f) {
-                    playerScore++
-                    Log.i(TAG, "goal: player, score you=$playerScore cpu=$cpuScore")
-                    afterPoint()
+            if(event==Match.WIN || event==Match.LOSS){
+                lastScore=if(event==Match.WIN)"YOUR POINT" else "POINT TO ${names[m.style]}"
+                trailY.fill(-100f)
+                if(m.over()){
+                    if(m.won())home++ else away++
+                    if(!m.practice){
+                        val key=if(m.won())"wins" else "losses"
+                        record=maxOf(record,m.longest)
+                        val edit=prefs.edit().putInt(key,prefs.getInt(key,0)+1).putInt("rally",record)
+                        if(m.won())edit.putBoolean("beat${m.style}",true)
+                        if(series && home==2)edit.putInt("cups",prefs.getInt("cups",0)+1)
+                        edit.apply()
+                    }
+                    Log.i("Duel","rival=${m.style} score=${m.points}-${m.against} practice=${m.practice} longest=${m.longest} hits=${m.hitCount}")
+                    change(Page.RESULT)
                 }
             }
         }
-    }
-
-    private fun predictLandingX(): Float {
-        if (ballVy <= 0f) return ballX
-        val t = (cpuY - ballY) / ballVy
-        val lo = -wallX + ballR; val hi = wallX - ballR
-        val span = hi - lo
-        val period = 2 * span
-        var u = (ballX + ballVx * t - lo) % period
-        if (u < 0) u += period
-        val x = if (u <= span) lo + u else lo + (period - u)
-        return x.coerceIn(lo, hi)
-    }
-
-    private fun afterPoint() {
-        if (playerScore >= winScore || cpuScore >= winScore) {
-            state = State.OVER
-            val won = playerScore > cpuScore
-            if (won) wins++ else losses++
-            seriesWins[if (won) 0 else 1]++
-            seriesOver = seriesWins[0] >= 2 || seriesWins[1] >= 2
-            onSaveRecord?.invoke(wins, losses)
-            pushEnd?.invoke(if (seriesOver)
-                (if (won) "YOU WIN THE MATCH!" else "CPU WINS THE MATCH!") +
-                "\n\nseries ${seriesWins[0]}-${seriesWins[1]}\n" +
-                "record $wins W - $losses L\n\nTAP FOR MENU"
-                else (if (won) "YOU WIN!" else "CPU WINS!") +
-                "\n\n$playerScore - $cpuScore\n" +
-                "series ${seriesWins[0]}-${seriesWins[1]}\n\nTAP FOR NEXT MATCH")
-            Log.i(TAG, "match over won=$won score=$playerScore-$cpuScore record=$wins-$losses")
-        } else {
-            state = State.SERVE
-            serveTimer = 0.8f
-            ballX = 0f; ballY = 0f; ballVx = 0f; ballVy = -ballSpeed
-            serveDir = (rand.nextFloat() * 2f - 1f) * 0.6f
-        }
-        pushHud()
-    }
-
-    private fun quad(cx: Float, cy: Float, hw: Float, hh: Float, r: Float, g: Float, b: Float) {
-        val xs = floatArrayOf(cx - hw, cx + hw, cx + hw, cx - hw, cx + hw, cx - hw)
-        val ys = floatArrayOf(cy - hh, cy - hh, cy + hh, cy - hh, cy + hh, cy + hh)
-        for (i in 0 until 6) {
-            posV.add(xs[i]); posV.add(ys[i])
-            colV.add(r); colV.add(g); colV.add(b)
+        if(m.delay<=0){
+            for(i in 9 downTo 1){
+                trailX[i]=trailX[i-1]
+                trailY[i]=trailY[i-1]
+            }
+            trailX[0]=m.x.toFloat()
+            trailY[0]=m.y.toFloat()
         }
     }
-
-    private fun draw() {
-        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
-        posV.clear(); colV.clear()
-
-        // court borders (same proportions on any surface)
-        quad(-wallX, 0f, 0.02f, hc, 0.8f, 0.8f, 0.8f)
-        quad(wallX, 0f, 0.02f, hc, 0.8f, 0.8f, 0.8f)
-
-        // serve indicator: dots along the angle the ball will leave at
-        if (state == State.SERVE) {
-            val dl = Math.sqrt((serveDir * serveDir + 1f).toDouble()).toFloat()
-            val ux = serveDir / dl.toFloat()
-            val uy = -1f / dl.toFloat()
-            for (i in 1..4) {
-                quad(ux * 0.35f * i, uy * 0.35f * i, 0.035f, 0.035f, 0.9f, 0.9f, 0.4f)
+    private fun Canvas.paddle(x:Double,y:Double,half:Double,color:Int){
+        val left=(x-half).toInt()
+        val top=(y-7).toInt()
+        val width=(half*2).toInt()
+        panel(left,top+4,width,14,navy,7f)
+        panel(left,top,width,14,color,7f)
+        panel(left+13,top,4,14,navy,0f)
+        panel(left+width-17,top,4,14,navy,0f)
+        panel(left+21,top+2,width-42,3,sand,2f)
+    }
+    private fun Canvas.ball(x:Float,y:Float,r:Float){
+        dot(x+2,y+3,r,0x55112644)
+        dot(x,y,r,lemon)
+        dot(x-r*.33f,y-r*.37f,r*.24f,Color.WHITE)
+    }
+    private fun Canvas.settings(){
+        button(5,if(audio.effects)"SOUND ON" else "SOUND OFF",14,580,159,46,navy,sand,14)
+        button(6,if(audio.music)"MUSIC ON" else "MUSIC OFF",187,580,159,46,navy,sand,14)
+    }
+    private fun Canvas.club(){
+        drawColor(sand)
+        panel(0,0,360,203,courts[selected],0f)
+        for(i in 0..20)panel(i*18,103,10,2,sand,0f)
+        label("PADDLE",149,85,54,sand,slant)
+        label("DUEL",205,160,58,mint,slant)
+        save()
+        rotate(-26f,66f,161f)
+        paddle(66.0,161.0,39.0,mint)
+        ball(96f,140f,10f)
+        restore()
+        save()
+        rotate(-20f,294f,44f)
+        paddle(294.0,44.0,39.0,coral)
+        restore()
+        label("${prefs.getInt("wins",0)} W    ${prefs.getInt("losses",0)} L      /      RALLY  $record      /      CUPS  ${prefs.getInt("cups",0)}",180,235,15,navy,heavy)
+        button(0,"‹",14,253,52,57,navy,sand,30)
+        button(1,"›",294,253,52,57,navy,sand,30)
+        label(names[selected],180,280,25,navy,heavy)
+        label(if(prefs.getBoolean("beat$selected",false))"BEATEN  ✓" else "RIVAL  0${selected+1}  /  03",180,301,13,water)
+        label(Match.TIPS[selected],180,338,16,navy)
+        label("Drag below your paddle. First to 5 wins.",180,363,16,navy)
+        button(2,"PLAY  ${names[selected]}",14,388,332,56,courts[selected],sand,21)
+        button(4,"CUP   /   BEST OF THREE",14,455,332,51,navy,sand)
+        button(3,"PRACTICE   /   80% SPEED",14,517,332,48,coral,navy)
+        settings()
+        contentDescription=names[selected]
+    }
+    private fun Canvas.court(){
+        drawColor(navy)
+        panel(16,80,328,468,sand,5f)
+        panel(20,84,320,460,courts[m.style],1f)
+        for(i in 0..5)panel(20,84+i*76,320,38,0x09ffffff,0f)
+        panel(179,154,2,320,0x66ffedca,0f)
+        for(i in 0..1)panel(20,154+i*320,320,2,0x66ffedca,0f)
+        panel(20,307,320,14,0x55233944,0f)
+        for(i in 0..39)panel(20+8*i,308,2,12,0x66ffffff,0f)
+        panel(16,312,328,3,0xc0ffedca.toInt(),0f)
+        label("YOU",47,27,15,mint,heavy)
+        label(digits[m.points],47,62,32,mint,heavy)
+        label(names[m.style],234,27,15,coral,heavy)
+        label(digits[m.against],234,62,32,coral,heavy)
+        label(rally[minOf(m.rally,400)],138,48,16,sand)
+        button(7,"Ⅱ",286,12,57,55,water,sand,23)
+        if(m.delay>0){
+            label(lastScore,180,245,20,sand,heavy)
+            for(i in 1..9){
+                val row=Match.NET+i*18
+                dot(m.project(row).toFloat(),row.toFloat(),3f,lemon)
             }
         }
-        quad(0f, hc, wallX, 0.02f, 0.8f, 0.8f, 0.8f)
-        quad(0f, -hc, wallX, 0.02f, 0.8f, 0.8f, 0.8f)
-        // center line dashes
-        var dx = -0.9f
-        while (dx < 0.9f) {
-            quad(dx, 0f, 0.06f, 0.01f, 0.5f, 0.5f, 0.5f)
-            dx += 0.2f
+        if(m.vy>0 && !m.past){
+            val end=m.landing().toInt()
+            panel(end-7,491,14,5,lemon,2f)
+            contentDescription=labels[end]
+        }else contentDescription="Returning"
+        paddle(m.cpu,Match.AWAY,m.halfCPU(),coral)
+        paddle(m.player,Match.HOME,Match.HALF,mint)
+        if(splash>0){
+            brush.strokeWidth=2.5f
+            brush.style=Paint.Style.STROKE
+            dot(sx,sy,((.18-splash)*139+8).toFloat(),sand)
+            brush.style=Paint.Style.FILL
         }
-
-        quad(playerX, playerY, padHalf, padThick / 2, 0.3f, 0.7f, 1f)
-        quad(cpuX, cpuY, padHalf, padThick / 2, 1f, 0.4f, 0.3f)
-        quad(ballX, ballY, ballR, ballR, 1f, 0.95f, 0.4f)
-
-        uploadAndDraw()
+        for(i in 9 downTo 1)dot(trailX[i],trailY[i],(10-i)*.9f,0x44ffff83)
+        ball(m.x.toFloat(),m.y.toFloat(),9f)
+        label("DRAG HERE   •   AIM WITH THE EDGES",180,589,15,mint,heavy)
+        panel(54,609,252,4,water)
+        panel(m.player.toInt()-14,603,28,16,mint,8f)
+        if(countdown>0){
+            panel(104,269,152,85,navy)
+            label("READY",180,322,25,sand,heavy)
+        }
     }
-
-    private fun uploadAndDraw() {
-        val pos = FloatArray(posV.size); for (i in pos.indices) pos[i] = posV[i]
-        val col = FloatArray(colV.size); for (i in col.indices) col[i] = colV[i]
-        var pb = posBuffer
-        if (pb == null || pb.capacity() < pos.size) {
-            pb = ByteBuffer.allocateDirect(pos.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
-            posBuffer = pb
-        }
-        var cb = colBuffer
-        if (cb == null || cb.capacity() < col.size) {
-            cb = ByteBuffer.allocateDirect(col.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
-            colBuffer = cb
-        }
-        pb!!.position(0); pb.put(pos); pb.position(0)
-        cb!!.position(0); cb.put(col); cb.position(0)
-
-        GLES20.glUseProgram(program)
-        GLES20.glUniformMatrix4fv(uMvp, 1, false, projectionM, 0)
-        GLES20.glVertexAttribPointer(aPos, 2, GLES20.GL_FLOAT, false, 0, pb)
-        GLES20.glVertexAttribPointer(aCol, 3, GLES20.GL_FLOAT, false, 0, cb)
-        GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, pos.size / 2)
-        val err = GLES20.glGetError()
-        if (err != 0) Log.e(TAG, "GL error: 0x" + Integer.toHexString(err))
+    private fun Canvas.menu(){
+        drawColor(sand)
+        val paused=page==Page.BREAK
+        label(if(paused)"TIME OUT" else if(m.won())"YOU WIN" else "MATCH LOST",180,97,34,navy,slant)
+        label("${m.points}   –   ${m.against}",180,166,52,water,heavy)
+        label("YOU      /      ${names[m.style]}",180,201,16,navy)
+        label("Longest rally   ${m.longest}",180,237,18,navy)
+        if(series)label("CUP    $home – $away",180,268,19,water,heavy)
+        else label(if(m.practice)"Practice   •   Unranked" else Match.TIPS[m.style],180,271,16,navy)
+        if(paused)button(8,"RESUME",20,314,320,56,water,sand)
+        else if(series && home<2 && away<2)button(11,"NEXT RIVAL",20,314,320,56,water,sand)
+        else if(series)button(4,if(home==2)"CUP WON   /   PLAY AGAIN" else "RETRY CUP",20,314,320,56,water,sand)
+        if(paused || !series)button(10,if(paused)"RESTART MATCH" else "REMATCH",20,388,320,56,navy,sand)
+        button(9,"CLUBHOUSE",20,462,320,56,coral,navy)
+        settings()
+        contentDescription=if(paused)"Paused" else if(m.won())"Won" else "Lost"
     }
-
-    private fun buildProgram(vsCode: String, fsCode: String): Int {
-        val vs = loadShader(GLES20.GL_VERTEX_SHADER, vsCode)
-        val fs = loadShader(GLES20.GL_FRAGMENT_SHADER, fsCode)
-        val prog = GLES20.glCreateProgram()
-        GLES20.glAttachShader(prog, vs)
-        GLES20.glAttachShader(prog, fs)
-        GLES20.glLinkProgram(prog)
-        val status = IntArray(1)
-        GLES20.glGetProgramiv(prog, GLES20.GL_LINK_STATUS, status, 0)
-        if (status[0] == 0) {
-            val log = GLES20.glGetProgramInfoLog(prog)
-            GLES20.glDeleteProgram(prog)
-            throw RuntimeException("Program link failed: $log")
+    override fun drawScene(c:Canvas,dt:Double):Boolean{
+        if(page==Page.COURT)update(dt)
+        when(page){
+            Page.CLUB ->c.club()
+            Page.COURT ->c.court()
+            else ->c.menu()
         }
-        return prog
-    }
-
-    private fun loadShader(type: Int, code: String): Int {
-        val shader = GLES20.glCreateShader(type)
-        GLES20.glShaderSource(shader, code)
-        GLES20.glCompileShader(shader)
-        val compiled = IntArray(1)
-        GLES20.glGetShaderiv(shader, GLES20.GL_COMPILE_STATUS, compiled, 0)
-        if (compiled[0] == 0) {
-            val log = GLES20.glGetShaderInfoLog(shader)
-            GLES20.glDeleteShader(shader)
-            throw RuntimeException("Shader compile failed: $log")
-        }
-        return shader
-    }
-
-    companion object {
-        const val TAG = "PaddleDuel"
-        val MENU_TEXT = "PADDLE DUEL\n\n" +
-            "drag anywhere to move\nyour paddle\n" +
-            "first to 5 points wins\n\n" +
-            "TAP TO START"
-        val PAUSE_TEXT = "PAUSED\n\ntap or BACK to resume"
+        return page==Page.COURT
     }
 }

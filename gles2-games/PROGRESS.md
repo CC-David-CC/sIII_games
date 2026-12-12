@@ -9,8 +9,8 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [31-kart-time-trial](31-kart-time-trial/GOALS.txt) | In progress | See audit below | Rebuilt tracks, physics, UI, sound | Three laps per circuit via touchscreen | 59.7–60.6 FPS retest | Long soak and human feedback | [ee03a72](https://github.com/CC-David-CC/sIII_games/commit/ee03a72) |
 | [32-thermal-glider](32-thermal-glider/GOALS.txt) | In progress | See audit below | New routes, stick, sailplane, sound | Six flights twice via touch | 58.2–60.5 FPS | Soak, process death, human feedback | [e5ddf01](https://github.com/CC-David-CC/sIII_games/commit/e5ddf01) |
 | [01-tap-to-dodge](01-tap-to-dodge/GOALS.txt) | Device tested | See audit below | Courier runs, trains, drones, practice, audio | 3 routes plus endless sample | 59.6–60.5 FPS | Soak, restoration, human feedback | [c51c6c1](https://github.com/CC-David-CC/sIII_games/commit/c51c6c1) |
-| [02-clockwork-workshop](02-clockwork-workshop/GOALS.txt) | Device tested | See audit below | Assembly, timed crafting, brass workshop, audio | 5 shifts and time trial | 59.8–60.5 FPS production | Soak and human feedback | Rebuild pending |
-| [03-paddle-duel](03-paddle-duel/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [02-clockwork-workshop](02-clockwork-workshop/GOALS.txt) | Device tested | See audit below | Assembly, timed crafting, brass workshop, audio | 5 shifts and time trial | 59.8–60.5 FPS production | Soak and human feedback | [a5fb59d](https://github.com/CC-David-CC/sIII_games/commit/a5fb59d) |
+| [03-paddle-duel](03-paddle-duel/GOALS.txt) | Device tested | See audit below | Serve and rebound physics, opponents, Cup, audio | Three opponents, Cup and practice loss | 59.6–60.5 FPS | Soak and human feedback | Rebuild pending |
 | [04-orchard-snake](04-orchard-snake/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [05-memory-pairs](05-memory-pairs/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [06-brick-breaker](06-brick-breaker/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
@@ -114,3 +114,21 @@ On the original install the workshop contained 226 gears, enough to finish every
 Preserved the original press and inventory keys and added partial production, timed crafting, springs, dials and separate time trials. Production uses the full foreground interval. Commission records survive delivery. Hardware Canvas draws the moving press, toothed wheels, order gauge, timing bar and receipt. Original effects and looping music have independent toggles.
 
 [Deterministic checks](02-clockwork-workshop/tests/README.md) finished every order without upgrades and verified costs, rates and duplicate delivery. [S III runs](02-clockwork-workshop/evidence/orders.txt) confirmed rejection at zero gears, a five-gear purchase, automatic production, relaunch with press, both speed upgrades, double die and all five deliveries. Trials started empty. A screenshot-heavy run had a 183 ms frame. After reducing allocations and removing the update time cap for production, a trial produced exactly 31 gears in 31 seconds, with 59.8–60.5 FPS, max 39 ms, PSS 26,154 KiB. [Screenshots](02-clockwork-workshop/evidence/) include the restored campaign, errors, production and final receipt. Long soak and human evaluation remain open.
+
+## 03 · Paddle Duel
+
+### Audit and plan
+
+S III baseline opens with Veteran instead of Rookie. Holding far left missed four serves in a row. Moving back near center produced increasingly straight returns without further input. The dot preview uses the raw angle but the actual lateral slope is only 0.367 times that value. Each serve can travel less than a paddle half-width from center. Collisions allow a paddle to grab a ball already past its front. A move gesture can start the next match. The scoreboard nearly overlaps the border. No audio or opponent selection.
+
+1. Keep first to five, best of three and existing records. Add individual practice, three opponents with different anticipation, pace and attack choices, rally records, a useful serve path, placement feedback, pause and quick rematches.
+2. Use a bounded step, a circular ball and rounded paddle ends. Return according to offset, clamp speed, preserve wall overshoot, award one point per miss and prevent late saves. Show the same projected path for serves and a landing marker for learning.
+3. Build a summer court with striped paddles, woven net, ball trail, original percussion and match sounds. Reserve the bottom area for drag control. Test with imprecise delayed reactions and normal drag events on the phone, including edge returns, misses, victory, loss and match progression.
+
+### Paddle rebuild
+
+Replaced the serve slope mismatch with a shared trajectory projection. Added a circular ball, rounded paddles, offset steering, preserved wall overshoot and a 180 Hz simulation. Added drag space, marked landing positions, practice, solo matches, a best-of-three Cup and opponents that chase, guard center or predict. Keeps existing wins and losses, adds opponent, rally and Cup records. Hardware Canvas renders three courts, net, striped paddles, serve dots and a ball trail. New music and hit sounds. An initial phone crash on serve exposed missing audio entries. Added explicit event mappings before the retest.
+
+[Desktop checks](03-paddle-duel/tests/README.md) covered 1,000 serve trajectories, centered and edge hits, missed shots, single score accounting, 300 unattended losses and 120 wins with 200–322 ms input intervals. The [touchscreen Cup](03-paddle-duel/evidence/cup.txt) finished 2–1 including an intentional loss to play the decider. Longest rally was 25. PSS samples of 28,490 KiB in Cup and 27,912 KiB in solo. The test harness had to clear the previous foreground task between cases and wait for the accessible pause label.
+
+[Phone retests](03-paddle-duel/evidence/rivals.txt) also beat each solo rival with public drags, paused, resumed and missed five consecutive practice serves for one 0–5 loss. Draw rates 59.6–60.5 FPS across the measured five-second windows. These are separate automated cases, with the corrected pause test rerun independently. Check [screenshots](03-paddle-duel/evidence/) for the Cup, practice, loss and gameplay. Longer soak and human difficulty feedback remain open.

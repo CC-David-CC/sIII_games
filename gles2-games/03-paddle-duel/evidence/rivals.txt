@@ -1,0 +1,26 @@
+fps=60.4 frames=303 over34ms=0 maxMs=28 hw=true
+fps=60.4 frames=302 over34ms=0 maxMs=27 hw=true
+fps=60.3 frames=302 over34ms=0 maxMs=30 hw=true
+rival=0 score=5-0 practice=false longest=1 hits=5
+drags=5 result=Won
+fps=60.4 frames=303 over34ms=0 maxMs=20 hw=true
+fps=60.4 frames=302 over34ms=0 maxMs=27 hw=true
+fps=60.2 frames=302 over34ms=0 maxMs=31 hw=true
+fps=60.5 frames=303 over34ms=0 maxMs=22 hw=true
+fps=60.4 frames=303 over34ms=0 maxMs=25 hw=true
+fps=60.4 frames=303 over34ms=0 maxMs=22 hw=true
+rival=1 score=5-0 practice=false longest=9 hits=12
+drags=12 result=Won
+fps=60.4 frames=303 over34ms=0 maxMs=28 hw=true
+fps=60.5 frames=303 over34ms=0 maxMs=28 hw=true
+fps=60.4 frames=303 over34ms=0 maxMs=20 hw=true
+fps=60.2 frames=302 over34ms=0 maxMs=27 hw=true
+fps=60.4 frames=303 over34ms=0 maxMs=19 hw=true
+fps=60.4 frames=303 over34ms=0 maxMs=24 hw=true
+fps=59.8 frames=300 over34ms=1 maxMs=36 hw=true
+rival=2 score=5-0 practice=false longest=9 hits=15
+drags=15 result=Won
+fps=60.4 frames=303 over34ms=0 maxMs=26 hw=true
+fps=60.5 frames=303 over34ms=0 maxMs=22 hw=true
+rival=2 score=0-5 practice=true longest=0 hits=0
+drags=5 result=Lost
