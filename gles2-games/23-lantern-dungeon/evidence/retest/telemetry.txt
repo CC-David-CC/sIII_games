@@ -1,0 +1,11 @@
+Crypt   : stage=17 turns=17 lives=0 crystal=false practice=false won=false
+Arcade  : fps=59.0 frames=295 over34ms=2 maxMs=35 hw=true
+Crypt   : stage=17 turns=44 lives=4 crystal=true practice=false won=true
+Crypt   : stage=34 turns=26 lives=4 crystal=true practice=false won=true
+Crypt   : stage=51 turns=28 lives=4 crystal=true practice=false won=true
+Arcade  : fps=60.2 frames=301 over34ms=0 maxMs=30 hw=true
+Crypt   : stage=68 turns=49 lives=4 crystal=true practice=false won=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=23 hw=true
+Crypt   : stage=85 turns=44 lives=4 crystal=true practice=false won=true
+Arcade  : fps=59.5 frames=298 over34ms=0 maxMs=30 hw=true
+Crypt   : stage=102 turns=53 lives=4 crystal=true practice=false won=true

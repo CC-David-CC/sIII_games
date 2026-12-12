@@ -1,0 +1,6 @@
+
+com.ksu.phonegames.lantern_dungeon.CryptTour:.
+Test results for InstrumentationTestRunner=.
+Time: 44.841
+
+OK (1 test)

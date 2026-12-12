@@ -67,9 +67,17 @@ public class CryptTour extends InstrumentationTestCase {
         SystemClock.sleep(1200);
     }
 
+    private final boolean[] directionSeen=new boolean[4];
     private void path(String sequence) throws Exception {
         int[] x={360,546,360,174,546}, y={1056,1186,1186,1186,1056};
-        for(char c:sequence.toCharArray())tap(x[c-'0'],y[c-'0']);
+        for(char c:sequence.toCharArray()){
+            int d=c-'0';
+            tap(x[d],y[d]);
+            if(d<4 && !directionSeen[d]){
+                capture(new String[]{"north","east","south","west"}[d]);
+                directionSeen[d]=true;
+            }
+        }
     }
     private void swipeUp() {
         long t=SystemClock.uptimeMillis();

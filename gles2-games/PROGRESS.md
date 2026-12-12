@@ -394,3 +394,7 @@ Brighter jewel faces and markings tested across eight boards, a failed mine, ret
 ### 16-flick-curling follow-up
 
 Aim labels now leave the line of play clear. Retested the six drills and three ends including crowded ice, a short throw, curl and pause. [S III retest](16-flick-curling/evidence/retest/telemetry.txt) measured 60.0–61.0 FPS with scripted touch input.
+
+### 23-lantern-dungeon follow-up
+
+The explorer turns on a successful step, keeps facing the same way on a wait or blocked swipe, and carries the lantern on the leading side. Inspected all four direction captures. The phone run included a blocked swipe, pause, loss and six escapes with treasure. [S III retest](23-lantern-dungeon/evidence/retest/telemetry.txt) measured 59.0–60.4 FPS with scripted touch input.

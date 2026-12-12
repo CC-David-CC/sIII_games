@@ -40,7 +40,8 @@ public final class CryptTest {
             check(Arrays.equals(c.patrol,replay.patrol));
             for(int k=0;k<121;k++)if(c.floor[k])route(replay,k,true);
             replay.move(0);
-            check(replay.move(0)==0 && replay.turns==1);
+            check(replay.move(0)==0 && replay.turns==1 && replay.facing==0);
+            replay.move(2);replay.move(4);check(replay.facing==2);
         }
         Crypt c=new Crypt(0,false);
         String fail=walk(c,c.patrol[0],false);

@@ -10,7 +10,7 @@ final class Crypt implements java.io.Serializable {
     final boolean[] floor=new boolean[121], seen=new boolean[121];
     final int[] centers={12,16,20,56,60,64,100,104,108};
     final int[] patrol,axis;
-    int player=12, key, exit, heart, relic, turns, lives=3;
+    int facing=2, player=12, key, exit, heart, relic, turns, lives=3;
     boolean hasKey, treasure, healed, won;
     String hint="Find the key and walk to the stairs";
     Crypt(int level,boolean practice){
@@ -73,6 +73,7 @@ final class Crypt implements java.io.Serializable {
         if(n<0){hint="Stone wall • no turn spent";return 0;}
         int result=1;
         player=n;
+        if(d!=4)facing=d;
         turns++;
         reveal();
         hint=d==4?"Waited one turn":"Avoid the rose marks on the next turn";

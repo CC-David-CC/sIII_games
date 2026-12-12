@@ -103,16 +103,25 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     }
     private fun Canvas.explorer(x:Int,y:Int){
         val flick=(sin(time*7)*2).toFloat()
-        dot(x+9f,y-3f,19f+flick,0x22ffca58)
+        val direction=if(page==0)2 else g.facing
+        val side=when(direction){1->1;3->-1;else->0}
+        val lampX=x+if(side<0)-10 else 10
+        dot(lampX.toFloat(),y-3f,19f+flick,0x22ffca58)
         panel(x-9,y+6,7,8,ink,2f)
         panel(x+1,y+6,7,8,ink,2f)
         panel(x-9,y,17,11,0xffcb6639.toInt(),3f)
-        dot(x-2f,y-4f,11f,gold)
-        panel(x-10,y-8,17,11,ink,6f)
-        dot(x-5f,y-3f,1.6f,milk)
-        dot(x+2f,y-3f,1.6f,milk)
-        panel(x+6,y,9,12,ink,3f)
-        panel(x+8,y+2,5,7,gold,2f)
+        dot(x.toFloat(),y-4f,11f,gold)
+        if(direction==0){
+            panel(x-5,y+1,11,9,ink,2f)
+            panel(x-3,y+2,7,5,0xffb9653b.toInt(),2f)
+        }else{
+            val face=x+side*5
+            panel(face-8,y-8,16,11,ink,6f)
+            if(side==0)dot(face-4f,y-3f,1.6f,milk)
+            dot(face+(if(side==0)4f else side*3f),y-3f,1.6f,milk)
+        }
+        panel(lampX-4,y,9,12,ink,3f)
+        panel(lampX-2,y+2,5,7,gold,2f)
     }
     private fun Canvas.ghost(x:Int,y:Int){
         val h=y+(sin(time*5)*1.8).toInt()
