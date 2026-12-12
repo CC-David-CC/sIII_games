@@ -1,5 +1,7 @@
 # Game 42 on the Galaxy S III
 
+See the [S III collection update](../checks/showcase/README.md) for the latest tour and frame measurements. Earlier tests below retain their original scope.
+
 The main shortfall is uneven frame spacing. The final city averaged **30.22 displayed FPS** and never fell below 28 frames in any one-second window. A 49.69 ms p95 misses the original 35 ms goal. The 24 FPS floor holds over a second. Individual gaps can still exceed 41.67 ms. [Run report](REVIEW.txt) and [reproduction steps](tests/README.md).
 
 [![Finished native view](evidence/render/asphalt/motion.png)](evidence/render/asphalt/rest.png)

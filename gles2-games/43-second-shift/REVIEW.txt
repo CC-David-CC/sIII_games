@@ -1,5 +1,9 @@
 Game 43 • Second Shift
 
+The current regular APK checksum appears below. For the latest handset results
+and outstanding human tests, see ../checks/showcase/README.md. Older measurements
+in this file describe the original qualification runs.
+
 Start at the ferry, walk to the compact, enter and drive north to the green ring.
 Brake and tap Act. Pause for Street Replay. Tap Impact, pin Ro's view and choose
 the officer or dispatcher to compare what each person has learned.
@@ -27,5 +31,5 @@ The remaining practical risk is traffic that stops and fails to find a detour.
 
 Normal debug APK installed and checked on the S III
 build/SecondShift.apk
-SHA-256 de0e9eaba029517b136160e8dbea16df693023471bfe6a10450e860fdb52351d
+SHA-256 96c2f57d33e5f79050164d616c9013e05daeebea24956bbc9f444a4254680280
 Model SHA-256 2e489781e48bdc87f670a110f6d375a12661a2d82e6c06fac7a4ee3f25c36f56

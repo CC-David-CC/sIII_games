@@ -1,5 +1,9 @@
 Game 42 • Quay, Freight and Heights
 
+The current regular APK checksum appears below. For the latest handset results
+and outstanding human tests, see ../checks/showcase/README.md. Older measurements
+in this file describe the original qualification runs.
+
 Remaining performance issue
 The SPH-L710 sustained the requested 24 FPS floor over every one-second
 window, but missed the original p95 pacing target. On the final native
@@ -58,4 +62,4 @@ Install with adb install -r app/build/outputs/apk/debug/app-debug.apk.
 The installed package hash and the local APK matched on the SPH-L710.
 Verify this artifact locally with sha256sum -c evidence/apk.sha256.
 APK hashes can change with the debug signing key or a local rebuild.
-839ce84312cda4a4f10041e85fe167c92db9ce7ad69b768f9efd60f7e1b0d63a  app/build/outputs/apk/debug/app-debug.apk
+74431d4000aaac6ae415b180537447bfbaad49bc064e211877596cad0bd5ac68  app/build/outputs/apk/debug/app-debug.apk

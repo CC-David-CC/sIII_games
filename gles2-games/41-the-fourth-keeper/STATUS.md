@@ -1,5 +1,7 @@
 # The Fourth Keeper on the Galaxy S III
 
+See the [S III collection update](../checks/showcase/README.md) for the latest tour and frame measurements. Earlier tests below retain their original scope.
+
 The puzzle works on the target phone. **Frame spacing still misses the original target.** At the busiest point, ten minutes of four-keeper play averaged 30.19 presented FPS with 26 frames in the slowest sliding second. The p95 and p99 intervals were 49.66 and 66.17 ms. [Hardware report](REVIEW.txt).
 
 [![At tick 525 all four keepers are in place and the lens has charged for 88 of 90 ticks](evidence/frames/full/12-tick-525.png)](evidence/frames/full/12-tick-540.png)

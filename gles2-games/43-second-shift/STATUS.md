@@ -1,5 +1,7 @@
 # Second Shift on the Galaxy S III
 
+See the [S III collection update](../checks/showcase/README.md) for the latest tour and frame measurements. Earlier tests below retain their original scope.
+
 The regular APK starts offline. Install with [these commands](tests/README.md#regular-offline-install). The app and phone test have separate saves. The [brief](GOALS.txt) includes stretch goals that remain open.
 
 The checkout started at `9f0d4c5`. Game 43 links to Game 42's existing Java physics and roads. Game 42 and the shared library retain their original code. Phone qualification used app revision `242f8de` and the test package hash in [device metadata](evidence/perf/full/meta.json). The [trainer record](trainer/evidence.txt) identifies the policy image and host runs. The [storage mapping](STORAGE.md) describes the two upstream sources and the local migrations. All residents and incidents are fictional.

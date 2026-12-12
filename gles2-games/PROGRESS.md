@@ -1,5 +1,11 @@
 # Galaxy S III game qualification
 
+## Collection update
+
+The [43-game device report](checks/showcase/README.md) supersedes older results for the current builds. It separates the physical S III test runs, measured pacing and remaining checks for human players. The [two-week playtest kit](checks/README.md) includes individual challenges and a fresh coverage sheet. Earlier evidence below records prior versions.
+
+## Earlier qualifications
+
 The original 40-game qualification run has S III device results for games 01–40. Games 41–43 have separate entries below. See the table for individual rebuild commits and the follow-up entries for later corrections. The phone is a Samsung SPH-L710 running Android 7.1.2, API 25, at 720 × 1280. Games use hardware-accelerated Canvas or OpenGL ES 2.0.
 
 The [baseline](https://github.com/CC-David-CC/sIII_games/commit/881f807) covered basic launch and input for the original 32. The original run covered later rebuilds and eight additions. GOALS.txt, REVIEW.txt and older FIXLOG.md files preserve earlier designs. The [catalog](README.md) and [family guide](FAMILY.md) cover the current collection.

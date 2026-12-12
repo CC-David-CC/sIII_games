@@ -2,14 +2,23 @@
 
 Forty-three independent portrait Android games for a Samsung Galaxy S III SPH-L710 running Android 7.1.2. Pick a game from the [catalog](gles2-games/README.md), see [what was tested on the phone](gles2-games/PROGRESS.md) or try [playing together](gles2-games/FAMILY.md).
 
+See the [latest S III test results](gles2-games/checks/showcase/README.md) and [two-week playtest guide](gles2-games/checks/README.md) for current builds, phone captures and open checks.
+
 <p>
 <img width="23%" src="gles2-games/31-kart-time-trial/evidence/kart2hairpin.png" alt="Kart Time Trial hairpin">
 <img width="23%" src="gles2-games/17-beat-lanes/evidence/chord.png" alt="Beat Lanes chord">
-<img width="23%" src="gles2-games/19-pocket-pet/evidence/wish1.png" alt="Willow waiting to catch the yarn">
-<img width="23%" src="gles2-games/33-last-train-home/evidence/menu.png" alt="Last Train Home mysteries">
+<img width="23%" src="gles2-games/checks/showcase/19.png" alt="Willow wearing a new bow">
+<img width="23%" src="gles2-games/checks/showcase/33.png" alt="Vera Pike gives a statement in Last Train Home">
 </p>
 
 ## Games 41–43
+
+<p>
+<img width="23%" src="gles2-games/checks/showcase/41.png" alt="Four keepers at the lens">
+<img width="23%" src="gles2-games/checks/showcase/42.png" alt="Waterfront and bridge in Game 42">
+<img width="23%" src="gles2-games/checks/showcase/43.png" alt="Harbor patrol in Second Shift">
+<img width="23%" src="gles2-games/checks/showcase/extended/won-12.png" alt="The lit coast at First Light">
+</p>
 
 In [Game 41 · The Fourth Keeper](gles2-games/41-the-fourth-keeper/tests/ROOMS.md), record a walk to a locked shutter, rewind and open it for your earlier self. In [Game 42](gles2-games/42-game-42/tests/DRIVER.md), take the bridge or the service lane to the water tower, explore the waterfront or try six driving events.
 
@@ -18,10 +27,10 @@ In [Game 43 · Second Shift](gles2-games/43-second-shift/tests/CITY.md), take th
 ## Games for playing together
 
 <p>
-<img width="23%" src="gles2-games/34-whistle-woods/evidence/ride11.png" alt="Railway passengers in Whistle Woods">
-<img width="23%" src="gles2-games/35-otter-rapids/evidence/river5.png" alt="Otter Rapids at night">
-<img width="23%" src="gles2-games/36-parking-picnic/evidence/lot15.png" alt="Parking Picnic puzzle">
-<img width="23%" src="gles2-games/40-firefly-choir/evidence/pond.png" alt="Four musical fireflies">
+<img width="23%" src="gles2-games/checks/showcase/34.png" alt="Railway passengers in Whistle Woods">
+<img width="23%" src="gles2-games/checks/showcase/35.png" alt="Otter Rapids at night">
+<img width="23%" src="gles2-games/checks/showcase/36.png" alt="Parking Picnic puzzle">
+<img width="23%" src="gles2-games/checks/showcase/40.png" alt="Four musical fireflies">
 </p>
 
 Start with a tune in Firefly Choir or a one-move puzzle in Whistle Woods. For a little more challenge, follow the band in Parade Pals, catch the mice in Moon Bounce or build a working contraption in Tinker Treehouse. The [family guide](gles2-games/FAMILY.md) covers all seven additions.

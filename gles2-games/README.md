@@ -1,5 +1,7 @@
 # Galaxy S III arcade
 
+The [latest phone run](checks/showcase/README.md) covers Games 01–43. Use the [playtest guide](checks/README.md) to build the tester archive or reproduce the checks.
+
 Each numbered directory is an Android project. Keep the sibling `core` library in place when building. The [qualification tracker](PROGRESS.md) lists the current status, known issues, device measurements and evidence for each game. The game links below open the original design briefs.
 
 The target is a Galaxy S III SPH-L710 running Android 7.1.2, API 25, at 720 × 1280. Renderers use OpenGL ES 2.0 or Android's hardware-accelerated Canvas. Builds use JDK 17 and Android SDK 36.
