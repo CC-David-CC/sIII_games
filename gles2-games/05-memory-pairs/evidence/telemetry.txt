@@ -1,0 +1,11 @@
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=32 hw=true
+Reef    : stage=1 mode=0 turns=5 pairs=4 won=true
+Arcade  : fps=60.0 frames=301 over34ms=1 maxMs=39 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=26 hw=true
+Reef    : stage=2 mode=0 turns=9 pairs=6 won=true
+Arcade  : fps=59.6 frames=299 over34ms=1 maxMs=37 hw=true
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=33 hw=true
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=27 hw=true
+Reef    : stage=3 mode=0 turns=12 pairs=8 won=true
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=25 hw=true
+Reef    : stage=1 mode=2 turns=3 pairs=0 won=false

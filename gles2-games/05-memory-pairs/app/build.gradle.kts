@@ -6,9 +6,12 @@ plugins {
 android {
     namespace = "com.ksu.phonegames.memory_pairs"
     compileSdk = 36
+    useLibrary("android.test.runner", false)
+    useLibrary("android.test.base", false)
 
     defaultConfig {
         applicationId = "com.ksu.phonegames.memory_pairs"
+        if (project.hasProperty("tourTest")) applicationIdSuffix = ".tour"
         minSdk = 25
         targetSdk = 36
         versionCode = 1
