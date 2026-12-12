@@ -480,3 +480,19 @@ After installing the isolated builds with verify_tour.py, run the following from
 ```sh
 python3 verify_restore.py 23 28 30 31 32 --output "$(mktemp -d)"
 ```
+
+## Extended device session
+
+The retained battery logs include 193 readings from 30 games between 06:59 and 09:20 UTC on December 12, 2026. The Android battery sensor ranged from 32.7 to 37.2 °C. These are intermittent samples across multiple games. They do not measure GPU temperature or establish a thermal limit.
+
+| Longer run | Active PSS after the launch sample | Frame rate |
+| --- | --- | --- |
+| [Beat Lanes, eight songs and practice](17-beat-lanes/evidence/retest/pss-kib.txt) | 29,210–30,106 KiB | 60.0–60.5 FPS |
+| [Switchyard, five shifts and retries](20-switchyard/evidence/pss-kib.txt) | 34,806–35,289 KiB | 60.2–60.5 FPS |
+| [Kart Time Trial, nine laps](31-kart-time-trial/evidence/retest/pss-kib.txt) | 43,367–44,744 KiB | 59.4–60.5 FPS |
+
+Each row uses samples from one scripted session. No large sustained memory increase was apparent in these three runs. Longer individual runs would be needed to rule out gradual leaks. An interrupted Firefly Choir instrumentation run logged a disconnected UiAutomation session. A second run on a fresh test save completed both books and the duet.
+
+## Final regular build checks
+
+On December 12, 2026, the [local suite](checks/models.txt) passed 41 test programs across all 40 games. For each [installed game](checks/installed.tsv), the SHA-256 of the installed base APK matched the corresponding local debug build. The launcher intent opened the regular MainActivity and the window manager reported that package in focus. No new game crash appeared in the Android crash buffer during the launch sweep. All isolated tour and runner packages were removed. The launch check covers startup only. The gameplay runs above used the separate test packages.
