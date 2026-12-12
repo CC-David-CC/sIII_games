@@ -1,0 +1,25 @@
+Arcade  : fps=60.0 frames=301 over34ms=0 maxMs=33 hw=true
+Arcade  : fps=60.0 frames=300 over34ms=0 maxMs=30 hw=true
+Arcade  : fps=59.7 frames=299 over34ms=0 maxMs=32 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=25 hw=true
+Parade  : stage=1 hits=8/8 perfect=8 wrong=0 misses=0 practice=false audio=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=19 hw=true
+Arcade  : fps=60.4 frames=302 over34ms=0 maxMs=27 hw=true
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=29 hw=true
+Parade  : stage=2 hits=8/8 perfect=8 wrong=0 misses=0 practice=false audio=true
+Arcade  : fps=60.3 frames=302 over34ms=1 maxMs=41 hw=true
+Arcade  : fps=60.4 frames=302 over34ms=0 maxMs=20 hw=true
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=26 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=25 hw=true
+Parade  : stage=3 hits=12/12 perfect=12 wrong=0 misses=0 practice=false audio=true
+Arcade  : fps=60.5 frames=303 over34ms=0 maxMs=20 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=30 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=27 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=27 hw=true
+Parade  : stage=4 hits=16/16 perfect=16 wrong=0 misses=0 practice=false audio=true
+Arcade  : fps=59.6 frames=299 over34ms=2 maxMs=37 hw=true
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=27 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=25 hw=true
+Arcade  : fps=60.0 frames=301 over34ms=0 maxMs=28 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=25 hw=true
+Parade  : stage=5 hits=20/20 perfect=20 wrong=0 misses=0 practice=false audio=true
