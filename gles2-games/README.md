@@ -98,3 +98,17 @@ For repeat testing, add `--runs 2` to start the tour twice. Add `--fresh` to res
 | Game | What you do | Technical focus |
 | --- | --- | --- |
 | [33. Last Train Home](33-last-train-home/GOALS.txt) | Compare testimony, tickets and physical evidence to solve three cases aboard a night train. | Evidence links, branching decisions and persistent case notes |
+
+## 34–40 · Family games
+
+See the [family guide](FAMILY.md) for ideas for playing together, from copying a sound to comparing puzzle solutions.
+
+| Game | What you do | Controls |
+| --- | --- | --- |
+| [34. Whistle Woods](34-whistle-woods/GOALS.txt) | Connect tracks and collect woodland passengers on twelve routes. | Slide a tile, undo or ask for a hint. |
+| [35. Otter Rapids](35-otter-rapids/GOALS.txt) | Bring ducklings together on six stretches of river. | Drag the raft or choose tilt. |
+| [36. Parking Picnic](36-parking-picnic/GOALS.txt) | Clear a path for the food van. | Slide vehicles along their lanes. |
+| [37. Moon Bounce](37-moon-bounce/GOALS.txt) | Help a pair of circus mice reach the stars. | Slide the seesaw to catch a mouse. |
+| [38. Parade Pals](38-parade-pals/GOALS.txt) | Follow the band through five marches. | Echo the conductor with shape or letter pads. |
+| [39. Tinker Treehouse](39-tinker-treehouse/GOALS.txt) | Trigger a chain reaction or build a machine of your own. | Arrange gadgets, run the machine and adjust. |
+| [40. Firefly Choir](40-firefly-choir/GOALS.txt) | Compose a tune, copy a duet or finish a pattern. | Tap a singer and watch for its light. |

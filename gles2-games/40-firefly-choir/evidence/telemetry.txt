@@ -1,0 +1,58 @@
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=23 hw=true
+Choir   : stage=1 mode=3 rating=1 misses=1
+Choir   : stage=1 mode=1 rating=1 misses=0
+Choir   : stage=2 mode=1 rating=2 misses=0
+Arcade  : fps=60.4 frames=302 over34ms=0 maxMs=20 hw=true
+Choir   : stage=3 mode=1 rating=2 misses=0
+Choir   : stage=4 mode=1 rating=2 misses=0
+Arcade  : fps=60.5 frames=303 over34ms=0 maxMs=20 hw=true
+Choir   : stage=5 mode=1 rating=2 misses=0
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=22 hw=true
+Choir   : stage=6 mode=1 rating=2 misses=0
+Choir   : stage=7 mode=1 rating=2 misses=0
+Arcade  : fps=60.5 frames=303 over34ms=0 maxMs=24 hw=true
+Choir   : stage=8 mode=1 rating=2 misses=0
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=21 hw=true
+Choir   : stage=9 mode=1 rating=2 misses=0
+Arcade  : fps=60.5 frames=303 over34ms=0 maxMs=26 hw=true
+Choir   : stage=10 mode=1 rating=2 misses=0
+Arcade  : fps=60.5 frames=303 over34ms=0 maxMs=22 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=26 hw=true
+Choir   : stage=11 mode=1 rating=2 misses=0
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=30 hw=true
+Choir   : stage=12 mode=1 rating=2 misses=0
+Arcade  : fps=60.5 frames=303 over34ms=0 maxMs=24 hw=true
+Choir   : stage=13 mode=1 rating=2 misses=0
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=26 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=25 hw=true
+Choir   : stage=14 mode=1 rating=2 misses=0
+Arcade  : fps=60.5 frames=303 over34ms=0 maxMs=24 hw=true
+Choir   : stage=15 mode=1 rating=2 misses=0
+Choir   : stage=1 mode=2 rating=2 misses=0
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=27 hw=true
+Choir   : stage=2 mode=2 rating=2 misses=0
+Choir   : stage=3 mode=2 rating=2 misses=0
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=25 hw=true
+Choir   : stage=4 mode=2 rating=2 misses=0
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=23 hw=true
+Choir   : stage=5 mode=2 rating=2 misses=0
+Choir   : stage=6 mode=2 rating=2 misses=0
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=21 hw=true
+Choir   : stage=7 mode=2 rating=2 misses=0
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=25 hw=true
+Choir   : stage=8 mode=2 rating=2 misses=0
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=23 hw=true
+Choir   : stage=9 mode=2 rating=2 misses=0
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=27 hw=true
+Choir   : stage=10 mode=2 rating=2 misses=0
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=27 hw=true
+Choir   : stage=11 mode=2 rating=2 misses=0
+Arcade  : fps=60.4 frames=302 over34ms=0 maxMs=21 hw=true
+Choir   : stage=12 mode=2 rating=2 misses=0
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=31 hw=true
+Choir   : stage=13 mode=2 rating=2 misses=0
+Arcade  : fps=60.4 frames=302 over34ms=0 maxMs=25 hw=true
+Arcade  : fps=60.3 frames=302 over34ms=1 maxMs=35 hw=true
+Choir   : stage=14 mode=2 rating=2 misses=0
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=29 hw=true
+Choir   : stage=15 mode=2 rating=2 misses=0
