@@ -141,7 +141,13 @@ internal class Dash(val host:MainActivity,val gl:GLSurfaceView,val d:Shift,val s
                 last=ns
             }
             scene.vsync=ns
-            gl.requestRender();invalidate()
+            // A late GL callback already consumes this latest tick. Posting
+            // again before it takes the lock can submit the same pose twice.
+            if(!scene.drawPending){
+                scene.drawPending=true
+                gl.requestRender()
+            }
+            invalidate()
         }
     }
     private fun slab(x:Int,y:Int,w:Int,h:Int,color:Int=navy){

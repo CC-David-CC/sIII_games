@@ -10,6 +10,8 @@ import kotlin.math.*
 internal class Scene(private val d:Shift):GLSurfaceView.Renderer{
     val perf=Perf()
     @Volatile var vsync=0L
+    // Guarded by the same Shift lock as the camera and the world.
+    var drawPending=false
     private lateinit var display:android.opengl.EGLDisplay
     private lateinit var surface:android.opengl.EGLSurface
     private val proj=FloatArray(16)
@@ -214,6 +216,7 @@ internal class Scene(private val d:Shift):GLSurfaceView.Renderer{
     override fun onDrawFrame(gl:GL10?){
         val start=System.nanoTime()
         synchronized(d){
+            drawPending=false
             val a=d.cam
             Matrix.setLookAtM(view,0,mix(a.px,a.x),mix(a.py,a.y),mix(a.pz,a.z),
                 mix(a.ptx,a.tx),mix(a.pty,a.ty),mix(a.ptz,a.tz),0f,1f,0f)
