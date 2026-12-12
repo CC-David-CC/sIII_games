@@ -1,0 +1,4 @@
+com.ksu.phonegames.keeper41.KeeperTour:.
+Test results for InstrumentationTestRunner=.
+Time: 84.362
+OK (1 test)

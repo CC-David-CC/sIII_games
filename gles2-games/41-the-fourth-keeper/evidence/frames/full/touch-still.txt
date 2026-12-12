@@ -1,0 +1,12 @@
+231406001 launch page 8 floor 1 tick 0
+231406336 selected floor 12
+231406458 order A at 0
+231407257 order B at 0
+231408095 order C at 0
+231408888 order P at 0
+231413981 order D at 151
+231427842 scrub x=200.0 y=880.0 target=150 actual=150
+231429061 scrub x=341.0 y=880.0 target=375 actual=375
+231430237 scrub x=435.0 y=880.0 target=525 actual=525
+231431410 scrub x=444.4 y=880.0 target=540 actual=540
+231432069 pass still
