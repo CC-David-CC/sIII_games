@@ -1,0 +1,17 @@
+com.ksu.phonegames.parade_pals.ParadeTour:
+Failure in testBand:
+junit.framework.ComparisonFailure: expected:<Finish 5|[20]|20> but was:<Finish 5|[19]|20>
+	at com.ksu.phonegames.parade_pals.ParadeTour.waitFor(ParadeTour.java:80)
+	at com.ksu.phonegames.parade_pals.ParadeTour.testBand(ParadeTour.java:118)
+	at android.test.InstrumentationTestCase.runMethod(InstrumentationTestCase.java:220)
+	at android.test.InstrumentationTestCase.runTest(InstrumentationTestCase.java:205)
+	at android.test.AndroidTestRunner.runTest(AndroidTestRunner.java:198)
+	at android.test.AndroidTestRunner.runTest(AndroidTestRunner.java:183)
+	at android.test.InstrumentationTestRunner.onStart(InstrumentationTestRunner.java:560)
+	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:1941)
+
+Test results for InstrumentationTestRunner=.F
+Time: 121.901
+
+FAILURES!!!
+Tests run: 1,  Failures: 1,  Errors: 0

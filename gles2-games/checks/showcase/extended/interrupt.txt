@@ -1,0 +1,5 @@
+com.ksu.phonegames.game42.ShiftTour:.
+Test results for InstrumentationTestRunner=.
+Time: 4.005
+
+OK (1 test)

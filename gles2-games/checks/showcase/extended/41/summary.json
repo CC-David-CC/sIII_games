@@ -1,0 +1,205 @@
+{
+  "display": {
+    "min_sliding_1s": 27,
+    "intervals_over_1_24s": 3041,
+    "count": 18093,
+    "fps": 30.155,
+    "interval_ms": {
+      "p50": 33.0841,
+      "p95": 49.6566,
+      "p99": 66.1682,
+      "max": 82.8628
+    },
+    "worst_window_fps": 29.7,
+    "worst_window_s": 268,
+    "windows_under_29": 0,
+    "over_ms": {
+      "40": 3041,
+      "51": 257,
+      "100": 0
+    },
+    "first_ms": 4.517,
+    "last_gap_ms": 30.0321,
+    "worst_hitch_at_s": 344.5201,
+    "p95_ns": 49656646,
+    "p99_ns": 66168166,
+    "interval_bands_ms": {
+      "(0,20]": 3228,
+      "(20,35]": 11814,
+      "(35,40]": 11,
+      "(40,51]": 2784,
+      "(51,67]": 247,
+      "(67,100]": 10,
+      "(100,inf]": 0
+    },
+    "exact_worst_10s_fps": 29.5,
+    "exact_worst_at_s": 269.187303
+  },
+  "draw_callbacks": {
+    "min_sliding_1s": 28,
+    "intervals_over_1_24s": 710,
+    "count": 18193,
+    "fps": 30.32167,
+    "interval_ms": {
+      "p50": 33.1146,
+      "p95": 40.7752,
+      "p99": 45.0175,
+      "max": 57.7445
+    },
+    "worst_window_fps": 30.1,
+    "worst_window_s": 12,
+    "windows_under_29": 0,
+    "over_ms": {
+      "40": 1141,
+      "51": 12,
+      "100": 0
+    },
+    "first_ms": 27.5294,
+    "last_gap_ms": 6.3788,
+    "worst_hitch_at_s": 587.8996
+  },
+  "checks": {
+    "period_ns_poll_counts": {
+      "16666667": 538
+    },
+    "overlapping_polls": 537,
+    "max_poll_gap_s": 1.146,
+    "repeated_rows": 49024,
+    "nonmonotonic": 0,
+    "malformed": 0,
+    "unresolved_present": 0,
+    "missing_ready_or_desired": 0,
+    "ready_minus_desired_ms": {
+      "p50": 15.3517,
+      "p95": 42.0876,
+      "p99": 50.8164,
+      "max": 58.3244
+    },
+    "present_minus_ready_ms": {
+      "p50": 42.7896,
+      "p95": 59.9115,
+      "p99": 68.7929,
+      "max": 93.2397
+    },
+    "warnings": []
+  },
+  "measured": {
+    "rooms": {
+      "12": 18193
+    },
+    "keepers": {
+      "4": 18193
+    },
+    "draws": 18193,
+    "tick_changes": 17875,
+    "tick_range": [
+      0,
+      635
+    ],
+    "loop_restarts": 28,
+    "max_tick_hold_ms": 225.6371
+  },
+  "warmup": {
+    "rooms": {
+      "12": 3640
+    },
+    "keepers": {
+      "4": 3640
+    },
+    "draws": 3640,
+    "tick_changes": 3578,
+    "tick_range": [
+      0,
+      635
+    ],
+    "loop_restarts": 5,
+    "max_tick_hold_ms": 209.5224
+  },
+  "targets": {
+    "average": true,
+    "worst10": true,
+    "p95": false,
+    "p99": false,
+    "hitches": true
+  },
+  "seconds": 600,
+  "first120": {
+    "min_sliding_1s": 27,
+    "intervals_over_1_24s": 639,
+    "count": 3618,
+    "fps": 30.15,
+    "interval_ms": {
+      "p50": 33.0841,
+      "p95": 49.6566,
+      "p99": 66.1376,
+      "max": 82.7102
+    },
+    "worst_window_fps": 29.8,
+    "worst_window_s": 40,
+    "windows_under_29": 0,
+    "over_ms": {
+      "40": 639,
+      "51": 53,
+      "100": 0
+    },
+    "first_ms": 4.517,
+    "last_gap_ms": 5.7073,
+    "worst_hitch_at_s": 75.8834,
+    "p95_ns": 49656647,
+    "p99_ns": 66137648,
+    "interval_bands_ms": {
+      "(0,20]": 676,
+      "(20,35]": 2302,
+      "(35,40]": 2,
+      "(40,51]": 586,
+      "(51,67]": 52,
+      "(67,100]": 1,
+      "(100,inf]": 0
+    },
+    "exact_worst_10s_fps": 29.7,
+    "exact_worst_at_s": 39.085579
+  },
+  "last120": {
+    "min_sliding_1s": 27,
+    "intervals_over_1_24s": 630,
+    "count": 3616,
+    "fps": 30.13333,
+    "interval_ms": {
+      "p50": 33.0841,
+      "p95": 49.6566,
+      "p99": 66.1682,
+      "max": 82.7712
+    },
+    "worst_window_fps": 29.7,
+    "worst_window_s": 107,
+    "windows_under_29": 0,
+    "over_ms": {
+      "40": 630,
+      "51": 59,
+      "100": 0
+    },
+    "first_ms": 29.8794,
+    "last_gap_ms": 30.0321,
+    "worst_hitch_at_s": 103.4242,
+    "p95_ns": 49656646,
+    "p99_ns": 66168167,
+    "interval_bands_ms": {
+      "(0,20]": 671,
+      "(20,35]": 2313,
+      "(35,40]": 3,
+      "(40,51]": 571,
+      "(51,67]": 57,
+      "(67,100]": 2,
+      "(100,inf]": 0
+    },
+    "exact_worst_10s_fps": 29.6,
+    "exact_worst_at_s": 87.325194
+  },
+  "last_minus_first_fps": -0.01667,
+  "status": "fail",
+  "qualification": false,
+  "mode": "pace",
+  "label": "full",
+  "issues": [],
+  "synthetic": false
+}

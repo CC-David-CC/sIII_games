@@ -1,0 +1,14 @@
+42-gear OK
+43-gear OK
+43-collision OK
+43-interrupt OK
+43-campaign OK
+43-art OK
+42-touch OK
+42-campaign OK
+41-restore OK
+41-campaign OK
+41-pace OK
+42-pace OK
+43-pace OK
+43-activity OK

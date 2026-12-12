@@ -1,0 +1,43 @@
+01 stage3 Passed Active route returned paused
+02 order3 Passed Station clock returned on break
+03 before Passed Rio returned in Time Out after the first point
+04 fruit Passed Sunny lawn paused with one apple after four moves
+05 pair2 Passed Sunlit reef returned paused with zero turns
+06 rally4 Passed First light paused before serve with 24 bricks left
+07 tray2 Passed Blossom Valley paused with no moves
+08 map6 Passed First shift paused at one move and zero deliveries
+09 progress8 Passed Pattern one paused with zero strokes
+10 long Passed Trailhead practice paused at zero words
+11 deal4 Passed Lesson paused at thirteen cards and zero draws
+12 cascade Passed First light paused at zero swaps and gems
+13 ridge Passed Copper Pass paused before the first sun
+14 field4 Passed Beacon Bay practice paused at 100 points
+15 carried Passed Willow Bend returned paused at zero hops
+16 crowded Passed Draw weight resumed paused in drill one
+17 lesson Passed First steps returned paused during count-in
+18 before Passed Pillar Hall paused at turn zero
+19 bow Passed First hello paused on day one
+20 crossing Passed Pine Valley paused at zero of three delivered
+21 battle2_3 Passed Clover Bend paused in wave one with three vault lives
+22 hill Passed Winding Pair paused on move zero
+23 floor5 Passed First floor practice returned paused at zero turns
+24 built3 Passed Open Meadow returned paused
+25 jump Passed Rolling practice returned paused
+26 catch5 Passed First Lane practice returned paused
+27 tower4 Passed Harbor returned paused at zero floors
+28 maze4 Review Sun deck paused at four seconds • verify real tilt direction
+29 hole8 Passed Lagoon practice paused at hole one
+30 brass Passed Courtyard Hut guided practice paused with auto-turn option
+31 before Passed Harbor Oval countdown returned to Pit Stop
+32 before Passed First bank paused during countdown
+33 reading0_0 Review The brass swallow reopened off duty with notebook available • check first load hitch
+34 ride11 Passed First whistle reopened at Tea break
+35 river5 Review Gentle returned paused with tilt option available • verify real tilt
+36 lot12 Passed Berry van reopened on Snack break
+37 act4 Passed Gentle paused before the first catch
+38 finale Passed Duckling Day returned paused in practice
+39 windmill Passed First light paused with clear-board option
+40 echo Passed Menu offered Resume for the two-note tune
+41 12-hold Review Clock Room returned to Continue • check frame spacing
+42 before Review Reopened stationary at the waterfront garage • one 117 ms gap
+43 officer Review Ferry keys restored with saved time and Resume • check frame spacing

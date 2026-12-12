@@ -1,0 +1,42 @@
+Arcade  : fps=59.4 frames=298 over34ms=2 maxMs=63 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=25 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=27 hw=true
+Duel    : rival=0 score=5-0 practice=false longest=1 hits=5
+DuelTour: drags=5 result=Won
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=28 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=22 hw=true
+Duel    : rival=1 score=0-5 practice=false longest=0 hits=0
+DuelTour: drags=5 result=Lost
+Arcade  : fps=60.1 frames=301 over34ms=1 maxMs=37 hw=true
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=29 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=29 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=32 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=32 hw=true
+Arcade  : fps=60.5 frames=303 over34ms=0 maxMs=24 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=31 hw=true
+Arcade  : fps=60.5 frames=303 over34ms=0 maxMs=28 hw=true
+Duel    : rival=2 score=5-0 practice=false longest=7 hits=17
+DuelTour: drags=17 result=Won
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=24 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=22 hw=true
+Duel    : rival=0 score=0-5 practice=true longest=0 hits=0
+DuelTour: drags=5 result=Lost
+Arcade  : fps=60.2 frames=301 over34ms=0 maxMs=30 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=25 hw=true
+Arcade  : fps=60.5 frames=303 over34ms=0 maxMs=23 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=27 hw=true
+Duel    : rival=0 score=5-0 practice=false longest=3 hits=6
+DuelTour: drags=6 result=Won
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=18 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=22 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=23 hw=true
+Duel    : rival=1 score=5-0 practice=false longest=1 hits=5
+DuelTour: drags=5 result=Won
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=24 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=27 hw=true
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=26 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=32 hw=true
+Arcade  : fps=60.5 frames=303 over34ms=0 maxMs=29 hw=true
+Arcade  : fps=59.8 frames=300 over34ms=1 maxMs=71 hw=true
+Duel    : rival=2 score=5-0 practice=false longest=11 hits=14
+DuelTour: drags=14 result=Won

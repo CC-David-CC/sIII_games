@@ -1,0 +1,16 @@
+com.ksu.phonegames.paddle_duel.DuelTour:..
+Failure in testRivals:
+junit.framework.ComparisonFailure: expected:<[Won]> but was:<[Landing 236]>
+	at com.ksu.phonegames.paddle_duel.DuelTour.testRivals(DuelTour.java:117)
+	at android.test.InstrumentationTestCase.runMethod(InstrumentationTestCase.java:220)
+	at android.test.InstrumentationTestCase.runTest(InstrumentationTestCase.java:205)
+	at android.test.AndroidTestRunner.runTest(AndroidTestRunner.java:198)
+	at android.test.AndroidTestRunner.runTest(AndroidTestRunner.java:183)
+	at android.test.InstrumentationTestRunner.onStart(InstrumentationTestRunner.java:560)
+	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:1941)
+
+Test results for InstrumentationTestRunner=...F
+Time: 286.14
+
+FAILURES!!!
+Tests run: 3,  Failures: 1,  Errors: 0
