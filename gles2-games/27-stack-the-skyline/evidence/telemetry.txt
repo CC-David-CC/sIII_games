@@ -1,0 +1,15 @@
+Sky     : stage=1 floors=0 perfect=0 practice=false won=false
+Sky     : fps=50 frames=251
+Sky     : stage=1 floors=6 perfect=6 practice=false won=true
+Sky     : fps=47 frames=238
+Sky     : stage=2 floors=8 perfect=4 practice=false won=true
+Sky     : fps=49 frames=246
+Sky     : fps=44 frames=225
+Sky     : stage=3 floors=10 perfect=10 practice=false won=true
+Sky     : fps=46 frames=235
+Sky     : fps=44 frames=223
+Sky     : stage=4 floors=12 perfect=6 practice=false won=true
+Sky     : fps=48 frames=242
+Sky     : fps=45 frames=228
+Sky     : stage=5 floors=13 perfect=13 practice=false won=true
+Sky     : fps=50 frames=251
