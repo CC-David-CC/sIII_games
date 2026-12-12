@@ -39,7 +39,7 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [28-3d-marble-maze](28-3d-marble-maze/GOALS.txt) | Device tested | See audit below | Corrected tilt projection, 3D wooden boards, live neutral indicator and chimes | See results below | 59.0–60.0 FPS | Soak and human testing | [8f8c3f6](https://github.com/CC-David-CC/sIII_games/commit/8f8c3f6) |
 | [29-mini-golf-3d](29-mini-golf-3d/GOALS.txt) | Device tested | [Audit and plan](29-mini-golf-3d/tests/AUDIT.md) | Nine greens, trajectory previews, timber rails and original cup sounds | See results below | 59.0–61.0 FPS | Soak and human testing | [26a73dc](https://github.com/CC-David-CC/sIII_games/commit/26a73dc) |
 | [30-first-person-key-hunt](30-first-person-key-hunt/GOALS.txt) | Device tested | [Audit and plan](30-first-person-key-hunt/tests/AUDIT.md) | Six stone courtyards, auto-facing movement, manual look, map and key chimes | See results below | 59.3–60.6 FPS | Soak and human testing | [00bac80](https://github.com/CC-David-CC/sIII_games/commit/00bac80) |
-| [34-whistle-woods](34-whistle-woods/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
+| [34-whistle-woods](34-whistle-woods/GOALS.txt) | Device tested | [Audit and plan](34-whistle-woods/tests/AUDIT.md) | Sliding tracks, animal passengers, animated train rides, illustrated forest and whistle cues | See results below | 60.0–60.2 FPS | Soak and human testing | Rebuild pending |
 | [35-otter-rapids](35-otter-rapids/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
 | [36-parking-picnic](36-parking-picnic/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
 | [37-moon-bounce](37-moon-bounce/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
@@ -418,3 +418,7 @@ The explorer turns on a successful step, keeps facing the same way on a wait or 
 ### 31-kart-time-trial follow-up
 
 The banner previews the next bend while the bars show current steering and account for wheel position. Nine consecutive race laps across the three circuits produced zero rail contacts and 74 combined brake and steering samples. [Simulated response delays](31-kart-time-trial/evidence/delayed-steering.txt) yielded legal finishes in 45 trials, with no contacts through 150 ms extra delay and 33 contacts at 200–250 ms. [S III retest](31-kart-time-trial/evidence/retest/telemetry.txt) measured 59.4–60.5 FPS with scripted touch input.
+
+## 34 · Whistle Woods
+
+[Audit, plan and changes](34-whistle-woods/tests/AUDIT.md) and [checks](34-whistle-woods/tests/README.md). A scripted player finished twelve routes, starting with one slide and ending with sixteen. Checked drag, tap, undo, hint, pause, speed control, passenger collection and star records. [Device telemetry](34-whistle-woods/evidence/telemetry.txt). 60.0–60.2 FPS during active gameplay. Longest sampled frame 37 ms. PSS samples 36,724–38,047 KiB. Extended soak and human playtesting remain open.

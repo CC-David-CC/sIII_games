@@ -1,0 +1,5 @@
+New game without a prior build. Test that a child's first interaction can be
+a simple tap on a suggested track. A path that reaches the station without
+taking everyone along must explain what is missing. The picture on a tile
+must match the route the train follows. An accidental move must never
+leave a child without a path back. Avoid countdowns and lost lives.
