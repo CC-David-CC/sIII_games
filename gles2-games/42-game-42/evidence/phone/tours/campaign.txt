@@ -1,0 +1,4 @@
+com.ksu.phonegames.game42.RoadTour:.
+Test results for InstrumentationTestRunner=.
+Time: 331.282
+OK (1 test)

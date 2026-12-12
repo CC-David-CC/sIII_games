@@ -1,0 +1,35 @@
+12-12 05:54:42.012 13916 13932 I RoadTest: event=1 gate=0 tick=15
+12-12 05:54:46.411 13916 13932 I RoadTest: event=1 gate=1 tick=279
+12-12 05:54:51.798 13916 13932 I RoadTest: event=1 ticks=601 penalty=0 gate=1 practice=false mismatch=-1 xyz=-71.89816889913918,-3.330669073875366E-18,45.0
+12-12 05:54:52.577 13916 13932 I RoadTest: event=2 gate=0 tick=15
+12-12 05:54:55.878 13916 13932 I RoadTest: event=2 gate=1 tick=213
+12-12 05:54:58.058 13916 13932 I RoadTest: event=2 gate=2 tick=344
+12-12 05:55:00.366 13916 13932 I RoadTest: event=2 gate=3 tick=482
+12-12 05:55:02.681 13916 13932 I RoadTest: event=2 gate=4 tick=621
+12-12 05:55:04.886 13916 13932 I RoadTest: event=2 gate=5 tick=754
+12-12 05:55:07.207 13916 13932 I RoadTest: event=2 gate=6 tick=893
+12-12 05:55:16.819 13916 13932 I RoadTest: event=2 gate=7 tick=1470
+12-12 05:55:24.708 13916 13932 I RoadTest: event=2 ticks=1936 penalty=0 gate=7 practice=false mismatch=-1 xyz=-6.944899274205042,2.4671622769452666E-19,27.016050919524876
+12-12 05:55:25.473 13916 13932 I RoadTest: event=3 gate=0 tick=15
+12-12 05:55:34.589 13916 13932 I RoadTest: event=3 gate=1 tick=562
+12-12 05:55:43.967 13916 13932 I RoadTest: event=3 gate=2 tick=1125
+12-12 05:56:09.515 13916 13932 I RoadTest: event=3 gate=3 tick=2657
+12-12 05:56:19.861 13916 13932 I RoadTest: event=3 gate=4 tick=3279
+12-12 05:56:30.164 13916 13932 I RoadTest: event=3 ticks=3891 penalty=0 gate=5 practice=false mismatch=-1 xyz=-121.68599699126229,1.0747970167385055,-149.97857406574153
+12-12 05:56:30.939 13916 13932 I RoadTest: event=4 gate=0 tick=16
+12-12 05:56:53.452 13916 13932 I RoadTest: event=4 gate=1 tick=1366
+12-12 05:56:56.021 13916 13932 I RoadTest: event=4 gate=2 tick=1520
+12-12 05:57:08.416 13916 13932 I RoadTest: event=4 gate=3 tick=2265
+12-12 05:57:18.634 13916 13932 I RoadTest: event=4 gate=4 tick=2877
+12-12 05:57:28.788 13916 13932 I RoadTest: event=4 ticks=3482 penalty=0 gate=5 practice=false mismatch=-1 xyz=-75.9000234368506,11.999999999999986,-250.00435520388567
+12-12 05:57:29.538 13916 13932 I RoadTest: event=5 gate=0 tick=15
+12-12 05:57:52.057 13916 13932 I RoadTest: event=5 gate=1 tick=1367
+12-12 05:58:32.120 13916 13932 I RoadTest: event=5 ticks=3768 penalty=0 gate=1 practice=false mismatch=-1 xyz=0.01522085801545552,-3.3115171342302833E-19,0.08857570528191776
+12-12 05:58:32.899 13916 13932 I RoadTest: event=6 gate=0 tick=15
+12-12 05:58:42.305 13916 13932 I RoadTest: event=6 gate=1 tick=580
+12-12 05:58:55.417 13916 13932 I RoadTest: event=6 gate=2 tick=1367
+12-12 05:59:20.553 13916 13932 I RoadTest: event=6 gate=3 tick=2874
+12-12 05:59:30.369 13916 13932 I RoadTest: event=6 gate=4 tick=3464
+12-12 05:59:45.793 13916 13932 I RoadTest: event=6 gate=5 tick=4389
+12-12 05:59:53.730 13916 13932 I RoadTest: event=6 gate=6 tick=4866
+12-12 06:00:08.359 13916 13932 I RoadTest: event=6 ticks=5742 penalty=0 gate=6 practice=false mismatch=-1 xyz=0.021929057906483997,-5.667115056740447E-19,0.015730958071797294
