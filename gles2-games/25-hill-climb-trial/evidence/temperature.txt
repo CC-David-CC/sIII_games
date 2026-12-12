@@ -1,5 +1,5 @@
-1797063121 temperature: 348
-1797063142 temperature: 348
-1797063163 temperature: 348
-1797063184 temperature: 347
-1797063204 temperature: 347
+1797063723 temperature: 353
+1797063744 temperature: 353
+1797063765 temperature: 355
+1797063785 temperature: 355
+1797063806 temperature: 355

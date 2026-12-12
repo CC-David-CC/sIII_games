@@ -4,7 +4,7 @@ import android.graphics.*
 import kotlin.math.*
 
 internal class Scenery {
-    private val p=Paint(Paint.ANTI_ALIAS_FLAG).apply{strokeCap=Paint.Cap.ROUND}
+    private val p=Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply{strokeCap=Paint.Cap.ROUND}
     private val path=Path()
     private val ink=0xff182335.toInt()
     private val cream=0xfffff1d2.toInt()
@@ -19,6 +19,13 @@ internal class Scenery {
     private val grass=intArrayOf(0xffbade4a.toInt(),amber,0xff91d832.toInt(),0xffefaa55.toInt(),cream,0xffff9359.toInt())
     private val backdrop=Array(6){LinearGradient(0f,75f,0f,320f,skies[it],cream,Shader.TileMode.CLAMP)}
     private val scale=17f
+    // Size each strip below the S III texture limit. Repaint only on course changes.
+    private val strips=Array(4){Bitmap.createBitmap(1024,464,Bitmap.Config.ARGB_8888)}
+    private val panorama=Bitmap.createBitmap(790,540,Bitmap.Config.ARGB_8888)
+    private val graph=Bitmap.createBitmap(720,110,Bitmap.Config.ARGB_8888)
+    private val dest=RectF()
+    private var scene=-1
+    private var chart=-1
     private fun Canvas.circle(x:Float,y:Float,r:Float,c:Int){p.color=c;drawCircle(x,y,r,p)}
     private fun Canvas.box(x:Float,y:Float,w:Float,h:Float,r:Float,c:Int){
         p.color=c
@@ -75,44 +82,40 @@ internal class Scenery {
         val level=t.level
         p.color=cream
         p.shader=backdrop[level]
-        drawRect(0f,69f,360f,506f,p)
+        drawRect(0f,0f,790f,540f,p)
         p.shader=null
         circle(275f,155f,51f,0x38fffad9)
         circle(275f,155f,35f,cream)
-        for(i in 0..2){
-            val x=(i*184+490-t.x.toFloat()*.48f)%510-80
+        for(i in 0..5){
+            val x=i*172f+13
             val y=148f+(i%2)*26
             box(x,y,65f,8f,4f,0x9cfff9dd.toInt())
             box(x+17,y-6,31f,12f,6f,0xaafff9dd.toInt())
         }
         for(layer in 0..1){
-            val d=(t.x.toFloat()*(1+layer*2))%150
-            for(i in -1..4){
+            val d=0f
+            for(i in -1..7){
                 val x=i*150-d+layer*47
-                val y=180f+layer*59+((i+5)*19)%49+t.y.toFloat()*2
+                val y=180f+layer*59+((i+5)*19)%49
                 val color=if(layer==0)0x75657184 else ridges[level]
                 tri(x-170,y+208,x,y,x+174,y+208,color)
                 tri(x,y,x+174,y+208,x+40,y+208,0x30173750)
                 if(layer==0)tri(x-25,y+30,x,y,x+25,y+30,0x81fff9dc.toInt())
             }
         }
-        for(i in 0..9){
-            val x=i*50-(t.x.toFloat()*5)%50
-            val y=308f+sin(i*2f)*34+t.y.toFloat()*3
+        for(i in 0..17){
+            val x=i*50f
+            val y=308f+sin(i*2f)*34
             tri(x-25,y+61,x,y,x+24,y+61,0xff22505a.toInt())
             tri(x-32,y+89,x,y+24,x+32,y+89,0xff22505a.toInt())
             box(x-31,y+77,61f,160f,0f,0xff22505a.toInt())
         }
     }
-    fun draw(c:Canvas,t:Trial,brake:Boolean){
-        c.save()
-        c.clipRect(0,69,360,506)
-        c.sky(t)
-        val cam=(t.ground(t.x)*.52+t.ground(t.x+8)*.25+t.y*.23).toFloat()
-        val horizon=332f+cam*scale
-        val left=91f-t.x.toFloat()*scale
-        val first=((t.x-6)*2).toInt()
-        val last=first+48
+    private fun groundStrip(c:Canvas,t:Trial,part:Int){
+        val horizon=276f
+        val left=100f-part*1024f
+        val first=(-left/8.5f).toInt()-3
+        val last=first+130
         for(layer in 0..3){
             val offset=when(layer){0->0;1->5;2->13;else->39}
             path.rewind()
@@ -122,7 +125,7 @@ internal class Scenery {
                 val y=horizon-t.ground(i*.5).toFloat()*scale+offset
                 path.lineTo(x,if(layer==3)y+sin(i*.27f)*8 else y)
             }
-            path.lineTo(390f,520f);path.close()
+            path.lineTo(1050f,520f);path.close()
             p.color=when(layer){0->grass[t.level];1->0xff995635.toInt();2->0xff754837.toInt();else->0xff50333a.toInt()}
             c.drawPath(path,p)
         }
@@ -132,6 +135,31 @@ internal class Scenery {
             if(i%2==0)c.line(x,y+18,x+4,y+20,3f,shadow)
             if(i%3==0)c.circle(x,y+61+12*sin(i.toFloat()),3f,shadow)
             if(i%11==0)c.line(x,y+89,x+11,y+82,4f,shadow)
+        }
+    }
+    fun draw(c:Canvas,t:Trial,brake:Boolean){
+        if(scene!=t.level){
+            scene=t.level
+            Canvas(panorama).sky(t)
+            for(i in strips.indices){
+                strips[i].eraseColor(Color.TRANSPARENT)
+                groundStrip(Canvas(strips[i]),t,i)
+            }
+        }
+        c.save()
+        c.clipRect(0,69,360,506)
+        val cam=(t.ground(t.x)*.52+t.ground(t.x+8)*.25+t.y*.23).toFloat()
+        val horizon=332f+cam*scale
+        val left=91f-t.x.toFloat()*scale
+        p.alpha=255
+        c.drawBitmap(panorama,-2*t.x.toFloat(),cam*2,p)
+        val start=left-100f
+        val top=horizon-276f
+        c.box(0f,top+463,360f,192f,0f,0xff50333a.toInt())
+        p.alpha=255
+        for(i in strips.indices){
+            val origin=start+1024*i
+            if(origin<360 && origin+1024>=0)c.drawBitmap(strips[i],origin,top,p)
         }
         val marks=Trial.MARKS[t.level]
         for(i in marks.indices){
@@ -163,6 +191,19 @@ internal class Scenery {
         c.restore()
     }
     fun profile(c:Canvas,t:Trial,cy:Float,marker:Boolean){
+        if(chart!=t.level){
+            chart=t.level
+            graph.eraseColor(Color.TRANSPARENT)
+            val layer=Canvas(graph)
+            layer.scale(2f,2f)
+            drawGraph(layer,t,43f)
+        }
+        p.alpha=255
+        dest.set(0f,cy-43f,360f,cy+12f)
+        c.drawBitmap(graph,null,dest,p)
+        if(marker)c.circle(19+t.x.toFloat()*321f/t.finish,cy-t.ground(t.x).toFloat()*2.4f,5.3f,mint)
+    }
+    private fun drawGraph(c:Canvas,t:Trial,cy:Float){
         val sx=321f/t.finish
         val sy=2.4f
         var old=cy
@@ -173,6 +214,5 @@ internal class Scenery {
         }
         val zones=Trial.MARKS[t.level]
         for(i in zones.indices step 2)c.line(19+zones[i]*sx,cy+7,19+zones[i+1]*sx,cy+7,3f,amber)
-        if(marker)c.circle(19+t.x.toFloat()*sx,cy-t.ground(t.x).toFloat()*sy,5.3f,mint)
     }
 }
