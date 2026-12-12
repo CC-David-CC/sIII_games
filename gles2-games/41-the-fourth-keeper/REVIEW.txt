@@ -18,3 +18,15 @@ the functional layout, before the cutaway artwork. The initial rapid scrub
 test injected a motion and release in the same instant. An observed overshoot
 prompted a second motion event at rest before release. These are automated
 touches on the SPH-L710. A new player has yet to evaluate clarity.
+
+Review timing on the SPH-L710
+The first trace in evidence/perf/single includes the chosen and displayed
+tick for every request. The driver reports a fence from an earlier buffer
+after a long static pause. The original analysis therefore could not prove
+the visible state at that timestamp. In evidence/perf/repeated, each request
+causes the isolated build to draw the same state three additional times.
+The conservative analysis in tests/perf/bounds.py uses a matching rendered
+state and a subsequent valid fence on the same row within that request.
+All 100 targets matched. The p95 upper bound was 95.59 ms and the maximum
+was 109.14 ms. The stricter single-frame analyzer rejects both experiments.
+Reproduce with the commands in tests/perf/README.md.

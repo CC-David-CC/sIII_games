@@ -1,0 +1,57 @@
+{
+  "status": "bounded under target",
+  "complete_bounds": 100,
+  "requests": 100,
+  "draw_end_ms": {
+    "p50": 10.6211,
+    "p95": 19.3804,
+    "p99": 19.9603,
+    "max": 20.0214
+  },
+  "first_ready_ms": {
+    "p50": 47.154,
+    "p95": 61.407,
+    "p99": 63.7265,
+    "max": 75.5074
+  },
+  "first_same_row_fence_ms": {
+    "p50": 73.1573,
+    "p95": 95.5898,
+    "p99": 100.2594,
+    "max": 109.1409
+  },
+  "fence_outside_request": 0,
+  "bound_ms": {
+    "p50": 73.1573,
+    "p95": 95.5898,
+    "p99": 100.2594,
+    "max": 109.1409
+  },
+  "issues": [],
+  "checks": {
+    "period_ns_poll_counts": {
+      "16666667": 27
+    },
+    "overlapping_polls": 26,
+    "max_poll_gap_s": 1.189,
+    "repeated_rows": 2497,
+    "nonmonotonic": 0,
+    "malformed": 0,
+    "unresolved_present": 0,
+    "missing_ready_or_desired": 0,
+    "ready_minus_desired_ms": {
+      "p50": 14.7108,
+      "p95": 16.2979,
+      "p99": 22.4325,
+      "max": 25.9423
+    },
+    "present_minus_ready_ms": {
+      "p50": 26.278,
+      "p95": 246.7877,
+      "p99": 265.4052,
+      "max": 1005.4021
+    },
+    "warnings": []
+  },
+  "worst_id": 98
+}

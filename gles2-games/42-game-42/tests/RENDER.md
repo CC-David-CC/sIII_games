@@ -77,3 +77,20 @@ second. The p95 CPU cost was 17.0 ms. It had 309 gaps over 40 ms, so the
 default requests the 53 ms offset from Light. The van shots here deliberately
 use the saved vehicle from the touch tour. Native-resolution compact
 comparisons are captured separately from timing.
+
+## Check the long trace
+
+```sh
+python3 tests/perf/analyze.py build/qualification/perf
+python3 tests/perf/coverage.py build/qualification/perf > build/coverage.json
+python3 tests/perf/analyze.py build/qualification/perf --seconds 300 --report build/early
+python3 tests/perf/analyze.py build/qualification/perf --seconds 300 --offset 600 --report build/late
+```
+
+The independent coverage check partitions the 900 measured seconds by device
+clock. It compares boundaries to the host rehearsal and checks route locations,
+decks, speed and control/contact flags from the phone. The phone flags identify
+peer and wall contacts. The [host telemetry](../evidence/workload-host.csv)
+also records contact orientation to distinguish sideswipes. A coverage result
+does not imply that presentation pacing passed. The raw timestamps and flags
+are preserved in the compressed log and ring files.
