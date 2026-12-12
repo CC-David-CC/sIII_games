@@ -2,6 +2,7 @@ package com.ksu.phonegames.core
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.media.AudioManager
 import android.media.AudioAttributes
 import android.media.SoundPool
 import android.os.Handler
@@ -21,6 +22,18 @@ class GameAudio<T>(
     private val pool = SoundPool.Builder().setMaxStreams(6).setAudioAttributes(
         AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).build()).build()
     private val sounds = cues.associateWith { pool.load(context, resource(it), 1) }
+    private val manager=context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    @Volatile private var released=false
+    @Volatile private var focused=false
+    private var requested=false
+    private val listener=AudioManager.OnAudioFocusChangeListener { change ->
+        if(!released && requested) {
+            focused=change==AudioManager.AUDIOFOCUS_GAIN
+            update()
+        }
+    }
+    private val voices=IntArray(6)
+    private var nextVoice=0
     private var loop = 0
     private var tune = 0
     @Volatile private var ready = false
@@ -28,17 +41,18 @@ class GameAudio<T>(
         set(value) {
             field = value
             prefs.edit().putBoolean("effects", value).apply()
+            focus()
         }
     @Volatile var music = prefs.getBoolean("music", false)
         set(value) {
             field = value
             prefs.edit().putBoolean("music", value).apply()
-            update()
+            focus()
         }
     @Volatile var active = false
         set(value) {
             field = value
-            update()
+            focus()
         }
 
     init {
@@ -51,8 +65,30 @@ class GameAudio<T>(
         tune = pool.load(context, musicResource, 1)
     }
 
+    // The audio-focus listener and lifecycle setters run on the UI thread.
+    @Suppress("DEPRECATION")
+    private fun focus() {
+        val want=active && (music || effects) && !released
+        if(want!=requested){
+            requested=want
+            if(want){
+                focused=manager.requestAudioFocus(listener,AudioManager.STREAM_MUSIC,
+                    AudioManager.AUDIOFOCUS_GAIN)==AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+            }else{
+                focused=false
+                manager.abandonAudioFocus(listener)
+            }
+        }
+        update()
+    }
     private fun update() = output.post {
-        if (active && music && ready) {
+        if (!active || !focused || !effects) {
+            for(i in voices.indices)if(voices[i]!=0){
+                pool.stop(voices[i])
+                voices[i]=0
+            }
+        }
+        if (active && focused && music && ready) {
             if (loop == 0) loop = pool.play(tune, .36f, .36f, 2, -1, 1f)
         } else if (loop != 0) {
             pool.stop(loop)
@@ -62,11 +98,17 @@ class GameAudio<T>(
 
     fun play(cue: T) {
         output.post {
-            if (effects && active) pool.play(sounds.getValue(cue), .64f, .64f, 1, 0, 1f)
+            if (effects && active && focused && !released) {
+                voices[nextVoice]=pool.play(sounds.getValue(cue), .64f, .64f, 1, 0, 1f)
+                nextVoice=(nextVoice+1)%voices.size
+            }
         }
     }
 
     fun release() {
+        if(released)return
+        released=true
+        active=false
         pool.setOnLoadCompleteListener(null)
         output.post {
             pool.release()

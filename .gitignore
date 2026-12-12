@@ -6,3 +6,4 @@ local.properties
 *.jks
 *.keystore
 /google-play-games.sqlite*
+__pycache__/

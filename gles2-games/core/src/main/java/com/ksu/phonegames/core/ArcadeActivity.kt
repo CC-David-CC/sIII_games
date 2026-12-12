@@ -55,6 +55,11 @@ abstract class ArcadeView(context:Context,val sound:GameAudio<*>):View(context) 
     private val buttons=Array(40){RectF()}
     private var pressed=-1
     private var finger=-1
+    private var inside=false
+    private val edge=Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style=Paint.Style.STROKE
+        strokeWidth=1f
+    }
     private var last=0L
     private var sample=0L
     private var worst=0L
@@ -125,8 +130,18 @@ abstract class ArcadeView(context:Context,val sound:GameAudio<*>):View(context) 
     }
     protected fun Canvas.button(id:Int,s:String,x:Int,y:Int,w:Int,h:Int,bg:Int,fg:Int,size:Int=16,r:Float=10f){
         buttons[id].set(x.toFloat(),y.toFloat(),(x+w).toFloat(),(y+h).toFloat())
-        panel(x,y,w,h,if(pressed==id)fg else bg,r)
-        label(s,x+w/2,y+h/2+size/3,size,if(pressed==id)bg else fg,heavy,w-10)
+        val down=pressed==id && inside
+        // Keep the full hit box while the face compresses, even on short buttons.
+        val drop=if(h>=36 && w>=34 && Color.alpha(bg)>200) 2 else 0
+        val top=if(down)y+drop else y
+        if(drop!=0&&!down)panel(x,y+drop,w,h-drop,Color.rgb(
+            Color.red(bg)*2/3,Color.green(bg)*2/3,Color.blue(bg)*2/3),r)
+        panel(x,top,w,h-drop,if(down)fg else bg,r)
+        if(drop!=0){
+            edge.color=if(down)0x26000000 else 0x30ffffff
+            drawRoundRect(x+.5f,top+.5f,x+w-.5f,top+h-drop-.5f,r,r,edge)
+        }
+        label(s,x+w/2,top+(h-drop)/2+size/3,size,if(down)bg else fg,heavy,w-10)
     }
     override fun onTouchEvent(e:MotionEvent):Boolean {
         val i=e.actionIndex
@@ -139,6 +154,7 @@ abstract class ArcadeView(context:Context,val sound:GameAudio<*>):View(context) 
                 if(b>=0 && pressed<0){
                     pressed=b
                     finger=id
+                    inside=true
                 }else if(b<0)playTouch(e,x,y)
             }
             MotionEvent.ACTION_UP,MotionEvent.ACTION_POINTER_UP -> {
@@ -151,6 +167,13 @@ abstract class ArcadeView(context:Context,val sound:GameAudio<*>):View(context) 
                         activate(b)
                     }
                 }else playTouch(e,x,y)
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if(pressed>=0){
+                    val j=e.findPointerIndex(finger)
+                    inside=j>=0 && buttons[pressed].contains(e.getX(j)*360/width,e.getY(j)*640/height)
+                }
+                playTouch(e,x,y)
             }
             MotionEvent.ACTION_CANCEL -> {
                 clearButtons()
