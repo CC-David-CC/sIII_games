@@ -1,0 +1,35 @@
+Curl    : fps=60 frames=47 over34ms=0 maxMs=20 hw=true
+Curl    : stage=1 solo=true pass=false hits=0 winner=-1 score=0-0
+Curl    : fps=60 frames=95 over34ms=0 maxMs=20 hw=true
+Curl    : stage=1 solo=true pass=true hits=0 winner=-1 score=0-0
+Curl    : fps=60 frames=103 over34ms=0 maxMs=19 hw=true
+Curl    : stage=2 solo=true pass=true hits=0 winner=-1 score=0-0
+Curl    : fps=60 frames=95 over34ms=0 maxMs=22 hw=true
+Curl    : stage=3 solo=true pass=true hits=1 winner=-1 score=0-0
+Curl    : fps=60 frames=93 over34ms=0 maxMs=20 hw=true
+Curl    : stage=4 solo=true pass=true hits=1 winner=-1 score=0-0
+Curl    : fps=60 frames=104 over34ms=0 maxMs=23 hw=true
+Curl    : stage=5 solo=true pass=true hits=0 winner=-1 score=0-0
+Curl    : fps=60 frames=81 over34ms=0 maxMs=25 hw=true
+Curl    : stage=6 solo=true pass=true hits=2 winner=-1 score=0-0
+Curl    : fps=60 frames=47 over34ms=0 maxMs=19 hw=true
+Curl    : fps=61 frames=48 over34ms=0 maxMs=21 hw=true
+Curl    : fps=61 frames=48 over34ms=0 maxMs=22 hw=true
+Curl    : fps=60 frames=47 over34ms=0 maxMs=18 hw=true
+Curl    : fps=61 frames=48 over34ms=0 maxMs=21 hw=true
+Curl    : fps=60 frames=47 over34ms=0 maxMs=20 hw=true
+Curl    : stage=1 solo=false pass=false hits=0 winner=-1 score=0-0
+Curl    : fps=60 frames=100 over34ms=0 maxMs=20 hw=true
+Curl    : fps=60 frames=95 over34ms=0 maxMs=23 hw=true
+Curl    : fps=60 frames=107 over34ms=0 maxMs=20 hw=true
+Curl    : fps=60 frames=108 over34ms=0 maxMs=19 hw=true
+Curl    : fps=60 frames=88 over34ms=0 maxMs=19 hw=true
+Curl    : fps=60 frames=93 over34ms=0 maxMs=22 hw=true
+Curl    : stage=2 solo=false pass=false hits=3 winner=0 score=1-0
+Curl    : fps=60 frames=97 over34ms=0 maxMs=21 hw=true
+Curl    : fps=60 frames=109 over34ms=0 maxMs=20 hw=true
+Curl    : fps=60 frames=104 over34ms=0 maxMs=20 hw=true
+Curl    : fps=60 frames=100 over34ms=0 maxMs=28 hw=true
+Curl    : fps=60 frames=92 over34ms=0 maxMs=24 hw=true
+Curl    : fps=60 frames=89 over34ms=0 maxMs=19 hw=true
+Curl    : stage=3 solo=false pass=false hits=4 winner=1 score=1-1

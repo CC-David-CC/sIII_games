@@ -310,7 +310,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             panel(16,407,328,81,0xffc4e8f9.toInt(),0f)
             label("PULL",92,451,19,steel,heavy)
             label("DOWN",268,451,19,steel,heavy)
-            label("Release to throw",180,428,14,steel)
+            if(!s.valid)label("Release to throw",180,428,14,steel)
             if(s.valid)guide()
             stone(180f,456f,s.actor)
         }

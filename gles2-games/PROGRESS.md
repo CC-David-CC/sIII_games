@@ -6,8 +6,8 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 
 | Game | Stage | Problems and scope | Gameplay, art and audio | Device and levels | Performance | Remaining work | Commit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [31-kart-time-trial](31-kart-time-trial/GOALS.txt) | In progress | See audit below | Rebuilt tracks, physics, UI, sound | Three laps per circuit via touchscreen | 59.7–60.6 FPS retest | Long soak and human feedback | [ee03a72](https://github.com/CC-David-CC/sIII_games/commit/ee03a72) |
-| [32-thermal-glider](32-thermal-glider/GOALS.txt) | In progress | See audit below | New routes, stick, sailplane, sound | Six flights twice via touch | 58.2–60.5 FPS | Soak, process death, human feedback | [e5ddf01](https://github.com/CC-David-CC/sIII_games/commit/e5ddf01) |
+| [31-kart-time-trial](31-kart-time-trial/GOALS.txt) | Device tested | See audit below | Rebuilt tracks, physics, UI, sound | Three laps per circuit via touchscreen | 59.7–60.6 FPS retest | Long soak and human feedback | [ee03a72](https://github.com/CC-David-CC/sIII_games/commit/ee03a72) |
+| [32-thermal-glider](32-thermal-glider/GOALS.txt) | Device tested | See audit below | New routes, stick, sailplane, sound | Six flights twice via touch | 58.2–60.5 FPS | Soak, process death, human feedback | [e5ddf01](https://github.com/CC-David-CC/sIII_games/commit/e5ddf01) |
 | [33-last-train-home](33-last-train-home/GOALS.txt) | Device tested | [Audit and plan](33-last-train-home/tests/AUDIT.md) | Three mysteries, six portraits, 27 exhibits, six endings and an original nocturne | See results below | 32.0–59.4 FPS | Soak and human testing | [bff0b2e](https://github.com/CC-David-CC/sIII_games/commit/bff0b2e) |
 | [01-tap-to-dodge](01-tap-to-dodge/GOALS.txt) | Device tested | See audit below | Courier runs, trains, drones, practice, audio | 3 routes plus endless sample | 59.6–60.5 FPS | Soak, restoration, human feedback | [c51c6c1](https://github.com/CC-David-CC/sIII_games/commit/c51c6c1) |
 | [02-clockwork-workshop](02-clockwork-workshop/GOALS.txt) | Device tested | See audit below | Assembly, timed crafting, brass workshop, audio | 5 shifts and time trial | 59.8–60.5 FPS production | Soak and human feedback | [a5fb59d](https://github.com/CC-David-CC/sIII_games/commit/a5fb59d) |
@@ -390,3 +390,7 @@ Learn now opens the first song from any selection. All eight songs cleared, a de
 ### 12-gem-swap follow-up
 
 Brighter jewel faces and markings tested across eight boards, a failed mine, retry, reversal and practice. [S III retest](12-gem-swap/evidence/retest/telemetry.txt) measured 59.8–60.4 FPS with scripted touch input.
+
+### 16-flick-curling follow-up
+
+Aim labels now leave the line of play clear. Retested the six drills and three ends including crowded ice, a short throw, curl and pause. [S III retest](16-flick-curling/evidence/retest/telemetry.txt) measured 60.0–61.0 FPS with scripted touch input.

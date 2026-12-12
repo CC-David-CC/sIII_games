@@ -1,0 +1,3 @@
+1797064620 temperature: 358
+1797064640 temperature: 358
+1797064661 temperature: 358
