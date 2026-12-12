@@ -1,0 +1,7 @@
+Gallery : stage=1 mode=1 moves=1 par=1 hint=false
+Gallery : stage=1 mode=0 moves=10 par=10 hint=false
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=27 hw=true
+Gallery : stage=2 mode=0 moves=18 par=18 hint=false
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=22 hw=true
+Arcade  : fps=60.5 frames=303 over34ms=0 maxMs=21 hw=true
+Gallery : stage=3 mode=0 moves=26 par=26 hint=false

@@ -1,386 +1,293 @@
 package com.ksu.phonegames.sliding_picture
 
-import com.ksu.phonegames.core.Campaign
-import com.ksu.phonegames.core.Session
-import android.graphics.Bitmap
-import android.opengl.GLES20
-import android.opengl.GLSurfaceView
-import android.opengl.Matrix
+import android.content.*
+import android.graphics.*
+import android.os.Bundle
 import android.util.Log
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.nio.FloatBuffer
-import javax.microedition.khronos.egl.EGLConfig
-import javax.microedition.khronos.opengles.GL10
+import android.view.MotionEvent
+import com.ksu.phonegames.core.*
+import java.util.Random
+import kotlin.math.*
 
-/**
- * 07 Sliding Picture: 3x3 tray, one empty space. Each tile draws a different
- * region of one picture; its texture coordinates stay attached to the tile
- * identity while its position changes. Scrambled with legal slides from the
- * solved board; a move counts when its slide is accepted.
- */
-class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer, Session {
-
-    private val vertexShaderCode = """
-        uniform mat4 uMvp;
-        attribute vec2 vPosition;
-        attribute vec2 vTexCoord;
-        varying vec2 vUV;
-        void main() {
-            vUV = vTexCoord;
-            gl_Position = uMvp * vec4(vPosition, 0.0, 1.0);
-        }
-    """.trimIndent()
-
-    private val fragmentShaderCode = """
-        precision mediump float;
-        varying vec2 vUV;
-        uniform sampler2D uTex;
-        void main() {
-            gl_FragColor = texture2D(uTex, vUV);
-        }
-    """.trimIndent()
-
-    private val gapId = 8
-    private var board = IntArray(9) { it }   // board[position] = tile id
-    private var moves = 0
-    private var solved = false
-    private enum class State { MENU, PLAY, SOLVED }
-    private var state = State.MENU
-    private var paused = false
-    override var pushEnd: ((String?) -> Unit)? = null
-    var bestMoves = 0
-    private val campaign = Campaign(3)
-    private var totalMoves = 0
-    var onSaveBest: ((Int) -> Unit)? = null
-    override val isPlaying: Boolean get() = state == State.PLAY && !paused
-    override val isPaused: Boolean get() = state == State.PLAY && paused
-    override val inMenu: Boolean get() = state == State.MENU
-    private var lastNanos = 0L
-    private var solvedPar = 0
-    private var preview = false
-    private var currentPicture = 0
-    // picture swap requested by startGame; applied on the GL thread in onDrawFrame
-    private var pendingPicture = -1
-
-    // tile layout rectangles (position -> screen-game rect), shared by draw and touch
-    private val rects = Array(9) { FloatArray(4) }
-
-    private var program = 0
-    private var uMvp = 0
-    private var aPos = 0
-    private var aUv = 0
-    private var uTex = 0
-    private val projectionM = FloatArray(16)
-    private var posBuffer: FloatBuffer? = null
-    private var uvBuffer: FloatBuffer? = null
-    private val posV = ArrayList<Float>(300)
-    private val uvV = ArrayList<Float>(300)
-    private val textureIds = IntArray(1)
-
-    init {
-        val cell = 2f / 3f
-        for (p in 0 until 9) {
-            val c = p % 3
-            val r = p / 3
-            val cx = -1f + cell / 2f + c * cell
-            val cy = 1f - cell / 2f - r * cell
-            rects[p][0] = cx - cell / 2f + 0.01f
-            rects[p][1] = cy + cell / 2f - 0.01f
-            rects[p][2] = cx + cell / 2f - 0.01f
-            rects[p][3] = cy - cell / 2f + 0.01f
-        }
-        pushHud()
+internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
+    private val audio:GameAudio<Cue>,saved:Bundle?):ArcadeView(context,audio){
+    private enum class Page{MENU,PLAY,PAUSE,RESULT}
+    private val table=context.assets.open("steps.bin").use{it.readBytes()}
+    private val art=PictureAtlas(resources)
+    private val rng=Random()
+    @Suppress("DEPRECATION")
+    private var board=saved?.getSerializable("tray") as? Tray ?: Tray(0,0,table,rng)
+    private var level=saved?.getInt("level")?:prefs.getInt("recent",0)
+    private var page=when(saved?.getString("page")){
+        "PLAY","PAUSE"->Page.PAUSE
+        "RESULT"->Page.RESULT
+        else->Page.MENU
     }
-
-    private fun neighborsOf(p: Int): List<Int> {
-        val c = p % 3
-        val r = p / 3
-        val out = ArrayList<Int>(4)
-        if (c > 0) out.add(p - 1)
-        if (c < 2) out.add(p + 1)
-        if (r > 0) out.add(p - 3)
-        if (r < 2) out.add(p + 3)
-        return out
+    private val names=arrayOf("Blossom Valley","Aurora Express","Saffron Bay")
+    private val ink=0xff153535.toInt()
+    private val teal=0xff147473.toInt()
+    private val cream=0xfffff4d9.toInt()
+    private val paper=0xffe8d8b8.toInt()
+    private val rust=0xffb64027.toInt()
+    private val gold=0xffffd65c.toInt()
+    private val labels=Array(9){(it+1).toString()}
+    private var numbers=prefs.getBoolean("numbers",false)
+    private var preview=-1
+    private var slide=0f
+    private var moving=-1
+    private var bad=-1
+    private var warning=0f
+    private var text=""
+    private var tip=""
+    private var refresh=true
+    private val lesson get()=board.mode==Tray.LESSON
+    private val practice get()=board.mode==Tray.PRACTICE
+    private fun best(l:Int)=prefs.getInt("tour_$l",0)
+    private fun show(p:Page){
+        page=p
+        preview=-1
+        clearButtons()
+        refresh=true
+        invalidate()
     }
-
-    private fun isSolved(): Boolean = board.indices.all { board[it] == it }
-
-    fun resetClock() { lastNanos = 0L }
-
-    fun tapAt(gx: Float, gy: Float) {
-        when (state) {
-            State.MENU -> { startSeries(); return }
-            State.SOLVED -> {
-                if (campaign.campaignDone) showMenu() else startGame()
-                return
+    private fun start(l:Int,m:Int){
+        level=l
+        board=Tray(l,m,table,rng)
+        if(m==Tray.TOUR)prefs.edit().putInt("recent",l).apply()
+        warning=0f
+        slide=0f
+        show(Page.PLAY)
+        audio.play(Cue.REVEAL)
+    }
+    private fun finish(){
+        if(board.mode==Tray.TOUR && !board.assisted && (best(level)==0 || board.moves<best(level)))
+            prefs.edit().putInt("tour_$level",board.moves).apply()
+        Log.i("Gallery","stage=${level+1} mode=${board.mode} moves=${board.moves} par=${board.par} hint=${board.assisted}")
+        audio.play(Cue.SOLVE)
+        show(Page.RESULT)
+    }
+    override fun save(out:Bundle){
+        out.putSerializable("tray",board)
+        out.putString("page",page.name)
+        out.putInt("level",level)
+    }
+    override fun pause(){
+        if(page==Page.PLAY){
+            slide=0f
+            if(board.solved())finish() else show(Page.PAUSE)
+        }
+    }
+    override fun back():Boolean{
+        when(page){
+            Page.MENU->return false
+            Page.PLAY->pause()
+            Page.PAUSE->show(Page.PLAY)
+            Page.RESULT->show(Page.MENU)
+        }
+        return true
+    }
+    override fun activate(id:Int){
+        when(id){
+            in 0..8->{
+                if(slide>0 || preview>=0)return
+                moving=board.gap
+                if(board.slide(id)){
+                    audio.play(Cue.TILE)
+                    slide=.165f
+                    warning=0f
+                }else{
+                    bad=id
+                    warning=.52f
+                    audio.play(Cue.DENY)
+                }
             }
-            State.PLAY -> if (paused) {
-                paused = false
-                pushEnd?.invoke(null)
-                Log.i(TAG, "resume")
-                return
+            in 10..12->{level=id-10;audio.play(Cue.TILE)}
+            13->start(level,Tray.TOUR)
+            14->start(level,Tray.LESSON)
+            15->start(level,Tray.PRACTICE)
+            16->pause()
+            17->show(Page.PLAY)
+            18->start(level,board.mode)
+            19->show(Page.MENU)
+            20->start(level+1,Tray.TOUR)
+            21->if(slide<=0 && preview<0){
+                board.suggest(table)
+                audio.play(Cue.HINT)
+                warning=0f
+            }
+            22->{numbers=!numbers;prefs.edit().putBoolean("numbers",numbers).apply()}
+            23->{audio.effects=!audio.effects;audio.play(Cue.TILE)}
+            24->audio.music=!audio.music
+        }
+        refresh=true
+    }
+    override fun playTouch(e:MotionEvent,x:Float,y:Float){
+        if(page!=Page.PLAY)return
+        when(e.actionMasked){
+            MotionEvent.ACTION_DOWN->if(slide<=0 && x in 13f..154f && y in 554f..611f){
+                preview=e.getPointerId(0)
+                audio.play(Cue.REVEAL)
+                clearButtons()
+            }
+            MotionEvent.ACTION_CANCEL->preview=-1
+            MotionEvent.ACTION_UP,MotionEvent.ACTION_POINTER_UP->if(e.getPointerId(e.actionIndex)==preview)preview=-1
+        }
+        refresh=true
+    }
+    private fun Canvas.settings(){
+        button(23,if(audio.effects)"Sound on" else "Sound off",17,568,158,48,paper,ink)
+        button(24,if(audio.music)"Music on" else "Music off",185,568,158,48,paper,ink)
+    }
+    private fun Canvas.home(){
+        contentDescription="Sliding Picture. "+names[level]
+        label("SLIDING PICTURE",180,51,32,ink,heavy)
+        label("Tap a tile beside the gap to slide it.",180,82,17,teal)
+        for(i in 0..2){
+            val x=12+i*113
+            button(10+i,"",x,108,110,141,if(level==i)teal else paper,ink)
+            art.draw(this,i,x+5f,113f,100)
+            label("Par ${10+i*8}",x+55,237,16,if(level==i)cream else ink)
+        }
+        label(names[level],180,295,26,ink,heavy)
+        label(if(best(level)>0)"Best   ${best(level)} moves" else "New picture   •   ${10+8*level} moves to par",180,324,16,teal)
+        button(13,"Play picture ${level+1}",17,353,326,55,teal,cream,19)
+        button(14,"Learn in one slide",17,419,326,50,ink,cream)
+        button(15,"Practice shuffle   •   Par ${4+4*level}",17,480,326,50,paper,ink)
+        val old=prefs.getInt("best",0)
+        if(old>0)label("Previous edition   •   Best ${old} moves",180,554,14,rust)
+        settings()
+    }
+    private fun tx(p:Int)=18+p%3*108
+    private fun ty(p:Int)=137+p/3*108
+    private fun Canvas.tile(id:Int,x:Float,y:Float){
+        art.draw(this,level,x+2,y+2,104,id)
+        if(numbers){
+            dot(x+17,y+17,12f,ink)
+            label(labels[id],x.toInt()+17,y.toInt()+22,15,cream)
+        }
+    }
+    private var pulse=0f
+    private fun Canvas.tray(dt:Float){
+        pulse=(pulse+dt*3)%6.283f
+        if(warning>0){
+            warning-=dt
+            if(warning<=0)refresh=true
+        }
+        if(slide>0){
+            slide-=dt
+            if(slide<=0){
+                refresh=true
+                if(board.solved()){finish();return}
             }
         }
-        val pos = rects.indexOfFirst { r ->
-            gx >= r[0] && gx <= r[2] && gy >= r[3] && gy <= r[1]
-        }
-        if (pos < 0) return
-        if (board[pos] == gapId) return
-        val gapPos = board.indexOf(gapId)
-        val adjacent = neighborsOf(gapPos).contains(pos)
-        if (!adjacent) {
-            Log.i(TAG, "tap pos=$pos tile=${board[pos]} ignored: not adjacent to gap at $gapPos")
-            return
-        }
-        // slide accepted: count the move now
-        board[gapPos] = board[pos]
-        board[pos] = gapId
-        moves++
-        Log.i(TAG, "slide accepted: tile ${board[gapPos]} -> pos=$gapPos, moves=$moves")
-        if (isSolved()) {
-            solved = true
-            solvedPar = PAR[(campaign.level - 1).coerceIn(0, 2)]
-            state = State.SOLVED
-            totalMoves += moves
-            if (bestMoves == 0 || moves < bestMoves) {
-                bestMoves = moves
-                onSaveBest?.invoke(bestMoves)
+        if(refresh){
+            text="${board.moves} moves    •    Par ${board.par}"+when{
+                board.assisted->"    •    Assisted"
+                practice->"    •    Practice"
+                else->""
             }
-            val doneLevel = campaign.level
-            if (campaign.advance()) {
-                pushEnd?.invoke(campaign.levelOverlay("LEVEL $doneLevel/3 SOLVED!",
-                    "$moves moves (par ${PAR[doneLevel - 1]}), best $bestMoves",
-                    "TAP FOR LEVEL ${campaign.level}"))
-            } else {
-                pushEnd?.invoke(campaign.doneOverlay("ALL LEVELS SOLVED!",
-                    "total $totalMoves moves (pars ${PAR.joinToString("/")}), best $bestMoves"))
+            tip=when{
+                preview>=0->"Release to return to your tray"
+                warning>0->"Choose a neighbor of the empty space"
+                board.hint>=0->"Tap the gold tile"
+                lesson->"Tap the bottom right tile"
+                else->"Tap a tile beside the gap"
             }
-            Log.i(TAG, "picture restored in $moves moves level=$doneLevel best=$bestMoves")
+            contentDescription=when{
+                preview>=0->"Preview "+names[level]
+                else->text+"|"+tip+if(numbers)"|"+board.tiles.joinToString(""){if(it==8)"_" else labels[it]} else ""
+            }
+            refresh=false
         }
-        pushHud()
-    }
-
-    private fun startSeries() {
-        campaign.reset()
-        totalMoves = 0
-        startGame()
-    }
-
-    private fun startGame() {
-        val lvl = campaign.level.coerceIn(1, 3)
-        board = SCRAMBLES[lvl - 1].copyOf()
-        if (currentPicture != lvl - 1) {
-            pendingPicture = lvl - 1
+        label(names[level],144,42,23,ink,heavy,254)
+        button(16,"Pause",277,11,75,47,paper,ink)
+        label(text,180,92,18,teal)
+        panel(12,131,336,336,ink)
+        if(preview>=0){
+            art.draw(this,level,18f,137f,324)
+        }else{
+            for(i in 0..8){
+                val x=tx(i)
+                val y=ty(i)
+                val hint=board.hint==i || lesson && i==8
+                val rim=when{
+                    warning>0 && i==bad->rust
+                    hint->gold
+                    else->ink
+                }
+                if(slide<=0)button(i,"",x,y,108,108,rim,teal,r=1f)
+                val id=board.tiles[i]
+                if(id==8){
+                    dot(x+54f,y+54f,7+2*sin(pulse),teal)
+                }else if(slide<=0 || moving!=i){
+                    tile(id,x.toFloat(),y.toFloat())
+                    if(hint || warning>0 && bad==i){
+                        val color=if(hint)gold else rust
+                        panel(x+6,y+6,96,5,color)
+                        panel(x+6,y+97,96,5,color)
+                        panel(x+6,y+6,5,96,color)
+                        panel(x+97,y+6,5,96,color)
+                    }
+                }
+            }
+            if(slide>0){
+                val t=slide/.165f
+                val f=t*t*(3-2*t)
+                tile(board.tiles[moving],tx(moving)+(tx(board.gap)-tx(moving))*f,
+                    ty(moving)+(ty(board.gap)-ty(moving))*f)
+            }
         }
-        moves = 0
-        solved = false
-        state = State.PLAY
-        pushEnd?.invoke(null)
-        Log.i(TAG, "startGame level=$lvl par=${PAR[lvl - 1]} board=" +
-            board.joinToString(","))
-    }
-
-    override fun togglePause() {
-        if (state != State.PLAY) return
-        paused = !paused
-        pushEnd?.invoke(if (paused) PAUSE_TEXT else null)
-        Log.i(TAG, if (paused) "pause" else "resume")
-    }
-
-    override fun showMenu() {
-        campaign.reset()
-        state = State.MENU
-        paused = false
-        board = SCRAMBLES[0].copyOf()
-        moves = 0
-        solved = false
-        pushEnd?.invoke(MENU_TEXT)
-        Log.i(TAG, "menu shown")
-    }
-
-    private fun pushHud() {
-        val tail = if (solved) "\nSOLVED in $moves moves - tap to restart" else ""
-        val par = if (solved) solvedPar else PAR[(campaign.level - 1).coerceIn(0, 2)]
-        onHud("Moves: $moves  Par: $par$tail")
-    }
-
-    override fun onSurfaceCreated(gl: GL10, config: EGLConfig?) {
-        GLES20.glClearColor(0.10f, 0.08f, 0.06f, 1f)
-        program = buildProgram(vertexShaderCode, fragmentShaderCode)
-        uMvp = GLES20.glGetUniformLocation(program, "uMvp")
-        aPos = GLES20.glGetAttribLocation(program, "vPosition")
-        aUv = GLES20.glGetAttribLocation(program, "vTexCoord")
-        uTex = GLES20.glGetUniformLocation(program, "uTex")
-        GLES20.glEnableVertexAttribArray(aPos)
-        GLES20.glEnableVertexAttribArray(aUv)
-        uploadPicture(PictureAtlas.build(currentPicture))
-        pushHud()
-    }
-
-    private fun uploadPicture(bmp: Bitmap) {
-        val pixels = IntArray(bmp.width * bmp.height)
-        bmp.getPixels(pixels, 0, bmp.width, 0, 0, bmp.width, bmp.height)
-        val rgba = ByteArray(pixels.size * 4)
-        for (i in pixels.indices) {
-            val p = pixels[i]
-            rgba[i * 4] = ((p shr 16) and 0xFF).toByte()
-            rgba[i * 4 + 1] = ((p shr 8) and 0xFF).toByte()
-            rgba[i * 4 + 2] = (p and 0xFF).toByte()
-            rgba[i * 4 + 3] = 0xFF.toByte()
+        label(tip,180,505,18,if(warning>0)rust else ink,heavy)
+        label("Using a hint makes this an assisted solve.",180,531,14,teal)
+        panel(13,554,141,57,if(preview>=0)rust else teal)
+        label("Hold preview",84,588,17,cream)
+        if(preview<0 && slide<=0){
+            button(21,"Hint",162,554,69,57,paper,ink)
+            button(22,if(numbers)"Hide 123" else "Show 123",238,554,109,57,paper,ink)
         }
-        val buf = ByteBuffer.allocateDirect(rgba.size).order(ByteOrder.nativeOrder())
-        buf.put(rgba)
-        buf.position(0)
-        if (textureIds[0] == 0) GLES20.glGenTextures(1, textureIds, 0)
-        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textureIds[0])
-        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR)
-        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
-        GLES20.glTexImage2D(
-            GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA,
-            bmp.width, bmp.height, 0, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, buf,
-        )
-        Log.i(TAG, "picture uploaded ${bmp.width}x${bmp.height}")
     }
-
-    override fun onSurfaceChanged(gl: GL10, width: Int, height: Int) {
-        GLES20.glViewport(0, 0, width, height)
-        val h = height.toFloat() / width.toFloat()
-        Matrix.orthoM(projectionM, 0, -1f, 1f, -h, h, -5f, 5f)
-    }
-
-    override fun onDrawFrame(gl: GL10?) {
-        val now = System.nanoTime()
-        val dt = if (lastNanos == 0L) 0f else minOf((now - lastNanos) / 1_000_000_000f, 0.05f)
-        lastNanos = now
-        // texture uploads must happen on the GL thread
-        if (pendingPicture >= 0) {
-            val pic = pendingPicture
-            pendingPicture = -1
-            currentPicture = pic
-            uploadPicture(PictureAtlas.build(pic))
-            Log.i(TAG, "picture $pic uploaded on GL thread")
+    private fun Canvas.report(){
+        val paused=page==Page.PAUSE
+        val title=when{
+            paused->"Paused"
+            lesson->"Ready to play"
+            board.moves==board.par->"Perfect route"
+            else->"Picture restored"
         }
-        draw()
-    }
-
-    /** UV region attached to the tile identity, not its position. */
-    private fun uvForTile(id: Int): FloatArray {
-        val c = id % 3
-        val r = id / 3
-        val u0 = c.toFloat() / 3f
-        val v0 = r.toFloat() / 3f          // bitmap row r == texture v r/3
-        return floatArrayOf(u0, v0, u0 + 1f / 3f, v0 + 1f / 3f)
-    }
-
-    // hold-to-preview: draw the restored picture without touching the board
-    fun setPreview(on: Boolean) {
-        if (preview == on) return
-        preview = on
-        Log.i(TAG, if (on) "preview on (solved picture shown)" else "preview off")
-    }
-
-    private fun draw() {
-        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
-        posV.clear(); uvV.clear()
-        for (pos in 0 until 9) {
-            val id = if (preview) pos else board[pos]
-            if (id == gapId) continue   // empty space
-            val r = rects[pos]
-            val uv = uvForTile(id)
-            // two triangles; screen top edge samples v0, bottom edge v0+1/3
-            tri(r[0], r[1], uv[0], uv[1])
-            tri(r[2], r[1], uv[2], uv[1])
-            tri(r[2], r[3], uv[2], uv[3])
-            tri(r[0], r[1], uv[0], uv[1])
-            tri(r[2], r[3], uv[2], uv[3])
-            tri(r[0], r[3], uv[0], uv[3])
+        contentDescription=title+"|"+board.moves
+        label(title,180,43,28,ink,heavy)
+        if(!paused){
+            panel(44,59,272,272,ink)
+            art.draw(this,level,48f,63f,264)
+        }else{
+            label(names[level],180,155,24,teal,heavy)
+            label("Return to the same tray.",180,201,17,ink)
         }
-        uploadAndDraw()
-    }
-
-    private fun tri(x: Float, y: Float, u: Float, v: Float) {
-        posV.add(x); posV.add(y)
-        uvV.add(u); uvV.add(v)
-    }
-
-    private fun uploadAndDraw() {
-        val pos = FloatArray(posV.size); for (i in pos.indices) pos[i] = posV[i]
-        val uv = FloatArray(uvV.size); for (i in uv.indices) uv[i] = uvV[i]
-        var pb = posBuffer
-        if (pb == null || pb.capacity() < pos.size) {
-            pb = ByteBuffer.allocateDirect(pos.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
-            posBuffer = pb
+        label("${board.moves} moves   •   Par ${board.par}",180,365,20,ink,heavy)
+        label(when{
+            board.assisted->"Assisted solve"
+            lesson || practice->"Practice   •   No record saved"
+            best(level)>0->"Personal best   ${best(level)} moves"
+            else->"Match the picture in as few slides as possible."
+        },180,392,16,teal)
+        when{
+            paused->button(17,"Resume",20,413,320,50,teal,cream)
+            lesson || practice->button(13,"Play "+names[level],20,413,320,50,teal,cream)
+            level<2->button(20,"Next   •   "+names[level+1],20,413,320,50,teal,cream)
+            else->button(15,"Practice shuffle",20,413,320,50,teal,cream)
         }
-        var ub = uvBuffer
-        if (ub == null || ub.capacity() < uv.size) {
-            ub = ByteBuffer.allocateDirect(uv.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
-            uvBuffer = ub
-        }
-        pb!!.position(0); pb.put(pos); pb.position(0)
-        ub!!.position(0); ub.put(uv); ub.position(0)
-
-        GLES20.glUseProgram(program)
-        GLES20.glUniformMatrix4fv(uMvp, 1, false, projectionM, 0)
-        GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
-        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textureIds[0])
-        GLES20.glUniform1i(uTex, 0)
-        GLES20.glVertexAttribPointer(aPos, 2, GLES20.GL_FLOAT, false, 0, pb)
-        GLES20.glVertexAttribPointer(aUv, 2, GLES20.GL_FLOAT, false, 0, ub)
-        GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, pos.size / 2)
-        val err = GLES20.glGetError()
-        if (err != 0) Log.e(TAG, "GL error: 0x" + Integer.toHexString(err))
+        button(18,if(practice)"Shuffle" else "Restart",20,476,155,51,ink,cream)
+        button(19,"Gallery",185,476,155,51,ink,cream)
+        settings()
     }
-
-    private fun buildProgram(vsCode: String, fsCode: String): Int {
-        val vs = loadShader(GLES20.GL_VERTEX_SHADER, vsCode)
-        val fs = loadShader(GLES20.GL_FRAGMENT_SHADER, fsCode)
-        val prog = GLES20.glCreateProgram()
-        GLES20.glAttachShader(prog, vs)
-        GLES20.glAttachShader(prog, fs)
-        GLES20.glLinkProgram(prog)
-        val status = IntArray(1)
-        GLES20.glGetProgramiv(prog, GLES20.GL_LINK_STATUS, status, 0)
-        if (status[0] == 0) {
-            val log = GLES20.glGetProgramInfoLog(prog)
-            GLES20.glDeleteProgram(prog)
-            throw RuntimeException("Program link failed: $log")
+    override val measuring get()=page==Page.PLAY
+    override fun drawScene(c:Canvas,dt:Double):Boolean=with(c){
+        drawColor(cream)
+        when(page){
+            Page.MENU->home()
+            Page.PLAY->{tray(dt.toFloat());if(page==Page.RESULT)report()}
+            else->report()
         }
-        return prog
-    }
-
-    private fun loadShader(type: Int, code: String): Int {
-        val shader = GLES20.glCreateShader(type)
-        GLES20.glShaderSource(shader, code)
-        GLES20.glCompileShader(shader)
-        val compiled = IntArray(1)
-        GLES20.glGetShaderiv(shader, GLES20.GL_COMPILE_STATUS, compiled, 0)
-        if (compiled[0] == 0) {
-            val log = GLES20.glGetShaderInfoLog(shader)
-            GLES20.glDeleteShader(shader)
-            throw RuntimeException("Shader compile failed: $log")
-        }
-        return shader
-    }
-
-    companion object {
-        const val TAG = "SlidingPicture"
-
-        // Authored scrambles; optimal solution lengths verified offline with a
-        // BFS solver over all 181440 reachable 8-puzzle states, rising 10/18/26.
-        val SCRAMBLES = arrayOf(
-            intArrayOf(3, 2, 5, 1, 8, 0, 6, 4, 7),
-            intArrayOf(3, 2, 8, 1, 5, 4, 0, 7, 6),
-            intArrayOf(8, 7, 4, 5, 1, 3, 0, 2, 6),
-        )
-        val PAR = intArrayOf(10, 18, 26)
-        val MENU_TEXT = "SLIDING PICTURE\n\n" +
-            "tap a tile next to the gap\n" +
-            "to slide it\n" +
-            "3 pictures, par rises\n" +
-            "hold PREVIEW to peek\n" +
-            "fewest moves wins\n\n" +
-            "TAP TO START"
-        val PAUSE_TEXT = "PAUSED\n\ntap or BACK to resume"
+        page==Page.PLAY
     }
 }

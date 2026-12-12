@@ -13,8 +13,8 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [03-paddle-duel](03-paddle-duel/GOALS.txt) | Device tested | See audit below | Serve and rebound physics, opponents, Cup, audio | Three opponents, Cup and practice loss | 59.6–60.5 FPS | Soak and human feedback | [350d081](https://github.com/CC-David-CC/sIII_games/commit/350d081) |
 | [04-orchard-snake](04-orchard-snake/GOALS.txt) | Device tested | See audit below | Swipe, keys, routes, shuffle, new art and audio | Three rounds plus loss | 60.2–60.4 FPS | Soak, randomized mode, human feedback | [bc300a9](https://github.com/CC-David-CC/sIII_games/commit/bc300a9) |
 | [05-memory-pairs](05-memory-pairs/GOALS.txt) | Device tested | Stretched symbols, no progression feedback | Sea creature atlas, flips, sound, preview and air | All sizes, challenge loss | 59.6–60.4 FPS | Challenge win, longer soak, human feedback | [f21ccbd](https://github.com/CC-David-CC/sIII_games/commit/f21ccbd) |
-| [06-brick-breaker](06-brick-breaker/GOALS.txt) | Device tested | Seam ties, straight shots, score exploit | Sweep, landing cue, blast, five glass walls, music | 5 clears plus loss and practice | 59.6–60.4 FPS | Soak, human feedback | Rebuild pending |
-| [07-sliding-picture](07-sliding-picture/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [06-brick-breaker](06-brick-breaker/GOALS.txt) | Device tested | Seam ties, straight shots, score exploit | Sweep, landing cue, blast, five glass walls, music | 5 clears plus loss and practice | 59.6–60.4 FPS | Soak, human feedback | [c2726ee](https://github.com/CC-David-CC/sIII_games/commit/c2726ee) |
+| [07-sliding-picture](07-sliding-picture/GOALS.txt) | Device tested | Identical tiles, missing final piece | Illustration gallery, optimal hints, sound and practice | Lesson, three optimal solves, preview | 60.2–60.5 FPS | Longer soak and human feedback | Rebuild pending |
 | [08-crate-keeper](08-crate-keeper/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [09-pocket-nonogram](09-pocket-nonogram/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [10-word-trail](10-word-trail/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
@@ -204,3 +204,19 @@ Swept square against expanded brick faces, seam ties resolved by distance, const
 [Collision tests](06-brick-breaker/tests/README.md) include 1,500 full regular and practice walls at varied frame lengths. Another 2,500 scored runs allowed 300 ms to react with noisy paddle positioning. All cleared. These estimates use an automated player. Human reliability and comfort remain unmeasured.
 
 [108-second S III run](06-brick-breaker/evidence/telemetry.txt) lost all lives, served through a gap, paused a live shot and cleared all five full walls with 12, 15, 10, 10 and 10 returns. Also tested a missed practice ball. 59.6–60.4 FPS in five-second samples, worst individual frame 47 ms. Active PSS samples 30,010–31,514 KiB. Longer soak remains open.
+
+## 07 · Sliding Picture
+
+### Audit and plan
+
+The original S III tray accepted a neighbor and ignored a distant corner. Two identical gradient sky pieces give no clue about order. The slide is instantaneous. The hold preview still omits the ninth piece, the end overlay covers the restored picture and all three puzzles share one best despite differing minimum move counts.
+
+1. Retain the three boards and check their shortest solutions independently. Give each a detailed, full-bleed square illustration with landmarks in every region. Reveal all nine regions on solve and preview. Add optional numbers, a one-slide lesson, a gallery picker and practice shuffles by difficulty.
+2. Animate accepted slides once, guard animation and preview against extra touches, show invalid input, offer an optional optimal hint and separate assisted results from personal records. Keep the old unassigned record. Add tile sounds and music.
+3. Verify minimum solutions from the complete reachable state space, illegal taps, previews and hints. Play the lesson and all three boards through touch and inspect artwork, results and frame pacing on hardware.
+
+### Gallery rebuild
+
+[Three illustrated scenes](07-sliding-picture/tests/ART.md) replace repeated tiles. Hardware Canvas crops each tile by identity. The one-move lesson, gold hint, optional numbers, animation and full nine-region preview sit alongside separate personal bests. The old ten-move record remained visible under Previous edition. Assisted solves and practice do not overwrite tour scores. Added original woodblock tones and a looping tune. [Solver tests](07-sliding-picture/tests/README.md) confirmed the 10, 18 and 26 move minima and verified 3,000 shuffled practice boards at depths 4, 8 and 12.
+
+[33-second S III touch tour](07-sliding-picture/evidence/telemetry.txt) ignored a distant tap, cleared the lesson and three gallery boards at par, held preview, paused, resumed and requested a practice hint with numbers. 60.2–60.5 FPS, 27 ms worst sampled frame and 35,354 KiB active PSS. Human image recognition and extended soak remain open.
