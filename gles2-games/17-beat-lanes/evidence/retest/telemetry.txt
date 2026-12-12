@@ -1,0 +1,44 @@
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=28 hw=true
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=28 hw=true
+Beat    : stage=1 mode=0 hits=8/8 wrong=0 acc=100 passed=true offset=0
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=22 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=24 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=22 hw=true
+Beat    : stage=2 mode=0 hits=14/14 wrong=0 acc=100 passed=true offset=0
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=20 hw=true
+Arcade  : fps=60.5 frames=303 over34ms=0 maxMs=21 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=25 hw=true
+Beat    : stage=3 mode=0 hits=16/16 wrong=0 acc=100 passed=true offset=0
+Arcade  : fps=60.4 frames=302 over34ms=0 maxMs=29 hw=true
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=23 hw=true
+Beat    : stage=4 mode=0 hits=16/16 wrong=0 acc=100 passed=true offset=0
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=21 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=22 hw=true
+Beat    : stage=5 mode=0 hits=18/18 wrong=0 acc=100 passed=true offset=0
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=29 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=28 hw=true
+Beat    : stage=6 mode=0 hits=24/24 wrong=0 acc=100 passed=true offset=0
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=26 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=27 hw=true
+Beat    : stage=7 mode=0 hits=24/24 wrong=0 acc=100 passed=true offset=0
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=23 hw=true
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=23 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=26 hw=true
+Beat    : stage=8 mode=0 hits=34/34 wrong=0 acc=100 passed=true offset=0
+Arcade  : fps=60.4 frames=302 over34ms=0 maxMs=26 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=28 hw=true
+Arcade  : fps=60.0 frames=301 over34ms=0 maxMs=26 hw=true
+Beat    : stage=8 mode=0 hits=0/34 wrong=0 acc=0 passed=false offset=0
+Arcade  : fps=60.0 frames=301 over34ms=1 maxMs=43 hw=true
+Beat    : stage=1 mode=1 hits=2/4 wrong=1 acc=41 passed=false offset=0
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=27 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=23 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=33 hw=true
+Arcade  : fps=60.5 frames=303 over34ms=0 maxMs=25 hw=true
+Beat    : stage=5 mode=2 hits=18/18 wrong=0 acc=100 passed=false offset=0
+Arcade  : fps=60.0 frames=301 over34ms=1 maxMs=34 hw=true
+Arcade  : fps=60.4 frames=302 over34ms=0 maxMs=23 hw=true
+Beat    : stage=5 mode=3 hits=10/10 wrong=0 acc=66 passed=false offset=154
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=19 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=23 hw=true
+Beat    : stage=1 mode=0 hits=8/8 wrong=0 acc=100 passed=true offset=154

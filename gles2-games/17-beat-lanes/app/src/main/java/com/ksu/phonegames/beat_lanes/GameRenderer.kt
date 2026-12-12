@@ -21,6 +21,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         "RESULT"->Page.RESULT
         else->Page.MENU
     }
+    private var syncStatus=saved?.getString("syncStatus")?:""
     private var trackOn=prefs.getBoolean("backing",true)
     private var offset=prefs.getInt("delay",0)
     private val ink=0xff100e27.toInt()
@@ -69,11 +70,11 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         lit.fill(-999)
         feedback=""
         until=0
-        song.prepare(chart,0)
+        syncStatus=""
         resume()
     }
     private fun resume(){
-        if(!song.available && pos>0)song.prepare(chart,pos)
+        if(!song.available)song.prepare(chart,pos)
         song.volume(trackOn || sync)
         song.play()
         show(Page.PLAY)
@@ -97,6 +98,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         out.putString("page",page.name)
         out.putInt("ms",pos)
         out.putInt("selected",selected)
+        out.putString("syncStatus",syncStatus)
     }
     override fun back():Boolean {
         when(page){
@@ -109,7 +111,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     }
     override fun activate(id:Int){
         when(id){
-            0->start(Chart.LESSON)
+            0->start(Chart.LESSON,0)
             1->start(Chart.TOUR)
             2->start(Chart.SLOW)
             3->start(Chart.SYNC)
@@ -120,22 +122,38 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             8->start(mode)
             9->menu()
             10->start(Chart.TOUR,stage+1)
-            11->{offset=0;prefs.edit().remove("delay").apply()}
+            11->{
+                offset=0
+                syncStatus="Timing reset"
+                prefs.edit().remove("delay").apply()
+                if(page==Page.PLAY){
+                    song.release()
+                    show(Page.RESULT)
+                }
+            }
             in 16..23->{selected=id-16;audio.play(Cue.HAT)}
         }
     }
     private fun finish(){
+        val audible=song.available
         song.release()
         if(mode==Chart.TOUR){
             val key="best_$stage"
             val best=max(chart.accuracy(),prefs.getInt(key,0))
             prefs.edit().putInt(key,best).apply()
         }
-        if(sync && chart.sampleCount>=4){
-            offset=chart.calibration()
-            prefs.edit().putInt("delay",offset).apply()
+        if(sync){
+            syncStatus=when{
+                !audible -> "Audio unavailable"
+                chart.sampleCount<4 -> "Need four taps"
+                else -> {
+                    offset=chart.calibration()
+                    prefs.edit().putInt("delay",offset).apply()
+                    "Timing saved"
+                }
+            }
         }
-        if(chart.passed() || chart.hits==chart.times.size)audio.play(Cue.CLEAR)
+        if(chart.celebration())audio.play(Cue.CLEAR)
         Log.i("Beat","stage=${stage+1} mode=$mode hits=${chart.hits}/${chart.times.size} wrong=${chart.wrong} acc=${chart.accuracy()} passed=${chart.passed()} offset=$offset")
         show(Page.RESULT)
     }
@@ -154,12 +172,17 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         val age=(SystemClock.uptimeMillis()-e.eventTime).coerceIn(0,500).toInt()
         pos=song.time()
         val time=pos-age
+        if(sync && (x !in 19f..341f || y !in 231f..466f))return
         val i=chart.tap(lane,time)
         when(i){
-            -2->flash(lane,true,"Wait for the line")
-            -1->flash(lane,false,"Off beat")
+            -2->{feedback="Wait for the line";until=pos+280}
+            -1->{
+                val other=chart.times.indices.any{chart.lanes[it]!=lane && chart.grades[it].toInt()==0 &&
+                    abs(chart.chartTime(time)-chart.times[it])<=chart.window}
+                flash(lane,false,if(!sync && other)"Wrong lane" else "Off beat")
+            }
             else->{
-                val dt=time-chart.times[i]-chart.offset
+                val dt=chart.chartTime(time)-chart.times[i]
                 flash(lane,true,when{
                     sync->"Recorded"
                     abs(dt)<=85->"Perfect"
@@ -194,7 +217,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         }
         label(Chart.TITLES[selected],180,369,24,white,heavy)
         label(Chart.TIPS[selected],180,395,16,colors[3])
-        label("Best ${prefs.getInt("best_$selected",0)}%    •    Reach 70% to clear",180,420,15,dim)
+        label("Best ${prefs.getInt("best_$selected",0)}%    •    Timing score to clear   70%",180,420,15,dim)
         button(1,"Play track ${selected+1}",16,439,328,53,colors[2],ink,19)
         button(2,"Practice   •   ⅔ speed   •   No score saved",16,501,328,48,violet,white,16)
         settings()
@@ -202,10 +225,18 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private fun Canvas.play(){
         pos=song.time()
         val lost=chart.advance(pos)
-        if(lost>=0)flash(chart.lanes[lost],false,"Miss")
+        if(lost>=0 && !sync){
+            // A missed chord lights both rings, with a single sound.
+            for(lane in 0..3)if((chart.missedLanes and (1 shl lane))!=0){
+                lit[lane]=pos
+                success[lane]=false
+            }
+            flash(chart.lanes[lost],false,"Miss")
+        }
         if(pos>=chart.end){finish();return}
-        val count=max(0,4-pos/chart.beat)
-        val pulse=1f-pos%chart.beat/chart.beat.toFloat()
+        val beatTime=chart.chartTime(pos)
+        val count=max(0,4-max(0,beatTime)/chart.beat)
+        val pulse=1f-max(0,beatTime)%chart.beat/chart.beat.toFloat()
         if(count!=lastCount){
             contentDescription="$header|$count|$status"
             lastCount=count
@@ -213,13 +244,17 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         label(header,142,32,21,white,heavy,266)
         label(status,140,57,15,dim)
         button(6,"Pause",278,10,75,48,violet,white)
+        if(sync){
+            timing(count)
+            return
+        }
         val message=when{
-            count>0->"Ready   "+count
             pos<until->feedback
-            sync->"Tap with each click"
+            count>0->"Ready   "+count
             lesson->"Tap as the rings meet"
+            stage>=4->"Link = two thumbs"
             practice->"Practice   •   No score saved"
-            else->"Link = two thumbs"
+            else->"Tap at the line"
         }
         label(message,180,96,23,colors[2],heavy)
         val fly=if(lesson)2450 else if(practice || stage==0)2200 else 1750
@@ -246,7 +281,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         panel(0,494,360,2,white,0f)
         for(i in chart.times.indices){
             if(chart.grades[i].toInt()!=0)continue
-            val y=495+(pos-chart.times[i])*380f/fly
+            val y=495+(beatTime-chart.times[i])*380f/fly
             if(y<85 || y>553)continue
             val lane=chart.lanes[i]
             val x=45+lane*90f
@@ -261,11 +296,25 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         restore()
         panel(0,630,360*pos/chart.end,5,colors[1],1f)
     }
+    private fun Canvas.timing(count:Int){
+        label(if(count>0)"Ready   $count" else "Follow the clicks",180,123,25,colors[2],heavy)
+        label("Listen for four beats, then tap ten times.",180,171,17,white)
+        label("Tap in time with the sound.",180,196,17,dim)
+        // No moving targets during calibration. Otherwise players could
+        // follow the picture instead of measuring the audible click.
+        panel(19,231,322,235,violet,28f)
+        val age=if(chart.sampleCount>0)pos-maxOf(lit[0],lit[1],lit[2],lit[3]) else 999
+        dot(180f,344f,76f,if(age in 0..140 && feedback=="Recorded")colors[1] else ink)
+        label(if(count>0)"LISTEN" else "TAP",180,353,26,if(age in 0..140 && feedback=="Recorded")ink else white,heavy)
+        label("Sync measures your taps and audio delay.",180,512,16,white)
+        label("It shifts the notes and scoring together.",180,537,16,dim)
+        button(11,"Reset timing",71,565,218,50,violet,white)
+    }
     private fun Canvas.report(){
         val paused=page==Page.PAUSE
         val title=when{
             paused->"Paused"
-            sync->if(chart.sampleCount>=4)"Timing saved" else "Need four taps"
+            sync->syncStatus
             lesson->"Lesson recap"
             practice->"Practice recap"
             !chart.passed()->"Try again"
@@ -277,13 +326,15 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         label(title,180,119,34,colors[1],heavy)
         label(if(sync)"$offset ms" else "${chart.accuracy()}%",180,202,56,white,slant)
         label(status,180,246,19,white)
-        label(if(sync)"Tap on the click to adjust timing" else
+        label(if(sync)"Tap timing includes your audio delay." else
             "Missed ${chart.misses}    •    Extra ${chart.wrong}    •    Best streak ${chart.longest}",180,278,16,dim)
+        if(!sync)label("Perfect ${chart.perfect}    •    Early ${chart.early}    •    Late ${chart.late}",180,148,16,dim)
         label(when{
             paused->"Resume at the same beat"
             lesson || practice->"Scores stay separate from the tour"
-            sync->"Timing applies to your next song"
+            sync->"Notes and scoring shift together."
             chart.passed()->"Personal best ${prefs.getInt("best_$stage",0)}%"
+            chart.hits==chart.times.size && chart.wrong==0->"All notes hit! Tap closer to the beat for 70%."
             else->"Aim for 70%. Try the slower practice track."
         },180,313,16,colors[2])
         when{

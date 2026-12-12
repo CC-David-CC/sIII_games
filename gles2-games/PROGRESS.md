@@ -37,7 +37,7 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [26-pocket-pinball](26-pocket-pinball/GOALS.txt) | Device tested | [Audit and plan](26-pocket-pinball/tests/AUDIT.md) | Five orbital tables, animated flippers, gold ring and synth cues | See results below | 59.8–60.4 FPS | Soak and human testing | [3458323](https://github.com/CC-David-CC/sIII_games/commit/3458323) |
 | [27-stack-the-skyline](27-stack-the-skyline/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [28-3d-marble-maze](28-3d-marble-maze/GOALS.txt) | Device tested | See audit below | Corrected tilt projection, 3D wooden boards, live neutral indicator and chimes | See results below | 59.0–60.0 FPS | Soak and human testing | [8f8c3f6](https://github.com/CC-David-CC/sIII_games/commit/8f8c3f6) |
-| [29-mini-golf-3d](29-mini-golf-3d/GOALS.txt) | Device tested | [Audit and plan](29-mini-golf-3d/tests/AUDIT.md) | Nine greens, trajectory previews, timber rails and original cup sounds | See results below | 59.0–61.0 FPS | Soak and human testing | Rebuild pending |
+| [29-mini-golf-3d](29-mini-golf-3d/GOALS.txt) | Device tested | [Audit and plan](29-mini-golf-3d/tests/AUDIT.md) | Nine greens, trajectory previews, timber rails and original cup sounds | See results below | 59.0–61.0 FPS | Soak and human testing | [26a73dc](https://github.com/CC-David-CC/sIII_games/commit/26a73dc) |
 | [30-first-person-key-hunt](30-first-person-key-hunt/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [34-whistle-woods](34-whistle-woods/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
 | [35-otter-rapids](35-otter-rapids/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
@@ -382,3 +382,7 @@ Put the camera at positive Z with positive X to screen right and positive Z down
 ## 29 · Mini Golf 3D
 
 [Audit, plan and changes](29-mini-golf-3d/tests/AUDIT.md) and [checks](29-mini-golf-3d/tests/README.md). Ordinary touch sank all nine holes and covered practice, aiming cancellation, stroke limit, retry and scorecards. JVM trials also solved each with a second route. [Device telemetry](29-mini-golf-3d/evidence/telemetry.txt). 59.0–61.0 FPS during active gameplay. Longest sampled frame 27 ms. PSS samples 31,569–31,630 KiB. Extended soak and human playtesting remain open.
+
+### 17-beat-lanes follow-up
+
+Learn now opens the first song from any selection. All eight songs cleared, a deliberate miss failed, slow rehearsal covered song five and calibration returned to the first song. [S III retest](17-beat-lanes/evidence/retest/telemetry.txt) measured 60.0–60.5 FPS with scripted touch input.

@@ -27,6 +27,7 @@ final class Chart implements Serializable {
     final int[] times,lanes;
     final byte[] grades;
     final int[] samples=new int[10];
+    int missedLanes,early,late,perfect;
     int points,combo,longest,hits,wrong,misses,sampleCount;
     Chart(int stage,int mode,int offset){
         this.stage=stage;this.mode=mode;
@@ -53,6 +54,13 @@ final class Chart implements Serializable {
     }
     int accuracy(){return Math.max(0,(points-100*wrong)*100/(times.length*300));}
     boolean passed(){return mode==TOUR && accuracy()>=70;}
+    boolean celebration(){
+        if(mode==TOUR)return passed();
+        return mode!=SYNC && hits==times.length && wrong==0;
+    }
+    // Tap-to-sound calibration measures the user's timing against this audio
+    // device. Shift all visual notes and judgments together, once.
+    int chartTime(int playbackMs){return playbackMs-offset;}
     int calibration(){
         if(sampleCount<4)return 0;
         int[] data=Arrays.copyOf(samples,sampleCount);
@@ -63,13 +71,16 @@ final class Chart implements Serializable {
         int best=-1,distance=Integer.MAX_VALUE;
         for(int i=0;i<times.length;i++){
             if(grades[i]!=0 || (mode!=SYNC && lanes[i]!=lane))continue;
-            int dt=Math.abs(times[i]-time+offset);
+            int dt=Math.abs(times[i]-chartTime(time));
             if(dt<distance){distance=dt;best=i;}
         }
         if(distance>window){
             if(time<times[0]-window+offset)return -2;
             combo=0;wrong++;return -1;
         }
+        if(distance<=85)perfect++;
+        else if(chartTime(time)<times[best])early++;
+        else late++;
         if(mode==SYNC)samples[sampleCount++]=time-times[best];
         int grade=distance<=85?3:distance<=160?2:1;
         grades[best]=(byte)grade;
@@ -80,10 +91,11 @@ final class Chart implements Serializable {
     }
     int advance(int time){
         int lost=-1;
+        missedLanes=0;
         for(int i=0;i<times.length;i++){
             // Allow queued touch events to be dispatched after the visual window.
             if(grades[i]==0 && time>times[i]+window+offset+75){
-                grades[i]=-1;misses++;combo=0;lost=i;
+                grades[i]=-1;missedLanes|=1<<lanes[i];misses++;combo=0;lost=i;
             }
         }
         return lost;

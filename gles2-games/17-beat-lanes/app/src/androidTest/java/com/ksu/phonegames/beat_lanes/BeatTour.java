@@ -139,7 +139,9 @@ public class BeatTour extends InstrumentationTestCase {
     }
     public void testWarmup()throws Exception{
         launch();
-        tap(110,505);
+        // Learning always starts at track one, even after selecting the finale.
+        tap(604,612);
+        assertTrue(label(),label().contains("Night train"));
         tap(360,302);
         long t=downbeat(800);
         waitFor(t-1350);capture("lesson");
@@ -155,6 +157,7 @@ public class BeatTour extends InstrumentationTestCase {
         assertTrue(label(),label().contains("2 / 4 hits"));
         capture("recap");
         tap(360,1000);
+        assertTrue(label(),label().contains("First steps"));
         tap(110,610);
         tap(360,1050);
         perform(SCORE[4],1125,"practice");
@@ -162,9 +165,26 @@ public class BeatTour extends InstrumentationTestCase {
         capture("slow");
         tap(360,1000);
         tap(574,1180);
-        perform("2-2-2-2-2-2-2-2-2-2",1000,null);
+        long base=downbeat(1000);
+        capture("listen");
+        for(int i=0;i<10;i++){
+            waitFor(base+i*1000+100);
+            tap(270,700);
+        }
+        waitFor(base+10600);
         assertTrue(label(),label().startsWith("Timing saved"));
         capture("sync");
-        tap(360,746);
+        tap(360,1000);
+        tap(105,505);
+        tap(360,932);
+        perform(SCORE[0],BEAT[0],null);
+        assertTrue(label(),label().contains("clear"));
+        capture("calibrated");
+        tap(360,1000);
+        // Clear calibration without waiting through another ten clicks.
+        tap(574,1180);
+        SystemClock.sleep(450);
+        tap(360,1180);
+        assertTrue(label(),label().startsWith("Timing reset"));
     }
 }

@@ -1,0 +1,6 @@
+
+com.ksu.phonegames.beat_lanes.BeatTour:..
+Test results for InstrumentationTestRunner=..
+Time: 209.142
+
+OK (2 tests)
