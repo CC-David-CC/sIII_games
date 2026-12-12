@@ -1,0 +1,25 @@
+Arcade  : fps=60.2 frames=302 over34ms=1 maxMs=35 hw=true
+Willow  : stage=1 misses=1 ribbons=2
+Arcade  : fps=60.1 frames=301 over34ms=0 maxMs=33 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=21 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=23 hw=true
+Willow  : stage=2 misses=1 ribbons=2
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=27 hw=true
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=25 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=32 hw=true
+Willow  : stage=3 misses=0 ribbons=3
+Arcade  : fps=60.2 frames=301 over34ms=0 maxMs=31 hw=true
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=24 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=29 hw=true
+Arcade  : fps=60.5 frames=303 over34ms=0 maxMs=20 hw=true
+Willow  : stage=4 misses=0 ribbons=3
+Arcade  : fps=60.0 frames=301 over34ms=0 maxMs=26 hw=true
+Arcade  : fps=60.5 frames=303 over34ms=0 maxMs=23 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=20 hw=true
+Willow  : stage=5 misses=0 ribbons=3
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=23 hw=true
+Arcade  : fps=60.4 frames=302 over34ms=0 maxMs=32 hw=true
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=28 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=20 hw=true
+Willow  : stage=6 misses=0 ribbons=3
+Arcade  : fps=60.5 frames=303 over34ms=0 maxMs=26 hw=true

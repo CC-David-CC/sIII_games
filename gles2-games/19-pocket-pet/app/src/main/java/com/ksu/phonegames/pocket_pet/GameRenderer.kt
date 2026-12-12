@@ -1,551 +1,245 @@
 package com.ksu.phonegames.pocket_pet
 
-import com.ksu.phonegames.core.Campaign
-import com.ksu.phonegames.core.Session
-import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.opengl.GLES20
-import android.opengl.GLSurfaceView
-import android.opengl.GLUtils
-import android.opengl.Matrix
+import android.content.*
+import android.graphics.*
+import android.os.Bundle
 import android.util.Log
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.nio.FloatBuffer
-import javax.microedition.khronos.egl.EGLConfig
-import javax.microedition.khronos.opengles.GL10
+import android.view.MotionEvent
+import com.ksu.phonegames.core.*
+import kotlin.math.*
 
-/**
- * 19 Pocket Pet: care for a pet through one wake-to-sleep cycle. Hunger,
- * energy and the current activity live in the pet state; poses and expressions
- * are drawn from a runtime sprite sheet (waiting calm/hungry/tired, eating,
- * playing, resting, two frames each). Needs and activity are saved on leave
- * so returning picks up at the same recognizable moment.
- */
-class GameRenderer(
-    private val ctx: Context,
-    private val onHud: (String) -> Unit,
-) : GLSurfaceView.Renderer, Session {
-
-    private val vertexShaderCode = """
-        uniform mat4 uMvp;
-        attribute vec2 vPosition;
-        attribute vec2 vUv;
-        attribute vec4 vColor;
-        varying vec2 vUvVar;
-        varying vec4 vColorVar;
-        void main() {
-            vUvVar = vUv;
-            vColorVar = vColor;
-            gl_Position = uMvp * vec4(vPosition, 0.0, 1.0);
-        }
-    """.trimIndent()
-
-    private val fragmentShaderCode = """
-        precision mediump float;
-        uniform sampler2D uTex;
-        varying vec2 vUvVar;
-        varying vec4 vColorVar;
-        void main() {
-            gl_FragColor = texture2D(uTex, vUvVar) * vColorVar;
-        }
-    """.trimIndent()
-
-    private enum class Act { WAITING, EATING, PLAYING, RESTING }
-
-    private var hunger = 40f
-    private var energy = 80f
-    private var act = Act.WAITING
-    private var actT = 0f
-    private var t = 0f
-    private var cycleDone = false
-    private var doneEat = false
-    private var donePlay = false
-    private var restoredFresh = false
-    private var hudMsg: String? = null
-    private var hudMsgT = 0f
-    private enum class State { MENU, PLAY, CYCLE_DONE }
-    private var state = State.MENU
-    private var paused = false
-    override var pushEnd: ((String?) -> Unit)? = null
-    override val isPlaying: Boolean get() = state == State.PLAY && !paused
-    override val isPaused: Boolean get() = state == State.PLAY && paused
-    override val inMenu: Boolean get() = state == State.MENU
-
-    private val campaign = Campaign(3)
-
-    private fun poseRow(): Int = when (act) {
-        Act.EATING -> 3
-        Act.PLAYING -> 4
-        Act.RESTING -> 5
-        Act.WAITING -> when {
-            hunger > 60f -> 1
-            energy < 30f -> 2
-            energy > 90f -> 4   // overexcited: bouncing pose shows the need
-            else -> 0
-        }
+internal class GameRenderer(context:Context,private val prefs:SharedPreferences,private val audio:GameAudio<Cue>,saved:Bundle?):ArcadeView(context,audio){
+    private val kitten=Willow()
+    private var pet=Pet.restore(saved?.getString("state")?:prefs.getString("state",null))
+    private var page=if(saved?.getBoolean("active")==true)1 else 0
+    private var t=0.0
+    private var message=""
+    private var until=0.0
+    private var theme=prefs.getInt("theme",0)
+    private val ink=0xff37253e.toInt()
+    private val milk=0xfffff3d6.toInt()
+    private val mint=0xff8ae1c3.toInt()
+    private val gold=0xffffcc77.toInt()
+    private val coral=0xffff9280.toInt()
+    private val plum=0xff624666.toInt()
+    private val walls=intArrayOf(0xfff9c792.toInt(),0xff9cd9cc.toInt(),0xffb5ade7.toInt())
+    private val names=arrayOf("Honey","Fern","Lilac")
+    private val stars=IntArray(6){prefs.getInt("best"+it,0)}
+    private var unlocked=(stars.count{it>0}).coerceAtMost(5)
+    override val measuring get()=page==2
+    private fun persist(){
+        prefs.edit().putString("state",pet.pack()).putInt("theme",theme).apply()
     }
-
-    fun feed() {
-        if (state != State.PLAY) return
-        if (act == Act.RESTING) return
-        act = Act.EATING
-        actT = 0f
-        doneEat = true
-        hunger = (hunger - 30f).coerceAtLeast(0f)
-        Log.i(TAG, "feed: hunger=%.0f activity=EATING".format(hunger))
-        pushHud()
+    override fun save(out:Bundle){
+        out.putString("state",pet.pack())
+        out.putBoolean("active",page!=0)
     }
-
-    fun play() {
-        if (!isPlaying) return
-        if (act == Act.RESTING || act == Act.PLAYING) return
-        if (energy <= 20f) {
-            Log.i(TAG, "play refused: too tired (energy=%.0f)".format(energy))
-            return
+    override fun pause(){
+        if(page==2)page=1
+        persist()
+    }
+    override fun back():Boolean{
+        when(page){
+            2->pause()
+            1,3->page=0
+            else->return false
         }
-        energy -= 18f
-        act = Act.PLAYING
-        actT = 0f
-        donePlay = true
-        Log.i(TAG, "play: energy=%.0f activity=PLAYING".format(energy))
-        if (energy < 30f) Log.i(TAG, "pet looks tired (energy=%.0f)".format(energy))
-        pushHud()
+        clearButtons()
+        invalidate()
+        return true
     }
-
-    fun bed() {
-        if (!isPlaying || act == Act.RESTING) return
-        // a routine is not over just because someone tapped BED
-        val need = ArrayList<String>()
-        if (!doneEat) need.add("feed")
-        if (!donePlay) need.add("play")
-        if (campaign.level == 2 && hunger > 70f) need.add("still too hungry to rest")
-        if (campaign.level == 3 && energy > 90f) need.add("too excited to rest - play first")
-        if (need.isNotEmpty()) {
-            hudMsg = "BED refused: ${need.joinToString(", ")}"
-            hudMsgT = 0f
-            Log.i(TAG, "bed refused before routine complete: ${need.joinToString(", ")} " +
-                "(hunger=%.0f energy=%.0f act=%s)".format(hunger, energy, act.name))
-            pushHud()
-            return
-        }
-        hudMsg = null
-        act = Act.RESTING
-        actT = 0f
-        Log.i(TAG, "put to bed: sleep animation starting (routine complete)")
-        pushHud()
+    private fun notice(s:String){
+        message=s
+        until=t+1.25
     }
-
-    fun screenTap() {
-        when (state) {
-            State.MENU -> resumeOrStart()
-            State.CYCLE_DONE -> if (campaign.campaignDone) showMenu() else nextCycle()
-            State.PLAY -> if (paused) {
-                paused = false
-                pushEnd?.invoke(null)
-                Log.i(TAG, "resume")
+    private fun begin(day:Int){
+        pet=Pet(day)
+        until=0.0
+        page=2
+        persist()
+    }
+    override fun activate(id:Int){
+        when(id){
+            6->{page=2;until=0.0}
+            7->pause()
+            8->{persist();page=0}
+            9->begin(pet.day)
+            10->audio.effects=!audio.effects
+            11->audio.music=!audio.music
+            12->{
+                theme=(theme+1)%(1+minOf(2,unlocked))
+                if(unlocked==0)notice("Finish day one to unlock Fern")
+                persist()
             }
-        }
-    }
-
-    private fun startGame() {
-        // keep the restored moment: activity and its elapsed time survive a
-        // relaunch instead of being reset to waiting
-        state = State.PLAY
-        pushEnd?.invoke(null)
-        pushHud()
-        Log.i(TAG, "startGame: activity=%s actT=%.1f (restored moment kept)"
-            .format(act.name, actT))
-    }
-
-    private fun resetCycle() {
-        when (campaign.level) {
-            2 -> { hunger = 75f; energy = 70f }
-            3 -> { hunger = 50f; energy = 95f }
-            else -> { hunger = 40f; energy = 80f }
-        }
-        act = Act.WAITING
-        actT = 0f
-        doneEat = false
-        donePlay = false
-        cycleDone = false
-        val routine = when (campaign.level) {
-            2 -> "cycle 2 routine: help the hungry pet - feed before hunger peaks"
-            3 -> "cycle 3 routine: settle the overexcited pet - play burns energy, then bed"
-            else -> "cycle 1 routine: care for the pet - feed, play, then bed"
-        }
-        Log.i(TAG, routine)
-        Log.i(TAG, "cycle ${campaign.level} start: hunger=%.0f energy=%.0f"
-            .format(hunger, energy))
-    }
-
-    private fun resumeOrStart() {
-        if (campaign.campaignDone || !restoredFresh) {
-            campaign.reset()
-            resetCycle()
-        }
-        restoredFresh = false
-        startGame()
-        Log.i(TAG, "resumeOrStart: level=${campaign.level} activity=%s actT=%.1f"
-            .format(act.name, actT))
-    }
-
-    private fun nextCycle() {
-        resetCycle()
-        startGame()
-        Log.i(TAG, "nextCycle ${campaign.level}/${campaign.maxLevel}")
-    }
-
-    override fun togglePause() {
-        if (state != State.PLAY) return
-        paused = !paused
-        pushEnd?.invoke(if (paused) PAUSE_TEXT else null)
-        Log.i(TAG, if (paused) "pause" else "resume")
-    }
-
-    override fun showMenu() {
-        state = State.MENU
-        paused = false
-        pushEnd?.invoke(MENU_TEXT)
-        Log.i(TAG, "menu shown")
-    }
-
-    private fun update(dt: Float) {
-        if (paused || state != State.PLAY) return
-        val lastSecond = t.toInt()
-        t += dt
-        actT += dt
-        if (lastSecond != t.toInt()) pushHud()
-        if (hudMsg != null) {
-            hudMsgT += dt
-            if (hudMsgT >= 2.5f) { hudMsg = null; pushHud() }
-        }
-        if (act != Act.RESTING) hunger = (hunger + 1.5f * dt).coerceAtMost(100f)
-        when (act) {
-            Act.EATING -> if (actT >= 2.5f) { act = Act.WAITING; pushHud() }
-            Act.PLAYING -> if (actT >= 2f) { act = Act.WAITING; pushHud() }
-            Act.RESTING -> {
-                energy = (energy + 6f * dt).coerceAtMost(100f)
-                if (actT >= 12f && !cycleDone) {
-                    cycleDone = true
-                    act = Act.WAITING
-                    state = State.CYCLE_DONE
-                    pushEnd?.invoke(
-                        if (campaign.advance())
-                            campaign.levelOverlay("CYCLE COMPLETE!",
-                                "pet fed, played and rested",
-                                "TAP FOR CYCLE $campaign.level/${campaign.maxLevel}")
-                        else campaign.doneOverlay("CAMPAIGN COMPLETE!",
-                            "pet thrived through all ${campaign.maxLevel} cycles")
-                    )
-                    Log.i(TAG, "sleep animation complete - CYCLE COMPLETE (wake-to-sleep)")
-                    pushHud()
+            13->page=3
+            in 20..25->if(id-20<=unlocked)begin(id-20)
+            14->begin((pet.day+1)%6)
+            else->if(page==2 && pet.animation==0.0){
+                val task=pet.task()
+                if(id==5 && task!=Pet.BED){
+                    notice("Not sleepy yet! Finish my wishes")
+                    audio.play(Cue.OOPS)
+                    return
                 }
-            }
-            Act.WAITING -> {}
-        }
-    }
-
-    fun saveNow() {
-        ctx.getSharedPreferences("pet", Context.MODE_PRIVATE).edit()
-            .putInt("cycle", campaign.level)
-            .putBoolean("nextCycle", cycleDone)
-            .putBoolean("finished", campaign.campaignDone)
-            .putBoolean("fed", doneEat)
-            .putBoolean("played", donePlay)
-            .putInt("hunger", hunger.toInt())
-            .putInt("energy", energy.toInt())
-            .putString("act", act.name)
-            .putFloat("actT", actT)
-            .apply()
-        Log.i(TAG, "saved on leave: hunger=%.0f energy=%.0f activity=%s actT=%.1f"
-            .format(hunger, energy, act.name, actT))
-    }
-
-    fun restore() {
-        val p = ctx.getSharedPreferences("pet", Context.MODE_PRIVATE)
-        if (!p.contains("hunger")) {
-            Log.i(TAG, "wake: hunger=40 energy=80 activity=WAITING (first cycle)")
-            return
-        }
-        campaign.reset()
-        if (p.getBoolean("finished", false)) {
-            resetCycle()
-            return
-        }
-        val cycle = p.getInt("cycle", 1).coerceIn(1, campaign.maxLevel)
-        repeat(cycle - 1) { campaign.advance() }
-        restoredFresh = true
-        if (p.getBoolean("nextCycle", false)) {
-            resetCycle()
-            return
-        }
-        hunger = p.getInt("hunger", 40).toFloat()
-        energy = p.getInt("energy", 80).toFloat()
-        act = runCatching { Act.valueOf(p.getString("act", "WAITING")!!) }
-            .getOrDefault(Act.WAITING)
-        actT = p.getFloat("actT", 0f)
-        doneEat = p.getBoolean("fed", act == Act.EATING || act == Act.RESTING)
-        donePlay = p.getBoolean("played", act == Act.PLAYING || act == Act.RESTING)
-        Log.i(TAG, "resume: hunger=%.0f energy=%.0f activity=%s actT=%.1f (same foreground moment)"
-            .format(hunger, energy, act.name, actT))
-        pushHud()
-    }
-
-    private fun pushHud() {
-        val base = "Cycle ${campaign.level}/3   Hunger %.0f   Energy %.0f\n%s".format(hunger, energy, act.name.lowercase())
-        onHud(hudMsg?.let { "$base\n$it" } ?: base)
-    }
-
-    /** Runtime sprite sheet: 6 rows (calm, hungry, tired, eat, play, rest) x 2 frames. */
-    private fun buildSheet(): Bitmap {
-        val bmp = Bitmap.createBitmap(192, 384, Bitmap.Config.ARGB_8888)
-        val c = Canvas(bmp)
-        val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        fun pet(cx: Float, cy: Float, row: Int, frame: Int) {
-            // body
-            p.color = Color.rgb(240, 160, 80)
-            c.drawCircle(cx, cy + 8f, 22f, p)
-            // ears
-            c.drawCircle(cx - 14f, cy - 14f, 8f, p)
-            c.drawCircle(cx + 14f, cy - 14f, 8f, p)
-            val tired = row == 2
-            val closed = row == 5 || (row == 0 && frame == 1)
-            // eyes
-            p.color = Color.BLACK
-            if (closed) {
-                p.strokeWidth = 3f
-                c.drawLine(cx - 12f, cy, cx - 4f, cy, p)
-                c.drawLine(cx + 4f, cy, cx + 12f, cy, p)
-            } else {
-                val r = if (tired) 2.5f else 4f
-                c.drawCircle(cx - 8f, cy, r, p)
-                c.drawCircle(cx + 8f, cy, r, p)
-            }
-            // mouth / accessory per row
-            when (row) {
-                1 -> { // hungry: open mouth + drool
-                    p.color = Color.rgb(120, 40, 40)
-                    c.drawCircle(cx, cy + 12f, 5f, p)
-                    p.color = Color.rgb(90, 160, 240)
-                    c.drawCircle(cx + 14f, cy + 14f, 3f, p)
-                }
-                2 -> { // tired: sweat drop + slumped mouth
-                    p.color = Color.rgb(90, 160, 240)
-                    c.drawCircle(cx - 18f, cy - 6f, 3f, p)
-                    p.color = Color.BLACK
-                    p.strokeWidth = 2.5f
-                    c.drawLine(cx - 6f, cy + 12f, cx + 6f, cy + 12f, p)
-                }
-                3 -> { // eating: open mouth + pellet (frame 0) / crumbs (frame 1)
-                    if (frame == 0) {
-                        p.color = Color.rgb(120, 40, 40)
-                        c.drawCircle(cx, cy + 12f, 6f, p)
-                        p.color = Color.rgb(150, 100, 60)
-                        c.drawCircle(cx, cy + 20f, 4f, p)
-                    } else {
-                        p.color = Color.rgb(150, 100, 60)
-                        c.drawCircle(cx - 6f, cy + 18f, 2.5f, p)
-                        c.drawCircle(cx + 6f, cy + 18f, 2.5f, p)
+                when(pet.act(id)){
+                    -1->{
+                        notice(if(task==0)"Try "+Pet.SNACK[pet.snack()] else "Wait for the green zone")
+                        audio.play(Cue.OOPS)
+                    }
+                    1->{
+                        until=0.0
+                        audio.play(when(task){0->Cue.NIBBLE;1->Cue.BOUNCE;2->Cue.PURR;else->Cue.SLEEPY})
+                        persist()
                     }
                 }
-                4 -> { // playing: open smile + motion marks
-                    p.color = Color.rgb(120, 40, 40)
-                    c.drawCircle(cx, cy + 11f, 4.5f, p)
-                    p.color = Color.WHITE
-                    p.strokeWidth = 2f
-                    val yo = if (frame == 0) -4f else 0f
-                    c.drawLine(cx - 26f, cy + yo, cx - 20f, cy + yo, p)
-                    c.drawLine(cx + 20f, cy + yo, cx + 26f, cy + yo, p)
-                }
-                5 -> { // resting: Zzz bubble
-                    p.color = Color.WHITE
-                    val s = if (frame == 0) 8f else 11f
-                    c.drawText("Z", cx + 18f, cy - 12f, Paint().apply {
-                        color = Color.WHITE; textSize = s; isFakeBoldText = true
-                    })
-                }
-                else -> { // calm smile
-                    p.color = Color.BLACK
-                    p.strokeWidth = 2.5f
-                    c.drawArc(cx - 6f, cy + 6f, cx + 6f, cy + 16f, 0f, 180f, false, p)
-                }
             }
         }
-        for (row in 0 until 6) for (frame in 0 until 2) {
-            pet(frame * 64f + 32f, row * 64f + 32f, row, frame)
+    }
+    override fun playTouch(e:MotionEvent,x:Float,y:Float){
+        if(e.actionMasked==MotionEvent.ACTION_DOWN && page==2 && pet.task()==Pet.PAT &&
+            x in 100f..260f && y in 151f..330f)activate(4)
+    }
+    private fun Canvas.room(night:Boolean){
+        drawColor(ink)
+        panel(0,0,360,360,if(night)plum else walls[theme],0f)
+        for(i in 0..12)panel(i*30,0,3,360,0x16ffffff,0f)
+        panel(39,67,282,222,milk,32f)
+        panel(46,74,268,208,if(night)ink else 0xff7fcadd.toInt(),27f)
+        dot(255f,131f,26f,gold)
+        if(night)dot(244f,124f,23f,ink)
+        for(i in 0..9){
+            val x=65f+25*i
+            if(night)dot(x,95f+(i*37%93),2f,milk)
+            panel(x.toInt()-14,208-i*31%36,29,72+i*31%36,if(night)0xff52456a.toInt() else 0xff529699.toInt(),8f)
         }
-        p.color = Color.WHITE
-        c.drawRect(128f, 0f, 192f, 384f, p)
-        return bmp
-    }
-
-    private var lastNanos = 0L
-    private var program = 0
-    private var uMvp = 0
-    private var uTex = 0
-    private var aPos = 0
-    private var aUv = 0
-    private var aCol = 0
-    private val projectionM = FloatArray(16)
-    private var posBuffer: FloatBuffer? = null
-    private var uvBuffer: FloatBuffer? = null
-    private var colBuffer: FloatBuffer? = null
-    private val posV = ArrayList<Float>(2000)
-    private val uvV = ArrayList<Float>(2000)
-    private val colV = ArrayList<Float>(3000)
-    private var atlasTex = 0
-
-    override fun onSurfaceCreated(gl: GL10, config: EGLConfig?) {
-        GLES20.glClearColor(0.12f, 0.10f, 0.14f, 1f)
-        GLES20.glEnable(GLES20.GL_BLEND)
-        GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA)
-        program = buildProgram(vertexShaderCode, fragmentShaderCode)
-        uMvp = GLES20.glGetUniformLocation(program, "uMvp")
-        uTex = GLES20.glGetUniformLocation(program, "uTex")
-        aPos = GLES20.glGetAttribLocation(program, "vPosition")
-        aUv = GLES20.glGetAttribLocation(program, "vUv")
-        aCol = GLES20.glGetAttribLocation(program, "vColor")
-        GLES20.glEnableVertexAttribArray(aPos)
-        GLES20.glEnableVertexAttribArray(aUv)
-        GLES20.glEnableVertexAttribArray(aCol)
-        val tex = IntArray(1)
-        GLES20.glGenTextures(1, tex, 0)
-        atlasTex = tex[0]
-        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, atlasTex)
-        val bmp = buildSheet()
-        val px = IntArray(192 * 384)
-        bmp.getPixels(px, 0, 192, 0, 0, 192, 384)
-        val rgba = ByteArray(px.size * 4)
-        for (i in px.indices) {
-            val col = px[i]
-            rgba[i * 4] = ((col shr 16) and 0xFF).toByte()
-            rgba[i * 4 + 1] = ((col shr 8) and 0xFF).toByte()
-            rgba[i * 4 + 2] = (col and 0xFF).toByte()
-            rgba[i * 4 + 3] = ((col shr 24) and 0xFF).toByte()
+        panel(175,73,10,207,milk)
+        panel(43,161,276,8,milk)
+        panel(25,275,310,14,milk)
+        panel(0,325,360,78,0xffbd7160.toInt(),0f)
+        for(i in 0..5)panel(i*70,325,3,78,0x4437253e,0f)
+        for(i in 0..4)dot(36f+11*sin(i*1.5).toFloat(),255f+i*9,12f,0xff427c70.toInt())
+        panel(13,292,45,39,coral)
+        panel(66,305,228,76,plum,39f)
+        panel(66,297,228,70,if(theme==1)mint else coral,36f)
+        panel(82,306,196,46,0xffa34c58.toInt(),26f)
+        val task=pet.task()
+        val pose=when{
+            night->4
+            pet.animation>0 && task==0->5
+            task==Pet.BED->3
+            else->task
         }
-        bmp.recycle()
-        val texBuf = ByteBuffer.allocateDirect(rgba.size).order(ByteOrder.nativeOrder())
-        texBuf.put(rgba); texBuf.position(0)
-        GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, 192, 384,
-            0, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, texBuf)
-        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_NEAREST)
-        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_NEAREST)
-        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
-        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
-        GLES20.glUniform1i(uTex, 0)
-        pushHud()
+        val jump=if(task==1 && pet.animation>0)sin(pet.animation*PI/.68).toFloat() else 0f
+        kitten.show(this,180f+(pet.target().toFloat()-180)*jump,350f-48*jump,pose,if(jump>.2)1 else (t*2.5).toInt()%2)
+        if(night)label("z Z",265,228+(5*sin(t*3)).toInt(),24,milk,heavy)
+        if(task==2 && pet.animation>0)label("♥",243,169,35,coral,heavy)
+        panel(0,390,360,250,ink,0f)
     }
-
-    override fun onSurfaceChanged(gl: GL10, width: Int, height: Int) {
-        GLES20.glViewport(0, 0, width, height)
-        val h = height.toFloat() / width.toFloat()
-        Matrix.orthoM(projectionM, 0, -1f, 1f, -h, h, -5f, 5f)
+    private fun Canvas.soundButtons(){
+        button(10,"Sound "+if(audio.effects)"on" else "off",14,573,157,51,plum,milk)
+        button(11,"Music "+if(audio.music)"on" else "off",188,573,158,51,plum,milk)
     }
-
-    override fun onDrawFrame(gl: GL10?) {
-        val now = System.nanoTime()
-        val dt = if (lastNanos == 0L) 0f else minOf((now - lastNanos) / 1_000_000_000f, 0.05f)
-        lastNanos = now
-        update(dt)
-        draw()
-    }
-
-    private fun quad(cx: Float, cy: Float, hw: Float, hh: Float, r: Float, g: Float, b: Float) {
-        val xs = floatArrayOf(cx - hw, cx + hw, cx + hw, cx - hw, cx + hw, cx - hw)
-        val ys = floatArrayOf(cy - hh, cy - hh, cy + hh, cy - hh, cy + hh, cy + hh)
-        for (i in 0 until 6) {
-            posV.add(xs[i]); posV.add(ys[i])
-            uvV.add(0.8333f); uvV.add(0.5f)
-            colV.add(r); colV.add(g); colV.add(b); colV.add(1f)
+    private fun Canvas.menu(){
+        panel(0,0,360,67,ink,0f)
+        label(if(page==1)"Paused" else "Willow’s window",180,43,28,milk,heavy)
+        if(page==3){
+            panel(0,70,360,570,ink,0f)
+            label("Start a fresh day",180,122,25,gold,heavy)
+            label("Replaces the current routine",180,155,17,milk)
+            for(i in 0..5){
+                val y=182+i*57
+                if(i<=unlocked)button(20+i,"Day "+(i+1)+"    "+Pet.DAYS[i]+"    "+stars[i]+"/3",20,y,320,49,mint,ink)
+                else label("Day "+(i+1)+"    •    Locked",180,y+31,17,milk)
+            }
+            button(8,"Back",20,557,320,54,plum,milk)
+            return
         }
+        label(if(t<until)message else "Day "+(pet.day+1)+"   •   "+Pet.DAYS[pet.day],180,418,19,milk)
+        button(6,if(page==1)"Resume" else if(pet.task()==Pet.DREAM)"See ribbons" else "Visit Willow",14,436,332,59,mint,ink,21)
+        button(if(page==1)9 else 13,if(page==1)"Restart day" else "Day album",14,506,157,54,gold,ink)
+        if(page==1)button(8,"Menu",188,506,158,54,plum,milk)
+        else button(12,"Room • "+names[theme],188,506,158,54,coral,ink)
+        soundButtons()
     }
-
-    private fun sprite(cx: Float, cy: Float, size: Float, row: Int, frame: Int) {
-        val u0 = frame * 0.33333f
-        val v0 = row / 6f
-        val u1 = u0 + 0.33333f
-        val v1 = v0 + 1f / 6f
-        val xs = floatArrayOf(cx - size, cx + size, cx + size, cx - size, cx + size, cx - size)
-        val ys = floatArrayOf(cy + size, cy + size, cy - size, cy + size, cy - size, cy - size)
-        val us = floatArrayOf(u0, u1, u1, u0, u1, u0)
-        val vs = floatArrayOf(v0, v0, v1, v0, v1, v1)
-        for (i in 0 until 6) {
-            posV.add(xs[i]); posV.add(ys[i])
-            uvV.add(us[i]); uvV.add(vs[i])
-            colV.add(1f); colV.add(1f); colV.add(1f); colV.add(1f)
+    private fun Canvas.play(){
+        val task=pet.task()
+        panel(0,0,360,68,ink,0f)
+        label("Day "+(pet.day+1)+"   •   "+Pet.DAYS[pet.day],129,28,19,milk,heavy,249)
+        label("Hunger "+pet.hunger+"     Energy "+pet.energy,129,53,16,mint)
+        if(task==Pet.DREAM){
+            label("Sweet dreams",180,435,29,milk,heavy)
+            label("Ribbons   "+pet.stars()+"/3      Best   "+stars[pet.day]+"/3",180,471,20,gold)
+            label(if(pet.day<2)"Room unlocked • "+names[pet.day+1] else "Match every wish for three ribbons",180,502,16,milk)
+            button(14,if(pet.day==5)"Play from day one" else "Next day",14,519,332,50,mint,ink)
+            button(9,"Retry",14,579,157,48,plum,milk)
+            button(8,"Menu",188,579,158,48,plum,milk)
+            return
         }
-    }
-
-    private fun draw() {
-        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
-        posV.clear(); uvV.clear(); colV.clear()
-        // bed
-        quad(0f, -1.15f, 0.7f, 0.22f, 0.45f, 0.28f, 0.4f)
-        quad(0f, -1.0f, 0.62f, 0.12f, 0.6f, 0.4f, 0.55f)
-        // meters: hunger (orange) and energy (green) bars top-left
-        quad(-0.95f + 0.3f, 1.55f, 0.3f * (hunger / 100f), 0.035f, 0.9f, 0.55f, 0.2f)
-        quad(-0.95f + 0.3f, 1.42f, 0.3f * (energy / 100f), 0.035f, 0.3f, 0.8f, 0.4f)
-        // pet from the sprite sheet; resting pose sits in the bed
-        val py = if (act == Act.RESTING) -0.95f else 0.15f
-        val frame = ((t * 3f).toInt() % 2)
-        sprite(0f, py, 0.5f, poseRow(), frame)
-        uploadAndDraw()
-    }
-
-    private fun uploadAndDraw() {
-        val pos = FloatArray(posV.size); for (i in pos.indices) pos[i] = posV[i]
-        val uv = FloatArray(uvV.size); for (i in uv.indices) uv[i] = uvV[i]
-        val col = FloatArray(colV.size); for (i in col.indices) col[i] = colV[i]
-        if (posBuffer == null || posBuffer!!.capacity() < pos.size) {
-            posBuffer = ByteBuffer.allocateDirect(pos.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
-            uvBuffer = ByteBuffer.allocateDirect(uv.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
-            colBuffer = ByteBuffer.allocateDirect(col.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
+        button(7,"Pause",270,9,80,50,plum,milk)
+        val goal=Pet.TASKS[pet.day].length
+        val prompt=when(task){
+            0->"I’d love "+Pet.SNACK[pet.snack()]+"!"
+            1->"Catch the yarn in green"
+            2->"Tap my head for a scratch"
+            3->"Tuck me in"
+            else->"Dreaming…"
         }
-        val pb = posBuffer!!; val ub = uvBuffer!!; val cb = colBuffer!!
-        pb.clear(); pb.put(pos); pb.position(0)
-        ub.clear(); ub.put(uv); ub.position(0)
-        cb.clear(); cb.put(col); cb.position(0)
-        GLES20.glUseProgram(program)
-        GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
-        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, atlasTex)
-        GLES20.glUniformMatrix4fv(uMvp, 1, false, projectionM, 0)
-        GLES20.glVertexAttribPointer(aPos, 2, GLES20.GL_FLOAT, false, 0, pb)
-        GLES20.glVertexAttribPointer(aUv, 2, GLES20.GL_FLOAT, false, 0, ub)
-        GLES20.glVertexAttribPointer(aCol, 4, GLES20.GL_FLOAT, false, 0, cb)
-        GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, posV.size / 2)
+        label(if(t<until)message else prompt,180,429,21,if(t<until)coral else milk,heavy)
+        panel(20,446,320,6,plum)
+        panel(20,446,320*minOf(pet.step,goal)/goal,6,gold)
+        when(task){
+            0->for(i in 0..2)button(i,Pet.SNACK[i],12+i*114,486,108,67,if(i==1)coral else gold,ink,17)
+            1->{
+                panel(15,493,330,12,plum)
+                panel(pet.target().toInt()-pet.radius(),480,pet.radius()*2,38,mint)
+                val x=pet.yarn().toFloat()
+                dot(x,499f,20f,ink)
+                dot(x,499f,16f,coral)
+                brush.color=milk
+                brush.strokeWidth=2f
+                for(i in -1..1)drawLine(x-10,506f+i*5,x+10,492f+i*5,brush)
+                button(3,"Catch",12,533,336,52,mint,ink,20)
+            }
+            2->button(4,"Scratch ears",12,488,336,64,mint,ink,20)
+            3->button(5,"Bedtime",12,488,336,64,mint,ink,20)
+            else->{
+                label("Waking up with full energy",180,515,19,milk)
+                panel(40,548,280,12,plum)
+                panel(40,548,(280*(1-pet.animation/5)).toInt(),12,mint)
+            }
+        }
+        if(task<3)button(5,"Bed  •  "+pet.step+" / "+goal+" wishes",14,592,332,44,plum,milk)
     }
-
-    private fun buildProgram(vs: String, fs: String): Int {
-        val v = loadShader(GLES20.GL_VERTEX_SHADER, vs)
-        val f = loadShader(GLES20.GL_FRAGMENT_SHADER, fs)
-        val p = GLES20.glCreateProgram()
-        GLES20.glAttachShader(p, v); GLES20.glAttachShader(p, f)
-        GLES20.glLinkProgram(p)
-        GLES20.glDeleteShader(v); GLES20.glDeleteShader(f)
-        return p
-    }
-
-    private fun loadShader(type: Int, code: String): Int {
-        val s = GLES20.glCreateShader(type)
-        GLES20.glShaderSource(s, code)
-        GLES20.glCompileShader(s)
-        return s
-    }
-
-    fun resetClock() { lastNanos = 0L }
-
-    companion object {
-        const val TAG = "PocketPet"
-        val MENU_TEXT = "POCKET PET\n\n" +
-            "FEED when the pet is hungry\n" +
-            "PLAY while it has energy\n" +
-            "then BED for a full sleep\n" +
-            "3 wake-to-sleep cycles to win\n\n" +
-            "TAP TO START"
-        val PAUSE_TEXT = "PAUSED\n\ntap or BACK to resume"
+    override fun drawScene(c:Canvas,dt:Double):Boolean{
+        if(page!=1)t+=dt
+        if(page==2){
+            val before=pet.task()
+            pet.tick(dt)
+            if(before!=Pet.DREAM && pet.task()==Pet.DREAM){
+                stars[pet.day]=maxOf(stars[pet.day],pet.stars())
+                unlocked=maxOf(unlocked,minOf(5,pet.day+1))
+                prefs.edit().putInt("best"+pet.day,stars[pet.day]).apply()
+                persist()
+                audio.play(Cue.RIBBON)
+                Log.i("Willow","stage="+(pet.day+1)+" misses="+pet.misses+" ribbons="+pet.stars())
+            }
+        }
+        val night=pet.task()>=Pet.SLEEP
+        c.room(night)
+        if(page==2)c.play() else c.menu()
+        val cue=when{
+            page==0->"Visit Willow"
+            page==1->"Paused"
+            page==3->"Day album"
+            pet.task()==Pet.DREAM->"Sweet dreams"
+            pet.task()==Pet.SLEEP->"Dreaming"
+            pet.animation>0->"Happy"
+            pet.task()==0->Pet.SNACK[pet.snack()]
+            pet.task()==1->if(abs(pet.yarn()-pet.target())<=pet.radius())"Catch" else "Wait"
+            pet.task()==2->"Scratch"
+            else->"Bedtime"
+        }
+        if(contentDescription!=cue)contentDescription=cue
+        return page!=1 && page!=3
     }
 }
