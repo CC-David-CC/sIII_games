@@ -1,689 +1,307 @@
 package com.ksu.phonegames.gem_swap
 
-import com.ksu.phonegames.core.Session
-import android.opengl.GLES20
-import android.opengl.GLSurfaceView
-import android.opengl.Matrix
+import android.content.*
+import android.graphics.*
+import android.os.Bundle
 import android.util.Log
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.nio.FloatBuffer
-import java.util.Random
-import javax.microedition.khronos.egl.EGLConfig
-import javax.microedition.khronos.opengles.GL10
+import android.view.MotionEvent
+import com.ksu.phonegames.core.*
+import kotlin.math.*
 
-/**
- * 12 Gem Swap: swap neighboring gems to line up 3+. The board resolves in
- * stages (swap, remove, fall, refill) with animation between grid positions;
- * gestures are accepted only once it settles. Intersecting lines count each
- * cell once; unproductive swaps reverse without spending a move; a board with
- * no legal swap is re-dealt.
- */
-class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer, Session {
-
-    private val vertexShaderCode = """
-        uniform mat4 uMvp;
-        attribute vec2 vPosition;
-        attribute vec3 vColor;
-        varying vec3 vColorVar;
-        void main() {
-            vColorVar = vColor;
-            gl_Position = uMvp * vec4(vPosition, 0.0, 1.0);
+internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
+    private val audio:GameAudio<Cue>,saved:Bundle?):ArcadeView(context,audio) {
+    private enum class Page { MENU, PLAY, PAUSED, RESULT }
+    private val gems=Jewels()
+    private val dark=0xff111327.toInt()
+    private val bed=0xff232348.toInt()
+    private val violet=0xff4d4075.toInt()
+    private val mint=0xff7fe9d1.toInt()
+    private val white=0xfffff6eb.toInt()
+    private val gold=0xffffd269.toInt()
+    private val rose=0xffff93aa.toInt()
+    private val sky=LinearGradient(0f,0f,0f,640f,0xff342658.toInt(),dark,Shader.TileMode.CLAMP)
+    private var level=saved?.getInt("level")?:prefs.getInt("last",0)
+    @Suppress("DEPRECATION")
+    private var m=saved?.getSerializable("board") as? Mine ?: Mine(level,false)
+    private var page=when(saved?.getString("page")){
+        "PLAY","PAUSED"->Page.PAUSED
+        "RESULT"->Page.RESULT
+        else->Page.MENU
+    }
+    private var finger=-1
+    private var down=-1
+    private var x0=0f
+    private var y0=0f
+    private var selected=-1
+    private var hint=-1
+    private var info=""
+    private var progress=""
+    private var title=""
+    private var budget=""
+    private var pulse=0f
+    private var invalid=false
+    private fun best(i:Int)=prefs.getInt("moves_$i",0)
+    private fun preview(i:Int)=when(i){
+        0->"Clear 20 gems"
+        1,2,6->"Clear ${Mine.SOCKETS[i].size} gold sockets"
+        3->"Collect 18 green emeralds"
+        4->"Collect 16 emeralds and 16 sapphires"
+        5->"Collect 12 rubies and clear 6 sockets"
+        else->"Collect 14 stars and clear 14 sockets"
+    }
+    private fun refresh(){
+        val i=m.level
+        val count=when(i){
+            0->m.removed
+            1,2,6->0
+            else->m.collected[Mine.COLOR[i]]
         }
-    """.trimIndent()
-
-    private val fragmentShaderCode = """
-        precision mediump float;
-        varying vec3 vColorVar;
-        void main() {
-            gl_FragColor = vec4(vColorVar, 1.0);
+        val stone=Mine.LABEL[i]+" $count / "+Mine.GOAL[i]
+        val sockets="Gold ${m.total-m.remaining()} / ${m.total}"
+        progress=when(i){
+            1,2,6->sockets
+            4->"Green ${m.collected[1]} / 16     •     Blue $count / 16"
+            5,7->"$stone     •     $sockets"
+            else->stone
         }
-    """.trimIndent()
-
-    private val n = 6
-    private val types = 3
-    private var goal = 20
-    private val swapBudget = 10
-
-    private val grid = Array(n) { IntArray(n) }
-    private val fallFrom = Array(n) { IntArray(n) }   // previous row for fall animation, -k for new
-    private var stage = Stage.IDLE
-    private var stageT = 0f
-    private var pendingSwap = intArrayOf(-1, -1, -1, -1)  // r1,c1,r2,c2
-    private var selected = intArrayOf(-1, -1)
-    private var matches = HashSet<Int>()               // packed r*6+c, counted once
-    private var gems = 0
-    private var swapsLeft = swapBudget
-    private var done = false
-    private enum class State { MENU, PLAY, END }
-    private var state = State.MENU
-    private var paused = false
-    private var endWin = false
-    var round = 1
-    val maxRound = 3
-    // set when an intent starts a drill; suppresses the auto start menu
-    var drillMode = false
-    override var pushEnd: ((String?) -> Unit)? = null
-    override val isPlaying: Boolean get() = state == State.PLAY && !paused
-    override val isPaused: Boolean get() = state == State.PLAY && paused
-    override val inMenu: Boolean get() = state == State.MENU
-    private var lastNanos = 0L
-    private var random = Random()
-
-    private enum class Stage { IDLE, SWAP, REMOVE, FALL, REFILL, SWAPBACK }
-
-    private val cell = 2f / n
-    private val gridTop = 0.95f
-    private val gemColors = arrayOf(
-        floatArrayOf(0.9f, 0.25f, 0.25f),
-        floatArrayOf(0.3f, 0.8f, 0.35f),
-        floatArrayOf(0.3f, 0.5f, 0.95f),
-    )
-
-    // Curated campaign boards: no starting matches and a verified legal first
-    // move. Round 1 teaches a cascade, rounds 2-3 chase marked cells.
-    private val OPENING = arrayOf(
-        intArrayOf(0, 2, 1, 2, 1, 0),
-        intArrayOf(2, 1, 2, 0, 2, 2),
-        intArrayOf(1, 2, 0, 1, 0, 1),
-        intArrayOf(0, 0, 1, 1, 2, 0),
-        intArrayOf(1, 0, 1, 0, 0, 2),
-        intArrayOf(2, 2, 0, 1, 2, 0),
-    )
-    private val BOARD_R2 = arrayOf(
-        intArrayOf(2, 0, 1, 0, 2, 1),
-        intArrayOf(1, 2, 0, 2, 1, 0),
-        intArrayOf(0, 1, 2, 1, 0, 2),
-        intArrayOf(1, 0, 1, 2, 1, 0),
-        intArrayOf(2, 1, 0, 1, 0, 1),
-        intArrayOf(0, 2, 1, 0, 2, 0),
-    )
-    private val BOARD_R3 = arrayOf(
-        intArrayOf(0, 1, 2, 1, 0, 2),
-        intArrayOf(2, 0, 1, 0, 2, 1),
-        intArrayOf(1, 2, 0, 2, 1, 0),
-        intArrayOf(2, 0, 1, 0, 2, 1),
-        intArrayOf(0, 1, 2, 1, 0, 2),
-        intArrayOf(1, 2, 0, 2, 1, 0),
-    )
-    // diagonal-stripe dead board: no match and no legal swap anywhere
-    private val NO_SWAP_BOARD = arrayOf(
-        intArrayOf(0, 2, 1, 0, 2, 1),
-        intArrayOf(1, 0, 2, 1, 0, 2),
-        intArrayOf(2, 1, 0, 2, 1, 0),
-        intArrayOf(0, 2, 1, 0, 2, 1),
-        intArrayOf(1, 0, 2, 1, 0, 2),
-        intArrayOf(2, 1, 0, 2, 1, 0),
-    )
-    private val MARKS_R2 = listOf(0, 5, 14, 15, 20, 21, 30, 35)
-    private val MARKS_R3 = listOf(0, 5, 7, 10, 14, 15, 20, 21, 25, 28, 30, 35)
-
-    private val marked = BooleanArray(n * n)
-    private val clearedMarks = HashSet<Int>()
-    private var markedCount = 0
-
-    init {
-        randomBoard()
-    }
-
-    private fun loadBoard(src: Array<IntArray>) {
-        for (r in 0 until n) for (c in 0 until n) grid[r][c] = src[r][c]
-    }
-
-    private fun loadMarks(keys: List<Int>) {
-        marked.fill(false)
-        clearedMarks.clear()
-        for (k in keys) marked[k] = true
-        markedCount = keys.size
-    }
-
-    /** Stable-order fill: each cell avoids the type that would complete a
-     *  run with the two placed neighbours above/left, so a pass can never
-     *  leave a starting match. */
-    private fun stableFill() {
-        for (r in 0 until n) for (c in 0 until n) {
-            val banned = HashSet<Int>()
-            if (c >= 2 && grid[r][c - 1] == grid[r][c - 2]) banned.add(grid[r][c - 1])
-            if (r >= 2 && grid[r - 1][c] == grid[r - 2][c]) banned.add(grid[r - 1][c])
-            val opts = (0 until types).filter { it !in banned }
-            grid[r][c] = opts[random.nextInt(opts.size)]
+        budget=if(m.practice)"Practice   •   ${m.moves} swaps" else "${m.left()} swaps left"
+        title="${i+1}   "+Mine.NAMES[i]
+        info=when{
+            m.stage==Mine.RETURN || invalid->"No match   •   Swap returned"
+            m.stage==Mine.DEAL->"No moves   •   New board"
+            m.stage==Mine.SHIFT->"Swapping"
+            m.stage==Mine.SPARK || m.stage==Mine.DROP->
+                (if(m.blast)"Cross blast!" else "Matched!")+if(m.chain>1)"    ×${m.chain} cascade" else ""
+            selected>=0->"Tap a neighbor to swap"
+            hint>=0->"Swap the two outlined gems"
+            m.level==0 && m.moves==0->"Swap the pair to start a cascade"
+            m.chain>1->"${m.chain} matches in one swap!"
+            m.level==4->"Collect green rectangles and blue diamonds"
+            m.remaining()>0->"Match gems inside gold sockets"
+            else->"Make a row or column of three"
+        }
+        contentDescription=when(page){
+            Page.MENU->"Gem Swap "+Mine.NAMES[level]
+            Page.PAUSED->"Paused"
+            Page.RESULT->if(m.stage==Mine.WON)"Mine clear ${level+1}" else "Out of swaps ${level+1}"
+            Page.PLAY->(if(m.stage==Mine.READY)"Ready" else "Settling")+"|$budget|$progress|$info"
         }
     }
-
-    private fun randomBoard() {
-        var tries = 0
-        while (tries < 500) {
-            stableFill()
-            if (hasLegalSwap()) {
-                pushHud()
-                return
+    private fun show(p:Page){
+        page=p;finger=-1;down=-1
+        clearButtons();refresh();invalidate()
+    }
+    private fun guide()=if(m.level==0 && m.moves==0)13*36+14 else m.recommend()
+    private fun start(i:Int,practice:Boolean){
+        level=i
+        if(!practice)prefs.edit().putInt("last",i).apply()
+        m=Mine(i,practice)
+        selected=-1;invalid=false
+        hint=if(practice || i==0)guide() else -1
+        show(Page.PLAY)
+    }
+    private fun finish(){
+        if(m.stage==Mine.WON && !m.practice && !m.help && (best(level)==0 || best(level)>m.moves))
+            prefs.edit().putInt("moves_$level",m.moves).apply()
+        audio.play(if(m.stage==Mine.WON)Cue.WIN else Cue.MISS)
+        Log.i("Gems","stage=${level+1} practice=${m.practice} won=${m.stage==Mine.WON} moves=${m.moves} gems=${m.removed} goldLeft=${m.remaining()} longest=${m.longest} hint=${m.help}")
+        show(Page.RESULT)
+    }
+    override fun save(out:Bundle){
+        out.putSerializable("board",m)
+        out.putInt("level",level)
+        out.putString("page",page.name)
+        out.putInt("hint",hint)
+    }
+    override fun pause(){if(page==Page.PLAY)show(Page.PAUSED)}
+    override fun back():Boolean{
+        when(page){
+            Page.MENU->return false
+            Page.PLAY->pause()
+            Page.PAUSED->show(Page.PLAY)
+            Page.RESULT->show(Page.MENU)
+        }
+        return true
+    }
+    override fun activate(id:Int){
+        when(id){
+            in 0..7->{level=id;audio.play(Cue.PICK);refresh()}
+            8,9->start(level,id==9)
+            10->pause()
+            11->show(Page.PLAY)
+            12->start(level,m.practice)
+            13->show(Page.MENU)
+            14->start(level+1,false)
+            15->{audio.effects=!audio.effects;audio.play(Cue.PICK)}
+            16->audio.music=!audio.music
+            17->if(m.stage==Mine.READY){
+                finger=-1;invalid=false;selected=-1
+                hint=guide();m.help=true
+                audio.play(Cue.PICK);refresh()
             }
-            tries++
         }
-        // verified fallback: the curated opening board is match-free and legal
-        loadBoard(OPENING)
-        Log.i(TAG, "retry cap reached - verified fallback board used")
-        pushHud()
     }
-
-    /** Practice board: swapping (2,1)<->(2,2) matches col1 rows2-4, and the
-     *  fall drops a gem into place for a second (cascade) match. */
-    fun practiceBoard() {
-        loadBoard(OPENING)
-        random = Random(PRACTICE_SEED)
-        gems = 0
-        swapsLeft = swapBudget
-        done = false
-        stage = Stage.IDLE
-        selected = intArrayOf(-1, -1)
-        matches.clear()
-        Log.i(TAG, "practice board loaded: swap (2,1)<->(2,2) cascades")
-        pushHud()
-    }
-
-    /** Single-pass fix: try every type once in random order. Unlike a reroll
-     *  while-loop this always terminates, even in the pathological case where
-     *  every type matches here (an unbounded reroll once hung startup -> ANR). */
-    private fun fixNoMatch(r: Int, c: Int) {
-        for (t in (0 until types).shuffled(random)) {
-            grid[r][c] = t
-            if (!createsMatchAt(r, c)) return
+    private fun tick(dt:Double){
+        val previous=m.stage
+        m.tick(dt)
+        if(m.stage==previous)return
+        when(m.stage){
+            Mine.SPARK->audio.play(if(m.blast || m.chain>1)Cue.CHAIN else Cue.SHINE)
+            Mine.RETURN->{invalid=true;audio.play(Cue.BACK)}
+            Mine.READY->if(m.practice || m.moves==0 && m.level==0)hint=guide()
+            Mine.WON,Mine.LOST->{finish();return}
         }
-        // every type matches: leave it; the cascade clears any stray match
+        refresh()
     }
-
-    private fun createsMatchAt(r: Int, c: Int): Boolean {
-        val t = grid[r][c]
-        var h = 1
-        var i = c - 1
-        while (i >= 0 && grid[r][i] == t) { h++; i-- }
-        i = c + 1
-        while (i < n && grid[r][i] == t) { h++; i++ }
-        var v = 1
-        i = r - 1
-        while (i >= 0 && grid[i][c] == t) { v++; i-- }
-        i = r + 1
-        while (i < n && grid[i][c] == t) { v++; i++ }
-        return h >= 3 || v >= 3
-    }
-
-    private fun findMatches(): HashSet<Int> {
-        val out = HashSet<Int>()
-        for (r in 0 until n) {
-            var run = 1
-            for (c in 1 until n) {
-                if (grid[r][c] == grid[r][c - 1]) run++ else {
-                    if (run >= 3) for (k in c - run until c) out.add(r * n + k)
-                    run = 1
+    override fun playTouch(e:MotionEvent,x:Float,y:Float){
+        if(page!=Page.PLAY || m.stage!=Mine.READY)return
+        when(e.actionMasked){
+            MotionEvent.ACTION_DOWN->{
+                down=Mine.cell(x,y)
+                if(down<0)return
+                x0=x;y0=y;finger=e.getPointerId(0)
+            }
+            MotionEvent.ACTION_CANCEL->{finger=-1;down=-1}
+            MotionEvent.ACTION_UP,MotionEvent.ACTION_POINTER_UP->if(e.getPointerId(e.actionIndex)==finger){
+                finger=-1
+                val end=Mine.cell(x,y)
+                val first=down;down=-1
+                if(end<0)return
+                val dx=x-x0;val dy=y-y0
+                invalid=false
+                if(max(abs(dx),abs(dy))>=18f){
+                    val dir=if(abs(dx)>=abs(dy))if(dx>0)1 else -1 else if(dy>0)6 else -6
+                    if(min(abs(dx),abs(dy))>.82f*max(abs(dx),abs(dy)))return
+                    if(!m.request(first,first+dir))return
+                }else if(!m.request(selected,first)){
+                    selected=if(selected==first)-1 else first
+                    audio.play(Cue.PICK);refresh();return
                 }
+                selected=-1;hint=-1
+                audio.play(Cue.SLIDE);refresh()
             }
-            if (run >= 3) for (k in n - run until n) out.add(r * n + k)
         }
-        for (c in 0 until n) {
-            var run = 1
-            for (r in 1 until n) {
-                if (grid[r][c] == grid[r - 1][c]) run++ else {
-                    if (run >= 3) for (k in r - run until r) out.add(k * n + c)
-                    run = 1
+    }
+
+    private fun Canvas.settings(){
+        button(15,if(audio.effects)"Sound on" else "Sound off",17,566,158,50,violet,white)
+        button(16,if(audio.music)"Music on" else "Music off",185,566,158,50,violet,white)
+    }
+    private fun Canvas.crown(){
+        for(i in 0..4)gems.draw(this,i,54+i*63f,105+abs(2-i)*7f,if(i==2)1.46f else 1.13f)
+    }
+    private fun Canvas.menu(){
+        label("GEM SWAP",180,51,38,white,heavy)
+        crown()
+        label("Line up three. Four or more blast a cross.",180,176,16,mint)
+        for(i in 0..7){
+            val mark=if(best(i)>0)" ✓" else ""
+            button(i,"${i+1}$mark",17+i%4*83,202+i/4*59,77,51,
+                if(level==i)gold else violet,if(level==i)dark else if(best(i)>0)mint else white,18)
+        }
+        label(Mine.NAMES[level],180,350,24,gold,heavy)
+        label(preview(level),180,380,17,white)
+        val best=best(level)
+        label("${Mine.BUDGET[level]} swaps"+if(best>0)"     •     Best $best" else "",180,407,15,mint)
+        button(8,"Play mine ${level+1}",17,428,326,57,mint,dark,19)
+        button(9,"Practice   •   Hints and unlimited swaps",17,498,326,49,violet,white,15)
+        settings()
+    }
+    private fun Canvas.field(){
+        label(title,136,36,21,white,heavy,253)
+        button(10,"Pause",274,9,76,47,violet,white)
+        label(progress,180,83,20,gold,heavy)
+        label(budget,180,115,19,if(!m.practice && m.left()<=2)rose else mint,heavy)
+        panel(12,149,336,336,dark,15f)
+        for(i in 0..35){
+            val x=18+54*(i%6);val y=155+54*(i/6)
+            val mark=(m.sockets and (1L shl i))!=0L
+            val outlined=i==down || i==selected || hint>=0 && (i==hint/36 || i==hint%36)
+            panel(x+1,y+1,52,52,if(mark)gold else if((i/6+i%6)%2==0)bed else 0xff2c2952.toInt(),9f)
+            if(mark)panel(x+4,y+4,46,46,0xff61402c.toInt(),7f)
+            if(outlined){
+                val w=if(i==down || i==selected)5 else 4
+                panel(x+2,y+2,50,50,if(i==selected || i==down)white else mint,8f)
+                panel(x+2+w,y+2+w,50-2*w,50-2*w,if(mark)0xff825334.toInt() else fern,5f)
+            }
+        }
+        val v=(m.elapsed/m.duration()).toFloat()
+        val ease=v*v*(3-2*v)
+        save()
+        clipRect(18,155,342,479)
+        for(i in 0..35){
+            var x=45+54f*(i%6)
+            var y=182+54f*(i/6)
+            var scale=1f
+            when(m.stage){
+                Mine.SHIFT,Mine.RETURN->if(i==m.a || i==m.b){
+                    val other=if(i==m.a)m.b else m.a
+                    x+=54f*(other%6-i%6)*ease
+                    y+=54f*(other/6-i/6)*ease
+                    scale=1f-.20f*sin(PI.toFloat()*v)
                 }
-            }
-            if (run >= 3) for (k in n - run until n) out.add(k * n + c)
-        }
-        return out
-    }
-
-    fun resetClock() { lastNanos = 0L }
-
-    private fun cellCenter(r: Int, c: Int): Pair<Float, Float> {
-        return Pair(-1f + (c + 0.5f) * cell, gridTop - (r + 0.5f) * cell)
-    }
-
-    private fun cellAt(gx: Float, gy: Float): IntArray? {
-        val c = ((gx + 1f) / cell).toInt()
-        val r = ((gridTop - gy) / cell).toInt()
-        if (r !in 0 until n || c !in 0 until n) return null
-        return intArrayOf(r, c)
-    }
-
-    private fun startRound() {
-        when (round) {
-            1 -> { goal = 20; markedCount = 0; loadBoard(OPENING) }
-            2 -> { goal = 0; loadMarks(MARKS_R2); loadBoard(BOARD_R2) }
-            else -> { goal = 0; loadMarks(MARKS_R3); loadBoard(BOARD_R3) }
-        }
-        swapsLeft = swapBudget - (round - 1)
-        done = false
-        endWin = false
-        state = State.PLAY
-        pushEnd?.invoke(null)
-        pushHud()
-        Log.i(TAG, "startRound round=$round/$maxRound goal=$goal swaps=$swapsLeft")
-    }
-
-    private fun startGame() {
-        round = 1
-        startRound()
-    }
-
-    override fun togglePause() {
-        if (state != State.PLAY) return
-        paused = !paused
-        pushEnd?.invoke(if (paused) PAUSE_TEXT else null)
-        Log.i(TAG, if (paused) "pause" else "resume")
-    }
-
-    override fun showMenu() {
-        state = State.MENU
-        paused = false
-        round = 1
-        goal = 20
-        randomBoard()
-        pushEnd?.invoke(MENU_TEXT)
-        pushHud()
-        Log.i(TAG, "menu shown")
-    }
-
-    fun tapAt(gx: Float, gy: Float) {
-        when (state) {
-            State.MENU -> { startGame(); return }
-            State.END -> {
-                if (!endWin) startRound()
-                else if (round >= maxRound) showMenu()
-                else { round++; startRound() }
-                return
-            }
-            State.PLAY -> if (paused) {
-                paused = false
-                pushEnd?.invoke(null)
-                Log.i(TAG, "resume")
-                return
-            }
-        }
-        if (done) { randomBoard(); Log.i(TAG, "restart"); return }
-        if (stage != Stage.IDLE) {
-            Log.i(TAG, "tap ignored: board settling")
-            return
-        }
-        val cellPos = cellAt(gx, gy) ?: return
-        if (selected[0] < 0) {
-            selected = cellPos
-            Log.i(TAG, "selected (${cellPos[0]},${cellPos[1]})")
-            return
-        }
-        val dr = cellPos[0] - selected[0]
-        val dc = cellPos[1] - selected[1]
-        if (Math.abs(dr) + Math.abs(dc) != 1) {
-            selected = intArrayOf(-1, -1)
-            Log.i(TAG, "selection cleared (not adjacent)")
-            return
-        }
-        pendingSwap = intArrayOf(selected[0], selected[1], cellPos[0], cellPos[1])
-        selected = intArrayOf(-1, -1)
-        // tentatively swap to test productivity
-        swapCells(pendingSwap)
-        val m = findMatches()
-        if (m.isEmpty()) {
-            swapCells(pendingSwap)   // put back immediately for the SWAPBACK animation
-            stage = Stage.SWAPBACK
-            stageT = 0f
-            Log.i(TAG, "unproductive swap detected - reversing without spending a move")
-        } else {
-            matches = m
-            swapsLeft--
-            Log.i(TAG, "valid swap; move spent, swapsLeft=$swapsLeft")
-            stage = Stage.REMOVE
-            stageT = 0f
-        }
-        pushHud()
-    }
-
-    private fun swapCells(p: IntArray) {
-        val t = grid[p[0]][p[1]]
-        grid[p[0]][p[1]] = grid[p[2]][p[3]]
-        grid[p[2]][p[3]] = t
-    }
-
-    private fun hasLegalSwap(): Boolean {
-        for (r in 0 until n) for (c in 0 until n) {
-            if (c + 1 < n) {
-                swapCells(intArrayOf(r, c, r, c + 1))
-                val ok = findMatches().isNotEmpty()
-                swapCells(intArrayOf(r, c, r, c + 1))
-                if (ok) return true
-            }
-            if (r + 1 < n) {
-                swapCells(intArrayOf(r, c, r + 1, c))
-                val ok = findMatches().isNotEmpty()
-                swapCells(intArrayOf(r, c, r + 1, c))
-                if (ok) return true
-            }
-        }
-        return false
-    }
-
-    private fun ensureLegalSwapExists() {
-        if (hasLegalSwap()) return
-        var tries = 0
-        while (!hasLegalSwap() && tries < 500) {
-            stableFill()
-            tries++
-        }
-        if (!hasLegalSwap()) loadBoard(OPENING)
-        Log.i(TAG, "re-dealt board for a legal swap ($tries tries)")
-    }
-
-    private fun applyGravityAndRefill() {
-        for (r in 0 until n) for (c in 0 until n) fallFrom[r][c] = r
-        for (c in 0 until n) {
-            var write = n - 1
-            for (r in n - 1 downTo 0) {
-                if (!matches.contains(r * n + c)) {
-                    if (write != r) {
-                        grid[write][c] = grid[r][c]
-                        fallFrom[write][c] = r
-                    }
-                    write--
-                }
-            }
-            var above = 1
-            while (write >= 0) {
-                grid[write][c] = random.nextInt(types)
-                fallFrom[write][c] = -above
-                above++
-                write--
-            }
-        }
-    }
-
-    override fun onSurfaceCreated(gl: GL10, config: EGLConfig?) {
-        GLES20.glClearColor(0.08f, 0.07f, 0.10f, 1f)
-        program = buildProgram(vertexShaderCode, fragmentShaderCode)
-        uMvp = GLES20.glGetUniformLocation(program, "uMvp")
-        aPos = GLES20.glGetAttribLocation(program, "vPosition")
-        aCol = GLES20.glGetAttribLocation(program, "vColor")
-        GLES20.glEnableVertexAttribArray(aPos)
-        GLES20.glEnableVertexAttribArray(aCol)
-        pushHud()
-    }
-
-    private var program = 0
-    private var uMvp = 0
-    private var aPos = 0
-    private var aCol = 0
-    private val projectionM = FloatArray(16)
-    private var posBuffer: FloatBuffer? = null
-    private var colBuffer: FloatBuffer? = null
-    private val posV = ArrayList<Float>(2000)
-    private val colV = ArrayList<Float>(3000)
-
-    override fun onSurfaceChanged(gl: GL10, width: Int, height: Int) {
-        GLES20.glViewport(0, 0, width, height)
-        val h = height.toFloat() / width.toFloat()
-        Matrix.orthoM(projectionM, 0, -1f, 1f, -h, h, -5f, 5f)
-    }
-
-    override fun onDrawFrame(gl: GL10?) {
-        val now = System.nanoTime()
-        val dt = if (lastNanos == 0L) 0f else minOf((now - lastNanos) / 1_000_000_000f, 0.05f)
-        lastNanos = now
-        stepStages(dt)
-        draw()
-    }
-
-    /** Round 1 counts gems; rounds 2-3 need every marked cell cleared. */
-    private fun roundWinMet(): Boolean {
-        if (round == 1) return gems >= goal
-        return markedCount > 0 && clearedMarks.size >= markedCount
-    }
-
-    fun debugClearMarks(k: Int) {
-        for (key in marked.indices) {
-            if (clearedMarks.size >= k) break
-            if (marked[key] && !clearedMarks.contains(key)) clearedMarks.add(key)
-        }
-        Log.i(TAG, "debug: $k marks cleared directly")
-        pushHud()
-        if (roundWinMet()) finishRoundWin()
-    }
-
-    fun debugNoSwap() {
-        loadBoard(NO_SWAP_BOARD)
-        Log.i(TAG, "debug: no-swap board loaded, legal=${hasLegalSwap()}")
-        ensureLegalSwapExists()
-        Log.i(TAG, "debug: after redeal legal=${hasLegalSwap()}")
-        pushHud()
-    }
-
-    fun debugRound(n: Int) {
-        round = n.coerceIn(1, maxRound)
-        startRound()
-    }
-
-    private fun finishRoundWin() {
-        done = true
-        endWin = true
-        state = State.END
-        val how = if (round == 1) "$gems gems cleared"
-        else "all $markedCount marked cells cleared"
-        pushEnd?.invoke(if (round >= maxRound)
-            "ALL $maxRound ROUNDS COMPLETE!\n\n$how\n\nTAP FOR MENU"
-            else "ROUND $round/$maxRound COMPLETE!\n\n$how\n" +
-            "swaps left $swapsLeft\n\nTAP FOR ROUND ${round + 1}")
-        Log.i(TAG, "GOAL REACHED round=$round $how")
-        pushHud()
-    }
-
-    private fun stepStages(dt: Float) {
-        if (stage == Stage.IDLE || done) return
-        stageT += dt / 0.25f
-        if (stageT < 1f) return
-        stageT = 0f
-        when (stage) {
-            Stage.SWAP -> {
-                // swap was applied in tap; go check matches again (should be non-empty)
-                startRemove(findMatches())
-            }
-            Stage.SWAPBACK -> {
-                // pendingSwap was applied then reverted in tap; nothing more to do
-                stage = Stage.IDLE
-                Log.i(TAG, "reversed; board settled")
-            }
-            Stage.REMOVE -> {
-                gems += matches.size
-                for (k in matches) if (marked[k]) clearedMarks.add(k)
-                Log.i(TAG, "removed ${matches.size} gems (counted once each), total=$gems marks=${clearedMarks.size}/$markedCount")
-                if (roundWinMet()) {
-                    finishRoundWin()
-                    stage = Stage.IDLE
-                    return
-                }
-                applyGravityAndRefill()
-                stage = Stage.FALL
-            }
-            Stage.FALL -> {
-                val m = findMatches()
-                if (m.isNotEmpty()) {
-                    Log.i(TAG, "cascade match after fall: ${m.size} cells")
-                    matches = m
-                    stage = Stage.REMOVE
-                } else {
-                    stage = Stage.IDLE
-                    if (!hasLegalSwap()) ensureLegalSwapExists()
-                    if (swapsLeft <= 0 && gems < goal) {
-                        done = true
-                        endWin = false
-                        state = State.END
-                        pushEnd?.invoke("OUT OF SWAPS\n\ngems $gems/$goal\n\nTAP TO RETRY")
-                        Log.i(TAG, "out of swaps with $gems/$goal gems")
-                    }
-                    pushHud()
-                }
-            }
-            else -> stage = Stage.IDLE
-        }
-    }
-
-    private fun startRemove(m: HashSet<Int>) {
-        matches = m
-        stage = Stage.REMOVE
-        stageT = 0f
-    }
-
-    private fun pushHud() {
-        if (round >= 2 && markedCount > 0) {
-            onHud("Swaps: $swapsLeft  Marks: ${clearedMarks.size}/$markedCount" +
-                if (done) "\nALL MARKS CLEARED" else "")
-            return
-        }
-        val tail = when {
-            done && gems >= goal -> "\nGOAL REACHED - tap to restart"
-            done -> "\nOUT OF SWAPS - tap to restart"
-            else -> ""
-        }
-        onHud("Round $round/$maxRound  Gems: $gems/$goal  Swaps left: $swapsLeft$tail")
-    }
-
-    private fun quad(cx: Float, cy: Float, hw: Float, hh: Float, r: Float, g: Float, b: Float) {
-        val xs = floatArrayOf(cx - hw, cx + hw, cx + hw, cx - hw, cx + hw, cx - hw)
-        val ys = floatArrayOf(cy - hh, cy - hh, cy + hh, cy - hh, cy + hh, cy + hh)
-        for (i in 0 until 6) {
-            posV.add(xs[i]); posV.add(ys[i])
-            colV.add(r); colV.add(g); colV.add(b)
-        }
-    }
-
-    private fun draw() {
-        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
-        posV.clear(); colV.clear()
-
-        // The selected gem stays visible inside its border.
-        if (selected[0] >= 0 && stage == Stage.IDLE) {
-            val (x, y) = cellCenter(selected[0], selected[1])
-            quad(x, y, cell * 0.46f, cell * 0.46f, 1f, 1f, 1f)
-        }
-
-        for (r in 0 until n) for (c in 0 until n) {
-            var drawR = r.toFloat()
-            var scale = 1f
-            when (stage) {
-                Stage.REMOVE -> if (matches.contains(r * n + c)) scale = (1.0 - stageT).coerceAtLeast(0.0).toFloat()
-                Stage.FALL, Stage.REFILL -> {
-                    val from = fallFrom[r][c]
-                    drawR = from + (r - from) * stageT
-                }
-                Stage.SWAP, Stage.SWAPBACK -> {
-                    val p = pendingSwap
-                    val t = if (stage == Stage.SWAP) stageT else 1f - stageT
-                    if (r == p[0] && c == p[1]) {
-                        drawR = p[0] + (p[2] - p[0]) * t
-                        val cc = c + (p[3] - p[1]) * t
-                        drawCell(r, c, drawR, cc, scale)
-                        continue
-                    }
-                    if (r == p[2] && c == p[3]) {
-                        drawR = p[2] + (p[0] - p[2]) * t
-                        val cc = c + (p[1] - p[3]) * t
-                        drawCell(r, c, drawR, cc, scale)
-                        continue
+                Mine.DROP->y+=(m.fromRow[i]-i/6)*54f*(1f-v*v)
+                Mine.SPARK->if((m.hit and (1L shl i))!=0L){
+                    scale=1f-ease
+                    for(j in 0..3){
+                        val d=v*22f
+                        dot(if(j%2==0)x+d else x-d,if(j<2)y+d else y-d,3.5f*(1-v),gold)
                     }
                 }
-                Stage.IDLE -> {}
+                Mine.DEAL->scale=ease
+                Mine.READY->if(hint>=0 && (i==hint/36 || i==hint%36))scale=.91f+.05f*sin(pulse)
             }
-            drawCell(r, c, drawR, c.toFloat(), scale)
+            if(scale>0f)gems.draw(this,m.cells[i],x,y,scale)
         }
-
-        // marked-cell corners: which cells the round objective is about
-        for (r in 0 until n) for (c in 0 until n) {
-            val key = r * n + c
-            if (!marked[key] || clearedMarks.contains(key)) continue
-            val (x, y) = cellCenter(r, c)
-            val d = cell * 0.5f - 0.035f
-            quad(x - d, y - d, 0.03f, 0.03f, 1f, 0.9f, 0.3f)
-            quad(x + d, y - d, 0.03f, 0.03f, 1f, 0.9f, 0.3f)
-            quad(x - d, y + d, 0.03f, 0.03f, 1f, 0.9f, 0.3f)
-            quad(x + d, y + d, 0.03f, 0.03f, 1f, 0.9f, 0.3f)
-        }
-        uploadAndDraw()
+        restore()
+        label(info,180,518,17,if(invalid)rose else mint,heavy)
+        label("Swipe one space or tap two neighbors.",180,545,15,white)
+        if(m.stage==Mine.READY && !m.practice)
+            button(17,"Hint   •   No record",68,565,224,50,violet,white)
+        else label(if(m.practice)"Practice   •   Follow the mint outlines" else "Wait for the gems to settle",180,598,16,gold)
     }
-
-    private fun drawCell(row: Int, col: Int, drawR: Float, drawC: Float, scale: Float) {
-        val x = -1f + (drawC + 0.5f) * cell
-        val y = gridTop - (drawR + 0.5f) * cell
-        val t = grid[row][col]
-        val colr = gemColors[t]
-        val radius = cell * 0.40f * scale
-        quad(x, y, radius, radius, colr[0], colr[1], colr[2])
-        // One, two or three facets distinguish colors even in grayscale.
-        for (i in 0..t) {
-            val offset = (i - t * 0.5f) * radius * 0.48f
-            quad(x + offset, y, radius * 0.12f, radius * 0.38f, 1f, 1f, 1f)
+    private fun Canvas.report(){
+        val paused=page==Page.PAUSED
+        val won=m.stage==Mine.WON
+        label(title,180,44,22,white,heavy)
+        crown()
+        label(when{paused->"Paused";won->"Mine clear";else->"Out of swaps"},180,206,33,if(won)mint else gold,heavy)
+        label(progress,180,248,18,white,heavy)
+        label("${m.moves} swaps   •   ${m.removed} gems   •   Best chain ${m.longest}",180,279,16,mint)
+        label(when{
+            m.practice || m.help->"Guided play   •   No record"
+            !paused && !won->"Try a four-gem cross to clear more."
+            best(level)>0->"Personal best   ${best(level)} swaps"
+            else->preview(level)
+        },180,308,16,gold)
+        when{
+            paused->button(11,"Resume",27,341,306,52,mint,dark)
+            m.practice->button(8,"Play for a record",27,341,306,52,mint,dark)
+            !won->button(9,"Try practice",27,341,306,52,mint,dark)
+            level<7->button(14,"Next   •   "+Mine.NAMES[level+1],27,341,306,52,mint,dark)
+            else->label("Final mine cleared",180,376,21,mint,heavy)
         }
+        button(12,"Restart mine",27,411,306,52,gold,dark)
+        button(13,"Choose mine",27,481,306,52,violet,white)
+        settings()
     }
-
-    private fun uploadAndDraw() {
-        val pos = FloatArray(posV.size); for (i in pos.indices) pos[i] = posV[i]
-        val col = FloatArray(colV.size); for (i in col.indices) col[i] = colV[i]
-        var pb = posBuffer
-        if (pb == null || pb.capacity() < pos.size) {
-            pb = ByteBuffer.allocateDirect(pos.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
-            posBuffer = pb
+    private val fern=0xff246660.toInt()
+    init{hint=saved?.getInt("hint")?:-1;refresh()}
+    override val measuring get()=page==Page.PLAY
+    override fun drawScene(c:Canvas,dt:Double):Boolean=with(c){
+        if(page==Page.PLAY){
+            pulse=(pulse+dt.toFloat()*5)%6.283f
+            tick(dt)
         }
-        var cb = colBuffer
-        if (cb == null || cb.capacity() < col.size) {
-            cb = ByteBuffer.allocateDirect(col.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
-            colBuffer = cb
+        brush.shader=sky
+        drawRect(0f,0f,360f,640f,brush)
+        brush.shader=null
+        for(i in 0..45)dot((i*113%360).toFloat(),(i*i*19%640).toFloat(),.8f+i%3*.35f,0x50faeaff)
+        when(page){
+            Page.MENU->menu()
+            Page.PLAY->field()
+            else->report()
         }
-        pb!!.position(0); pb.put(pos); pb.position(0)
-        cb!!.position(0); cb.put(col); cb.position(0)
-
-        GLES20.glUseProgram(program)
-        GLES20.glUniformMatrix4fv(uMvp, 1, false, projectionM, 0)
-        GLES20.glVertexAttribPointer(aPos, 2, GLES20.GL_FLOAT, false, 0, pb)
-        GLES20.glVertexAttribPointer(aCol, 3, GLES20.GL_FLOAT, false, 0, cb)
-        GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, pos.size / 2)
-        val err = GLES20.glGetError()
-        if (err != 0) Log.e(TAG, "GL error: 0x" + Integer.toHexString(err))
-    }
-
-    private fun buildProgram(vsCode: String, fsCode: String): Int {
-        val vs = loadShader(GLES20.GL_VERTEX_SHADER, vsCode)
-        val fs = loadShader(GLES20.GL_FRAGMENT_SHADER, fsCode)
-        val prog = GLES20.glCreateProgram()
-        GLES20.glAttachShader(prog, vs)
-        GLES20.glAttachShader(prog, fs)
-        GLES20.glLinkProgram(prog)
-        val status = IntArray(1)
-        GLES20.glGetProgramiv(prog, GLES20.GL_LINK_STATUS, status, 0)
-        if (status[0] == 0) {
-            val log = GLES20.glGetProgramInfoLog(prog)
-            GLES20.glDeleteProgram(prog)
-            throw RuntimeException("Program link failed: $log")
-        }
-        return prog
-    }
-
-    private fun loadShader(type: Int, code: String): Int {
-        val shader = GLES20.glCreateShader(type)
-        GLES20.glShaderSource(shader, code)
-        GLES20.glCompileShader(shader)
-        val compiled = IntArray(1)
-        GLES20.glGetShaderiv(shader, GLES20.GL_COMPILE_STATUS, compiled, 0)
-        if (compiled[0] == 0) {
-            val log = GLES20.glGetShaderInfoLog(shader)
-            GLES20.glDeleteShader(shader)
-            throw RuntimeException("Shader compile failed: $log")
-        }
-        return shader
-    }
-
-    companion object {
-        const val TAG = "GemSwap"
-        private const val PRACTICE_SEED = 1L
-        val MENU_TEXT = "GEM SWAP\n\n" +
-            "Tap two neighboring gems\n" +
-            "to line up three or more\n" +
-            "3 rounds, bigger goals\n\n" +
-            "TAP TO START"
-        val PAUSE_TEXT = "PAUSED\n\ntap or BACK to resume"
+        page==Page.PLAY
     }
 }

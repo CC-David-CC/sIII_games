@@ -18,8 +18,8 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [08-crate-keeper](08-crate-keeper/GOALS.txt) | Device tested | Hidden deliveries, no deadlock warning | Nine rooms, artwork, solver, undo and redo, audio | Nine optimal solves, stuck recovery | 60.0–60.2 FPS | Soak, human feedback | [6fea4a6](https://github.com/CC-David-CC/sIII_games/commit/6fea4a6) |
 | [09-pocket-nonogram](09-pocket-nonogram/GOALS.txt) | Device tested | No introduction or undo | Twelve patterns, strokes, hints, album and music | All boards twice, cancel, continue | 60.2–60.4 FPS | Soak, human feedback | [cea4e83](https://github.com/CC-David-CC/sIII_games/commit/cea4e83) |
 | [10-word-trail](10-word-trail/GOALS.txt) | Device tested | Ambiguous path errors | 12 boards, backtracking, practice, art and music | All 36 words plus practice | 60.4 FPS sample | Soak, human feedback | [126c92f](https://github.com/CC-David-CC/sIII_games/commit/126c92f) |
-| [11-golf-solitaire](11-golf-solitaire/GOALS.txt) | Device tested | [Audit and plan](11-golf-solitaire/tests/AUDIT.md) | Readable cards, fairway artwork, six deals, undo, practice and audio | See results below | 59.0–60.4 FPS | Soak and human testing | Rebuild pending |
-| [12-gem-swap](12-gem-swap/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [11-golf-solitaire](11-golf-solitaire/GOALS.txt) | Device tested | [Audit and plan](11-golf-solitaire/tests/AUDIT.md) | Readable cards, fairway artwork, six deals, undo, practice and audio | See results below | 59.0–60.4 FPS | Soak and human testing | [f6a3abe](https://github.com/CC-David-CC/sIII_games/commit/f6a3abe) |
+| [12-gem-swap](12-gem-swap/GOALS.txt) | Device tested | [Audit and plan](12-gem-swap/tests/AUDIT.md) | Eight mines, combos, animated gems and chimes | See results below | 59.6–60.5 FPS | Soak and human testing | Rebuild pending |
 | [13-one-button-platformer](13-one-button-platformer/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [14-top-down-space-shooter](14-top-down-space-shooter/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [15-river-crossing](15-river-crossing/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
@@ -286,3 +286,7 @@ A drag toward the right on the S III let the trackers line up in the automatic f
 ## 11 · Golf Solitaire
 
 [Audit, plan and changes](11-golf-solitaire/tests/AUDIT.md) and [checks](11-golf-solitaire/tests/README.md). The 73-second S III tour cleared all six holes in 3 / 5 / 5 / 10 / 12 / 13 stock draws. It exercised an empty-stock finish, a stuck hand, retry, hints, undo, random play and the short lesson. Random deals may be unwinnable. [Device telemetry](11-golf-solitaire/evidence/telemetry.txt). 59.0–60.4 FPS in five-second samples. Longest sampled frame 51 ms. PSS samples 28,865–29,677 KiB. Extended soak and human playtesting remain open.
+
+## 12 · Gem Swap
+
+[Audit, plan and changes](12-gem-swap/tests/AUDIT.md) and [checks](12-gem-swap/tests/README.md). All eight mines cleared by touch, with the opening cascade, invalid swap reversal, pause and resume, final-move loss, retry and unlimited practice checked in 118 seconds. No hints in the eight campaign wins. [Device telemetry](12-gem-swap/evidence/telemetry.txt). 59.6–60.5 FPS in five-second samples. Longest sampled frame 37 ms. PSS samples 29,496–29,846 KiB. Extended soak and human playtesting remain open.

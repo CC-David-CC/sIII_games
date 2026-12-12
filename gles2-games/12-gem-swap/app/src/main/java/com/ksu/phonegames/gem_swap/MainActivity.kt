@@ -1,93 +1,17 @@
 package com.ksu.phonegames.gem_swap
 
-import android.app.Activity
-import android.opengl.GLSurfaceView
 import android.os.Bundle
-import android.view.Gravity
-import android.view.MotionEvent
-import android.widget.FrameLayout
-import android.widget.TextView
-import com.ksu.phonegames.core.UiShell
+import com.ksu.phonegames.core.*
 
-class MainActivity : Activity() {
-
-    private lateinit var glSurfaceView: GLSurfaceView
-    private lateinit var hud: TextView
-    private lateinit var renderer: GameRenderer
-    private val shell = UiShell(this)
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        val root = FrameLayout(this)
-        hud = TextView(this).apply {
-            setTextColor(0xFFFFFFFF.toInt())
-            setPadding(24, 32, 24, 24)
-            textSize = 16f
-            gravity = Gravity.CENTER_HORIZONTAL
-        }
-        renderer = GameRenderer { text -> runOnUiThread { hud.text = text } }
-        if (intent.hasExtra("practice")) renderer.practiceBoard()
-        glSurfaceView = GLSurfaceView(this).apply {
-            setEGLContextClientVersion(2)
-            setRenderer(renderer)
-            renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
-        }
-        shell.attach(renderer)
-        // drill hooks run after attach so the shell menu cannot overwrite them
-        intent.getIntExtra("force_round", 0).let {
-            if (it > 0) {
-                renderer.drillMode = true
-                renderer.debugRound(it)
-            }
-        }
-        intent.getIntExtra("clearmarks", 0).let {
-            if (it > 0) {
-                renderer.drillMode = true
-                glSurfaceView.queueEvent { renderer.debugClearMarks(it) }
-            }
-        }
-        intent.getBooleanExtra("noswap", false).let {
-            if (it) {
-                renderer.drillMode = true
-                glSurfaceView.queueEvent { renderer.debugNoSwap() }
-            }
-        }
-        root.addView(glSurfaceView, FrameLayout.LayoutParams(-1, -1))
-        root.addView(hud, FrameLayout.LayoutParams(-1, -2))
-        shell.addTo(root, hud)
-        setContentView(root)
+class MainActivity:ArcadeActivity() {
+    override fun createGame(saved:Bundle?):ArcadeView {
+        val prefs=getSharedPreferences("gem_swap",MODE_PRIVATE)
+        val audio=GameAudio(this,prefs,Cue.values(),R.raw.theme){it.id}
+        return GameRenderer(this,prefs,audio,saved)
     }
+}
 
-    @Deprecated("override in later APIs")
-    override fun onBackPressed() {
-        if (!shell.onBackPressed()) finish()
-    }
-
-    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-        if (shell.isPaused) return super.dispatchTouchEvent(event)
-        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-            val w = glSurfaceView.width.toFloat()
-            val h = glSurfaceView.height.toFloat()
-            if (w > 0 && h > 0) {
-                val hh = h / w
-                val gx = event.x / w * 2f - 1f
-                val gy = (1f - event.y / h * 2f) * hh
-                renderer.tapAt(gx, gy)
-            }
-        }
-        return super.dispatchTouchEvent(event)
-    }
-
-    override fun onResume() {
-        super.onResume()
-        renderer.resetClock()
-        glSurfaceView.onResume()
-    }
-
-    override fun onPause() {
-        if (renderer.isPlaying) renderer.togglePause()
-        glSurfaceView.onPause()
-        super.onPause()
-    }
+internal enum class Cue(val id:Int) {
+    PICK(R.raw.pick), SLIDE(R.raw.slide), BACK(R.raw.back), SHINE(R.raw.shine),
+    CHAIN(R.raw.chain), WIN(R.raw.win), MISS(R.raw.miss)
 }
