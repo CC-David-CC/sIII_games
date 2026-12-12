@@ -10,6 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from playtest import GAMES, check_result, require, sha
+from verify_restore import RESUME
 from verify_tour import valid_capture
 
 
@@ -21,7 +22,7 @@ def collect(logs, reviews, output):
             int(line[:2]): line[3:].strip().split(" ", 2) for line in f if line.strip()
         }
     require(
-        len(choices) == len(GAMES) == 43,
+        len(choices) == len(GAMES),
         "Supply one manual screenshot review for each game",
     )
     for game in GAMES:
@@ -45,6 +46,14 @@ def collect(logs, reviews, output):
         reports = "\n".join(f.read_text() for f in tour.glob("test-*.txt"))
         tests = sum(map(int, re.findall(r"OK \((\d+) tests?\)", reports)))
         require(tests > 0 and "FAILURES" not in reports, code + " instrumentation")
+        if n in RESUME:
+            evidence = output / "picture"
+            evidence.mkdir(exist_ok=True)
+            for name in ["before", "resumed"]:
+                frame = run / f"restore/{n}/{name}.png"
+                require(valid_capture(frame.read_bytes()), f"{code} {name} image")
+                shutil.copyfile(frame, evidence / f"{code}-{name}.png")
+            (evidence / f"{code}.txt").write_text(observed + reports.rstrip() + "\n")
         times = sum(map(float, re.findall(r"Time: ([0-9.]+)", reports)))
 
         def peak(name, tour=tour):

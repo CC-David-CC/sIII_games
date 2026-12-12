@@ -1,6 +1,6 @@
 # Galaxy S III arcade
 
-The [latest phone run](checks/showcase/README.md) covers Games 01–43. Use the [playtest guide](checks/README.md) to build the tester archive or reproduce the checks.
+The [latest phone run](checks/showcase/README.md) covers Games 01–50. Use the [playtest guide](checks/README.md) to build the tester archive or reproduce the checks.
 
 Each numbered directory is an Android project. Keep the sibling `core` library in place when building. The [qualification tracker](PROGRESS.md) lists the current status, known issues, device measurements and evidence for each game. The game links below open the original design briefs.
 
@@ -122,3 +122,17 @@ See the [family guide](FAMILY.md) for ideas for playing together, from copying a
 | [41. The Fourth Keeper](41-the-fourth-keeper/GOALS.txt) | Work with up to three echoes of your past decisions to light a lighthouse across twelve floors. | Tap a destination or winch, keep a recording and drag the clock in Review. |
 | [Game 42](42-game-42/GOALS.txt) | Choose your own streets in Free Drive or race the clock in six city driving events. | Drag to steer with one thumb and slide between accelerator, brake and handbrake with the other. |
 | [43. Second Shift](43-second-shift/GOALS.txt) | Deliver parts, ride through the harbor and see who remembers the breakdown under Sail Bridge. | Walk with the circle, drag to look, tap Enter, steer and use the pedals. [Field guide](43-second-shift/tests/CITY.md). |
+
+## 44–50 · Picture play
+
+The [family guide](FAMILY.md) includes age suggestions and ways to play together. Each game runs offline in its own app.
+
+| Game | What to do | First touch |
+| --- | --- | --- |
+| [44. Shape Harbor](44-shape-harbor/GOALS.txt) | Help the otter captain complete 18 island pictures. | Drag the circle to its hollow or tap the two in either order. |
+| [45. Hide and Peep](45-hide-and-peep/GOALS.txt) | Uncover animals in their habitats and match their calls. | Tap a hiding place. |
+| [46. Paint Puddle](46-paint-puddle/GOALS.txt) | Paint, save drawings and earn stamps by mixing colors. | Draw anywhere on the paper. |
+| [47. Snack Safari](47-snack-safari/GOALS.txt) | Count portions and share food with hungry animals. | Tap the elephant. |
+| [48. Button Buggy](48-button-buggy/GOALS.txt) | Test a custom buggy on six trails. Adjust the parts if it stalls. | Pick parts in the workshop, then ride. |
+| [49. Pocket Band](49-pocket-band/GOALS.txt) | Experiment with instruments and record a loop. | Tap a pad to play. |
+| [50. The Lantern Map](50-the-lantern-map/GOALS.txt) | Help a fox find six endings in three picture stories. | Pick a friend and find three glowing objects. |

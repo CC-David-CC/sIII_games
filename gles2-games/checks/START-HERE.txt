@@ -1,5 +1,5 @@
 S III ARCADE    /    TWO WEEKS OF PLAY    /    BUILD @REV@
-43 games on one Galaxy S III • SPH-L710 • Android 7.1.2
+50 games on one Galaxy S III • SPH-L710 • Android 7.1.2
 
 Open Playtest.xlsx first. Your lead assigns a game number and an alias.
 Keep the gallery and Challenges and Phone sheets closed until after your first try.
@@ -27,6 +27,14 @@ return mean better. Use a short consistent tester alias. Leave unknowns blank.
 A clean first impression requires a newcomer to that game. Never count a retest
 as a first play. Keep all results, including abandoned sessions.
 
+PICTURE PLAY    Games 44–50
+See Family-play.txt for age suggestions and ideas for playing together.
+Adult testers can try each game with the sound off and ignore the words.
+For shared play, let the child stop whenever they like. Record observations
+under an adult alias. Never log a child's name, face, voice or contact details.
+Note any demonstration or reading help. Count assisted visits as Return.
+The session targets apply to adult testers. Keep personal drawings private.
+
 ISSUES
 Use the game number from Coverage. Record the build, the starting level or saved
 state, steps, expected result, what actually happened and repeat count. Include
@@ -36,7 +44,7 @@ Blocker = can't continue, crash or data loss. Major = serious, but avoidable.
 Minor = distracting defect. Polish = suggestion. Keep a fix open through retest.
 
 LEAD
-Each day in week one, give six or seven games to two different first-time players.
+Each day in week one, give seven or eight games to two different first-time players.
 In week two, rotate games among players for longer visits. Review Issues daily.
 Use the Phone sheet for automated results. Review means a specific follow-up.
 Check the recorded build, inherited progress and evidence before approving.

@@ -13,7 +13,7 @@ Start with a game a child can show someone else how to play. A single imitation,
 
 These starting points draw on the [Harvard Center on the Developing Child activity guide](https://developingchild.harvard.edu/resources/handouts-tools/activities-guide-enhancing-and-practicing-executive-function-skills/) and the [American Academy of Pediatrics guidance on playing together](https://www.healthychildren.org/English/family-life/Media/Pages/watch-together.aspx). Try the same idea away from the screen with claps, toy cars or a track drawn on paper.
 
-## Seven games
+## The first seven family games
 
 | Game | Invitation |
 | --- | --- |
@@ -26,3 +26,17 @@ These starting points draw on the [Harvard Center on the Developing Child activi
 | Firefly Choir | Make a tune, play it back and pass the phone to a friend. |
 
 For a child who prefers to keep the phone on a table, use touch controls. For tilt games, set neutral while holding the phone comfortably and lower the edge you want the character or marble to move toward. Use Set neutral again if you change posture.
+
+## Picture play and making things
+
+These are suggested starting ranges for shared play. They are design estimates. We still need feedback from families about the controls, stories and difficulty. An adult can demonstrate a single action, then follow the child's lead. Try playing muted to see which pictures communicate on their own.
+
+| Game | Suggested ages | Try together |
+| --- | --- | --- |
+| [44 · Shape Harbor](44-shape-harbor/GOALS.txt) | 2–4 | Take turns finding a piece and its home. Try tapping the hole first. |
+| [45 · Hide and Peep](45-hide-and-peep/GOALS.txt) | 2–5 | Look for a hiding place. Can you make a sound like the animal inside? |
+| [46 · Paint Puddle](46-paint-puddle/GOALS.txt) | 2–8 | Draw a face together. Try mixing a new color and adding its stamp. |
+| [47 · Snack Safari](47-snack-safari/GOALS.txt) | 3–6 | Point to one snack at a time. Can you give everyone an equal share? |
+| [48 · Button Buggy](48-button-buggy/GOALS.txt) | 4–10 | Choose parts for a trail. Predict what the next change will do. |
+| [49 · Pocket Band](49-pocket-band/GOALS.txt) | 2–12 | Play two notes for a partner to copy. Build a loop and improvise on top. |
+| [50 · The Lantern Map](50-the-lantern-map/GOALS.txt) | 3–9 | Let your child decide what to do with three acorns. Read the captions aloud or invent your own tale. Then try the other path. |

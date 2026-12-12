@@ -1,6 +1,6 @@
 # Galaxy S III arcade
 
-Forty-three independent portrait Android games for a Samsung Galaxy S III SPH-L710 running Android 7.1.2. Pick a game from the [catalog](gles2-games/README.md), see [what was tested on the phone](gles2-games/PROGRESS.md) or try [playing together](gles2-games/FAMILY.md).
+Fifty independent portrait Android games for a Samsung Galaxy S III SPH-L710 running Android 7.1.2. Pick a game from the [catalog](gles2-games/README.md), see [what was tested on the phone](gles2-games/PROGRESS.md) or try [playing together](gles2-games/FAMILY.md).
 
 See the [latest S III test results](gles2-games/checks/showcase/README.md) and [two-week playtest guide](gles2-games/checks/README.md) for current builds, phone captures and open checks.
 
@@ -33,7 +33,18 @@ In [Game 43 · Second Shift](gles2-games/43-second-shift/tests/CITY.md), take th
 <img width="23%" src="gles2-games/checks/showcase/40.png" alt="Four musical fireflies">
 </p>
 
-Start with a tune in Firefly Choir or a one-move puzzle in Whistle Woods. For a little more challenge, follow the band in Parade Pals, catch the mice in Moon Bounce or build a working contraption in Tinker Treehouse. The [family guide](gles2-games/FAMILY.md) covers all seven additions.
+Start with a tune in Firefly Choir or a one-move puzzle in Whistle Woods. For a little more challenge, follow the band in Parade Pals, catch the mice in Moon Bounce or build a working contraption in Tinker Treehouse. The [family guide](gles2-games/FAMILY.md) covers 14 games to try together.
+
+## Games 44–50
+
+<p>
+<img width="23%" src="gles2-games/checks/showcase/44.png" alt="Shape Harbor">
+<img width="23%" src="gles2-games/checks/showcase/46.png" alt="Paint Puddle">
+<img width="23%" src="gles2-games/checks/showcase/48.png" alt="Button Buggy">
+<img width="23%" src="gles2-games/checks/showcase/50.png" alt="The Lantern Map">
+</p>
+
+Match shapes, discover animal calls, mix paint, share a picnic, build a buggy, record a tune or choose an ending in a picture book. [Find a first activity](gles2-games/FAMILY.md#picture-play-and-making-things) for players from about two to twelve. The suggested ages are estimates for playing together.
 
 ## Play one game
 

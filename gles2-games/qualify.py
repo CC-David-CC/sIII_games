@@ -51,7 +51,12 @@ def exercise(n, dest, serial, offline=True):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("games", nargs="+", type=int, choices=range(1, 44))
+    p.add_argument(
+        "games",
+        nargs="+",
+        type=int,
+        choices=[int(p.name[:2]) for p in sorted(ROOT.glob("[0-9][0-9]-*"))],
+    )
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--serial", required=True)
     args = p.parse_args()

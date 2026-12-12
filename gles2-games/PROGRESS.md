@@ -2,7 +2,7 @@
 
 ## Collection update
 
-The [43-game device report](checks/showcase/README.md) supersedes older results for the current builds. It separates the physical S III test runs, measured pacing and remaining checks for human players. The [two-week playtest kit](checks/README.md) includes individual challenges and a fresh coverage sheet. Earlier evidence below records prior versions.
+The [50-game device report](checks/showcase/README.md) supersedes older results for the current builds. It separates the physical S III test runs, measured pacing and remaining checks for human players. The [two-week playtest kit](checks/README.md) includes individual challenges and a fresh coverage sheet. Earlier evidence below records prior versions.
 
 ## Earlier qualifications
 

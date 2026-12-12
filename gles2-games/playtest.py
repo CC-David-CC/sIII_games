@@ -106,7 +106,7 @@ def build(out, logs):
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
         rows = list(pool.map(inspect, sorted(apks.glob("*.apk"))))
     require(
-        len(rows) == len({g["pkg"] for g in rows}) == 43,
+        len(rows) == len({g["pkg"] for g in rows}) == len(GAMES),
         "Check duplicate / missing APK",
     )
     for n, g in enumerate(rows, 1):
@@ -122,7 +122,7 @@ def build(out, logs):
 
 def validate(out, logs):
     rows = json.loads((out / "apps.json").read_text())
-    require(len(rows) == 43, "Incomplete build")
+    require(len(rows) == len(GAMES), "Incomplete build")
     for game, g in zip(GAMES, rows):
         require(
             g["folder"] == game.name
@@ -133,8 +133,8 @@ def validate(out, logs):
     return rows
 
 
-def upgrade(out, rows, serial, baseline):
-    # Only replace the existing, registered regular packages. Compare every entry
+def upgrade(out, rows, serial, baseline, add_new=False, preserve=False):
+    # Only replace recognized regular packages. Compare every entry
     # against the original signed inventory before writing the first APK.
     def adb(*args):
         return run("adb", "-s", serial, *args)
@@ -150,9 +150,10 @@ def upgrade(out, rows, serial, baseline):
                 shell("pm", "list", "packages", "-f", "com.ksu.phonegames"),
             )
         }
-        selected = [paths[g["pkg"]] for g in rows]
+        present = [g["pkg"] for g in rows if g["pkg"] in paths]
+        selected = [paths[pkg] for pkg in present]
         require(
-            all(re.fullmatch("/[a-zA-Z0-9._/-]+", p) for p in selected),
+            selected and all(re.fullmatch("/[a-zA-Z0-9._/-]+", p) for p in selected),
             "Unexpected installation path",
         )
         hashes = {
@@ -161,7 +162,7 @@ def upgrade(out, rows, serial, baseline):
                 line.split() for line in shell("sha256sum", *selected).splitlines()
             )
         }
-        return {g["pkg"]: hashes[path] for g, path in zip(rows, selected)}
+        return {pkg: hashes[path] for pkg, path in zip(present, selected)}
 
     require(
         shell("getprop", "ro.product.model") == "SPH-L710"
@@ -170,16 +171,42 @@ def upgrade(out, rows, serial, baseline):
     )
     with baseline.open() as f:
         original = {r["Package"]: r for r in csv.DictReader(f)}
+    require(
+        original and set(original) <= {g["pkg"] for g in rows},
+        "Check baseline packages",
+    )
+    signers = {r["Signer SHA-256"] for r in original.values()}
     before = inventory()
     for g in rows:
         pkg = g["pkg"]
+        if pkg not in original:
+            require(
+                add_new
+                and g["cert"] in signers
+                and before.get(pkg) in (None, g["sha"]),
+                "Unexpected addition or conflicting installation " + pkg,
+            )
+            continue
+        if preserve:
+            require(
+                before.get(pkg) == g["sha"] == original[pkg]["APK SHA-256"]
+                and original[pkg].get("Verified launch") == "yes"
+                and original[pkg].get("Input SHA-256") == g["inputs"],
+                "Unverified or changed baseline package " + pkg,
+            )
         require(
             g["cert"] == original[pkg]["Signer SHA-256"]
-            and before[pkg] in (g["sha"], original[pkg]["APK SHA-256"]),
+            and before.get(pkg) in (g["sha"], original[pkg]["APK SHA-256"]),
             "Unrecognized installed build " + pkg,
         )
     for g in rows:
-        if before[g["pkg"]] != g["sha"]:
+        if g["pkg"] not in before:
+            print("Adding", g["folder"], flush=True)
+            require(
+                "Success" in adb("install", out / "apks" / (g["folder"] + ".apk")),
+                g["folder"],
+            )
+        elif before[g["pkg"]] != g["sha"]:
             print("Updating", g["folder"], flush=True)
             require(
                 "Success"
@@ -191,6 +218,17 @@ def upgrade(out, rows, serial, baseline):
     for g in rows:
         pkg = g["pkg"]
         require(after[pkg] == g["sha"], pkg + " installed hash")
+        if preserve and pkg in original:
+            print("Verified prior installation", g["folder"], flush=True)
+            report.append(
+                {
+                    "folder": g["folder"],
+                    "sha": after[pkg],
+                    "launch": True,
+                    "prior": True,
+                }
+            )
+            continue
         result = shell(
             "am",
             "start",
@@ -231,9 +269,9 @@ main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,238px),1
 article{border-top:1px solid #496675;padding-top:.7rem}h2{font-size:1.15rem;margin:0 0 .75rem;min-height:3.4rem}
 img{width:100%;height:auto;display:block;margin-bottom:.75rem;border-radius:.5rem}summary{cursor:pointer}
 nav{display:flex;flex-wrap:wrap;gap:1rem}a{color:#ffb773}footer{margin-top:2em}
-</style><header id="top"><b>S III ARCADE &nbsp; / &nbsp; 43 GAMES</b>
+</style><header id="top"><b>S III ARCADE &nbsp; / &nbsp; 50 GAMES</b>
 <h1>Field guide</h1><p>Galaxy S III captures from the test builds. Save the challenge for after your first play. Tap a picture to see the full screen.</p>
-<nav><a href="#01">01–10</a><a href="#11">11–20</a><a href="#21">21–30</a><a href="#31">31–40</a><a href="#41">41–43</a></nav></header><main>"""
+<nav><a href="#01">01–10</a><a href="#11">11–20</a><a href="#21">21–30</a><a href="#31">31–40</a><a href="#41">41–50</a></nav></header><main>"""
     ]
     for i, g in enumerate(rows, 1):
         name = html.escape(g["title"])
@@ -259,16 +297,35 @@ def package(out, logs, rows, revision):
     (dest / "START-HERE.txt").write_text(
         (CHECKS / "START-HERE.txt").read_text().replace("@REV@", revision)
     )
+    # Keep the family guide readable offline, including its individual age suggestions.
+    guide = (
+        (ROOT / "FAMILY.md").read_text().split("## Picture play and making things")[-1]
+    )
+    plain = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", guide)
+    (dest / "Family-play.txt").write_text("GAMES 44–50    /    PICTURE PLAY" + plain)
     models = logs / "models.txt"
     require(
-        "43/43 games passed," in models.read_text().splitlines()[-1],
+        f"{len(GAMES)}/{len(GAMES)} games passed,"
+        in models.read_text().splitlines()[-1],
         "Incomplete JVM results",
     )
     shutil.copyfile(models, dest / "Model-checks.txt")
     with (CHECKS / "showcase/phones.csv").open() as f:
         phones = list(csv.DictReader(f))
     shutil.copyfile(CHECKS / "showcase/phones.csv", dest / "Phone-checks.csv")
-    require(len(phones) == len(installed) == len(prompts) == 43, "Incomplete evidence")
+    samples = logs / "pace"
+    if samples.is_dir():
+        measured = CHECKS / "showcase/picture"
+        for n in range(44, 51):
+            require(
+                sha(samples / f"{n}.json") == sha(measured / f"{n}.json"),
+                "Check display sample " + str(n),
+            )
+        shutil.copyfile(measured / "display.csv", dest / "Opening-scenes.csv")
+    require(
+        len(phones) == len(installed) == len(prompts) == len(GAMES),
+        "Incomplete evidence",
+    )
     with (dest / "Build-manifest.csv").open("w") as f:
         writer = csv.writer(f)
         writer.writerow(
@@ -283,13 +340,16 @@ def package(out, logs, rows, revision):
                 "Signer SHA-256",
                 "Verified launch",
                 "Input SHA-256",
+                "Launch evidence",
             ]
         )
         for i, (g, test, phone, prompt) in enumerate(
             zip(rows, installed, phones, prompts), 1
         ):
             require(
-                test == {"folder": g["folder"], "sha": g["sha"], "launch": True}
+                test.get("folder") == g["folder"]
+                and test.get("sha") == g["sha"]
+                and test.get("launch") is True
                 and int(phone["Game"]) == i
                 and phone["Input SHA-256"] == g["inputs"],
                 g["folder"],
@@ -319,6 +379,9 @@ def package(out, logs, rows, revision):
                     g["cert"],
                     "yes",
                     g["inputs"],
+                    "prior test, installed hash rechecked"
+                    if test.get("prior")
+                    else "current run",
                 ]
             )
     workbook(dest / "Playtest.xlsx", rows, revision, prompts)
@@ -335,7 +398,7 @@ def package(out, logs, rows, revision):
     with zipfile.ZipFile(archive) as z:
         require(
             z.testzip() is None
-            and len([n for n in z.namelist() if n.endswith(".apk")]) == 43,
+            and len([n for n in z.namelist() if n.endswith(".apk")]) == len(GAMES),
             "Bad archive",
         )
     (out / (name + ".zip.sha256")).write_text(sha(archive) + "  " + archive.name + "\n")
@@ -349,10 +412,23 @@ if __name__ == "__main__":
     parser.add_argument("--logs", type=Path, required=True)
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--serial")
+    parser.add_argument(
+        "--add-new",
+        action="store_true",
+        help="Allow new game IDs signed by the baseline signer",
+    )
+    parser.add_argument(
+        "--preserve-baseline",
+        action="store_true",
+        help="Require unchanged verified baseline packages, recheck installed hashes and skip reopening them",
+    )
     args = parser.parse_args()
     out = args.output.resolve()
     logs = args.logs.resolve()
-    require(len(GAMES) == 43, "Expected Games 01 through 43")
+    require(
+        [int(g.name[:2]) for g in GAMES] == list(range(1, 51)),
+        "Expected Games 01 through 50",
+    )
     if args.command == "build":
         build(out, logs)
     elif args.command == "upgrade":
@@ -360,7 +436,14 @@ if __name__ == "__main__":
             args.serial and args.baseline,
             "Provide --serial and --baseline Build-manifest.csv",
         )
-        upgrade(out, validate(out, logs), args.serial, args.baseline)
+        upgrade(
+            out,
+            validate(out, logs),
+            args.serial,
+            args.baseline,
+            args.add_new,
+            args.preserve_baseline,
+        )
     else:
         package(
             out, logs, validate(out, logs), run("git", "rev-parse", "--short=7", "HEAD")

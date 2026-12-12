@@ -21,3 +21,7 @@ Run `python3 check_models.py 41 42 -v` for both projects.
 ## Game 43
 
 Run `python3 check_models.py 43 -v`. The [campaign controller](43-second-shift/tests/Trip.java) drives the 12 shifts and checks collisions throughout. [StreetChecks](43-second-shift/tests/StreetChecks.java) isolates walker, car and deck boundaries. See the [test guide](43-second-shift/tests/README.md) for SQLite migrations, individual policy training, physical input and display pacing.
+
+## Games 44–50
+
+Use `python3 check_models.py 44 45 46 47 48 49 50 -v` for the seven additions. The production models cover shape matching, animal discovery, drawing and color recipes, sharing, vehicle trials, music loops and story choices. See each game's tests/README.md for touch coverage and the limits of the host tests.

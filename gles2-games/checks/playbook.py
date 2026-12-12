@@ -10,6 +10,8 @@ LONG = {17, 19, 25, 28, 31, 33, 41, 42, 43}
 
 
 def workbook(path, rows, revision, prompts):
+    count = len(rows)
+    end = 4 + count
     book = Workbook()
     book.remove(book.active)
 
@@ -131,7 +133,7 @@ def workbook(path, rows, revision, prompts):
             "Showcase",
         ],
         [7, 32, 23, 12, 12, 11, 12, 11, 13, 11, 11, 13, 11, 12, 10, 16, 40, 20],
-        43,
+        count,
         43,
     )
     sessions = page(
@@ -225,19 +227,19 @@ def workbook(path, rows, revision, prompts):
             "Long visit by",
         ],
         [8, 30, 80, 13, 18, 18, 18],
-        43,
+        count,
         55,
     )
-    choices(dashboard, "P5:P47", "Pending,Hold,Approved")
+    choices(dashboard, f"P5:P{end}", "Pending,Hold,Approved")
     choices(sessions, "D5:D404", "First,Deep,Return,Retest")
     choices(sessions, "J5:J404", "Passed,Issue,Blocked,Untested")
-    numbers(sessions, "A5:A404", 1, 43)
+    numbers(sessions, "A5:A404", 1, count)
     numbers(sessions, "C5:C404", 1, 14)
     numbers(sessions, "E5:E404", 1, 1440)
     numbers(sessions, "K5:O404", 1, 5)
     choices(issues, "C5:C254", "Blocker,Major,Minor,Polish")
     choices(issues, "D5:D254", "Open,Confirmed,Fixed,Retest,Closed")
-    numbers(issues, "B5:B254", 1, 43)
+    numbers(issues, "B5:B254", 1, count)
     for i in range(5, 405):
         # Count a given alias only once per game even if the pair appears repeatedly.
         sessions.cell(
@@ -248,7 +250,7 @@ def workbook(path, rows, revision, prompts):
         sessions.cell(
             i,
             21,
-            f'=IFERROR(IF(AND(A{i}<>"",B{i}<>"",D{i}="Deep",E{i}>=VLOOKUP(A{i},Coverage!$A$5:$E$47,5,FALSE)),1,0),0)',
+            f'=IFERROR(IF(AND(A{i}<>"",B{i}<>"",D{i}="Deep",E{i}>=VLOOKUP(A{i},Coverage!$A$5:$E${end},5,FALSE)),1,0),0)',
         )
     for col in "TU":
         sessions.column_dimensions[col].hidden = True
@@ -257,7 +259,7 @@ def workbook(path, rows, revision, prompts):
         "Automated tests on the S III. Read after the first play. Review flags need a note from the lead.",
         ["ID", "Game", "Phone checks", "Restore and test notes"],
         [8, 32, 19, 99],
-        43,
+        count,
         43,
     )
     for i, (row, prompt) in enumerate(zip(rows, prompts), 5):
@@ -309,17 +311,17 @@ def workbook(path, rows, revision, prompts):
         ("Ready", "BAEBCB"),
     ]:
         dashboard.conditional_formatting.add(
-            "R5:R47",
+            f"R5:R{end}",
             CellIsRule(operator="equal", formula=['"' + value + '"'], fill=fill(color)),
         )
     book.save(path)
     loaded = load_workbook(path)
     assert (
-        loaded["Coverage"]["A47"].value == 43
-        and loaded["Challenges"]["C47"].value == prompts[-1]
+        loaded["Coverage"][f"A{end}"].value == count
+        and loaded["Challenges"][f"C{end}"].value == prompts[-1]
     )
     assert (
-        loaded["Coverage"]["R47"].data_type == "f"
+        loaded["Coverage"][f"R{end}"].data_type == "f"
         and loaded["Sessions"]["U404"].data_type == "f"
     )
     assert len(loaded["Sessions"].data_validations.dataValidation) == 6

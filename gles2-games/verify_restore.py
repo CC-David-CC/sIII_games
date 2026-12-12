@@ -32,6 +32,25 @@ START = {
     40: [(184, 470), (536, 770)], 41: [(360, 740), (156, 360), (90, 1096)],
     42: [(602, 194)],
     43: [(360, 820)],
+    44: [(200, 1024), (220, 528)],
+    45: [(180, 472), (540, 848)],
+    46: [(360, 455), (650, 1176), (78, 948)],
+    47: [(360, 390)],
+    48: [(360, 1182)],
+    49: [(130, 724), (590, 898), (298, 1060)],
+    50: [(340, 714), (134, 494)],
+}
+
+
+# Open the bookmark after capturing the pause screen for visual comparison.
+RESUME = {
+    44: (360, 480),
+    45: (360, 462),
+    46: (360, 630),
+    47: (360, 610),
+    48: (360, 510),
+    49: (360, 752),
+    50: (360, 449),
 }
 
 
@@ -87,6 +106,11 @@ def exercise(number, out, adb):
     if not new or new == old:
         raise RuntimeError("Expected a replacement process")
     snapshot("restored")
+    if number in RESUME:
+        x, y = RESUME[number]
+        shell("input", "tap", str(x), str(y))
+        time.sleep(.65)
+        snapshot("resumed")
     (out / "process.txt").write_text(f"{app} {old} -> {new}\n")
     shell("input", "keyevent", "BACK")
     time.sleep(.5)
