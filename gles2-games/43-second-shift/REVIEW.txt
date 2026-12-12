@@ -13,3 +13,14 @@ SQLite tests include replaying all 94 events from the same campaign.
 The 30 autonomous evaluation seeds generated 28 publications. Two cases stayed
 open and 341 of 1,140 pedestrian trips missed a destination within the 70 s test.
 See evidence/models.txt, evidence/ledger.txt and trainer/evidence.txt.
+
+Phone review and exact evidence links in STATUS.md. Android 7.1.2 on a
+Galaxy S III SPH-L710 ran both offline input tours and the twelve-job
+automated campaign. A separate 15-minute run averaged 30.20 displayed FPS.
+The slowest sliding second had 28 frames. The p95 interval was 49.69 ms
+and one gap reached 114.76 ms. Strict pacing failed. Human play is unverified.
+
+The patrol light bar now uses the interpolated body pose, including pitch
+and roll, at both detail levels. Contact tests cover walker pairs and swept
+vehicle bodies, including reversing, turns and vertically separate roads.
+The remaining practical risk is traffic that stops and fails to find a detour.

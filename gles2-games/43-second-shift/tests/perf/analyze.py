@@ -280,7 +280,7 @@ def analyze(directory, offset=0, duration=None, report=None):
            any(f.mode != meta['mode'] for f in warm):
             issues.append('warmup driving unverified')
     with (report / 'rolling.csv').open('w', newline='') as stream:
-        writer=csv.writer(stream)
+        writer=csv.writer(stream,lineterminator="\n")
         writer.writerow(['start_s', 'presentations_10s', 'fps'])
         display = timing(times, lo, hi, writer)
     submitted = timing(sorted(f.ns for f in all_frames), lo, hi)

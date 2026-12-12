@@ -1,0 +1,1960 @@
+{
+  "offset_s": 0,
+  "duration_s": 900,
+  "mode": "finished",
+  "quality": "full",
+  "pacing": "unverified",
+  "display": {
+    "min_sliding_1s": 28,
+    "intervals_over_1_24s": 4421,
+    "count": 27181,
+    "fps": 30.20111,
+    "interval_ms": {
+      "p50": 33.0841,
+      "p95": 49.6872,
+      "p99": 66.1682,
+      "max": 114.7566
+    },
+    "worst_window_fps": 30.0,
+    "worst_window_s": 144,
+    "windows_under_29": 0,
+    "over_ms": {
+      "40": 4421,
+      "51": 433,
+      "100": 1
+    },
+    "first_ms": 43.6441,
+    "last_gap_ms": 16.6948,
+    "worst_hitch_at_s": 360.0636
+  },
+  "presentation_checks": {
+    "period_ns_poll_counts": {
+      "16666667": 627
+    },
+    "overlapping_polls": 626,
+    "max_poll_gap_s": 1.854,
+    "repeated_rows": 51247,
+    "nonmonotonic": 0,
+    "malformed": 0,
+    "unresolved_present": 0,
+    "missing_ready_or_desired": 0,
+    "ready_minus_desired_ms": {
+      "p50": -22.3599,
+      "p95": -1.5241,
+      "p99": 8.2231,
+      "max": 40.4124
+    },
+    "present_minus_ready_ms": {
+      "p50": 66.2597,
+      "p95": 80.177,
+      "p99": 85.6096,
+      "max": 113.6884
+    },
+    "warnings": []
+  },
+  "rate_targets": {
+    "average": true,
+    "rolling": true,
+    "p95": false,
+    "p99": false,
+    "longest": false
+  },
+  "submission": {
+    "min_sliding_1s": 28,
+    "intervals_over_1_24s": 2563,
+    "count": 27184,
+    "fps": 30.20444,
+    "interval_ms": {
+      "p50": 32.9925,
+      "p95": 44.163,
+      "p99": 49.443,
+      "max": 89.6383
+    },
+    "worst_window_fps": 30.0,
+    "worst_window_s": 142,
+    "windows_under_29": 0,
+    "over_ms": {
+      "40": 3633,
+      "51": 182,
+      "100": 0
+    },
+    "first_ms": 46.2078,
+    "last_gap_ms": 16.7863,
+    "worst_hitch_at_s": 144.5068
+  },
+  "simulation": {
+    "sim_ticks": 53997,
+    "tick_hz": 60.00087,
+    "first_to_last_s": 899.937006,
+    "dropped_ns": 0,
+    "repeated_tick": 2,
+    "repeated_pose_clock": 2,
+    "serial_discontinuities": 0,
+    "regressions": 0,
+    "modes": {
+      "finished": 27184
+    },
+    "longest_stationary_s": 15.9586,
+    "peak_objects": 2272,
+    "active_traffic_min": 13,
+    "active_traffic_max": 23,
+    "sim_us": {
+      "p50": 7477,
+      "p95": 14557,
+      "p99": 19043,
+      "max": 74316
+    },
+    "draw_us": {
+      "p50": 8515,
+      "p95": 18220,
+      "p99": 22524,
+      "max": 47611
+    },
+    "cpu_us": {
+      "p50": 16662,
+      "p95": 28413,
+      "p99": 33327,
+      "max": 76574
+    },
+    "triangles": {
+      "p50": 13484,
+      "p95": 21932,
+      "p99": 23412,
+      "max": 24754
+    },
+    "calls": {
+      "p50": 26,
+      "p95": 36,
+      "p99": 41,
+      "max": 41
+    }
+  },
+  "issues": [
+    "same tick and interpolation, check for duplicated frames"
+  ],
+  "coverage": "Review segments, events and camera evidence separately before qualification.",
+  "first_5_min": {
+    "min_sliding_1s": 28,
+    "intervals_over_1_24s": 1424,
+    "count": 9059,
+    "fps": 30.19667,
+    "interval_ms": {
+      "p50": 33.0841,
+      "p95": 49.6872,
+      "p99": 66.1987,
+      "max": 84.1141
+    },
+    "worst_window_fps": 30.0,
+    "worst_window_s": 144,
+    "windows_under_29": 0,
+    "over_ms": {
+      "40": 1424,
+      "51": 153,
+      "100": 0
+    },
+    "first_ms": 43.6441,
+    "last_gap_ms": 15.1076,
+    "worst_hitch_at_s": 160.7028
+  },
+  "last_5_min": {
+    "min_sliding_1s": 28,
+    "intervals_over_1_24s": 1475,
+    "count": 9060,
+    "fps": 30.2,
+    "interval_ms": {
+      "p50": 33.0841,
+      "p95": 49.6872,
+      "p99": 66.1682,
+      "max": 82.8018
+    },
+    "worst_window_fps": 30.0,
+    "worst_window_s": 129,
+    "windows_under_29": 0,
+    "over_ms": {
+      "40": 1475,
+      "51": 142,
+      "100": 0
+    },
+    "first_ms": 25.6065,
+    "last_gap_ms": 16.6948,
+    "worst_hitch_at_s": 131.018
+  },
+  "minutes": [
+    {
+      "first_xyz": [
+        -8.49,
+        0.0,
+        9.14
+      ],
+      "last_xyz": [
+        -2.16,
+        0.0,
+        4.75
+      ],
+      "distance_m": 1330.3,
+      "max_step_m": 261.92,
+      "min_mps": 0.0,
+      "max_mps": 25.19,
+      "peak_traffic": 23,
+      "decks": {
+        "0": 1363,
+        "1": 449
+      },
+      "flag_frames": {
+        "foot": 421,
+        "aboard": 1391,
+        "pursuit": 0,
+        "call": 705
+      },
+      "events": [
+        [
+          0.0274,
+          "SHIFT 1 1 0 0 0 -1 false Walk to your compact"
+        ],
+        [
+          2.0304,
+          "SHIFT 1 2 120 0 3 -1 false Unit 1 responding"
+        ],
+        [
+          2.6568,
+          "SHIFT 1 3 158 0 3 -1 false Unit 1 responding"
+        ],
+        [
+          2.9834,
+          "SHIFT 1 4 176 0 3 -1 false Keys in \u2022 drive"
+        ],
+        [
+          6.4226,
+          "SHIFT 1 5 384 0 3 -1 false Correction \u2022 Lower Quay"
+        ],
+        [
+          8.1813,
+          "SHIFT 1 6 489 0 3 -1 false Shift complete \u2022 +100"
+        ],
+        [
+          11.013,
+          "SHIFT 1 7 659 0 3 -1 false Shift complete \u2022 +100"
+        ],
+        [
+          22.9208,
+          "SHIFT 1 8 1374 0 4 -1 false Unit 1 at Lower Quay"
+        ],
+        [
+          26.0754,
+          "SHIFT 1 9 1563 0 6 -1 false Call cleared \u2022 filing"
+        ],
+        [
+          26.4222,
+          "FOLLOW 5 Stop requested"
+        ],
+        [
+          36.0215,
+          "SHIFT 1 10 2160 4 7 -1 false Ro \u2022 Van driver"
+        ],
+        [
+          41.0407,
+          "SHIFT 1 11 2461 4 7 -1 false Crossing \u2022 Cam"
+        ],
+        [
+          46.0306,
+          "SHIFT 1 12 2761 48 7 -1 false Olive \u2022 Ferry crew"
+        ],
+        [
+          49.0177,
+          "SHIFT 1 13 2939 3 7 -1 false Lower Quay open \u2022 van safe"
+        ],
+        [
+          53.0395,
+          "SHIFT 1 14 3180 1 7 -1 false Move closer to meet someone"
+        ],
+        [
+          56.0097,
+          "SHIFT 1 15 3359 25 7 -1 false Dev \u2022 Mechanic"
+        ]
+      ],
+      "start_s": 0,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 28,
+        "intervals_over_1_24s": 282,
+        "count": 1812,
+        "fps": 30.2,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 66.1682,
+          "max": 82.8018
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 0,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 282,
+          "51": 32,
+          "100": 0
+        },
+        "first_ms": 43.6441,
+        "last_gap_ms": 11.1094,
+        "worst_hitch_at_s": 45.6768
+      }
+    },
+    {
+      "first_xyz": [
+        -2.16,
+        0.0,
+        4.75
+      ],
+      "last_xyz": [
+        -12.0,
+        0.0,
+        9.0
+      ],
+      "distance_m": 840.58,
+      "max_step_m": 202.33,
+      "min_mps": 0.0,
+      "max_mps": 1.76,
+      "peak_traffic": 23,
+      "decks": {
+        "0": 1600,
+        "1": 213
+      },
+      "flag_frames": {
+        "foot": 1600,
+        "aboard": 213,
+        "pursuit": 0,
+        "call": 1691
+      },
+      "events": [
+        [
+          0.0282,
+          "SHIFT 1 16 3598 48 7 -1 false Shift complete \u2022 +90"
+        ],
+        [
+          4.0381,
+          "SHIFT 1 17 3840 3 1 -1 false Two lines"
+        ],
+        [
+          8.007,
+          "SHIFT 1 18 4079 3 2 -1 false Unit 1 assigned"
+        ],
+        [
+          13.036,
+          "SHIFT 1 19 4380 35 3 -1 false Ira \u2022 Loader"
+        ],
+        [
+          21.0426,
+          "SHIFT 1 20 4861 25 3 -1 false Dev \u2022 Mechanic"
+        ],
+        [
+          29.0361,
+          "SHIFT 1 21 5341 3 3 -1 false Lower Quay open \u2022 van safe"
+        ],
+        [
+          34.0193,
+          "SHIFT 1 22 5640 1 3 -1 false On duty"
+        ],
+        [
+          37.0186,
+          "SHIFT 1 23 5819 50 3 -1 false Flynn \u2022 Baker"
+        ],
+        [
+          53.0006,
+          "SHIFT 1 24 6778 1 3 -1 false Kit \u2022 96s SAW / Met Nia"
+        ],
+        [
+          57.0359,
+          "SHIFT 1 25 7020 3 3 -1 false Mina \u2022 Dispatch"
+        ]
+      ],
+      "start_s": 60,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 28,
+        "intervals_over_1_24s": 284,
+        "count": 1812,
+        "fps": 30.2,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 66.1987,
+          "max": 82.7712
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 6,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 284,
+          "51": 40,
+          "100": 0
+        },
+        "first_ms": 21.9746,
+        "last_gap_ms": 16.1758,
+        "worst_hitch_at_s": 42.5611
+      }
+    },
+    {
+      "first_xyz": [
+        -12.0,
+        0.0,
+        9.0
+      ],
+      "last_xyz": [
+        2.47,
+        0.0,
+        -10.73
+      ],
+      "distance_m": 623.06,
+      "max_step_m": 184.96,
+      "min_mps": 0.0,
+      "max_mps": 2.63,
+      "peak_traffic": 23,
+      "decks": {
+        "0": 1569,
+        "1": 241
+      },
+      "flag_frames": {
+        "foot": 693,
+        "aboard": 1117,
+        "pursuit": 0,
+        "call": 1810
+      },
+      "events": [
+        [
+          2.0605,
+          "SHIFT 1 26 7321 1 3 5 false Stop requested"
+        ],
+        [
+          4.0289,
+          "SHIFT 1 27 7439 5 3 5 false Cal \u2022 Florist"
+        ],
+        [
+          11.0304,
+          "SHIFT 1 28 7860 5 3 -1 false Shift complete \u2022 +55"
+        ],
+        [
+          15.0382,
+          "SHIFT 1 29 8101 1 3 -1 false Nia \u2022 Patrol"
+        ],
+        [
+          21.0349,
+          "SHIFT 1 30 8461 25 3 -1 false Dev \u2022 Mechanic"
+        ],
+        [
+          21.0735,
+          "SHIFT 1 31 8463 28 3 -1 false Tali \u2022 Clerk"
+        ],
+        [
+          31.0417,
+          "SHIFT 1 32 9061 7 3 -1 false Bea \u2022 Porter"
+        ],
+        [
+          40.049,
+          "SHIFT 1 33 9601 30 3 -1 false Jo \u2022 Ferry crew"
+        ],
+        [
+          49.0089,
+          "SHIFT 1 34 10139 9 3 -1 false Jae \u2022 Dockhand"
+        ],
+        [
+          58.0057,
+          "SHIFT 1 35 10679 32 3 -1 false Elio \u2022 Baker"
+        ]
+      ],
+      "start_s": 120,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 28,
+        "intervals_over_1_24s": 290,
+        "count": 1811,
+        "fps": 30.18333,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6566,
+          "p99": 66.1987,
+          "max": 84.1141
+        },
+        "worst_window_fps": 30.0,
+        "worst_window_s": 24,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 290,
+          "51": 34,
+          "100": 0
+        },
+        "first_ms": 0.3052,
+        "last_gap_ms": 4.8223,
+        "worst_hitch_at_s": 40.7028
+      }
+    },
+    {
+      "first_xyz": [
+        2.44,
+        0.0,
+        -10.81
+      ],
+      "last_xyz": [
+        -0.1,
+        0.0,
+        11.5
+      ],
+      "distance_m": 221.99,
+      "max_step_m": 38.61,
+      "min_mps": 0.0,
+      "max_mps": 1.02,
+      "peak_traffic": 23,
+      "decks": {
+        "0": 1812
+      },
+      "flag_frames": {
+        "foot": 996,
+        "aboard": 816,
+        "pursuit": 0,
+        "call": 1812
+      },
+      "events": [
+        [
+          7.0026,
+          "SHIFT 1 36 11219 11 3 -1 false Gale \u2022 Loader"
+        ],
+        [
+          16.0362,
+          "SHIFT 1 37 11761 34 3 -1 false Ellis \u2022 Clerk"
+        ],
+        [
+          25.0093,
+          "SHIFT 1 38 12299 13 3 -1 false Mia \u2022 Porter"
+        ],
+        [
+          34.0032,
+          "SHIFT 1 39 12839 36 3 -1 false Kai \u2022 Ferry crew"
+        ],
+        [
+          43.0208,
+          "SHIFT 1 40 13380 7 3 -1 false Bea \u2022 Porter"
+        ],
+        [
+          52.0083,
+          "SHIFT 1 41 13919 38 3 -1 false Mo \u2022 Baker"
+        ]
+      ],
+      "start_s": 180,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 28,
+        "intervals_over_1_24s": 267,
+        "count": 1812,
+        "fps": 30.2,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 66.1682,
+          "max": 82.6797
+        },
+        "worst_window_fps": 30.0,
+        "worst_window_s": 9,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 267,
+          "51": 26,
+          "100": 0
+        },
+        "first_ms": 28.2618,
+        "last_gap_ms": 9.9497,
+        "worst_hitch_at_s": 11.9247
+      }
+    },
+    {
+      "first_xyz": [
+        -0.1,
+        0.0,
+        11.5
+      ],
+      "last_xyz": [
+        24.64,
+        0.0,
+        17.83
+      ],
+      "distance_m": 314.25,
+      "max_step_m": 42.77,
+      "min_mps": 0.0,
+      "max_mps": 0.97,
+      "peak_traffic": 23,
+      "decks": {
+        "0": 1813
+      },
+      "flag_frames": {
+        "foot": 997,
+        "aboard": 816,
+        "pursuit": 0,
+        "call": 590
+      },
+      "events": [
+        [
+          1.0393,
+          "SHIFT 1 42 14460 9 3 -1 false Jae \u2022 Dockhand"
+        ],
+        [
+          10.0395,
+          "SHIFT 1 43 15000 40 3 -1 false Max \u2022 Clerk"
+        ],
+        [
+          19.0086,
+          "SHIFT 1 44 15539 11 4 -1 false Gale \u2022 Loader"
+        ],
+        [
+          28.0148,
+          "SHIFT 1 45 16079 42 7 -1 false Sam \u2022 Ferry crew"
+        ],
+        [
+          37.0026,
+          "SHIFT 1 46 16618 13 7 -1 false Mia \u2022 Porter"
+        ],
+        [
+          46.0008,
+          "SHIFT 1 47 17158 28 7 -1 false Tali \u2022 Clerk"
+        ],
+        [
+          55.0034,
+          "SHIFT 1 48 17698 25 7 -1 false Dev \u2022 Mechanic"
+        ]
+      ],
+      "start_s": 240,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 28,
+        "intervals_over_1_24s": 301,
+        "count": 1812,
+        "fps": 30.2,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6566,
+          "p99": 66.1071,
+          "max": 66.3208
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 1,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 301,
+          "51": 21,
+          "100": 0
+        },
+        "first_ms": 25.6065,
+        "last_gap_ms": 15.1076,
+        "worst_hitch_at_s": 16.453
+      }
+    },
+    {
+      "first_xyz": [
+        -0.06,
+        0.0,
+        6.05
+      ],
+      "last_xyz": [
+        3.06,
+        0.0,
+        7.18
+      ],
+      "distance_m": 1101.58,
+      "max_step_m": 265.83,
+      "min_mps": 0.0,
+      "max_mps": 24.78,
+      "peak_traffic": 23,
+      "decks": {
+        "0": 1345,
+        "1": 467
+      },
+      "flag_frames": {
+        "foot": 630,
+        "aboard": 1182,
+        "pursuit": 0,
+        "call": 705
+      },
+      "events": [
+        [
+          0.026,
+          "SHIFT 2 1 0 0 0 -1 false Walk to your compact"
+        ],
+        [
+          2.0235,
+          "SHIFT 2 2 120 0 3 -1 false Unit 1 responding"
+        ],
+        [
+          9.5486,
+          "SHIFT 2 3 572 0 3 -1 false Dev \u2022 Mechanic"
+        ],
+        [
+          9.8667,
+          "SHIFT 2 4 592 0 3 -1 false Keys in \u2022 drive"
+        ],
+        [
+          13.3184,
+          "SHIFT 2 5 798 0 3 -1 false Keys in \u2022 drive"
+        ],
+        [
+          15.0464,
+          "SHIFT 2 6 903 0 3 -1 false Shift complete \u2022 +100"
+        ],
+        [
+          15.0861,
+          "SHIFT 2 7 905 0 3 -1 false Shift complete \u2022 +100"
+        ],
+        [
+          27.8039,
+          "SHIFT 2 8 1668 0 6 -1 false Call cleared \u2022 filing"
+        ],
+        [
+          30.9336,
+          "SHIFT 2 9 1856 0 6 -1 false Returned \u2022 deck unclear"
+        ],
+        [
+          31.276,
+          "FOLLOW 5 Stop requested"
+        ],
+        [
+          36.0426,
+          "SHIFT 2 10 2162 4 7 -1 false Ro \u2022 Van driver"
+        ],
+        [
+          41.045,
+          "SHIFT 2 11 2462 4 7 -1 false Crossing \u2022 Rae"
+        ],
+        [
+          46.0042,
+          "SHIFT 2 12 2760 48 7 -1 false Olive \u2022 Ferry crew"
+        ],
+        [
+          49.0346,
+          "SHIFT 2 13 2942 3 7 -1 false Lower Quay open \u2022 van safe"
+        ],
+        [
+          53.0436,
+          "SHIFT 2 14 3182 1 7 -1 false Move closer to meet someone"
+        ],
+        [
+          56.0346,
+          "SHIFT 2 15 3362 25 7 -1 false Dev \u2022 Mechanic"
+        ]
+      ],
+      "start_s": 300,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 28,
+        "intervals_over_1_24s": 301,
+        "count": 1813,
+        "fps": 30.21667,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 66.1987,
+          "max": 82.7713
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 5,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 301,
+          "51": 32,
+          "100": 0
+        },
+        "first_ms": 17.9459,
+        "last_gap_ms": 36.8076,
+        "worst_hitch_at_s": 45.7339
+      }
+    },
+    {
+      "first_xyz": [
+        3.06,
+        0.0,
+        7.18
+      ],
+      "last_xyz": [
+        -12.0,
+        0.0,
+        9.0
+      ],
+      "distance_m": 837.16,
+      "max_step_m": 152.01,
+      "min_mps": 0.0,
+      "max_mps": 8.71,
+      "peak_traffic": 23,
+      "decks": {
+        "0": 1813
+      },
+      "flag_frames": {
+        "foot": 1601,
+        "aboard": 212,
+        "pursuit": 0,
+        "call": 1691
+      },
+      "events": [
+        [
+          0.0604,
+          "SHIFT 2 16 3601 48 7 -1 false Shift complete \u2022 +90"
+        ],
+        [
+          4.0256,
+          "SHIFT 2 17 3841 3 1 -1 false Two lines"
+        ],
+        [
+          8.039,
+          "SHIFT 2 18 4081 3 2 -1 false Unit 1 assigned"
+        ],
+        [
+          13.0278,
+          "SHIFT 2 19 4380 35 3 -1 false Ira \u2022 Loader"
+        ],
+        [
+          21.0271,
+          "SHIFT 2 20 4861 25 3 -1 false Dev \u2022 Mechanic"
+        ],
+        [
+          29.0083,
+          "SHIFT 2 21 5340 3 3 -1 false Lower Quay open \u2022 van safe"
+        ],
+        [
+          34.0348,
+          "SHIFT 2 22 5641 1 3 -1 false On duty"
+        ],
+        [
+          37.0275,
+          "SHIFT 2 23 5821 50 3 -1 false Flynn \u2022 Baker"
+        ],
+        [
+          53.0013,
+          "SHIFT 2 24 6780 1 3 -1 false Move closer to meet someone"
+        ],
+        [
+          57.0374,
+          "SHIFT 2 25 7021 3 3 -1 false Mina \u2022 Dispatch"
+        ]
+      ],
+      "start_s": 360,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 28,
+        "intervals_over_1_24s": 291,
+        "count": 1812,
+        "fps": 30.2,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 66.1376,
+          "max": 114.7566
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 0,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 291,
+          "51": 27,
+          "100": 1
+        },
+        "first_ms": 12.9101,
+        "last_gap_ms": 8.8815,
+        "worst_hitch_at_s": 0.0636
+      }
+    },
+    {
+      "first_xyz": [
+        -12.0,
+        0.0,
+        9.0
+      ],
+      "last_xyz": [
+        -0.73,
+        0.0,
+        5.5
+      ],
+      "distance_m": 1027.87,
+      "max_step_m": 159.28,
+      "min_mps": 0.0,
+      "max_mps": 10.88,
+      "peak_traffic": 23,
+      "decks": {
+        "0": 1813
+      },
+      "flag_frames": {
+        "foot": 694,
+        "aboard": 1119,
+        "pursuit": 0,
+        "call": 403
+      },
+      "events": [
+        [
+          2.0207,
+          "SHIFT 2 26 7321 1 3 5 false Stop requested"
+        ],
+        [
+          4.035,
+          "SHIFT 2 27 7442 5 3 5 false Cal \u2022 Florist"
+        ],
+        [
+          11.0015,
+          "SHIFT 2 28 7860 5 4 -1 false Unit 1 at Lower Quay"
+        ],
+        [
+          15.0046,
+          "SHIFT 2 29 8100 1 5 -1 false Nia \u2022 Patrol"
+        ],
+        [
+          21.0374,
+          "SHIFT 2 30 8461 25 5 -1 false Dev \u2022 Mechanic"
+        ],
+        [
+          21.0821,
+          "SHIFT 2 31 8464 28 6 -1 false Tali \u2022 Clerk"
+        ],
+        [
+          31.0128,
+          "SHIFT 2 32 9060 7 7 -1 false Bea \u2022 Porter"
+        ],
+        [
+          40.0148,
+          "SHIFT 2 33 9600 30 7 -1 false Jo \u2022 Ferry crew"
+        ],
+        [
+          49.0218,
+          "SHIFT 2 34 10141 9 7 -1 false Jae \u2022 Dockhand"
+        ],
+        [
+          58.0117,
+          "SHIFT 2 35 10680 32 7 -1 false Elio \u2022 Baker"
+        ]
+      ],
+      "start_s": 420,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 28,
+        "intervals_over_1_24s": 346,
+        "count": 1812,
+        "fps": 30.2,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 66.1682,
+          "max": 82.7407
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 13,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 346,
+          "51": 29,
+          "100": 0
+        },
+        "first_ms": 24.2331,
+        "last_gap_ms": 30.4899,
+        "worst_hitch_at_s": 11.5566
+      }
+    },
+    {
+      "first_xyz": [
+        -0.73,
+        0.0,
+        5.5
+      ],
+      "last_xyz": [
+        -6.53,
+        0.0,
+        30.32
+      ],
+      "distance_m": 758.68,
+      "max_step_m": 150.97,
+      "min_mps": 0.0,
+      "max_mps": 10.88,
+      "peak_traffic": 23,
+      "decks": {
+        "0": 1812
+      },
+      "flag_frames": {
+        "foot": 997,
+        "aboard": 815,
+        "pursuit": 0,
+        "call": 0
+      },
+      "events": [
+        [
+          7.0411,
+          "SHIFT 2 36 11221 11 7 -1 false Gale \u2022 Loader"
+        ],
+        [
+          16.0023,
+          "SHIFT 2 37 11759 34 7 -1 false Ellis \u2022 Clerk"
+        ],
+        [
+          25.0218,
+          "SHIFT 2 38 12300 13 7 -1 false Mia \u2022 Porter"
+        ],
+        [
+          34.0253,
+          "SHIFT 2 39 12841 36 7 -1 false Kai \u2022 Ferry crew"
+        ],
+        [
+          43.0225,
+          "SHIFT 2 40 13380 7 7 -1 false Bea \u2022 Porter"
+        ],
+        [
+          52.0224,
+          "SHIFT 2 41 13920 38 7 -1 false Mo \u2022 Baker"
+        ]
+      ],
+      "start_s": 480,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 28,
+        "intervals_over_1_24s": 281,
+        "count": 1813,
+        "fps": 30.21667,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 66.1071,
+          "max": 69.3423
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 14,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 281,
+          "51": 25,
+          "100": 0
+        },
+        "first_ms": 2.5331,
+        "last_gap_ms": 2.5638,
+        "worst_hitch_at_s": 40.9532
+      }
+    },
+    {
+      "first_xyz": [
+        -6.56,
+        0.0,
+        30.4
+      ],
+      "last_xyz": [
+        -2.14,
+        0.0,
+        5.5
+      ],
+      "distance_m": 844.46,
+      "max_step_m": 154.16,
+      "min_mps": 0.0,
+      "max_mps": 0.0,
+      "peak_traffic": 23,
+      "decks": {
+        "0": 1813
+      },
+      "flag_frames": {
+        "foot": 998,
+        "aboard": 815,
+        "pursuit": 0,
+        "call": 0
+      },
+      "events": [
+        [
+          1.0361,
+          "SHIFT 2 42 14461 9 7 -1 false Jae \u2022 Dockhand"
+        ],
+        [
+          10.0226,
+          "SHIFT 2 43 15001 40 7 -1 false Max \u2022 Clerk"
+        ],
+        [
+          19.0081,
+          "SHIFT 2 44 15540 11 7 -1 false Gale \u2022 Loader"
+        ],
+        [
+          28.009,
+          "SHIFT 2 45 16080 42 7 -1 false Sam \u2022 Ferry crew"
+        ],
+        [
+          37.0288,
+          "SHIFT 2 46 16621 13 7 -1 false Mia \u2022 Porter"
+        ],
+        [
+          46.0131,
+          "SHIFT 2 47 17160 28 7 -1 false Tali \u2022 Clerk"
+        ],
+        [
+          55.0395,
+          "SHIFT 2 48 17702 25 7 -1 false Dev \u2022 Mechanic"
+        ]
+      ],
+      "start_s": 540,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 28,
+        "intervals_over_1_24s": 304,
+        "count": 1812,
+        "fps": 30.2,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 66.1682,
+          "max": 66.2902
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 0,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 304,
+          "51": 25,
+          "100": 0
+        },
+        "first_ms": 30.5813,
+        "last_gap_ms": 7.7217,
+        "worst_hitch_at_s": 37.3577
+      }
+    },
+    {
+      "first_xyz": [
+        -2.14,
+        0.0,
+        5.5
+      ],
+      "last_xyz": [
+        -2.59,
+        0.0,
+        5.06
+      ],
+      "distance_m": 1096.0,
+      "max_step_m": 262.23,
+      "min_mps": 0.0,
+      "max_mps": 25.2,
+      "peak_traffic": 23,
+      "decks": {
+        "0": 1361,
+        "1": 452
+      },
+      "flag_frames": {
+        "foot": 423,
+        "aboard": 1390,
+        "pursuit": 0,
+        "call": 704
+      },
+      "events": [
+        [
+          0.0234,
+          "SHIFT 3 1 0 0 0 -1 false Walk to your compact"
+        ],
+        [
+          2.0099,
+          "SHIFT 3 2 119 0 3 -1 false Unit 1 responding"
+        ],
+        [
+          2.7065,
+          "SHIFT 3 3 160 0 3 -1 false Unit 1 responding"
+        ],
+        [
+          2.9944,
+          "SHIFT 3 4 178 0 3 -1 false Keys in \u2022 drive"
+        ],
+        [
+          6.4439,
+          "SHIFT 3 5 385 0 3 -1 false Correction \u2022 Lower Quay"
+        ],
+        [
+          8.1924,
+          "SHIFT 3 6 490 0 3 -1 false Shift complete \u2022 +100"
+        ],
+        [
+          11.034,
+          "SHIFT 3 7 661 0 3 -1 false Shift complete \u2022 +100"
+        ],
+        [
+          22.9401,
+          "SHIFT 3 8 1375 0 4 -1 false Unit 1 at Lower Quay"
+        ],
+        [
+          26.1072,
+          "SHIFT 3 9 1565 0 6 -1 false Call cleared \u2022 filing"
+        ],
+        [
+          26.4747,
+          "FOLLOW 5 Stop requested"
+        ],
+        [
+          36.0415,
+          "SHIFT 3 10 2161 4 7 -1 false Ro \u2022 Van driver"
+        ],
+        [
+          41.0053,
+          "SHIFT 3 11 2459 4 7 -1 false Crossing \u2022 Cam"
+        ],
+        [
+          46.0325,
+          "SHIFT 3 12 2760 48 7 -1 false Olive \u2022 Ferry crew"
+        ],
+        [
+          49.0228,
+          "SHIFT 3 13 2940 3 7 -1 false Lower Quay open \u2022 van safe"
+        ],
+        [
+          53.0175,
+          "SHIFT 3 14 3178 1 7 -1 false Move closer to meet someone"
+        ],
+        [
+          56.0339,
+          "SHIFT 3 15 3360 25 7 -1 false Dev \u2022 Mechanic"
+        ]
+      ],
+      "start_s": 600,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 28,
+        "intervals_over_1_24s": 288,
+        "count": 1812,
+        "fps": 30.2,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 66.1987,
+          "max": 82.7407
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 0,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 288,
+          "51": 36,
+          "100": 0
+        },
+        "first_ms": 25.6065,
+        "last_gap_ms": 29.3607,
+        "worst_hitch_at_s": 40.6948
+      }
+    },
+    {
+      "first_xyz": [
+        4.98,
+        0.0,
+        -143.89
+      ],
+      "last_xyz": [
+        -12.0,
+        0.0,
+        9.0
+      ],
+      "distance_m": 1005.49,
+      "max_step_m": 202.85,
+      "min_mps": 0.0,
+      "max_mps": 1.78,
+      "peak_traffic": 23,
+      "decks": {
+        "0": 1600,
+        "1": 211
+      },
+      "flag_frames": {
+        "foot": 1600,
+        "aboard": 211,
+        "pursuit": 0,
+        "call": 1690
+      },
+      "events": [
+        [
+          0.0433,
+          "SHIFT 3 16 3598 48 7 -1 false Shift complete \u2022 +90"
+        ],
+        [
+          4.0338,
+          "SHIFT 3 17 3840 3 1 -1 false Two lines"
+        ],
+        [
+          8.0252,
+          "SHIFT 3 18 4080 3 2 -1 false Unit 1 assigned"
+        ],
+        [
+          13.0442,
+          "SHIFT 3 19 4381 35 3 -1 false Ira \u2022 Loader"
+        ],
+        [
+          21.0118,
+          "SHIFT 3 20 4859 25 3 -1 false Dev \u2022 Mechanic"
+        ],
+        [
+          29.0192,
+          "SHIFT 3 21 5340 3 3 -1 false Lower Quay open \u2022 van safe"
+        ],
+        [
+          34.0082,
+          "SHIFT 3 22 5638 1 3 -1 false On duty"
+        ],
+        [
+          37.0314,
+          "SHIFT 3 23 5820 50 3 -1 false Flynn \u2022 Baker"
+        ],
+        [
+          53.0322,
+          "SHIFT 3 24 6780 1 3 -1 false Kit \u2022 97s SAW / Met Nia"
+        ],
+        [
+          57.0211,
+          "SHIFT 3 25 7019 3 3 -1 false Mina \u2022 Dispatch"
+        ]
+      ],
+      "start_s": 660,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 29,
+        "intervals_over_1_24s": 266,
+        "count": 1812,
+        "fps": 30.2,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6566,
+          "p99": 66.1376,
+          "max": 82.7712
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 3,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 266,
+          "51": 20,
+          "100": 0
+        },
+        "first_ms": 3.7234,
+        "last_gap_ms": 1.404,
+        "worst_hitch_at_s": 54.9025
+      }
+    },
+    {
+      "first_xyz": [
+        -12.0,
+        0.0,
+        9.0
+      ],
+      "last_xyz": [
+        -0.08,
+        0.0,
+        4.38
+      ],
+      "distance_m": 602.85,
+      "max_step_m": 185.47,
+      "min_mps": 0.0,
+      "max_mps": 2.63,
+      "peak_traffic": 23,
+      "decks": {
+        "0": 1571,
+        "1": 242
+      },
+      "flag_frames": {
+        "foot": 694,
+        "aboard": 1119,
+        "pursuit": 0,
+        "call": 1813
+      },
+      "events": [
+        [
+          2.0333,
+          "SHIFT 3 26 7320 1 3 5 false Stop requested"
+        ],
+        [
+          4.0171,
+          "SHIFT 3 27 7439 5 3 5 false Cal \u2022 Florist"
+        ],
+        [
+          11.0253,
+          "SHIFT 3 28 7860 5 3 -1 false Shift complete \u2022 +55"
+        ],
+        [
+          15.0277,
+          "SHIFT 3 29 8100 1 3 -1 false Nia \u2022 Patrol"
+        ],
+        [
+          21.0526,
+          "SHIFT 3 30 8461 25 3 -1 false Dev \u2022 Mechanic"
+        ],
+        [
+          21.0913,
+          "SHIFT 3 31 8464 28 3 -1 false Tali \u2022 Clerk"
+        ],
+        [
+          31.0364,
+          "SHIFT 3 32 9060 7 3 -1 false Bea \u2022 Porter"
+        ],
+        [
+          40.06,
+          "SHIFT 3 33 9601 30 3 -1 false Jo \u2022 Ferry crew"
+        ],
+        [
+          49.0034,
+          "SHIFT 3 34 10139 9 3 -1 false Jae \u2022 Dockhand"
+        ],
+        [
+          58.0297,
+          "SHIFT 3 35 10680 32 3 -1 false Elio \u2022 Baker"
+        ]
+      ],
+      "start_s": 720,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 28,
+        "intervals_over_1_24s": 335,
+        "count": 1811,
+        "fps": 30.18333,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 66.1682,
+          "max": 82.8018
+        },
+        "worst_window_fps": 30.0,
+        "worst_window_s": 9,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 335,
+          "51": 28,
+          "100": 0
+        },
+        "first_ms": 15.138,
+        "last_gap_ms": 23.043,
+        "worst_hitch_at_s": 11.018
+      }
+    },
+    {
+      "first_xyz": [
+        -0.08,
+        0.0,
+        4.38
+      ],
+      "last_xyz": [
+        2.82,
+        0.0,
+        -2.5
+      ],
+      "distance_m": 545.5,
+      "max_step_m": 136.85,
+      "min_mps": 0.0,
+      "max_mps": 10.75,
+      "peak_traffic": 23,
+      "decks": {
+        "0": 1811
+      },
+      "flag_frames": {
+        "foot": 998,
+        "aboard": 813,
+        "pursuit": 0,
+        "call": 1742
+      },
+      "events": [
+        [
+          7.0494,
+          "SHIFT 3 36 11221 11 3 -1 false Gale \u2022 Loader"
+        ],
+        [
+          16.0078,
+          "SHIFT 3 37 11759 34 3 -1 false Ellis \u2022 Clerk"
+        ],
+        [
+          25.004,
+          "SHIFT 3 38 12299 13 3 -1 false Mia \u2022 Porter"
+        ],
+        [
+          34.0174,
+          "SHIFT 3 39 12839 36 3 -1 false Kai \u2022 Ferry crew"
+        ],
+        [
+          43.0214,
+          "SHIFT 3 40 13380 7 3 -1 false Bea \u2022 Porter"
+        ],
+        [
+          52.0008,
+          "SHIFT 3 41 13918 38 3 -1 false Mo \u2022 Baker"
+        ]
+      ],
+      "start_s": 780,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 29,
+        "intervals_over_1_24s": 265,
+        "count": 1812,
+        "fps": 30.2,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6566,
+          "p99": 66.1682,
+          "max": 82.7102
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 6,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 265,
+          "51": 25,
+          "100": 0
+        },
+        "first_ms": 10.1021,
+        "last_gap_ms": 11.6284,
+        "worst_hitch_at_s": 15.4969
+      }
+    },
+    {
+      "first_xyz": [
+        2.83,
+        0.0,
+        -2.58
+      ],
+      "last_xyz": [
+        -3.65,
+        0.0,
+        2.54
+      ],
+      "distance_m": 778.13,
+      "max_step_m": 151.73,
+      "min_mps": 0.0,
+      "max_mps": 10.53,
+      "peak_traffic": 23,
+      "decks": {
+        "0": 1813
+      },
+      "flag_frames": {
+        "foot": 998,
+        "aboard": 815,
+        "pursuit": 0,
+        "call": 0
+      },
+      "events": [
+        [
+          1.0132,
+          "SHIFT 3 42 14459 9 6 -1 false Jae \u2022 Dockhand"
+        ],
+        [
+          10.0212,
+          "SHIFT 3 43 15000 40 7 -1 false Max \u2022 Clerk"
+        ],
+        [
+          19.0409,
+          "SHIFT 3 44 15540 11 7 -1 false Gale \u2022 Loader"
+        ],
+        [
+          28.0272,
+          "SHIFT 3 45 16080 42 7 -1 false Sam \u2022 Ferry crew"
+        ],
+        [
+          37.0168,
+          "SHIFT 3 46 16619 13 7 -1 false Mia \u2022 Porter"
+        ],
+        [
+          46.0291,
+          "SHIFT 3 47 17160 28 7 -1 false Tali \u2022 Clerk"
+        ],
+        [
+          55.0313,
+          "SHIFT 3 48 17699 25 7 -1 false Dev \u2022 Mechanic"
+        ]
+      ],
+      "start_s": 840,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 28,
+        "intervals_over_1_24s": 321,
+        "count": 1813,
+        "fps": 30.21667,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 66.1682,
+          "max": 82.7407
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 6,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 321,
+          "51": 33,
+          "100": 0
+        },
+        "first_ms": 21.4862,
+        "last_gap_ms": 16.6948,
+        "worst_hitch_at_s": 45.059
+      }
+    }
+  ],
+  "samples": [
+    {
+      "total_pss_kib": 64017,
+      "total_heap_alloc_kib": 35920,
+      "native_pss_kib": 9044,
+      "native_heap_alloc_kib": 13953,
+      "dalvik_pss_kib": 21052,
+      "dalvik_heap_alloc_kib": 21967,
+      "egl_pss_kib": 24240,
+      "graphics_pss_kib": 3852,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 5,
+        "health": 2,
+        "level": 100,
+        "scale": 100,
+        "temperature": 351
+      },
+      "measured_s": 0.046,
+      "ns": 253521797736481
+    },
+    {
+      "total_pss_kib": 58709,
+      "total_heap_alloc_kib": 35698,
+      "native_pss_kib": 8932,
+      "native_heap_alloc_kib": 13319,
+      "dalvik_pss_kib": 16084,
+      "dalvik_heap_alloc_kib": 22379,
+      "egl_pss_kib": 24240,
+      "graphics_pss_kib": 3624,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 5,
+        "health": 2,
+        "level": 100,
+        "scale": 100,
+        "temperature": 342
+      },
+      "measured_s": 60.005,
+      "ns": 253581756503450
+    },
+    {
+      "total_pss_kib": 56965,
+      "total_heap_alloc_kib": 35582,
+      "native_pss_kib": 8792,
+      "native_heap_alloc_kib": 13205,
+      "dalvik_pss_kib": 14544,
+      "dalvik_heap_alloc_kib": 22377,
+      "egl_pss_kib": 24240,
+      "graphics_pss_kib": 3624,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 5,
+        "health": 2,
+        "level": 100,
+        "scale": 100,
+        "temperature": 349
+      },
+      "measured_s": 120.027,
+      "ns": 253641778447591
+    },
+    {
+      "total_pss_kib": 57588,
+      "total_heap_alloc_kib": 35969,
+      "native_pss_kib": 8988,
+      "native_heap_alloc_kib": 13307,
+      "dalvik_pss_kib": 14960,
+      "dalvik_heap_alloc_kib": 22662,
+      "egl_pss_kib": 24240,
+      "graphics_pss_kib": 3624,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 5,
+        "health": 2,
+        "level": 100,
+        "scale": 100,
+        "temperature": 342
+      },
+      "measured_s": 180.007,
+      "ns": 253701758334659
+    },
+    {
+      "total_pss_kib": 57640,
+      "total_heap_alloc_kib": 36556,
+      "native_pss_kib": 8840,
+      "native_heap_alloc_kib": 13189,
+      "dalvik_pss_kib": 15044,
+      "dalvik_heap_alloc_kib": 23367,
+      "egl_pss_kib": 24240,
+      "graphics_pss_kib": 3740,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 5,
+        "health": 2,
+        "level": 100,
+        "scale": 100,
+        "temperature": 341
+      },
+      "measured_s": 240.011,
+      "ns": 253761762210739
+    },
+    {
+      "total_pss_kib": 61500,
+      "total_heap_alloc_kib": 38552,
+      "native_pss_kib": 10752,
+      "native_heap_alloc_kib": 14467,
+      "dalvik_pss_kib": 17076,
+      "dalvik_heap_alloc_kib": 24085,
+      "egl_pss_kib": 24240,
+      "graphics_pss_kib": 3624,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 5,
+        "health": 2,
+        "level": 100,
+        "scale": 100,
+        "temperature": 343
+      },
+      "measured_s": 300.045,
+      "ns": 253821796118866
+    },
+    {
+      "total_pss_kib": 61199,
+      "total_heap_alloc_kib": 38203,
+      "native_pss_kib": 9320,
+      "native_heap_alloc_kib": 13703,
+      "dalvik_pss_kib": 18204,
+      "dalvik_heap_alloc_kib": 24500,
+      "egl_pss_kib": 24240,
+      "graphics_pss_kib": 3624,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 5,
+        "health": 2,
+        "level": 100,
+        "scale": 100,
+        "temperature": 344
+      },
+      "measured_s": 360.01,
+      "ns": 253881761050951
+    },
+    {
+      "total_pss_kib": 59775,
+      "total_heap_alloc_kib": 37830,
+      "native_pss_kib": 9168,
+      "native_heap_alloc_kib": 13347,
+      "dalvik_pss_kib": 16952,
+      "dalvik_heap_alloc_kib": 24483,
+      "egl_pss_kib": 24240,
+      "graphics_pss_kib": 3624,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 5,
+        "health": 2,
+        "level": 100,
+        "scale": 100,
+        "temperature": 344
+      },
+      "measured_s": 420.002,
+      "ns": 253941753665013
+    },
+    {
+      "total_pss_kib": 60123,
+      "total_heap_alloc_kib": 38035,
+      "native_pss_kib": 9064,
+      "native_heap_alloc_kib": 13245,
+      "dalvik_pss_kib": 17388,
+      "dalvik_heap_alloc_kib": 24790,
+      "egl_pss_kib": 24240,
+      "graphics_pss_kib": 3624,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 5,
+        "health": 2,
+        "level": 100,
+        "scale": 100,
+        "temperature": 345
+      },
+      "measured_s": 480.021,
+      "ns": 254001772984402
+    },
+    {
+      "total_pss_kib": 60315,
+      "total_heap_alloc_kib": 38723,
+      "native_pss_kib": 9184,
+      "native_heap_alloc_kib": 13230,
+      "dalvik_pss_kib": 17452,
+      "dalvik_heap_alloc_kib": 25493,
+      "egl_pss_kib": 24240,
+      "graphics_pss_kib": 3624,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 5,
+        "health": 2,
+        "level": 100,
+        "scale": 100,
+        "temperature": 346
+      },
+      "measured_s": 540.008,
+      "ns": 254061759830114
+    },
+    {
+      "total_pss_kib": 63575,
+      "total_heap_alloc_kib": 40494,
+      "native_pss_kib": 10856,
+      "native_heap_alloc_kib": 14272,
+      "dalvik_pss_kib": 19020,
+      "dalvik_heap_alloc_kib": 26222,
+      "egl_pss_kib": 24240,
+      "graphics_pss_kib": 3624,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 5,
+        "health": 2,
+        "level": 100,
+        "scale": 100,
+        "temperature": 352
+      },
+      "measured_s": 600.003,
+      "ns": 254121754916328
+    },
+    {
+      "total_pss_kib": 64247,
+      "total_heap_alloc_kib": 40146,
+      "native_pss_kib": 9588,
+      "native_heap_alloc_kib": 13506,
+      "dalvik_pss_kib": 20924,
+      "dalvik_heap_alloc_kib": 26640,
+      "egl_pss_kib": 24240,
+      "graphics_pss_kib": 3624,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 5,
+        "health": 2,
+        "level": 100,
+        "scale": 100,
+        "temperature": 345
+      },
+      "measured_s": 660.067,
+      "ns": 254181818032451
+    },
+    {
+      "total_pss_kib": 62619,
+      "total_heap_alloc_kib": 39905,
+      "native_pss_kib": 9420,
+      "native_heap_alloc_kib": 13268,
+      "dalvik_pss_kib": 19400,
+      "dalvik_heap_alloc_kib": 26637,
+      "egl_pss_kib": 24240,
+      "graphics_pss_kib": 3696,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 5,
+        "health": 2,
+        "level": 100,
+        "scale": 100,
+        "temperature": 344
+      },
+      "measured_s": 720.006,
+      "ns": 254241757113781
+    },
+    {
+      "total_pss_kib": 62911,
+      "total_heap_alloc_kib": 40150,
+      "native_pss_kib": 9396,
+      "native_heap_alloc_kib": 13222,
+      "dalvik_pss_kib": 19780,
+      "dalvik_heap_alloc_kib": 26928,
+      "egl_pss_kib": 24240,
+      "graphics_pss_kib": 3624,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 5,
+        "health": 2,
+        "level": 100,
+        "scale": 100,
+        "temperature": 345
+      },
+      "measured_s": 780.035,
+      "ns": 254301786749056
+    },
+    {
+      "total_pss_kib": 63263,
+      "total_heap_alloc_kib": 40811,
+      "native_pss_kib": 9304,
+      "native_heap_alloc_kib": 13175,
+      "dalvik_pss_kib": 20220,
+      "dalvik_heap_alloc_kib": 27636,
+      "egl_pss_kib": 24240,
+      "graphics_pss_kib": 3624,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 5,
+        "health": 2,
+        "level": 100,
+        "scale": 100,
+        "temperature": 344
+      },
+      "measured_s": 840.003,
+      "ns": 254361754977340
+    },
+    {
+      "total_pss_kib": 64087,
+      "total_heap_alloc_kib": 41527,
+      "native_pss_kib": 9292,
+      "native_heap_alloc_kib": 13175,
+      "dalvik_pss_kib": 21036,
+      "dalvik_heap_alloc_kib": 28352,
+      "egl_pss_kib": 24240,
+      "graphics_pss_kib": 3624,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 5,
+        "health": 2,
+        "level": 100,
+        "scale": 100,
+        "temperature": 346
+      },
+      "measured_s": 900.024,
+      "ns": 254421775822747
+    },
+    {
+      "total_pss_kib": 61935,
+      "total_heap_alloc_kib": 41538,
+      "native_pss_kib": 9292,
+      "native_heap_alloc_kib": 13184,
+      "dalvik_pss_kib": 18904,
+      "dalvik_heap_alloc_kib": 28354,
+      "egl_pss_kib": 24240,
+      "graphics_pss_kib": 3752,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 5,
+        "health": 2,
+        "level": 100,
+        "scale": 100,
+        "temperature": 346
+      },
+      "measured_s": 900.508,
+      "ns": 254422259723251,
+      "final": true
+    }
+  ],
+  "art": {
+    "sample_seconds": 891.619,
+    "bytes_per_s": 55753,
+    "gc_count": 14,
+    "gc_ms": 939,
+    "heap_start": 23898224,
+    "heap_end": 34675008,
+    "heap_peak": 34675008
+  }
+}

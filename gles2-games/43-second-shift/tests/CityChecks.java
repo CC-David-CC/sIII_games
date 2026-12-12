@@ -75,18 +75,34 @@ public final class CityChecks {
                 assert Arrays.equals(x.policies.scores(id),y.policies.scores(id));
             }
         }
+        delayedCorrection(fresh(),fresh(),1);
+        byte[] swapped=weights.clone();
+        int size=PolicyBank.PARAM*4, a=PolicyBank.HEADER+size, b=a+size;
+        for(int k=0;k<size;k++){
+            byte v=swapped[a+k];swapped[a+k]=swapped[b+k];swapped[b+k]=v;
+        }
+        System.arraycopy(PolicyBank.digest(swapped,swapped.length-32),0,swapped,swapped.length-32,32);
+        assert !Arrays.equals(swapped,weights);
+        delayedCorrection(new City(PolicyBank.read(swapped)),new City(PolicyBank.read(swapped)),2);
+    }
+    static void delayedCorrection(City x,City y,int policy){
+        run(x,240);run(y,240);
         // Identical official correction, different personal delivery time.
         assert x.corrected&&y.corrected;
         y.correctAt+=600;
         for(int j=0;j<730;j++){
             boolean same=x.people[1].informed<0;
             x.step();y.step();
-            if(same)assert x.cars[1].x==y.cars[1].x;
+            if(same&&x.people[1].informed<0){
+                assert x.cars[1].x==y.cars[1].x&&x.cars[1].z==y.cars[1].z;
+                assert Arrays.equals(x.policies.observe(1).copy(),y.policies.observe(1).copy());
+                assert Arrays.equals(x.policies.scores(1),y.policies.scores(1));
+            }
         }
         assert x.people[1].informed>=0&&y.people[1].informed>x.people[1].informed;
         assert x.cars[1].x>18&&x.cars[1].y<1&&y.cars[1].y>3;
-        System.out.printf("Officer receipts %d vs %d; resulting decks y=%.2f vs %.2f%n",
-            x.people[1].informed,y.people[1].informed,x.cars[1].y,y.cars[1].y);
+        System.out.printf("Officer policy %d receipts %d vs %d; resulting decks y=%.2f vs %.2f%n",
+            policy,x.people[1].informed,y.people[1].informed,x.cars[1].y,y.cars[1].y);
     }
     static void intake(){
         City c=fresh();

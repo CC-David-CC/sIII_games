@@ -1,0 +1,320 @@
+{
+  "offset_s": 0,
+  "duration_s": 60,
+  "mode": "finished",
+  "quality": "simple",
+  "pacing": "failed",
+  "display": {
+    "min_sliding_1s": 28,
+    "intervals_over_1_24s": 276,
+    "count": 1813,
+    "fps": 30.21667,
+    "interval_ms": {
+      "p50": 33.0841,
+      "p95": 49.6872,
+      "p99": 66.1682,
+      "max": 83.3206
+    },
+    "worst_window_fps": 30.1,
+    "worst_window_s": 29,
+    "windows_under_29": 0,
+    "over_ms": {
+      "40": 276,
+      "51": 27,
+      "100": 0
+    },
+    "first_ms": 7.5691,
+    "last_gap_ms": 14.0699,
+    "worst_hitch_at_s": 11.9536
+  },
+  "presentation_checks": {
+    "period_ns_poll_counts": {
+      "16666667": 44
+    },
+    "overlapping_polls": 43,
+    "max_poll_gap_s": 1.497,
+    "repeated_rows": 3453,
+    "nonmonotonic": 0,
+    "malformed": 0,
+    "unresolved_present": 0,
+    "missing_ready_or_desired": 0,
+    "ready_minus_desired_ms": {
+      "p50": -24.2316,
+      "p95": 0.8131,
+      "p99": 9.9558,
+      "max": 24.9302
+    },
+    "present_minus_ready_ms": {
+      "p50": 68.4572,
+      "p95": 82.2219,
+      "p99": 85.7622,
+      "max": 104.1966
+    },
+    "warnings": []
+  },
+  "rate_targets": {
+    "average": true,
+    "rolling": true,
+    "p95": false,
+    "p99": false,
+    "longest": true
+  },
+  "submission": {
+    "min_sliding_1s": 29,
+    "intervals_over_1_24s": 167,
+    "count": 1814,
+    "fps": 30.23333,
+    "interval_ms": {
+      "p50": 32.962,
+      "p95": 43.9799,
+      "p99": 49.7482,
+      "max": 62.4752
+    },
+    "worst_window_fps": 30.1,
+    "worst_window_s": 19,
+    "windows_under_29": 0,
+    "over_ms": {
+      "40": 234,
+      "51": 13,
+      "100": 0
+    },
+    "first_ms": 3.0826,
+    "last_gap_ms": 3.2962,
+    "worst_hitch_at_s": 57.0273
+  },
+  "simulation": {
+    "sim_ticks": 3600,
+    "tick_hz": 60.00638,
+    "first_to_last_s": 59.993621,
+    "dropped_ns": 0,
+    "repeated_tick": 0,
+    "repeated_pose_clock": 0,
+    "serial_discontinuities": 0,
+    "regressions": 0,
+    "modes": {
+      "finished": 1814
+    },
+    "longest_stationary_s": 8.1054,
+    "peak_objects": 2045,
+    "active_traffic_min": 14,
+    "active_traffic_max": 23,
+    "sim_us": {
+      "p50": 6225,
+      "p95": 13183,
+      "p99": 16694,
+      "max": 26522
+    },
+    "draw_us": {
+      "p50": 8301,
+      "p95": 16877,
+      "p99": 20235,
+      "max": 25789
+    },
+    "cpu_us": {
+      "p50": 14892,
+      "p95": 26277,
+      "p99": 30305,
+      "max": 36104
+    },
+    "triangles": {
+      "p50": 13940,
+      "p95": 21904,
+      "p99": 22126,
+      "max": 22460
+    },
+    "calls": {
+      "p50": 26,
+      "p95": 40,
+      "p99": 40,
+      "max": 40
+    }
+  },
+  "issues": [],
+  "coverage": "Review segments, events and camera evidence separately before qualification.",
+  "minutes": [
+    {
+      "first_xyz": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "last_xyz": [
+        4.4,
+        0.0,
+        -149.29
+      ],
+      "distance_m": 1269.62,
+      "max_step_m": 273.31,
+      "min_mps": 0.0,
+      "max_mps": 25.19,
+      "peak_traffic": 23,
+      "decks": {
+        "0": 1363,
+        "1": 451
+      },
+      "flag_frames": {
+        "foot": 423,
+        "aboard": 1391,
+        "pursuit": 0,
+        "call": 627
+      },
+      "events": [
+        [
+          3.4157,
+          "SHIFT 0 5 400 0 3 -1 false Correction \u2022 Lower Quay"
+        ],
+        [
+          5.1421,
+          "SHIFT 0 6 504 0 3 -1 false Shift complete \u2022 +100"
+        ],
+        [
+          8.0459,
+          "SHIFT 0 7 678 0 3 -1 false Shift complete \u2022 +100"
+        ],
+        [
+          19.9568,
+          "SHIFT 0 8 1392 0 4 -1 false Unit 1 at Lower Quay"
+        ],
+        [
+          23.1172,
+          "SHIFT 0 9 1582 0 6 -1 false Call cleared \u2022 filing"
+        ],
+        [
+          23.4689,
+          "FOLLOW 5 Stop requested"
+        ],
+        [
+          33.0209,
+          "SHIFT 0 10 2177 4 7 -1 false Ro \u2022 Van driver"
+        ],
+        [
+          38.0081,
+          "SHIFT 0 11 2475 4 7 -1 false Crossing \u2022 Joy"
+        ],
+        [
+          43.0383,
+          "SHIFT 0 12 2777 48 7 -1 false Olive \u2022 Ferry crew"
+        ],
+        [
+          46.0128,
+          "SHIFT 0 13 2956 3 7 -1 false Lower Quay open \u2022 van safe"
+        ],
+        [
+          50.0135,
+          "SHIFT 0 14 3196 1 7 -1 false Move closer to meet someone"
+        ],
+        [
+          53.0276,
+          "SHIFT 0 15 3377 25 7 -1 false Dev \u2022 Mechanic"
+        ],
+        [
+          57.0661,
+          "SHIFT 0 16 3617 48 7 -1 false Shift complete \u2022 +90"
+        ]
+      ],
+      "start_s": 0,
+      "seconds": 60,
+      "display": {
+        "min_sliding_1s": 28,
+        "intervals_over_1_24s": 276,
+        "count": 1813,
+        "fps": 30.21667,
+        "interval_ms": {
+          "p50": 33.0841,
+          "p95": 49.6872,
+          "p99": 66.1682,
+          "max": 83.3206
+        },
+        "worst_window_fps": 30.1,
+        "worst_window_s": 29,
+        "windows_under_29": 0,
+        "over_ms": {
+          "40": 276,
+          "51": 27,
+          "100": 0
+        },
+        "first_ms": 7.5691,
+        "last_gap_ms": 14.0699,
+        "worst_hitch_at_s": 11.9536
+      }
+    }
+  ],
+  "samples": [
+    {
+      "total_pss_kib": 50993,
+      "total_heap_alloc_kib": 37124,
+      "native_pss_kib": 8220,
+      "native_heap_alloc_kib": 13397,
+      "dalvik_pss_kib": 10040,
+      "dalvik_heap_alloc_kib": 23727,
+      "egl_pss_kib": 24240,
+      "graphics_pss_kib": 2936,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 5,
+        "health": 2,
+        "level": 100,
+        "scale": 100,
+        "temperature": 344
+      },
+      "measured_s": 0.003,
+      "ns": 254778373930443
+    },
+    {
+      "total_pss_kib": 57488,
+      "total_heap_alloc_kib": 36546,
+      "native_pss_kib": 7872,
+      "native_heap_alloc_kib": 12437,
+      "dalvik_pss_kib": 16152,
+      "dalvik_heap_alloc_kib": 24109,
+      "egl_pss_kib": 24240,
+      "graphics_pss_kib": 3468,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 5,
+        "health": 2,
+        "level": 100,
+        "scale": 100,
+        "temperature": 344
+      },
+      "measured_s": 60.03,
+      "ns": 254838400910445
+    },
+    {
+      "total_pss_kib": 54317,
+      "total_heap_alloc_kib": 36515,
+      "native_pss_kib": 7904,
+      "native_heap_alloc_kib": 12421,
+      "dalvik_pss_kib": 13084,
+      "dalvik_heap_alloc_kib": 24094,
+      "egl_pss_kib": 24240,
+      "graphics_pss_kib": 3468,
+      "battery": {
+        "AC powered": "false",
+        "USB powered": "true",
+        "Wireless powered": "false",
+        "status": 5,
+        "health": 2,
+        "level": 100,
+        "scale": 100,
+        "temperature": 344
+      },
+      "measured_s": 60.527,
+      "ns": 254838897873668,
+      "final": true
+    }
+  ],
+  "art": {
+    "sample_seconds": 50.098,
+    "bytes_per_s": 117578,
+    "gc_count": 0,
+    "gc_ms": 0,
+    "heap_start": 24772704,
+    "heap_end": 30659168,
+    "heap_peak": 30659168
+  }
+}

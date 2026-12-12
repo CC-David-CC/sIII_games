@@ -1,0 +1,100 @@
+{
+  "intervals": 58,
+  "identities_with_passes": 87,
+  "active_per_interval": {
+    "p50": 85,
+    "p95": 86,
+    "p99": 87,
+    "max": 87
+  },
+  "mean_active": 83.4,
+  "passes_per_interval": {
+    "person": {
+      "p50": 174,
+      "p95": 355,
+      "p99": 358,
+      "max": 358
+    },
+    "motor": {
+      "p50": 189,
+      "p95": 457,
+      "p99": 467,
+      "max": 467
+    }
+  },
+  "roles": {
+    "walker": {
+      "passes": 8749,
+      "mean_per_second": 145.817,
+      "age_ticks": {
+        "p50": 9,
+        "p95": 36,
+        "p99": 40,
+        "max": 53
+      }
+    },
+    "driver": {
+      "passes": 3519,
+      "mean_per_second": 58.65,
+      "age_ticks": {
+        "p50": 10,
+        "p95": 38,
+        "p99": 40,
+        "max": 61
+      }
+    },
+    "vehicle": {
+      "passes": 14296,
+      "mean_per_second": 238.267,
+      "age_ticks": {
+        "p50": 3,
+        "p95": 10,
+        "p99": 10,
+        "max": 61
+      }
+    },
+    "officer": {
+      "passes": 694,
+      "mean_per_second": 11.567,
+      "age_ticks": {
+        "p50": 5,
+        "p95": 10,
+        "p99": 10,
+        "max": 10
+      }
+    },
+    "dispatcher": {
+      "passes": 332,
+      "mean_per_second": 5.533,
+      "age_ticks": {
+        "p50": 5,
+        "p95": 10,
+        "p99": 10,
+        "max": 10
+      }
+    },
+    "passenger": {
+      "passes": 0,
+      "mean_per_second": 0.0,
+      "age_ticks": {}
+    }
+  },
+  "sampled_queue": {
+    "p50": 0,
+    "p95": 0,
+    "p99": 1,
+    "max": 1
+  },
+  "sampled_last_commit_ms": {
+    "p50": 54,
+    "p95": 66,
+    "p99": 67,
+    "max": 67
+  },
+  "total_pss_kib": {
+    "initial": 52186,
+    "peak": 56633,
+    "last": 53577
+  },
+  "notes": "About once a second. Age since last decision at sample time, grouped by last role for identities active during that interval. Includes surrounding partial intervals. Last commit may be sampled more than once."
+}
