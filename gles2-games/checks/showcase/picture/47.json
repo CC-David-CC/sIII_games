@@ -1,0 +1,61 @@
+{
+  "game": 47,
+  "app": "com.ksu.phonegames.snack_safari.tour",
+  "layer": "com.ksu.phonegames.snack_safari.tour/com.ksu.phonegames.snack_safari.MainActivity",
+  "lo": 272581124714259,
+  "hi": 272589124714259,
+  "taps": [
+    [
+      360,
+      390
+    ]
+  ],
+  "display": {
+    "min_sliding_1s": 59,
+    "intervals_over_1_24s": 0,
+    "count": 482,
+    "fps": 60.25,
+    "interval_ms": {
+      "p50": 16.542,
+      "p95": 16.6336,
+      "p99": 16.8472,
+      "max": 33.0841
+    },
+    "worst_window_fps": null,
+    "worst_window_s": null,
+    "windows_under_29": 0,
+    "over_ms": {
+      "40": 0,
+      "51": 0,
+      "100": 0
+    },
+    "first_ms": 12.9254,
+    "last_gap_ms": 12.0708,
+    "worst_hitch_at_s": 5.8701
+  },
+  "checks": {
+    "period_ns_poll_counts": {
+      "16666667": 14
+    },
+    "overlapping_polls": 13,
+    "max_poll_gap_s": 0.74,
+    "repeated_rows": 1011,
+    "nonmonotonic": 0,
+    "malformed": 0,
+    "unresolved_present": 0,
+    "missing_ready_or_desired": 0,
+    "ready_minus_desired_ms": {
+      "p50": 10.1022,
+      "p95": 10.6821,
+      "p99": 11.7503,
+      "max": 15.016
+    },
+    "present_minus_ready_ms": {
+      "p50": 38.1199,
+      "p95": 38.2725,
+      "p99": 38.6388,
+      "max": 54.5094
+    },
+    "warnings": []
+  }
+}

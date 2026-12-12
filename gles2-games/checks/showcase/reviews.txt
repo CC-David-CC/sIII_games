@@ -41,3 +41,10 @@
 41 12-hold Review Clock Room returned to Continue • check frame spacing
 42 before Review Reopened stationary at the waterfront garage • one 117 ms gap
 43 officer Review Ferry keys restored with saved time and Resume • check frame spacing
+44 island16 Passed Round window stayed fitted after Resume with the roof still available
+45 cue5 Passed Cow and chick remained revealed on the farm after Resume
+46 mix Passed Red drop stayed in the mixing bowl and Back showed the earlier mark on the drawing
+47 orders Passed One fruit served and one still on the tray after Resume
+48 paddles Passed Honey Hill resumed in motion and reached the cave • exact tick unverified
+49 layers Review Playback resumed with the same loop • check a possible extra note at startup
+50 ending3 Passed Acorn Hollow reopened paused with the same one of three treasures collected

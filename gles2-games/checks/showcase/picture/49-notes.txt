@@ -1,0 +1,4 @@
+Post-display-probe saved sequence bg
+Trial 1 at launch, circle, flower, loop ['-', 'b', 'bg', 'bg'] match True
+Trial 2 at launch, circle, flower, loop ['-', 'b', 'bg', 'bg'] match True
+Trial 3 at launch, circle, flower, loop ['-', 'b', 'bg', 'bg'] match True

@@ -1,6 +1,6 @@
 # Galaxy S III playtest results
 
-This is a candidate for a two-week human playtest. No game has independent first-player acceptance yet. The collection started from `85ce7a6`. The test phone was an SPH-L710 with Android 7.1.2, a 720 × 1280 display and Adreno 225 graphics.
+This is a candidate for a two-week human playtest. No game has independent first-player acceptance yet. The first 43 games were checked at the previous handoff, `72e95d1`. The seven new games were added in `86101aa`. The test phone was an SPH-L710 with Android 7.1.2, a 720 × 1280 display and Adreno 225 graphics.
 
 [Per-game phone results](phones.csv)  ·  [Source and test instructions](../README.md)  ·  [Workbook guide](../START-HERE.txt)  ·  [JVM results](models.txt)
 
@@ -10,16 +10,19 @@ This is a candidate for a two-week human playtest. No game has independent first
 - [Games 15–29](../../15-river-crossing/SHOWCASE.md) include linked beat cues, a new activity and collectibles for Willow, construction previews, bank-shot aids and tilt calibration checks.
 - [Games 30–41](../../30-first-person-key-hunt/SHOWCASE.md) include kart corner signs, stronger directional cues, clue tracking, puzzle hints and a guide that follows actual keeper orders.
 - [Game 42](../../42-game-42/tests/RENDER.md) and [Game 43](../../43-second-shift/tests/CITY.md) share new harbor detail and car paint. Free drive identifies the road and surface. Second Shift improves pedestrian routing, arrival prompts and replay accuracy.
+- [Games 44–50](../../FAMILY.md#picture-play-and-making-things) add shape sorting, animal calls, painting, counting, a vehicle workshop, a musical playground and three illustrated stories.
 
 ## Evidence and limits
 
 | Check | Result | Scope |
 |---|---|---|
-| Production models | Passed | 65 checks across all 43 games, including randomized and scripted cases. |
-| Android instrumentation | Passed, 52 methods across 43 titles | The isolated test package for each game used automated controls. Some tests read screen labels, use memorized input or play model recordings. |
-| Process recreation | Passed, 43/43 | A separate pass opened each isolated game, tapped into play, sent it Home, killed that UID's background process and relaunched. We compared the two captures. This tests a specific early state per title. |
-| Regular apps | Passed, 43/43 updated, hashes matched and opened | See the [APK inventory](builds.csv). The in-place update used the original signed inventory for comparison. |
+| Production models | Passed | 72 checks across all 50 games, including randomized and scripted cases. |
+| Android instrumentation | Passed, 59 methods across 50 titles | The isolated test package for each game used automated controls. Some tests read screen labels, use memorized input or play model recordings. |
+| Process recreation | Passed, 50/50 | A separate pass opened each isolated game, tapped into play, sent it Home, killed that UID's background process and relaunched. We compared the two captures. This tests a specific early state per title. |
+| Regular apps | 50 installed hashes, seven new launches and 43 prior launches | See the [APK inventory](builds.csv). The expansion checked the prior signed inventory before adding any apps. |
 | Human testing | Pending | First impressions, enjoyment, accessibility, speaker latency, real tilt, multi-day progress and live presentation need people. The workbook begins with zero human credits. |
+
+The 50-game host suite ran together. The Android tours, process checks and extended timing evidence for Games 01–43 come from the previous run. Their source fingerprints and regular APK hashes still match. The expansion kept those 43 apps closed. Games 44–50 received new isolated tours, process replacement checks including a press of Resume, and regular APK launches. See the [new game evidence](picture/README.md).
 
 The phone table marks **Review** for follow-up even when the automated route passed. The time column counts Android test execution and excludes builds and process checks. FPS samples in that file come from individual games' own logs. They can include pauses or menus. They do not measure unique screen presentations. Blank fields mean no sample. The captures included here and in the gallery were taken on the physical S III in isolated packages.
 
@@ -80,3 +83,7 @@ The [workload checklist](extended/completed.txt) records whether a test finished
 <table><tr><td><a href="37.png"><img src="37.png" width="145" alt="Moon Bounce" /></a><br/>37 · Moon Bounce</td><td><a href="38.png"><img src="38.png" width="145" alt="Parade Pals" /></a><br/>38 · Parade Pals</td><td><a href="39.png"><img src="39.png" width="145" alt="Tinker Treehouse" /></a><br/>39 · Tinker Treehouse</td><td><a href="40.png"><img src="40.png" width="145" alt="Firefly Choir" /></a><br/>40 · Firefly Choir</td></tr></table>
 
 <table><tr><td><a href="41.png"><img src="41.png" width="145" alt="Game 41 • The Fourth Keeper" /></a><br/>41 · Game 41 • The Fourth Keeper</td><td><a href="42.png"><img src="42.png" width="145" alt="Game 42 • Harbor drive" /></a><br/>42 · Game 42 • Harbor drive</td><td><a href="43.png"><img src="43.png" width="145" alt="Game 43 • Second Shift" /></a><br/>43 · Game 43 • Second Shift</td></tr></table>
+
+<table><tr><td><a href="44.png"><img src="44.png" width="145" alt="Shape Harbor" /></a><br/>44 · Shape Harbor</td><td><a href="45.png"><img src="45.png" width="145" alt="Hide and Peep" /></a><br/>45 · Hide and Peep</td><td><a href="46.png"><img src="46.png" width="145" alt="Paint Puddle" /></a><br/>46 · Paint Puddle</td><td><a href="47.png"><img src="47.png" width="145" alt="Snack Safari" /></a><br/>47 · Snack Safari</td></tr></table>
+
+<table><tr><td><a href="48.png"><img src="48.png" width="145" alt="Button Buggy" /></a><br/>48 · Button Buggy</td><td><a href="49.png"><img src="49.png" width="145" alt="Pocket Band" /></a><br/>49 · Pocket Band</td><td><a href="50.png"><img src="50.png" width="145" alt="The Lantern Map" /></a><br/>50 · The Lantern Map</td></tr></table>

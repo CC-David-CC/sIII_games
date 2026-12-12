@@ -1,0 +1,7 @@
+com.ksu.phonegames.snack_safari.tour 11585 -> 11717
+
+com.ksu.phonegames.snack_safari.PicnicTour:.
+Test results for InstrumentationTestRunner=.
+Time: 27.605
+
+OK (1 test)

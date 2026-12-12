@@ -1,0 +1,7 @@
+com.ksu.phonegames.the_lantern_map.tour 9506 -> 9640
+
+com.ksu.phonegames.the_lantern_map.MapTour:.
+Test results for InstrumentationTestRunner=.
+Time: 32.323
+
+OK (1 test)

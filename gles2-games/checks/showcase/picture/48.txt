@@ -1,0 +1,7 @@
+com.ksu.phonegames.button_buggy.tour 10445 -> 10569
+
+com.ksu.phonegames.button_buggy.BuggyTour:.
+Test results for InstrumentationTestRunner=.
+Time: 63.001
+
+OK (1 test)

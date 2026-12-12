@@ -1,0 +1,7 @@
+com.ksu.phonegames.shape_harbor.tour 11040 -> 11167
+
+com.ksu.phonegames.shape_harbor.HarborTour:.
+Test results for InstrumentationTestRunner=.
+Time: 64.562
+
+OK (1 test)

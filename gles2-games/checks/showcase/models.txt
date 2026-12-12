@@ -1,9 +1,9 @@
 Checking 01-tap-to-dodge
 All routes, practice, 40000 endless obstacles and edge tests passed
-  PASS  0.9s
+  PASS  2.2s
 Checking 02-clockwork-workshop
 All five commissions by hand, timing and purchases passed
-  PASS  1.1s
+  PASS  1.7s
 Checking 03-paddle-duel
 Nico 500 matches, alternate=true longest 109 seconds
 Rio 500 matches, alternate=false longest 27 seconds
@@ -12,15 +12,15 @@ Cleo 500 matches, alternate=false longest 74 seconds
 0 wins=40 average=37.257222222222886 hits=12 longest=15
 1 wins=40 average=45.80749999999839 hits=18 longest=43
 2 wins=40 average=48.64611111110791 hits=21 longest=31
-  PASS  1.8s
+  PASS  3.3s
 Checking 04-orchard-snake
 0 apples 8 moves 34 reason
 1 apples 10 moves 34 reason
 2 apples 12 moves 36 reason
-  PASS  1.4s
+  PASS  3.6s
 Checking 05-memory-pairs
 9000 deals passed
-  PASS  1.3s
+  PASS  4.4s
 Checking 06-brick-breaker
 1 500/500 wins 6919 returns
 2 500/500 wins 7851 returns
@@ -32,16 +32,16 @@ Wall 2 longest 53 s
 Wall 3 longest 46 s
 Wall 4 longest 40 s
 Wall 5 longest 31 s
-  PASS  2.2s
+  PASS  4.8s
 Checking 07-sliding-picture
 10 moves 5214301478
 18 moves 547852103674103458
 26 moves 12543012547854367410341258
 181440 states verified
-  PASS  1.7s
+  PASS  3.9s
 Checking 08-crate-keeper
 Rooms, optimal routes, push, blocked move, deadlock, undo and redo passed
-  PASS  1.1s
+  PASS  2.4s
 Checking 09-pocket-nonogram
 Heart 25 cells deduced
 Little fir 25 cells deduced
@@ -55,10 +55,10 @@ Cabin 49 cells deduced
 Kitten 49 cells deduced
 Umbrella 49 cells deduced
 Space visitor 49 cells deduced
-  PASS  1.3s
+  PASS  2.6s
 Checking 10-word-trail
 All 36 words with 29 finger offsets and invalid moves passed
-  PASS  0.9s
+  PASS  2.6s
 Checking 11-golf-solitaire
 Hole 1   3 draws   10000111d2222d333354444555d6666
 Hole 2   5 draws   051522d333336d6dd44444d656565
@@ -67,7 +67,7 @@ Hole 4   10 draws   32553d6d66dd305216445d13134dd00101262d5d24d04
 Hole 5   12 draws   30d352013362240010d4d5d1d35d25d64d5d6dd26414d16
 Hole 6   13 draws   5340103042d034131dd662d2d465d05d2d35dd1d2665dd41
 5,000 random decks, reset and undo checks passed.
-  PASS  1.6s
+  PASS  4.7s
 Checking 12-gem-swap
 0 W 13-14 26-27   100%
 1 W 14-15 26-27 24-25 12-13 13-19 3-9 29-35   81%   L 25-26 28-34 16-22 13-14 25-26 6-7 0-1 22-28 2-3 15-21 26-32 13-19
@@ -77,7 +77,7 @@ Checking 12-gem-swap
 5 W 7-8 9-10 9-15 1-2 2-8 13-14 1-7 20-26 26-32   63%   L 6-7 2-8 29-35 10-11 26-27 4-5 7-13 12-13 13-19 14-20 20-26 21-27 7-8 9-10 33-34 15-21
 6 W 27-33 7-13 7-8 3-9 2-8 20-21 13-14 15-16 23-29 22-28 12-13   86%   L 0-6 6-12 22-23 20-21 14-15 7-8 16-17 18-24 27-33 21-27 4-10 9-10 4-10 15-21 8-9 15-16
 7 W 14-20 14-20 9-15 21-27 16-17 15-16 24-30 8-9 15-16 15-21 20-21   82%   L 7-8 22-28 14-15 33-34 21-27 18-24 0-1 22-23 19-25 14-15 20-21 7-8 32-33 28-29 16-22 22-23 25-26 4-10
-  PASS  1.8s
+  PASS  4.0s
 Checking 13-one-button-platformer
 Copper Pass / 1 jumps / 0 flowers / 1 suns
 Cloud Steps / 3 jumps / 0 flowers / 3 suns
@@ -86,7 +86,7 @@ Blue Hollow / 3 jumps / 0 flowers / 3 suns
 Bloom Bay / 2 jumps / 2 flowers / 4 suns
 Lantern Peak / 4 jumps / 2 flowers / 6 suns
 5,142 normal timing runs, medals, landing buffer, edge grace, falls, retry, practice and restoration passed
-  PASS  1.5s
+  PASS  4.4s
 Checking 14-top-down-space-shooter
 100 cleared=5 lives=3 t=39.61666666666693
 110 cleared=5 lives=1 t=43.27500000000021
@@ -105,7 +105,7 @@ Checking 14-top-down-space-shooter
 240 cleared=5 lives=1 t=29.775000000000077
 250 cleared=5 lives=1 t=26.00833333333363
 260 cleared=5 lives=2 t=28.56666666666687
-  PASS  1.0s
+  PASS  3.8s
 Checking 15-river-crossing
 Course 1 +/- 100 ms  1000/1000
 Course 1 +/- 150 ms  1000/1000
@@ -123,7 +123,7 @@ Course 5 +/- 100 ms  1000/1000
 Course 5 +/- 150 ms  1000/1000
 Course 5 +/- 200 ms  908/1000
 Bonus routes, moving geometry, drift, bank transfer and losses passed.
-  PASS  1.9s
+  PASS  4.4s
 Checking 16-flick-curling
 Lesson 1: 289 / 289
 Lesson 2: 289 / 289
@@ -132,7 +132,7 @@ Lesson 4: 281 / 289
 Lesson 5: 289 / 289
 Lesson 6: 191 / 289
 300 matches and 5400 stones passed
-  PASS  2.0s
+  PASS  3.5s
 Checking 17-beat-lanes
 Track 1 notes 8 min spacing 1000 ms
 Track 2 notes 14 min spacing 840 ms
@@ -142,7 +142,7 @@ Track 5 notes 18 min spacing 750 ms
 Track 6 notes 24 min spacing 330 ms
 Track 7 notes 24 min spacing 305 ms
 Track 8 notes 34 min spacing 280 ms
-  PASS  1.4s
+  PASS  2.9s
 Checking 18-shadow-patrol
 Pillar Hall Exit RRRUUUUUULLL 12
 Pillar Hall Seal LLRRURUURURUULLL 16
@@ -169,10 +169,10 @@ Moon Vault Seal WRUUUUUUWWDLLDLLUURLL 21
 Moon Vault Alarm 1 U
 Moon Vault Alarm 2 LU
 All rooms, seals, turn phases, contacts, cover, wait, alarms, undo and restore passed
-  PASS  1.6s
+  PASS  2.9s
 Checking 19-pocket-pet
 126 days passed, including mid-action restoration
-  PASS  1.1s
+  PASS  1.8s
 Checking 20-switchyard
 Shift 1 passed 1101 routes
 Shift 2 passed 1101 routes
@@ -180,7 +180,7 @@ Shift 3 passed 1101 routes
 Shift 4 passed 1101 routes
 Shift 5 passed 1101 routes
 Turnout lock, wrong depot, branch and entry conflicts passed
-  PASS  1.2s
+  PASS  1.9s
 Checking 21-garden-defense
 Clover Bend perfect with 0F6F 7L 0F 3F
 Clover Bend perfect with 1L6F 3F 5F 2F
@@ -189,7 +189,7 @@ Pepper Patch perfect with 7F3F 0F 2F 1F
 Moon Orchards perfect with 3F1L 0F 3F 1L
 Moon Orchards perfect with 1L2F 1L 6F 5F
 300 randomized defenses finished
-  PASS  1.4s
+  PASS  2.3s
 Checking 22-island-tactics
 0 distance 8 win 7-19 19-31 31-33 33-35
 7-19 28-21 19-31 21-14 31-33 14-2 33-35
@@ -205,7 +205,7 @@ Checking 22-island-tactics
 1-2 34-32 2-9 32-26 9-15 26-20 15-21 20-14 21-27 14-8 27-28 8-1 28-35
 loss 7-1 1-2 2-1 1-6
 All maps, bot, practice, independent movement, restoration and draw tests passed
-  PASS  1.5s
+  PASS  2.6s
 Checking 23-lantern-dungeon
 17 22212111111010002222222200003330300022223333
 34 11112222224220000111122422
@@ -214,7 +214,7 @@ Checking 23-lantern-dungeon
 85 22222222000000001111333232212111111133333333
 102 22212111111133323222333300000000111111114222233323222
 loss 22212110100014444
-  PASS  1.1s
+  PASS  2.4s
 Checking 24-tile-town
 Town 1 day 2 balance 30
 Town 2 day 3 balance 20
@@ -222,7 +222,7 @@ Town 3 day 3 balance 42
 Town 4 day 3 balance 18
 Town 5 day 3 balance 42
 Deadlines, previews, tax, terrain, practice and refunds passed.
-  PASS  1.7s
+  PASS  4.1s
 Checking 25-hill-climb-trial
 Rolling practice passed 25 / 25 response delays (0–400 ms)
 Crest school passed 25 / 25 response delays (0–400 ms)
@@ -231,7 +231,7 @@ Double step passed 25 / 25 response delays (0–400 ms)
 High pass passed 25 / 25 response delays (0–400 ms)
 Sunset ridge passed 25 / 25 response delays (0–400 ms)
 150 mixed throttle and brake runs finished
-  PASS  2.1s
+  PASS  4.4s
 Checking 26-pocket-pinball
 Mechanical tap 1 L/R lifting onsets 98/0 longest ms 363/0
 Table 1 cleared over 57 hold delays, gold and drains verified
@@ -244,14 +244,14 @@ Table 4 cleared over 57 hold delays, gold and drains verified
 Mechanical tap 5 L/R lifting onsets 38/185 longest ms 154/567
 Table 5 cleared over 57 hold delays, gold and drains verified
 Independent flippers, restore, practice, 800 random runs, rail and cooldown passed
-  PASS  5.4s
+  PASS  10.8s
 Checking 27-stack-the-skyline
 0 wins at ±120ms 1000
 1 wins at ±120ms 1000
 2 wins at ±120ms 999
 3 wins at ±120ms 1000
 4 wins at ±120ms 972
-  PASS  1.0s
+  PASS  3.0s
 Checking 28-3d-marble-maze
 R 4.20 4.20 falls=0
 U 4.20 -3.54 falls=0
@@ -282,7 +282,7 @@ L -4.20 -4.20 falls=0
 d -4.20 0.01 falls=0
 r -0.65 0.02 falls=0
 5 wins 200
-  PASS  1.2s
+  PASS  3.6s
 Checking 29-mini-golf-3d
 0 strokes 1 margin 118/121 center true
 0 strokes 2 margin 60/121 center true
@@ -303,7 +303,7 @@ Checking 29-mini-golf-3d
 8 strokes 1 margin 113/121 center true
 8 strokes 3 margin 24/121 center true
 Scorecards, failure, retry, projection, restoration and random shots passed
-  PASS  1.5s
+  PASS  5.1s
 Checking 30-first-person-key-hunt
 Courtyard Hut door ULUUUURUUUUUUU true
 Crystal URUULUUUUUUU key DUUUUUUURUUURUU exit DUURUUURUUUUUUU
@@ -318,7 +318,7 @@ Crystal RULUUURURLUULUU key DUURUURUUUURUU exit DUULURUUURULULUUULURUR
 Moon Keep door LRURUULUUURULURUU true
 Crystal LRURUULUUUUULUULULRUR key DLULRURUURULULURURUUULU exit DURUUUR
 300 auto + 300 free look noisy analog routes, key, guide, crystals, locked doors, restore and 360,000 walk/turn ticks passed
-  PASS  1.9s
+  PASS  5.5s
 Checking 31-kart-time-trial
 Harbor Oval interval 18 seed 0 laps 3 contacts 0 combined 26 best 12.37
 Harbor Oval interval 25 seed 1 laps 3 contacts 0 combined 18 best 12.67
@@ -353,7 +353,7 @@ Forest Sweep delay 100 ms contacts 0
 Forest Sweep delay 150 ms contacts 0
 Forest Sweep delay 200 ms contacts 3
 Forest Sweep delay 250 ms contacts 10
-  PASS  2.5s
+  PASS  8.2s
 Checking 32-thermal-glider
 flight 0 seed 0 9.1s gates 2 position -11.1 9.0 -60.0 score 988
 flight 1 seed 0 6.3s gates 0 position 16.0 16.0 -21.0 score 1000
@@ -361,12 +361,12 @@ flight 2 seed 0 8.2s gates 1 position 0.0 0.3 -56.8 score 996
 flight 3 seed 0 23.4s gates 5 position -3.1 0.3 -153.7 score 985
 flight 4 seed 0 23.8s gates 5 position 3.6 0.3 -157.0 score 941
 flight 5 seed 0 26.0s gates 5 position -8.8 0.3 -166.4 score 947
-  PASS  1.0s
+  PASS  1.7s
 Checking 33-last-train-home
 Case 1 passed 264 evidence and suspect combinations and both endings.
 Case 2 passed 264 evidence and suspect combinations and both endings.
 Case 3 passed 264 evidence and suspect combinations and both endings.
-  PASS  0.8s
+  PASS  1.1s
 Checking 34-whistle-woods
 Route 1  minimum 1  reachable 2  bypasses rejected 0
 Route 2  minimum 2  reachable 12  bypasses rejected 0
@@ -380,7 +380,7 @@ Route 9  minimum 10  reachable 15120  bypasses rejected 0
 Route 10  minimum 12  reachable 10080  bypasses rejected 0
 Route 11  minimum 14  reachable 15120  bypasses rejected 2
 Route 12  minimum 16  reachable 7560  bypasses rejected 105
-  PASS  1.3s
+  PASS  1.8s
 Checking 35-otter-rapids
 0 home 101/101 perfect 101
 1 home 101/101 perfect 101
@@ -388,7 +388,7 @@ Checking 35-otter-rapids
 3 home 101/101 perfect 101
 4 home 101/101 perfect 101
 5 home 101/101 perfect 100
-  PASS  0.9s
+  PASS  1.4s
 Checking 36-parking-picnic
 Picnic 1  optimal moves 1  reachable 500
 Picnic 2  optimal moves 2  reachable 22
@@ -406,7 +406,7 @@ Picnic 13  optimal moves 14  reachable 1842
 Picnic 14  optimal moves 16  reachable 1636
 Picnic 15  optimal moves 18  reachable 2797
 Picnic 16  optimal moves 20  reachable 2008
-  PASS  1.1s
+  PASS  2.1s
 Checking 37-moon-bounce
 0 clean finishes 102 / 102
 1 clean finishes 102 / 102
@@ -414,7 +414,7 @@ Checking 37-moon-bounce
 3 clean finishes 102 / 102
 4 clean finishes 102 / 102
 5 clean finishes 102 / 102
-  PASS  0.8s
+  PASS  1.7s
 Checking 38-parade-pals
 Duckling Day echoes 8 length 18750 ms
 Apple Picnic echoes 8 length 16150 ms
@@ -422,7 +422,7 @@ Puddle Polka echoes 12 length 20510 ms
 Cloud Carnival echoes 16 length 23390 ms
 Firefly Fair echoes 20 length 25210 ms
 7,500 jittered runs, phrase cues, timing limits, silence, practice recovery and restore passed
-  PASS  0.9s
+  PASS  1.6s
 Checking 39-tinker-treehouse
 First light parts 1 beats 3 houses 1
 Up the oak parts 2 beats 4 houses 1
@@ -436,10 +436,10 @@ Owl hollow parts 5 beats 6 houses 3
 Festival parts 9 beats 8 houses 4
 My workshop parts 11 beats 6 houses 3
 Alternate machines, loop, restoration and 2200 randomized builds passed
-  PASS  1.1s
+  PASS  2.1s
 Checking 40-firefly-choir
 30 challenges, duet, replay, missed notes and both tempos passed
-  PASS  0.7s
+  PASS  1.4s
 Checking 41-the-fourth-keeper
 01   win=168   echoes=0   minimum= 40   single= 815   combined=200
 02   win=210   echoes=1   minimum= 59   single=1016   combined=200
@@ -462,7 +462,7 @@ Plate order -1, blocked ticks 864, winch first worked -1, live win false at 900
 Cut, cancel, gates, shared work, relay, last tick, restore, slots, clock and branch passed
 
 1200 seeded attempts, 3600 rewinds, 1200 branches, 65749 rejected rock/outside sets, 14280 same-tick conflicts, 716374 blocked keeper ticks
-  PASS  5.3s
+  PASS  9.6s
 Checking 42-game-42
 audio,idle_hz=32.0,drive_hz=104.0,idle_rms=605,drive_rms=2036,hit_rms=10856
 camera,frames=33228,near_samples=299052,min_solid_margin_m=0.1682004782909651
@@ -521,7 +521,7 @@ lap,minute,startX,startZ,endX,endZ,peakMps,leastMps,maxBrake,queueTicks,airTicks
 centerline_km=5.1158 links=55 nodes=36 junctions=32 cycle_rank=20
 garage_to_beacon_m high=250.7 express=340.8 low=902.8 scenic=864.2
 solids=570 surfaces=766 stripes=1360 placements=117339 max_height_error_m=0.1210 max_grade=0.2600
-  PASS  13.3s
+  PASS  16.7s
 Checking 43-second-shift
 Opening: delivered and exited at (-1.56,-35.94). Alternate role tick 389
 Stacked decks: upper y=7.00; lower y=0.00; blocked exit retained seat
@@ -588,5 +588,26 @@ Solid walkers, car noses and tails, angled high-speed approaches, separate decks
  26609  S12 Sid ( -2.4   0.0   11.1) walk car -1 case 7 Sid • Supervisor
  26609  S12 Sid ( -2.4   0.0   11.1) final car -1 case 7 Shift complete • +100
 All twelve complete • score 1030 • late mask 0
-  PASS  7.4s
-43/43 games passed, 65 checks passed
+  PASS  13.9s
+Checking 44-shape-harbor
+324 island loads, touch regions, mistakes, duplicate inputs, completion, restore and replay passed
+  PASS  1.2s
+Checking 45-hide-and-peep
+3,000 replays, 12 voices, mistakes, double taps, duets, restoration and collection passed
+  PASS  1.5s
+Checking 46-paint-puddle
+12 mixes in all orders, 13 stamps, 1000 undo boundaries and capacity passed
+  PASS  1.6s
+Checking 47-snack-safari
+20 authored meals and 1500 remixes, wrong baskets, unequal shares and resume passed
+  PASS  1.8s
+Checking 48-button-buggy
+6 routes x 27 builds, field repairs, jumps, gentle drives, interrupted saves passed
+  PASS  2.0s
+Checking 49-pocket-band
+3 tracks, 3 tempos, 9 patterns, quantization, save, silence, rehearsal and 1000 edits passed
+  PASS  1.7s
+Checking 50-the-lantern-map
+All six endings, 36 paths through the search, picture songs, stamps and interrupted bookmarks passed
+  PASS  1.5s
+50/50 games passed, 72 checks passed

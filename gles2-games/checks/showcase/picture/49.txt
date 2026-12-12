@@ -1,0 +1,7 @@
+com.ksu.phonegames.pocket_band.tour 12998 -> 13185
+
+com.ksu.phonegames.pocket_band.BandTour:.
+Test results for InstrumentationTestRunner=.
+Time: 63.245
+
+OK (1 test)

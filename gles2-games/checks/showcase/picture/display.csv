@@ -1,0 +1,8 @@
+Game,Scene,Seconds,Presented FPS,Lowest sliding second,p95 ms,p99 ms,Max ms,Warnings
+44,Beacon Bay with the first shape fitted,8,60.25,59,16.6031,16.6641,33.1146,None
+45,Clover Farm with two animals revealed,8,55.25,51,33.0841,33.1146,33.1146,None
+46,First recipe with red selected,8,59.5,58,16.6336,33.0841,33.1146,None
+47,First fruit served to the elephant,8,60.25,59,16.6336,16.8472,33.0841,None
+48,Honey Hill with the default build,8,57.625,53,17.1524,33.1146,49.6261,None
+49,Two notes in an eight-beat loop,8,53.875,49,33.1146,33.1146,33.3282,None
+50,Acorn Hollow with one acorn collected,8,60.375,60,16.5726,16.6336,17.5187,None

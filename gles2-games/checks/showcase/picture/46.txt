@@ -1,0 +1,7 @@
+com.ksu.phonegames.paint_puddle.tour 9820 -> 9976
+
+com.ksu.phonegames.paint_puddle.PaintTour:.
+Test results for InstrumentationTestRunner=.
+Time: 19.688
+
+OK (1 test)
