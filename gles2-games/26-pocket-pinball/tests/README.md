@@ -5,3 +5,5 @@ From 26-pocket-pinball run `sh tests/check.sh` under Java 17. This compiles the 
 `./gradlew --offline :app:assembleDebug` builds the regular app. Run `python3 ../verify_tour.py 26 --offline --output /tmp/pinball-run` for a separate instrumentation install on an unlocked 720 × 1280 S III. Choose a fresh output directory. The test sends ordinary single and two-finger inputs, reads screen descriptions, captures the independent flipper states, exercises practice, pause, loss and retry, and plays each board from launch through the last bumper. It relies on the same hold-to-catch mechanic as the player. Inspect the records screenshot after relaunch.
 
 `python3 tests/music.py` regenerates the original electro loop and effects. Automated verification does not measure human timing preferences or sustained thermal behavior.
+
+Conventional 75 ms taps were also swept across impact times. The widest contiguous windows for an upward strike on the five tables were 363, 183, 729, 150 and 567 ms in simulation. The phone victories used magnetic catches.

@@ -38,9 +38,41 @@ public class PinTest {
         for(int n=0;n<120;n++)g.step();
         check(g.score==score&&!g.launch(),"frozen end");
     }
+    // Sweep short conventional presses. A 75 ms tap releases before the
+    // arm reaches its magnetic stop, so every strike here is mechanical.
+    static void strikes(int stage){
+        int[] longest={0,0},span={0,0};
+        int[] count={0,0};
+        Pin feed=new Pin(stage,false);
+        feed.launch();
+        while(feed.state==Pin.LIVE){
+            if(feed.y>=385 && feed.x<307)for(int i=0;i<2;i++){
+                Pin shot=new Pin(stage,false);
+                shot.launch();
+                for(int tick=0;tick<feed.age;tick++)shot.step();
+                check(shot.state==Pin.LIVE && shot.x==feed.x && shot.y==feed.y,"feed replay");
+                boolean strike=false;
+                for(int t=0;t<42 && shot.state==Pin.LIVE;t++){
+                    shot.held[i]=t<18;
+                    shot.step();
+                    check(shot.state!=Pin.LOCK,"unexpected magnet");
+                    bounds(shot);
+                    if(shot.hits>0 && shot.vy < -100)strike=true;
+                }
+                if(strike)count[i]++;
+                span[i]=strike?span[i]+1:0;
+                longest[i]=Math.max(longest[i],span[i]);
+            }else{span[0]=span[1]=0;}
+            feed.step();
+        }
+        System.out.println("Mechanical tap "+(stage+1)+" L/R lifting onsets "+count[0]+"/"+count[1]
+            +" longest ms "+Math.round(longest[0]*1000./240)+"/"+Math.round(longest[1]*1000./240));
+        check(Math.max(longest[0],longest[1])>=36,"under 150 ms for a moving flipper strike "+stage);
+    }
     public static void main(String[] args)throws Exception{
         Random rng=new Random(26);
         for(int stage=0;stage<5;stage++){
+            strikes(stage);
             for(int delay=32;delay<=88;delay++)play(stage,delay,false);
             play(stage,65,true);
             Pin g=new Pin(stage,false);
