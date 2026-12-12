@@ -3,6 +3,7 @@ package com.ksu.phonegames.game42;
 import android.app.*;
 import android.content.Intent;
 import android.os.SystemClock;
+import android.media.AudioManager;
 import android.test.InstrumentationTestCase;
 import android.util.Log;
 import android.view.*;
@@ -83,6 +84,28 @@ public class ShiftTour extends InstrumentationTestCase {
             SystemClock.sleep(9);
         }
     }
+    private void expectAudio(boolean active)throws Exception {
+        java.lang.reflect.Field running=Motor.class.getDeclaredField("running");
+        running.setAccessible(true);
+        long deadline=SystemClock.uptimeMillis()+2000;
+        while(running.getBoolean(dash.getMotor())!=active && SystemClock.uptimeMillis()<deadline)
+            SystemClock.sleep(20);
+        assertEquals(active,running.getBoolean(dash.getMotor()));
+    }
+    private void interruptAudio()throws Exception {
+        tap(180,414);
+        until(city().tick+30);
+        expectAudio(true);
+        AudioManager audio=(AudioManager)inst.getTargetContext().getSystemService("audio");
+        AudioManager.OnAudioFocusChangeListener other=change->{};
+        assertEquals(AudioManager.AUDIOFOCUS_REQUEST_GRANTED,
+            audio.requestAudioFocus(other,AudioManager.STREAM_MUSIC,AudioManager.AUDIOFOCUS_GAIN_TRANSIENT));
+        try{expectAudio(false);}finally{audio.abandonAudioFocus(other);}
+        expectAudio(true);
+        inst.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
+        expectAudio(false);
+        assertEquals(1,drive.getScreen());
+    }
     public void testStreet()throws Exception{
         assertTrue(getInstrumentation().getTargetContext().getPackageName().endsWith(".tour"));
         if(new File(getInstrumentation().getTargetContext().getCacheDir(),"campaign").exists()){
@@ -96,6 +119,7 @@ public class ShiftTour extends InstrumentationTestCase {
         }
         launch();
         if(marked("bench")){new ShiftRun(this).run();return;}
+        if(marked("interrupt")){interruptAudio();return;}
         shot("title");
         tap(180,414);
         assertEquals(0,drive.getScreen());

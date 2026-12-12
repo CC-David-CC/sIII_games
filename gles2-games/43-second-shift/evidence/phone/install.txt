@@ -1,0 +1,35 @@
+00544f65de93c9cafc86e6498e10b57cf9a66f1c6a02b378ea9153dbe7f0c684  app/build/outputs/apk/debug/app-debug.apk
+2e489781e48bdc87f670a110f6d375a12661a2d82e6c06fac7a4ee3f25c36f56  app/src/main/assets/city.nn
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+package: name='com.ksu.phonegames.secondshift' versionCode='1' versionName='1.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'25'
+launchable-activity: name='com.ksu.phonegames.game42.MainActivity'  label='' icon=''
+package: name='com.ksu.phonegames.secondshift' versionCode='1' versionName='1.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+armeabi-v7a
+package: name='com.ksu.phonegames.secondshift' versionCode='1' versionName='1.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.ksu.phonegames.secondshift/com.ksu.phonegames.game42.MainActivity }
+Status: ok
+Activity: com.ksu.phonegames.secondshift/com.ksu.phonegames.game42.MainActivity
+ThisTime: 1193
+TotalTime: 1193
+WaitTime: 1230
+Complete
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.ksu.phonegames.secondshift/com.ksu.phonegames.game42.MainActivity }
+Status: ok
+Activity: com.ksu.phonegames.secondshift/com.ksu.phonegames.game42.MainActivity
+ThisTime: 1155
+TotalTime: 1155
+WaitTime: 1186
+Complete
+Installed package SHA-256 00544f65de93c9cafc86e6498e10b57cf9a66f1c6a02b378ea9153dbe7f0c684

@@ -19,13 +19,14 @@ Use these commands after verify_tour installs both test APKs. They clear only co
 ```sh
 out=$(mktemp -d)
 tests/extra.sh collision "$out"
+tests/extra.sh interrupt "$out"
 tests/extra.sh campaign "$out"
 tests/extra.sh art "$out"
 for mode in full finished flat shops sparse simple
 do
     tests/profile.sh "$mode" "$out/$mode"
-    python3 tests/perf/decisions.py "$out/$mode" "$out/$mode"
 done
+python3 tests/perf/compare.py "$out" "$out/results"
 ```
 
 The full profile warms up for 120 seconds and records 900 seconds. ShiftRun is available only in the instrumentation package. It uses a fresh trial slot for each repetition, leaving simulation and GL running. It walks, boards, brakes at delivery, climbs the bridge, changes to other residents and uses their ordinary commands. It switches roles and advances some jobs to exercise duty, the second intake and ambient traffic. This is a repeatable workload with scripted controls, separate from the scored route in Trip. Check SHIFT and FOLLOW events for actual outcomes. Short controls use a three-second warmup and 60 seconds of measurement. Flat hides detail, shops adds architecture, finished enables the lamp pass, sparse starts with eight fewer occupied cars and simple uses the teacher in place of neural inference. The last two are attribution controls.

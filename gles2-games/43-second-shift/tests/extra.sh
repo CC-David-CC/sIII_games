@@ -4,7 +4,7 @@ set -eu
 pkg=com.ksu.phonegames.secondshift.tour
 out=${2:?supply evidence directory}
 case "$1" in
-  collision|campaign) markers="$1";;
+  collision|campaign|interrupt) markers="$1";;
   art) markers='bench art';;
   *) exit 2;;
 esac

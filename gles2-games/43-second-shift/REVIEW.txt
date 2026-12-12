@@ -24,3 +24,8 @@ The patrol light bar now uses the interpolated body pose, including pitch
 and roll, at both detail levels. Contact tests cover walker pairs and swept
 vehicle bodies, including reversing, turns and vertically separate roads.
 The remaining practical risk is traffic that stops and fails to find a detour.
+
+Normal debug APK installed and checked on the S III
+build/SecondShift.apk
+SHA-256 00544f65de93c9cafc86e6498e10b57cf9a66f1c6a02b378ea9153dbe7f0c684
+Model SHA-256 2e489781e48bdc87f670a110f6d375a12661a2d82e6c06fac7a4ee3f25c36f56

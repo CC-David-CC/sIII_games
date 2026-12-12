@@ -51,3 +51,16 @@ for mode in adopt rollback;do
     tap 161 423
     if [ "$mode" = adopt ];then check adopt 2;else check rollback 1;fi
 done
+python3 - "$out" <<'PY'
+import hashlib, sqlite3, sys
+from pathlib import Path
+digests = set()
+for name in ['before','adopt','rollback']:
+    with sqlite3.connect(Path(sys.argv[1]) / (name + '.db')) as db:
+        rows = sorted(map(repr, db.execute('select * from event')))
+        assert rows
+        digest = hashlib.sha256(repr(rows).encode()).hexdigest()
+        print(name, 'event rows SHA-256', digest)
+        digests.add(digest)
+assert len(digests) == 1, "policy update changed the event history"
+PY
