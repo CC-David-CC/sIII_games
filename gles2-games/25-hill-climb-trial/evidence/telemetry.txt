@@ -1,0 +1,20 @@
+Arcade  : fps=30.3 frames=152 over34ms=55 maxMs=56 hw=true
+Arcade  : fps=30.6 frames=154 over34ms=42 maxMs=51 hw=true
+Hill    : route=1 practice=true win=true x=116.03921832611796 time=8.044444444444444 jumps=3 landings=3 wheels=3 air=0.32222222222222224
+Arcade  : fps=29.9 frames=150 over34ms=56 maxMs=56 hw=true
+Hill    : route=1 practice=false win=true x=116.03921832611796 time=8.044444444444444 jumps=3 landings=3 wheels=3 air=0.32222222222222224
+Arcade  : fps=29.3 frames=147 over34ms=59 maxMs=53 hw=true
+Hill    : route=2 practice=false win=false x=79.74862597907085 time=5.705555555555556 jumps=1 landings=1 wheels=1 air=1.1111111111111112
+Arcade  : fps=29.4 frames=147 over34ms=68 maxMs=54 hw=true
+Hill    : route=2 practice=false win=true x=116.04968566746552 time=8.283333333333333 jumps=2 landings=2 wheels=3 air=0.8833333333333334
+Arcade  : fps=29.5 frames=148 over34ms=62 maxMs=56 hw=true
+Hill    : route=3 practice=false win=true x=116.03604281812498 time=8.311111111111112 jumps=1 landings=1 wheels=3 air=0.7333333333333334
+Arcade  : fps=28.8 frames=144 over34ms=77 maxMs=49 hw=true
+Arcade  : fps=28.7 frames=144 over34ms=72 maxMs=52 hw=true
+Hill    : route=4 practice=false win=true x=139.02316667182424 time=10.155555555555557 jumps=3 landings=3 wheels=3 air=0.8166666666666667
+Arcade  : fps=27.6 frames=138 over34ms=106 maxMs=58 hw=true
+Arcade  : fps=26.9 frames=135 over34ms=105 maxMs=52 hw=true
+Hill    : route=5 practice=false win=true x=166.00227433536665 time=11.905555555555557 jumps=4 landings=4 wheels=3 air=1.0333333333333334
+Arcade  : fps=26.8 frames=135 over34ms=103 maxMs=52 hw=true
+Arcade  : fps=25.9 frames=130 over34ms=106 maxMs=60 hw=true
+Hill    : route=6 practice=false win=true x=193.00520498960802 time=13.944444444444445 jumps=3 landings=3 wheels=3 air=0.8833333333333334

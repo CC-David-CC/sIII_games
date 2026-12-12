@@ -30,10 +30,10 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [19-pocket-pet](19-pocket-pet/GOALS.txt) | Device tested | See audit below | New kitten sprite sheet, snack and yarn games, room palettes and purr cues | See results below | 60.0–60.5 FPS | Soak and human testing | [5acf6a6](https://github.com/CC-David-CC/sIII_games/commit/5acf6a6) |
 | [20-switchyard](20-switchyard/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [21-garden-defense](21-garden-defense/GOALS.txt) | Device tested | [Audit and plan](21-garden-defense/tests/AUDIT.md) | Three gardens, range preview, rain, beetle art and spray effects | See results below | 60.0–60.4 FPS | Soak and human testing | [a873833](https://github.com/CC-David-CC/sIII_games/commit/a873833) |
-| [22-island-tactics](22-island-tactics/GOALS.txt) | Device tested | [Audit and plan](22-island-tactics/tests/AUDIT.md) | Six maps, terrain art, local cup and sound cues | See results below | 59.8–60.4 FPS | Soak and human testing | Rebuild pending |
+| [22-island-tactics](22-island-tactics/GOALS.txt) | Device tested | [Audit and plan](22-island-tactics/tests/AUDIT.md) | Six maps, terrain art, local cup and sound cues | See results below | 59.8–60.4 FPS | Soak and human testing | [568f19a](https://github.com/CC-David-CC/sIII_games/commit/568f19a) |
 | [23-lantern-dungeon](23-lantern-dungeon/GOALS.txt) | Device tested | See audit below | Six seeds, ghost previews, treasure, torchlight and chamber music | See results below | 57.3–60.2 FPS | Soak and human testing | [e278115](https://github.com/CC-David-CC/sIII_games/commit/e278115) |
 | [24-tile-town](24-tile-town/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
-| [25-hill-climb-trial](25-hill-climb-trial/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [25-hill-climb-trial](25-hill-climb-trial/GOALS.txt) | Device tested | [Audit and plan](25-hill-climb-trial/tests/AUDIT.md) | Suspension, pitch, jumps, illustrated courses and audio | See results below | 25.9–30.6 FPS | Soak and human testing | Rebuild pending |
 | [26-pocket-pinball](26-pocket-pinball/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [27-stack-the-skyline](27-stack-the-skyline/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [28-3d-marble-maze](28-3d-marble-maze/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
@@ -351,3 +351,7 @@ Put the camera at positive Z with positive X to screen right and positive Z down
 ## 22 · Island Tactics
 
 [Audit, plan and changes](22-island-tactics/tests/AUDIT.md) and [checks](22-island-tactics/tests/README.md). Automated touch covered six solo wins, defeat, practice and a three-round local cup. Fixed solo score retention on retry and cached the terrain after initial 49–51 FPS readings. The repeat passed and the evidence was recovered directly from the runner cache and logcat after the host process stopped. [Device telemetry](22-island-tactics/evidence/telemetry.txt). 59.8–60.4 FPS during active gameplay. Longest sampled frame 41 ms. PSS samples 31,205–31,609 KiB. Extended soak and human playtesting remain open.
+
+## 25 · Hill Climb Trial
+
+[Audit, plan and changes](25-hill-climb-trial/tests/AUDIT.md) and [checks](25-hill-climb-trial/tests/README.md). Six timed routes cleared using ordinary phone touches. The test covered both pedals, cancellation, a deliberate rollover, retry and slower practice. Simulations exercised 150 response delay combinations. [Device telemetry](25-hill-climb-trial/evidence/telemetry.txt). 25.9–30.6 FPS during active gameplay. Longest sampled frame 60 ms. PSS samples 48,410–58,505 KiB. Extended soak and human playtesting remain open.
