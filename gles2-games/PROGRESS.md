@@ -17,8 +17,8 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [07-sliding-picture](07-sliding-picture/GOALS.txt) | Device tested | Identical tiles, missing final piece | Illustration gallery, optimal hints, sound and practice | Lesson, three optimal solves, preview | 60.2–60.5 FPS | Longer soak and human feedback | [63decab](https://github.com/CC-David-CC/sIII_games/commit/63decab) |
 | [08-crate-keeper](08-crate-keeper/GOALS.txt) | Device tested | Hidden deliveries, no deadlock warning | Nine rooms, artwork, solver, undo and redo, audio | Nine optimal solves, stuck recovery | 60.0–60.2 FPS | Soak, human feedback | [6fea4a6](https://github.com/CC-David-CC/sIII_games/commit/6fea4a6) |
 | [09-pocket-nonogram](09-pocket-nonogram/GOALS.txt) | Device tested | No introduction or undo | Twelve patterns, strokes, hints, album and music | All boards twice, cancel, continue | 60.2–60.4 FPS | Soak, human feedback | [cea4e83](https://github.com/CC-David-CC/sIII_games/commit/cea4e83) |
-| [10-word-trail](10-word-trail/GOALS.txt) | Device tested | Ambiguous path errors | 12 boards, backtracking, practice, art and music | All 36 words plus practice | 60.4 FPS sample | Soak, human feedback | Rebuild pending |
-| [11-golf-solitaire](11-golf-solitaire/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [10-word-trail](10-word-trail/GOALS.txt) | Device tested | Ambiguous path errors | 12 boards, backtracking, practice, art and music | All 36 words plus practice | 60.4 FPS sample | Soak, human feedback | [126c92f](https://github.com/CC-David-CC/sIII_games/commit/126c92f) |
+| [11-golf-solitaire](11-golf-solitaire/GOALS.txt) | Device tested | [Audit and plan](11-golf-solitaire/tests/AUDIT.md) | Readable cards, fairway artwork, six deals, undo, practice and audio | See results below | 59.0–60.4 FPS | Soak and human testing | Rebuild pending |
 | [12-gem-swap](12-gem-swap/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [13-one-button-platformer](13-one-button-platformer/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [14-top-down-space-shooter](14-top-down-space-shooter/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
@@ -272,3 +272,17 @@ A forest map, wooden tiles, a spelling readout above the finger, guided practice
 [Layout and input tests](10-word-trail/tests/README.md) cover each route with 29 offsets. The [47-second S III test](10-word-trail/evidence/telemetry.txt) cleared guided practice, rejected a jump after a valid prefix, checked cancellation, backtracking, duplication and pause, then completed all twelve normal boards with zero errors. Active PSS samples 30,080 and 30,088 KiB.
 
 The short rounds ended too soon for a five-second sample. [Additional drags](10-word-trail/evidence/drag.txt) in guided practice sampled 60.4 FPS. Longer soak and human testing remain open.
+
+## 14 · Top-Down Space Shooter
+
+### Audit and plan
+
+A drag toward the right on the S III let the trackers line up in the automatic fire and wave two began without another input. An aimed hit took a life. The empty black field, tiny triangle, brief flash and identical red enemies offer little warning. Drones escaping or colliding count as cleared, a last-contact loss can be overwritten by victory, and steering teleports the ship through danger. Forced wave and loss extras bypass the game.
+
+1. Preserve three lives, automatic fire, pursuit, aimed warnings and shifting formations. Add returning attack runs and a multi-hit final guardian. Require actual clears. Keep each challenge selectable for practice. Balance speed, contact, recovery and clear danger signals.
+2. Place a drag strip beneath a visible ship core. Bound travel speed and advance in small fixed steps. Use pooled shots and effects, an original sprite atlas, scrolling starlight, warning lines, shields, sound cues, music and saved bests.
+3. Check real restarts, missed drones, a simultaneous final hit, pool reuse, reaction times and feasible controls in simulation. Beat each wave on the S III with ordinary drags and test loss, pause and practice.
+
+## 11 · Golf Solitaire
+
+[Audit, plan and changes](11-golf-solitaire/tests/AUDIT.md) and [checks](11-golf-solitaire/tests/README.md). The 73-second S III tour cleared all six holes in 3 / 5 / 5 / 10 / 12 / 13 stock draws. It exercised an empty-stock finish, a stuck hand, retry, hints, undo, random play and the short lesson. Random deals may be unwinnable. [Device telemetry](11-golf-solitaire/evidence/telemetry.txt). 59.0–60.4 FPS in five-second samples. Longest sampled frame 51 ms. PSS samples 28,865–29,677 KiB. Extended soak and human playtesting remain open.
