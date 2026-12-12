@@ -39,8 +39,8 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [28-3d-marble-maze](28-3d-marble-maze/GOALS.txt) | Device tested | See audit below | Corrected tilt projection, 3D wooden boards, live neutral indicator and chimes | See results below | 59.0–60.0 FPS | Soak and human testing | [8f8c3f6](https://github.com/CC-David-CC/sIII_games/commit/8f8c3f6) |
 | [29-mini-golf-3d](29-mini-golf-3d/GOALS.txt) | Device tested | [Audit and plan](29-mini-golf-3d/tests/AUDIT.md) | Nine greens, trajectory previews, timber rails and original cup sounds | See results below | 59.0–61.0 FPS | Soak and human testing | [26a73dc](https://github.com/CC-David-CC/sIII_games/commit/26a73dc) |
 | [30-first-person-key-hunt](30-first-person-key-hunt/GOALS.txt) | Device tested | [Audit and plan](30-first-person-key-hunt/tests/AUDIT.md) | Six stone courtyards, auto-facing movement, manual look, map and key chimes | See results below | 59.3–60.6 FPS | Soak and human testing | [00bac80](https://github.com/CC-David-CC/sIII_games/commit/00bac80) |
-| [34-whistle-woods](34-whistle-woods/GOALS.txt) | Device tested | [Audit and plan](34-whistle-woods/tests/AUDIT.md) | Sliding tracks, animal passengers, animated train rides, illustrated forest and whistle cues | See results below | 60.0–60.2 FPS | Soak and human testing | Rebuild pending |
-| [35-otter-rapids](35-otter-rapids/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
+| [34-whistle-woods](34-whistle-woods/GOALS.txt) | Device tested | [Audit and plan](34-whistle-woods/tests/AUDIT.md) | Sliding tracks, animal passengers, animated train rides, illustrated forest and whistle cues | See results below | 60.0–60.2 FPS | Soak and human testing | [5929e6f](https://github.com/CC-David-CC/sIII_games/commit/5929e6f) |
+| [35-otter-rapids](35-otter-rapids/GOALS.txt) | Device tested | [Audit and plan](35-otter-rapids/tests/AUDIT.md) | Six illustrated rivers, duckling rescues, forgiving Gentle mode, drag or tilt and river music | See results below | 60.0–60.6 FPS | Soak and human testing | Rebuild pending |
 | [36-parking-picnic](36-parking-picnic/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
 | [37-moon-bounce](37-moon-bounce/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
 | [38-parade-pals](38-parade-pals/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
@@ -422,3 +422,7 @@ The banner previews the next bend while the bars show current steering and accou
 ## 34 · Whistle Woods
 
 [Audit, plan and changes](34-whistle-woods/tests/AUDIT.md) and [checks](34-whistle-woods/tests/README.md). A scripted player finished twelve routes, starting with one slide and ending with sixteen. Checked drag, tap, undo, hint, pause, speed control, passenger collection and star records. [Device telemetry](34-whistle-woods/evidence/telemetry.txt). 60.0–60.2 FPS during active gameplay. Longest sampled frame 37 ms. PSS samples 36,724–38,047 KiB. Extended soak and human playtesting remain open.
+
+## 35 · Otter Rapids
+
+[Audit, plan and changes](35-otter-rapids/tests/AUDIT.md) and [checks](35-otter-rapids/tests/README.md). The phone run used drag, checked cancellation and the steering menu, waited for a missed duckling, paused, recovered, retried after a loss and collected every star in six Rapids runs. Physical tilt comfort remains unverified. [Device telemetry](35-otter-rapids/evidence/telemetry.txt). 60.0–60.6 FPS during active gameplay. Longest sampled frame 45 ms. PSS samples 34,132–35,520 KiB. Extended soak and human playtesting remain open.

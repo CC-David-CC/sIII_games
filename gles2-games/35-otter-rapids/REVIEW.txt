@@ -1,0 +1,10 @@
+Original game with no earlier build, saves or baseline. Risks include
+mistaking splashes for rewards, hiding the raft under a finger, a reversed
+accelerometer, inaccessible pickups, and a practice run that ends before
+a child figures out steering. Keep critical actions visible and let waiting
+ducklings stay available. Do not drop a passenger after a splash.
+
+Test the control direction, full-width taps, cancellation, slow launches,
+multiple simultaneous rewards and bad weather. Check all authored trips at
+normal speed and with imperfect swipes. Device tour and sensor checks are
+separate. Automated inputs cannot validate comfort for young children.

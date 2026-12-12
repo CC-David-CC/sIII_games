@@ -1,0 +1,30 @@
+Arcade  : fps=60.5 frames=303 over34ms=0 maxMs=23 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=20 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=26 hw=true
+Otter   : stage=1 gentle=true home=true ducklings=4 stars=3 splashes=0
+Arcade  : fps=60.5 frames=303 over34ms=0 maxMs=27 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=1 maxMs=45 hw=true
+Otter   : stage=1 gentle=false home=false ducklings=1 stars=0 splashes=0
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=26 hw=true
+Arcade  : fps=60.0 frames=301 over34ms=1 maxMs=36 hw=true
+Otter   : stage=1 gentle=false home=true ducklings=4 stars=3 splashes=0
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=23 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=28 hw=true
+Arcade  : fps=60.3 frames=302 over34ms=1 maxMs=37 hw=true
+Otter   : stage=2 gentle=false home=true ducklings=4 stars=3 splashes=0
+Arcade  : fps=60.4 frames=302 over34ms=1 maxMs=34 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=32 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=21 hw=true
+Otter   : stage=3 gentle=false home=true ducklings=4 stars=3 splashes=0
+Arcade  : fps=60.4 frames=302 over34ms=0 maxMs=31 hw=true
+Arcade  : fps=60.3 frames=302 over34ms=1 maxMs=36 hw=true
+Arcade  : fps=60.2 frames=301 over34ms=0 maxMs=25 hw=true
+Otter   : stage=4 gentle=false home=true ducklings=5 stars=3 splashes=0
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=25 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=30 hw=true
+Arcade  : fps=60.4 frames=302 over34ms=0 maxMs=22 hw=true
+Otter   : stage=5 gentle=false home=true ducklings=5 stars=3 splashes=0
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=26 hw=true
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=31 hw=true
+Arcade  : fps=60.6 frames=303 over34ms=0 maxMs=27 hw=true
+Otter   : stage=6 gentle=false home=true ducklings=6 stars=3 splashes=0
