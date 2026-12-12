@@ -14,6 +14,10 @@ cd 17-beat-lanes
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
+## Run the model tests
+
+Run `python3 check_models.py` with JDK 17 to exercise the game logic across all projects. See [model checks](MODELS.md) for individual game selection and coverage.
+
 ## Reproduce a device test
 
 For games with a tour, see the game's `tests/README.md`. For example, from the Beat Lanes directory
