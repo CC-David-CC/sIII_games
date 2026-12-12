@@ -1,545 +1,422 @@
 package com.ksu.phonegames.shadow_patrol
 
-import com.ksu.phonegames.core.Campaign
-import com.ksu.phonegames.core.Session
-import android.opengl.GLES20
-import android.opengl.GLSurfaceView
-import android.opengl.Matrix
+import android.content.Context
+import android.content.SharedPreferences
+import android.graphics.*
+import android.os.Bundle
 import android.util.Log
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.nio.FloatBuffer
-import javax.microedition.khronos.egl.EGLConfig
-import javax.microedition.khronos.opengles.GL10
-import kotlin.math.cos
-import kotlin.math.hypot
-import kotlin.math.roundToInt
-import kotlin.math.sin
+import android.view.MotionEvent
+import com.ksu.phonegames.core.*
+import kotlin.math.*
 
-/**
- * 18 Shadow Patrol: tap a neighboring floor tile to move the courier; guards
- * on short repeating patrols have limited view angle and distance. Visibility
- * is traced against walls and pillars and drawn as translucent triangle fans
- * clipped by those same walls; the courier draws over the floor overlay.
- */
-class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer, Session {
+private const val ink=0xff11162c.toInt()
+private const val plum=0xff342f59.toInt()
+private const val slate=0xff444975.toInt()
+private const val ice=0xffcad6f8.toInt()
+private const val snow=0xfffff5dd.toInt()
+private const val mint=0xff73ffe0.toInt()
+private const val gold=0xffffcf69.toInt()
+private const val coral=0xffff7377.toInt()
+private const val teal=0xff207577.toInt()
+private enum class Page { MENU, PLAY, PAUSE, ALARM, RESULT }
 
-    private val vertexShaderCode = """
-        uniform mat4 uMvp;
-        attribute vec2 vPosition;
-        attribute vec4 vColor;
-        varying vec4 vColorVar;
-        void main() {
-            vColorVar = vColor;
-            gl_Position = uMvp * vec4(vPosition, 0.0, 1.0);
-        }
-    """.trimIndent()
-
-    private val fragmentShaderCode = """
-        precision mediump float;
-        varying vec4 vColorVar;
-        void main() {
-            gl_FragColor = vColorVar;
-        }
-    """.trimIndent()
-
-    private class Gallery(val name: String, val map: List<String>,
-                          val patrols: List<List<Pair<Int, Int>>>, val hint: String)
-
-    private val galleries = listOf(
-        Gallery("Pillar Hall", listOf(
-            "...E...", ".#...#.", "..P.P..", "...P...", ".......", ".#...#.", "...S...",
-        ), listOf(listOf(1 to 4, 5 to 4), listOf(1 to 2, 1 to 4)),
-            "pillars block sight - use cover"),
-        Gallery("Side Passage", listOf(
-            ".....E.", "..#....", "..#..P.", "..#....", ".......", ".P..##.", ".S.....",
-        ), listOf(listOf(3 to 4, 6 to 4), listOf(4 to 3, 4 to 0)),
-            "wait for the patrols, then cross"),
-        Gallery("Central Court", listOf(
-            ".E.....", ".....#.", ".P.#...", "...#...", "...#...", ".......", ".....S.",
-        ), listOf(listOf(1 to 1, 4 to 1), listOf(5 to 2, 5 to 5)),
-            "pick your route around the court"),
-    )
-    private var gallery = galleries.first()
-    private val map get() = gallery.map
-    private var endC = 3
-    private var endR = 0
-    private var startC = 3
-    private var startR = 6
-    private val cols = 7
-    private val rows = 7
-    private val tw = 2f / cols
-    private val rh = 2.4f / (rows - 1)
-    private val range = 3.2f
-    private val half = 0.6109f  // 35 degrees
-
-    private fun colX(c: Float) = -1f + (c + 0.5f) * tw
-    private fun rowY(r: Float) = 1.2f - r * rh
-
-    private fun blocked(px: Float, py: Float): Boolean {
-        val c = Math.round(px).toInt()
-        val r = Math.round(py).toInt()
-        if (c !in 0 until cols || r !in 0 until rows) return true
-        val ch = map[r][c]
-        return ch == '#' || ch == 'P'
+internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
+    private val audio:GameAudio<Cue>,saved:Bundle?):ArcadeView(context,audio) {
+    private var g=saved?.getSerializable("gallery") as? Gallery ?: Gallery(0,false)
+    private var page=Page.values()[saved?.getInt("page")?:0]
+    private var preview=false
+    private var clock=0f
+    private var step=0f
+    private var prev=g.position
+    private var finger=-1
+    private var down=-1
+    private var note=""
+    private var noteTime=0f
+    private var status=""
+    private var record=""
+    private val room get()=g.room()
+    private val fans=Array(3){Path()}
+    private val sky=LinearGradient(0f,0f,0f,640f,ink,plum,Shader.TileMode.CLAMP)
+    private val best=IntArray(6){prefs.getInt("turns$it",0)}
+    private val stamps=IntArray(6){prefs.getInt("stamp$it",0)}
+    private val rows=Array(6){""}
+    private val index=Array(6){(it+1).toString()}
+    override val measuring get()=page==Page.PLAY
+    override fun save(out:Bundle){
+        out.putSerializable("gallery",g)
+        out.putInt("page",page.ordinal)
     }
-
-    private class Guard(val path: List<IntArray>, val fixed: Boolean, fx: Float, fy: Float) {
-        var x = path[0][0].toFloat(); var y = path[0][1].toFloat()
-        var fx = fx; var fy = fy
-        var idx = 0; var dir = 1; var pauseT = 0f
+    override fun pause(){
+        finger=-1
+        if(page==Page.PLAY)show(Page.PAUSE)
     }
-
-    private var guards = emptyList<Guard>()
-    private var drillGuard: Guard? = null
-
-    private var courierC = 3
-    private var courierR = 6
-    private var done = false
-    private enum class State { MENU, PLAY, ESCAPED }
-    private var state = State.MENU
-    private var paused = false
-    override var pushEnd: ((String?) -> Unit)? = null
-    override val isPlaying: Boolean get() = state == State.PLAY && !paused
-    override val isPaused: Boolean get() = state == State.PLAY && paused
-    override val inMenu: Boolean get() = state == State.MENU
-
-    private val campaign = Campaign(3)
-    private var spotCooldown = 0f
-    var drillActive = false
-    var drillMode = false
-    private var drillT = 0f
-    private var drillLogged = false
-    private var drillStepped = false
-    private var spotFlash = 0f
-    private var autoRoute: List<IntArray>? = null
-    private var autoIdx = 0
-    private var autoWaitT = 0f
-    private var autoDone = false
-
-    // Routes verified offline by /tmp/gs/patrol18.py: every step has a window
-    // where no guard sees the tile, so the gallery is playable by waiting.
-    private val autoRoutes = listOf(
-        listOf(3 to 6, 3 to 5, 3 to 4, 4 to 4, 4 to 3, 5 to 3, 5 to 2,
-            6 to 2, 6 to 1, 6 to 0, 5 to 0, 4 to 0, 3 to 0),
-        listOf(1 to 6, 2 to 6, 2 to 5, 2 to 4, 3 to 4, 3 to 3, 3 to 2,
-            3 to 1, 4 to 1, 5 to 1, 5 to 0),
-        listOf(5 to 6, 4 to 6, 4 to 5, 3 to 5, 2 to 5, 1 to 5, 1 to 4,
-            1 to 3, 2 to 3, 2 to 2, 2 to 1, 1 to 1, 1 to 0),
-    )
-
-    fun debugWalk(g: Int) {
-        drillMode = true
-        gallery = galleries[(g - 1).coerceIn(0, galleries.size - 1)]
-        restart()
-        autoRoute = autoRoutes[(g - 1).coerceIn(0, autoRoutes.size - 1)]
-            .map { intArrayOf(it.first, it.second) }
-        autoIdx = 0
-        autoWaitT = 0f
-        autoDone = false
-        state = State.PLAY
-        pushEnd?.invoke(null)
-        Log.i(TAG, "autopilot: gallery $g ${gallery.name} route ${autoRoute!!.size} steps")
-    }
-
-    private fun anySees(c: Int, r: Int): Boolean =
-        activeGuards().any { sees(it, c.toFloat(), r.toFloat()) }
-
-    private fun losClear(x0: Float, y0: Float, x1: Float, y1: Float): Boolean {
-        val d = hypot(x1 - x0, y1 - y0)
-        val steps = (d / 0.05f).toInt().coerceAtLeast(1)
-        for (i in 1 until steps) {
-            val t = i.toFloat() / steps
-            if (blocked(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)) return false
+    override fun back():Boolean{
+        when(page){
+            Page.MENU->return false
+            Page.PLAY->pause()
+            Page.PAUSE->show(Page.PLAY)
+            else->show(Page.MENU)
         }
         return true
     }
-
-    private fun sees(g: Guard, c: Float, r: Float): Boolean {
-        val dx = c - g.x; val dy = r - g.y
-        val d = hypot(dx, dy)
-        if (d > range || d < 1e-4f) return false
-        val cs = (dx * g.fx + dy * g.fy) / d
-        if (cs < cos(half)) return false
-        return losClear(g.x, g.y, c, r)
+    private fun start(level:Int,practice:Boolean){
+        g=Gallery(level,practice)
+        show(Page.PLAY)
     }
-
-    /** March a ray from the guard; return the clipped endpoint in tile space. */
-    private fun castRay(g: Guard, ang: Float): Pair<Float, Float> {
-        val ca = cos(ang); val sa = sin(ang)
-        val dx = g.fx * ca - g.fy * sa
-        val dy = g.fx * sa + g.fy * ca
-        var t = 0.05f
-        while (t <= range) {
-            if (blocked(g.x + dx * t, g.y + dy * t)) break
-            t += 0.05f
+    private fun show(p:Page){
+        page=p
+        clearButtons()
+        finger=-1
+        step=0f
+        noteTime=0f
+        preview=false
+        if(p==Page.MENU)for(i in rows.indices){
+            rows[i]=if(best[i]==0)"Uncharted" else "Best "+best[i]+if(stamps[i]==0)"  ·  No seal" else "  ·  Seal "+stamps[i]
         }
-        t = minOf(t, range)
-        return Pair(g.x + dx * t, g.y + dy * t)
+        refresh()
+        invalidate()
     }
-
-    private fun updateGuard(g: Guard, dt: Float) {
-        if (g.fixed) return
-        if (g.pauseT > 0f) { g.pauseT -= dt; return }
-        val tgt = g.path[g.idx]
-        val dx = tgt[0] - g.x
-        val dy = tgt[1] - g.y
-        val d = hypot(dx, dy)
-        if (d < 0.03f) {
-            g.idx += g.dir
-            if (g.idx >= g.path.size) { g.idx = g.path.size - 2; g.dir = -1 }
-            else if (g.idx < 0) { g.idx = 1; g.dir = 1 }
-            g.pauseT = 0.6f
-        } else {
-            g.x += dx / d * 1.25f * dt
-            g.y += dy / d * 1.25f * dt
-            g.fx = dx / d; g.fy = dy / d
+    private val phase get()=when{
+        preview->g.turn+1
+        g.state==Gallery.LIT->g.turn-1
+        else->g.turn
+    }
+    private fun x(i:Int)=42+46*(i%7)
+    private fun y(i:Int)=149+46*(i/7)
+    private fun refresh(){
+        contentDescription=when(page){
+            Page.MENU->"Shadow Patrol"
+            Page.PAUSE->"Paused"
+            Page.PLAY->if(preview)"Forecast" else "Room ${g.stage+1}|${g.turn}|${g.seal}"
+            Page.ALARM->if(g.state==Gallery.LIT)"Lit" else "Swept"
+            Page.RESULT->"Escaped|${g.turn}|${g.seal}"
         }
-    }
-
-    private fun startGame() {
-        gallery = galleries[campaign.level - 1]
-        restart()
-        state = State.PLAY
-        pushEnd?.invoke(null)
-        Log.i(TAG, "Gallery ${campaign.level}: ${gallery.name}")
-    }
-
-    private fun startSeries() {
-        campaign.reset()
-        startGame()
-    }
-
-    override fun togglePause() {
-        if (state != State.PLAY) return
-        paused = !paused
-        pushEnd?.invoke(if (paused) PAUSE_TEXT else null)
-        Log.i(TAG, if (paused) "pause" else "resume")
-    }
-
-    override fun showMenu() {
-        state = State.MENU
-        paused = false
-        restart()
-        pushEnd?.invoke(MENU_TEXT)
-        Log.i(TAG, "menu shown")
-    }
-
-    fun tapAt(gx: Float, gy: Float) {
-        when (state) {
-            State.MENU -> { startSeries(); return }
-            State.ESCAPED -> {
-                if (autoDone || campaign.campaignDone) showMenu() else startGame()
-                return
+        status=(if(g.practice)"Practice" else "Room ${g.stage+1}")+"   /   Turn ${g.turn}"
+        record=if(g.practice)"Practice run" else "Best "+best[g.stage]+if(stamps[g.stage]>0)"   /   Seal "+stamps[g.stage] else ""
+        // Reuse the clipped fan between moves. The preview uses the next phase
+        // of the same patrol, without changing the board or advancing time.
+        for((i,s) in room.guards.withIndex()){
+            val origin=s.pos(phase)
+            val dir=s.face(phase)
+            val angle=atan2((dir/7).toDouble(),(dir%7).toDouble())
+            val cx=x(origin).toFloat()
+            val cy=y(origin).toFloat()
+            val fan=fans[i]
+            fan.rewind()
+            fan.moveTo(cx,cy)
+            for(k in -70..70){
+                val a=angle+Math.toRadians(.5*k)
+                val dx=cos(a)
+                val dy=sin(a)
+                val length=46*room.cast(origin,dx,dy)
+                fan.lineTo(cx+(dx*length).toFloat(),cy+(dy*length).toFloat())
             }
-            State.PLAY -> if (paused) {
-                paused = false
-                pushEnd?.invoke(null)
-                Log.i(TAG, "resume")
-                return
-            }
-        }
-        if (done) { restart(); return }
-        val c = Math.round((gx + 1f) / tw - 0.5f).toInt()
-        val r = Math.round((1.2f - gy) / rh).toInt()
-        if (c !in 0 until cols || r !in 0 until rows) return
-        val dc = c - courierC
-        val dr = r - courierR
-        if (Math.abs(dc) + Math.abs(dr) != 1) return
-        val ch = map[r][c]
-        if (ch == '#' || ch == 'P') return
-        courierC = c; courierR = r
-        Log.i(TAG, "courier moves to ($c,$r)")
-        checkSpot()
-        if (courierC == endC && courierR == endR) {
-            done = true
-            state = State.ESCAPED
-            pushEnd?.invoke(
-                if (campaign.advance())
-                    campaign.levelOverlay("ESCAPED!", "the courier made it out",
-                        "TAP FOR ${galleries[campaign.level - 1].name.uppercase()}")
-                else campaign.doneOverlay("CAMPAIGN COMPLETE!",
-                    "the courier escaped all ${campaign.maxLevel} galleries")
-            )
-            Log.i(TAG, "escaped the gallery, level ${campaign.level}")
-            pushHud()
+            fan.close()
         }
     }
-
-    private fun activeGuards(): List<Guard> =
-        if (drillActive) listOfNotNull(drillGuard) else guards
-
-    private fun checkSpot() {
-        if (spotCooldown > 0f) return
-        for (g in activeGuards()) {
-            if (sees(g, courierC.toFloat(), courierR.toFloat())) {
-                spotCooldown = 0.8f
-                spotFlash = 0.9f
-                Log.i(TAG, "ALARM: courier spotted at ($courierC,$courierR) - back to entrance")
-                courierC = startC
-                courierR = startR
-                if (autoRoute != null) {
-                    autoIdx = 0
-                    Log.i(TAG, "autopilot: route reset after spot")
+    private fun hint(text:String){
+        note=text
+        noteTime=1.35f
+    }
+    private fun move(tile:Int){
+        if(page!=Page.PLAY || preview)return
+        prev=g.position
+        val had=g.seal
+        if(!g.move(tile)){
+            hint(if(tile in 0..48 && room.solid[tile])"Solid cover. Go around." else "Move one square, up, down or sideways.")
+            return
+        }
+        noteTime=0f
+        if(g.state!=Gallery.LIVE)Log.i("Patrol","stage=${g.stage+1} turns=${g.turn} seal=${g.seal} state=${g.state} practice=${g.practice}")
+        when(g.state){
+            Gallery.ESCAPED->{
+                if(!g.practice){
+                    val i=g.stage
+                    if(best[i]==0 || best[i]>g.turn)best[i]=g.turn
+                    if(g.seal && (stamps[i]==0 || stamps[i]>g.turn))stamps[i]=g.turn
+                    prefs.edit().putInt("turns$i",best[i]).putInt("stamp$i",stamps[i]).apply()
                 }
-                pushHud()
-                return
+                audio.play(Cue.ESCAPE)
+                show(Page.RESULT)
+            }
+            Gallery.LIVE->{
+                step=.14f
+                if(!had && g.seal){
+                    audio.play(Cue.SEAL)
+                    hint("Seal collected! Reach the arch.")
+                }else if(prev==tile){
+                    audio.play(Cue.WAIT)
+                    hint("Waited one turn.")
+                }else audio.play(Cue.FOOT)
+                refresh()
+            }
+            else->{
+                audio.play(Cue.DANGER)
+                show(Page.ALARM)
             }
         }
     }
-
-    private fun update(dt: Float) {
-        if (paused || state != State.PLAY) return
-        if (spotCooldown > 0f) spotCooldown -= dt
-        if (spotFlash > 0f) {
-            spotFlash -= dt
-            if (spotFlash <= 0f) pushHud()
+    override fun playTouch(e:MotionEvent,x:Float,y:Float){
+        if(page!=Page.PLAY)return
+        val t=if(x>=19 && x<341 && y>=126 && y<448)((x-19)/46).toInt()+7*((y-126)/46).toInt() else -1
+        when(e.actionMasked){
+            MotionEvent.ACTION_DOWN->{
+                down=t
+                finger=e.getPointerId(0)
+            }
+            MotionEvent.ACTION_POINTER_DOWN,MotionEvent.ACTION_CANCEL->finger=-1
+            MotionEvent.ACTION_UP->{
+                if(finger==e.getPointerId(0) && t>=0 && t==down)move(t)
+                finger=-1
+            }
         }
-        for (g in guards) updateGuard(g, dt)
-        val route = autoRoute
-        if (route != null && !done && state == State.PLAY) {
-            if (anySees(courierC, courierR)) {
-                // caught in the open: duck to a neighboring tile out of sight
-                // instead of standing in the fan (the pillar-cover lesson)
-                for (d in listOf(0 to 1, 0 to -1, 1 to 0, -1 to 0)) {
-                    val nc = courierC + d.first
-                    val nr = courierR + d.second
-                    if (nc in 0 until cols && nr in 0 until rows &&
-                        map[nr][nc] != '#' && map[nr][nc] != 'P' && !anySees(nc, nr)) {
-                        courierC = nc; courierR = nr
-                        Log.i(TAG, "autopilot duck to ($nc,$nr) - previous tile was seen")
-                        break
-                    }
+    }
+    override fun activate(id:Int){
+        finger=-1
+        when(id){
+            in 10..15->start(id-10,false)
+            1->show(Page.PAUSE)
+            2->show(Page.PLAY)
+            3->start(g.stage,g.practice)
+            4->show(Page.MENU)
+            5->start(g.stage,!g.practice)
+            6->move(g.position)
+            7->{preview=!preview;step=0f;noteTime=0f;refresh()}
+            8->if(g.undo())show(Page.PLAY) else hint("No earlier turn.")
+            9->start(g.stage+1,g.practice)
+            20->{audio.effects=!audio.effects;audio.play(Cue.SEAL)}
+            21->audio.music=!audio.music
+        }
+    }
+
+    // Painted sprites share a 46-unit tile with the board and hit tests.
+    private fun Canvas.owl(dir:Int){
+        dot(0f,1f,17f,ink)
+        panel(-15,-12,30,27,0xff864875.toInt(),12f)
+        for(side in -1..1 step 2){
+            val sx=side*9
+            dot(sx.toFloat(),-11f,6f,ink)
+            dot(sx.toFloat(),-11f,4f,coral)
+            dot(side*6f,-2f,7f,plum)
+            dot(side*6f,-2f,4.5f,gold)
+            dot(side*6f+dir%7*1.5f,-2f+dir/7*1.5f,2f,ink)
+            dot(side*14f,7f,4.5f,0xffb5698f.toInt())
+        }
+        dot(0f,5f,2.6f,gold)
+        save()
+        rotate(atan2((dir/7).toFloat(),(dir%7).toFloat())*57.29578f)
+        brush.strokeWidth=3.4f
+        brush.color=snow
+        drawLine(16f,-5f,21f,0f,brush)
+        drawLine(16f,5f,21f,0f,brush)
+        restore()
+    }
+    private fun Canvas.courier(){
+        panel(-11,1,22,17,ink,6f)
+        panel(-9,0,18,15,teal,5f)
+        dot(0f,-4f,15f,ink)
+        dot(0f,-4f,13f,mint)
+        dot(0f,-2f,11f,teal)
+        panel(-10,-7,20,13,ink,7f)
+        dot(-3f,-1f,1.7f,snow)
+        dot(4f,-1f,1.7f,snow)
+        panel(-11,7,21,4,gold)
+        dot(14f,9f,9f,0x44ffcd66)
+        panel(10,2,9,14,ink,3f)
+        panel(11,5,7,9,gold,2f)
+        dot(14f,9f,2.3f,snow)
+    }
+    private fun Canvas.seal(){
+        dot(0f,0f,17f,0x44ffb547)
+        dot(0f,0f,12f,ink)
+        dot(0f,0f,10f,gold)
+        dot(0f,0f,7f,0xffb46936.toInt())
+        save()
+        rotate(45f)
+        panel(-4,-4,8,8,gold,1f)
+        restore()
+    }
+    private fun Canvas.scene(){
+        brush.shader=sky
+        brush.alpha=255
+        drawRect(0f,0f,360f,640f,brush)
+        brush.shader=null
+        for(i in 1..43)dot(i*157%360f,i*i*7%640f,if(i%3==0)1.25f else .7f,0x739dbffa)
+    }
+    private fun Canvas.audioButtons(){
+        button(20,if(audio.effects)"Sound on" else "Sound off",16,569,159,52,slate,snow)
+        button(21,if(audio.music)"Music on" else "Music off",185,569,159,52,slate,snow)
+    }
+    private fun Canvas.menu(){
+        dot(180f,46f,30f,gold)
+        dot(190f,39f,27f,ink)
+        save()
+        translate(176f,53f)
+        scale(1.55f,1.55f)
+        owl(1)
+        restore()
+        label("SHADOW PATROL",180,113,32,snow,heavy)
+        label("Slip past the owls. Reach the mint arch.",180,138,16,ice)
+        for(i in rows.indices){
+            val cy=182+i*60
+            button(10+i,"",16,cy-26,328,52,if(best[i]>0)teal else slate,ice)
+            dot(43f,cy.toFloat(),17f,ink)
+            label(index[i],43,cy+6,18,gold,heavy)
+            label(Gallery.ROOMS[i].name,128,cy+6,18,snow,heavy,128)
+            label(rows[i],266,cy+5,15,if(stamps[i]>0)gold else ice,body,137)
+        }
+        label("Take a gold seal for an extra challenge.",180,537,16,gold)
+        audioButtons()
+    }
+    private fun Canvas.block(pillar:Boolean){
+        panel(-23,-23,46,46,ink,1f)
+        if(pillar){
+            panel(-21,-20,42,41,0xff815a5f.toInt(),4f)
+            panel(-20,-17,40,35,0xffecac77.toInt(),4f)
+            dot(0f,0f,17f,0xffb67060.toInt())
+            dot(0f,-3f,16f,gold)
+            dot(0f,-3f,12f,0xffa95652.toInt())
+            dot(0f,-3f,9f,0xffe99064.toInt())
+            dot(-3f,-6f,4f,snow)
+        }else{
+            panel(-21,-21,42,41,0xff524774.toInt(),3f)
+            panel(-21,-21,42,34,0xff9887bd.toInt(),3f)
+            panel(-18,-18,36,28,0xff746898.toInt(),3f)
+            panel(-17,-18,32,2,ice)
+            for(i in -1..1)panel(i*9-2,-10,4,14,plum)
+        }
+    }
+    private fun Canvas.board(){
+        val pulse=sin(clock*4f)
+        panel(12,119,336,336,slate)
+        panel(15,122,330,330,ink)
+        for(i in 0..48){
+            val a=x(i)
+            val b=y(i)
+            panel(a-22,b-22,44,44,if(i%2==0)0xff30375e.toInt() else 0xff282f51.toInt(),3f)
+            if(room.solid[i]){
+                save()
+                translate(a.toFloat(),b.toFloat())
+                block(room.tiles[i]=='P')
+                restore()
+            }
+        }
+        val gate=x(room.exit)
+        val base=y(room.exit)
+        panel(gate-15,base-20,30,40,mint,14f)
+        panel(gate-11,base-16,22,36,teal,10f)
+        panel(gate-16,base+14,32,5,mint)
+        label("OUT",gate,base+5,12,snow)
+        if(!g.seal){
+            save()
+            translate(x(room.seal).toFloat(),y(room.seal)+pulse*2f)
+            seal()
+            restore()
+        }
+        brush.color=if(preview)0x66ffb540 else 0x77ff4f5a
+        for(i in room.guards.indices)drawPath(fans[i],brush)
+        for(i in 0..48){
+            if(room.solid[i])continue
+            val a=x(i)
+            val b=y(i)
+            if(room.dangerous(i,phase)){
+                dot(a+14f,b-14f,5f,ink)
+                dot(a+14f,b-14f,3.5f,if(preview)gold else coral)
+            }else if(!preview && page==Page.PLAY){
+                if(room.dangerous(i,phase+1)){
+                    dot(a+13f,b-12f,8f,ink)
+                    label("!",a+13,b-7,15,gold,heavy)
+                }else if(g.valid(i) && i!=g.position){
+                    panel(a-11,b+16,22,4,mint)
                 }
             }
         }
-        checkSpot()
-        if (route != null && !done && state == State.PLAY && autoIdx < route.size) {
-            val tgt = route[autoIdx]
-            if (!anySees(courierC, courierR) && !anySees(tgt[0], tgt[1])) {
-                courierC = tgt[0]; courierR = tgt[1]
-                autoWaitT = 0f
-                Log.i(TAG, "autopilot step ${autoIdx + 1}/${route.size} to (${tgt[0]},${tgt[1]})")
-                autoIdx++
-                if (courierC == endC && courierR == endR) {
-                    autoDone = true
-                    done = true
-                    state = State.ESCAPED
-                    pushEnd?.invoke("ESCAPED!\n\n${gallery.name} cleared unseen\n\nTAP FOR MENU")
-                    Log.i(TAG, "autopilot escaped ${gallery.name}")
-                    pushHud()
-                }
-            } else {
-                autoWaitT += dt
-                if (autoWaitT >= 0.5f) {
-                    autoWaitT = 0f
-                    Log.i(TAG, "autopilot wait: cur=($courierC,$courierR) " +
-                        "tgt=(${tgt[0]},${tgt[1]}) curSafe=${!anySees(courierC, courierR)} " +
-                        "tgtSafe=${!anySees(tgt[0], tgt[1])}")
-                }
-            }
+        for(s in room.guards){
+            val i=s.pos(phase)
+            save()
+            translate(x(i).toFloat(),y(i)+pulse)
+            owl(s.face(phase))
+            restore()
         }
-        if (drillActive) {
-            drillT += dt
-            if (!drillLogged && drillT >= 0.5f) {
-                drillLogged = true
-                // single ray straight down col 3 must stop at the pillar
-                val g = drillGuard!!
-                var t = 0.05f
-                while (t <= range && !blocked(g.x, g.y + t)) t += 0.05f
-                Log.i(TAG, "drill: ray down col 3 stops at (%d,3) dist=%.2f; courier at (%d,%d) hidden=%s"
-                    .format(Math.round(g.x), t, courierC, courierR,
-                        !sees(g, courierC.toFloat(), courierR.toFloat())))
-            }
-            if (!drillStepped && drillT >= 1.5f) {
-                drillStepped = true
-                courierC = 4; courierR = 4
-                Log.i(TAG, "drill: courier steps past shadow edge to (4,4)")
-                checkSpot()
-            }
+        val pos=g.position
+        val progress=(step/.14f).coerceIn(0f,1f)
+        save()
+        translate(x(pos)+(x(prev)-x(pos))*progress,y(pos)+(y(prev)-y(pos))*progress)
+        if(page==Page.ALARM){
+            dot(0f,0f,18f,coral)
+            label("X",0,9,27,ink,heavy)
+        }else if(preview) {
+            panel(-19,16,38,5,mint)
+        }else{
+            translate(0f,-5f*sin(progress*3.14159f))
+            courier()
         }
+        restore()
     }
-
-    fun startDrill() {
-        drillMode = true
-        state = State.PLAY
-        pushEnd?.invoke(null)
-        drillActive = true
-        courierC = 3; courierR = 4
-        drillGuard = Guard(listOf(intArrayOf(3, 1)), true, 0f, 1f)
-        Log.i(TAG, "drill: courier hidden at (3,4) behind pillar (3,3); guard looks down col 3")
-        pushHud()
-    }
-
-    fun restart() {
-        done = false
-        spotCooldown = 0f
-        startR = map.indexOfFirst { 'S' in it }
-        startC = map[startR].indexOf('S')
-        endR = map.indexOfFirst { 'E' in it }
-        endC = map[endR].indexOf('E')
-        courierC = startC
-        courierR = startR
-        guards = gallery.patrols.map { path ->
-            val (c, r) = path[0]
-            val (nextC, nextR) = path[1]
-            val distance = hypot((nextC - c).toFloat(), (nextR - r).toFloat())
-            Guard(path.map { (x, y) -> intArrayOf(x, y) }, false,
-                (nextC - c) / distance, (nextR - r) / distance)
+    private fun Canvas.play(){
+        label(room.name,138,39,25,snow,heavy,248)
+        label(status,135,65,16,ice)
+        if(page==Page.PLAY)button(1,"Pause",272,17,74,50,slate,snow)
+        save()
+        translate(31f,94f)
+        scale(.78f,.78f)
+        seal()
+        restore()
+        label(if(g.seal)"Taken" else "Optional",78,100,15,gold)
+        label(if(page==Page.ALARM)"Caught!" else if(preview)"Next patrol positions" else "Reach the mint arch",235,100,17,if(page==Page.ALARM)coral else mint)
+        board()
+        if(page==Page.ALARM){
+            label(if(g.state==Gallery.LIT)"You entered the light." else "An owl swept onto your tile.",180,492,21,coral,heavy)
+            label("Check the next turn with Preview.",180,525,16,ice)
+            button(3,"Retry",14,557,103,56,mint,ink)
+            button(if(g.practice)8 else 5,if(g.practice)"Undo" else "Practice",126,557,108,56,gold,ink)
+            button(4,"Rooms",243,557,103,56,slate,snow)
+            return
         }
-        drillActive = false
-        drillGuard = null
-        Log.i(TAG, "restart: courier at entrance ($startC,$startR), guards on patrol")
-        pushHud()
-    }
-
-    private fun pushHud() {
-        onHud(when {
-            spotFlash > 0f -> "SPOTTED! courier back at entrance"
-            done -> "Escaped!"
-            else -> "${gallery.name}: ${gallery.hint}\n" +
-                "Tap a neighboring tile. Reach the pale exit."
-        })
-    }
-
-    fun resetClock() { lastNanos = 0L }
-
-    private var lastNanos = 0L
-    private var program = 0
-    private var uMvp = 0
-    private var aPos = 0
-    private var aCol = 0
-    private val projectionM = FloatArray(16)
-    private var posBuffer: FloatBuffer? = null
-    private var colBuffer: FloatBuffer? = null
-    private val posV = ArrayList<Float>(4000)
-    private val colV = ArrayList<Float>(6000)
-
-    override fun onSurfaceCreated(gl: GL10, config: EGLConfig?) {
-        GLES20.glClearColor(0.07f, 0.07f, 0.09f, 1f)
-        GLES20.glEnable(GLES20.GL_BLEND)
-        GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA)
-        program = buildProgram(vertexShaderCode, fragmentShaderCode)
-        uMvp = GLES20.glGetUniformLocation(program, "uMvp")
-        aPos = GLES20.glGetAttribLocation(program, "vPosition")
-        aCol = GLES20.glGetAttribLocation(program, "vColor")
-        GLES20.glEnableVertexAttribArray(aPos)
-        GLES20.glEnableVertexAttribArray(aCol)
-        pushHud()
-    }
-
-    override fun onSurfaceChanged(gl: GL10, width: Int, height: Int) {
-        GLES20.glViewport(0, 0, width, height)
-        val h = height.toFloat() / width.toFloat()
-        Matrix.orthoM(projectionM, 0, -1f, 1f, -h, h, -5f, 5f)
-    }
-
-    override fun onDrawFrame(gl: GL10?) {
-        val now = System.nanoTime()
-        val dt = if (lastNanos == 0L) 0f else minOf((now - lastNanos) / 1_000_000_000f, 0.05f)
-        lastNanos = now
-        update(dt)
-        draw()
-    }
-
-    private fun quad(cx: Float, cy: Float, hw: Float, hh: Float, r: Float, g: Float, b: Float, a: Float) {
-        val xs = floatArrayOf(cx - hw, cx + hw, cx + hw, cx - hw, cx + hw, cx - hw)
-        val ys = floatArrayOf(cy - hh, cy - hh, cy + hh, cy - hh, cy + hh, cy + hh)
-        for (i in 0 until 6) {
-            posV.add(xs[i]); posV.add(ys[i])
-            colV.add(r); colV.add(g); colV.add(b); colV.add(a)
+        if(preview){
+            label("Preview   /   Your tile has a mint line",180,485,17,gold)
+            label("Go back to move. No turn spent.",180,516,16,ice)
+            button(7,"Back to this turn",32,551,296,54,gold,ink)
+            return
         }
+        label("Red  ·  Lit now",61,479,15,coral)
+        label("!   Lit next",180,479,15,gold)
+        label("Line  ·  Safe",294,479,15,mint)
+        label(if(noteTime>0)note else "Tap an adjacent tile or wait one turn.",180,505,17,snow)
+        label(if(g.practice)"Practice   /   Undo a turn, even after an alarm." else room.hint,180,529,15,ice)
+        button(6,"Wait",14,552,102,55,mint,ink)
+        button(7,"Preview",125,552,110,55,gold,ink)
+        button(if(g.practice)8 else 5,if(g.practice)"Undo" else "Practice",244,552,102,55,slate,snow)
+        label(if(g.practice)"Records off" else "Practice starts a fresh room with undo.",180,629,14,ice)
     }
-
-    private fun tri(x0: Float, y0: Float, x1: Float, y1: Float, x2: Float, y2: Float,
-                    r: Float, g: Float, b: Float, a: Float) {
-        posV.add(x0); posV.add(y0); posV.add(x1); posV.add(y1); posV.add(x2); posV.add(y2)
-        for (k in 0 until 3) { colV.add(r); colV.add(g); colV.add(b); colV.add(a) }
+    private fun Canvas.overlay(){
+        val won=page==Page.RESULT
+        label(room.name,180,91,25,ice)
+        save()
+        translate(180f,156f)
+        scale(2.1f,2.1f)
+        if(won && g.seal)seal() else courier()
+        restore()
+        label(if(!won)"Paused" else if(g.seal)"Seal secured!" else "Escaped!",180,246,32,gold,heavy)
+        label(if(won)"${g.turn} turns   /   $record" else status,180,279,18,ice)
+        val next=won && g.stage<5
+        button(if(!won)2 else if(next)9 else 4,if(!won)"Resume" else if(next)"Next room" else "All rooms",38,310,284,54,mint,ink,20)
+        button(3,"Restart",38,373,284,54,slate,snow)
+        button(5,if(g.practice)"Start ranked run" else "Start practice",38,436,284,54,slate,snow)
+        if(!won || next)button(4,"Rooms",38,499,284,54,slate,snow)
+        audioButtons()
     }
-
-    private fun draw() {
-        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
-        posV.clear(); colV.clear()
-        // floor, walls, pillars
-        for (r in 0 until rows) for (c in 0 until cols) {
-            val ch = map[r][c]
-            val (cr, cg, cb) = when (ch) {
-                '#' -> Triple(0.45f, 0.45f, 0.5f)
-                'P' -> Triple(0.7f, 0.65f, 0.55f)
-                else -> Triple(0.16f, 0.16f, 0.2f)
-            }
-            quad(colX(c.toFloat()), rowY(r.toFloat()), tw / 2f * 0.96f, rh / 2f * 0.96f, cr, cg, cb, 1f)
+    override fun drawScene(c:Canvas,dt:Double):Boolean{
+        clock=(clock+dt.toFloat())%314.15927f
+        step=max(0f,step-dt.toFloat())
+        noteTime=max(0f,noteTime-dt.toFloat())
+        c.scene()
+        when(page){
+            Page.MENU->c.menu()
+            Page.PLAY,Page.ALARM->c.play()
+            else->c.overlay()
         }
-        // exit marker
-        quad(colX(endC.toFloat()), rowY(endR.toFloat()), tw * 0.3f, rh * 0.3f, 0.9f, 0.9f, 0.95f, 1f)
-        // guard visible areas: translucent fans clipped by walls/pillars
-        for (g in activeGuards()) {
-            val rays = 25
-            var px = colX(g.x); var py = rowY(g.y)
-            var qx = colX(g.x); var qy = rowY(g.y)
-            for (k in 0 until rays) {
-                val ang = -half + 2 * half * k / (rays - 1)
-                val (hx, hy) = castRay(g, ang)
-                val wx = colX(hx); val wy = rowY(hy)
-                if (k > 0) tri(px, py, qx, qy, wx, wy, 0.9f, 0.8f, 0.25f, 0.20f)
-                qx = wx; qy = wy; px = colX(g.x); py = rowY(g.y)
-            }
-        }
-        // guards and courier over the overlay
-        for (g in activeGuards()) {
-            quad(colX(g.x), rowY(g.y), tw * 0.3f, rh * 0.3f, 0.85f, 0.2f, 0.2f, 1f)
-        }
-        quad(colX(courierC.toFloat()), rowY(courierR.toFloat()),
-            tw * 0.28f, rh * 0.28f, 0.35f, 0.85f, 0.45f, 1f)
-        if (spotFlash > 0f) {
-            // clear spotted feedback: red wash over the whole gallery
-            quad(0f, 0f, 1f, 1.35f, 0.9f, 0.15f, 0.15f, 0.30f)
-        }
-        uploadAndDraw()
+        return measuring
     }
-
-    private fun uploadAndDraw() {
-        val pos = FloatArray(posV.size); for (i in pos.indices) pos[i] = posV[i]
-        val col = FloatArray(colV.size); for (i in col.indices) col[i] = colV[i]
-        if (posBuffer == null || posBuffer!!.capacity() < pos.size) {
-            posBuffer = ByteBuffer.allocateDirect(pos.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
-            colBuffer = ByteBuffer.allocateDirect(col.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
-        }
-        val pb = posBuffer!!; val cb = colBuffer!!
-        pb.clear(); pb.put(pos); pb.position(0)
-        cb.clear(); cb.put(col); cb.position(0)
-        GLES20.glUseProgram(program)
-        GLES20.glUniformMatrix4fv(uMvp, 1, false, projectionM, 0)
-        GLES20.glVertexAttribPointer(aPos, 2, GLES20.GL_FLOAT, false, 0, pb)
-        GLES20.glVertexAttribPointer(aCol, 4, GLES20.GL_FLOAT, false, 0, cb)
-        GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, posV.size / 2)
-    }
-
-    private fun buildProgram(vs: String, fs: String): Int {
-        val v = loadShader(GLES20.GL_VERTEX_SHADER, vs)
-        val f = loadShader(GLES20.GL_FRAGMENT_SHADER, fs)
-        val p = GLES20.glCreateProgram()
-        GLES20.glAttachShader(p, v); GLES20.glAttachShader(p, f)
-        GLES20.glLinkProgram(p)
-        GLES20.glDeleteShader(v); GLES20.glDeleteShader(f)
-        return p
-    }
-
-    private fun loadShader(type: Int, code: String): Int {
-        val s = GLES20.glCreateShader(type)
-        GLES20.glShaderSource(s, code)
-        GLES20.glCompileShader(s)
-        return s
-    }
-
-    companion object {
-        const val TAG = "ShadowPatrol"
-        val MENU_TEXT = "SHADOW PATROL\n\n" +
-            "tap a neighboring tile to move\n" +
-            "guards patrol fixed routes\n" +
-            "hide behind pillars\n" +
-            "reach the exit unseen\n\n" +
-            "TAP TO START"
-        val PAUSE_TEXT = "PAUSED\n\ntap or BACK to resume"
-    }
+    init{show(if(page==Page.PLAY)Page.PAUSE else page)}
 }
