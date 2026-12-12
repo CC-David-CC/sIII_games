@@ -1,6 +1,6 @@
 # Galaxy S III arcade
 
-Independent portrait Android games for a Samsung Galaxy S III SPH-L710 running Android 7.1.2. Pick a game from the [catalog](gles2-games/README.md), see [what was tested on the phone](gles2-games/PROGRESS.md) or try [playing together](gles2-games/FAMILY.md).
+Forty independent portrait Android games for a Samsung Galaxy S III SPH-L710 running Android 7.1.2. Pick a game from the [catalog](gles2-games/README.md), see [what was tested on the phone](gles2-games/PROGRESS.md) or try [playing together](gles2-games/FAMILY.md).
 
 <p>
 <img width="23%" src="gles2-games/31-kart-time-trial/evidence/kart2hairpin.png" alt="Kart Time Trial hairpin">
@@ -8,6 +8,17 @@ Independent portrait Android games for a Samsung Galaxy S III SPH-L710 running A
 <img width="23%" src="gles2-games/19-pocket-pet/evidence/wish1.png" alt="Willow waiting to catch the yarn">
 <img width="23%" src="gles2-games/33-last-train-home/evidence/menu.png" alt="Last Train Home mysteries">
 </p>
+
+## Games for playing together
+
+<p>
+<img width="23%" src="gles2-games/34-whistle-woods/evidence/ride11.png" alt="Railway passengers in Whistle Woods">
+<img width="23%" src="gles2-games/35-otter-rapids/evidence/river5.png" alt="Otter Rapids at night">
+<img width="23%" src="gles2-games/36-parking-picnic/evidence/lot15.png" alt="Parking Picnic puzzle">
+<img width="23%" src="gles2-games/40-firefly-choir/evidence/pond.png" alt="Four musical fireflies">
+</p>
+
+Start with a tune in Firefly Choir or a one-move puzzle in Whistle Woods. For a little more challenge, follow the band in Parade Pals, catch the mice in Moon Bounce or build a working contraption in Tinker Treehouse. The [family guide](gles2-games/FAMILY.md) covers all seven additions.
 
 ## Play one game
 

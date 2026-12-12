@@ -1,14 +1,15 @@
 # Galaxy S III game qualification
 
-Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807](https://github.com/CC-David-CC/sIII_games/commit/881f807) preserves the initial input, pause, HUD, menu and icon pass. All 32 debug builds launched and received ADB input in that pass. These were automated smoke checks. Human testing, sustained frame rate and full campaigns remain open. See each game’s GOALS.txt and REVIEW.txt for original design notes. FIXLOG.md describes earlier work.
+All 40 independent games have S III device test results. See the table for individual rebuild commits and the follow-up entries for later corrections. The phone is a Samsung SPH-L710 running Android 7.1.2, API 25, at 720 × 1280. Games use hardware-accelerated Canvas or OpenGL ES 2.0.
 
-## Work queue
+The [baseline](https://github.com/CC-David-CC/sIII_games/commit/881f807) covered basic launch and input for the original 32. The results below describe later rebuilds and eight additions. GOALS.txt, REVIEW.txt and older FIXLOG.md files preserve earlier designs. The [catalog](README.md) and [family guide](FAMILY.md) cover the current collection.
+
+The device runs use scripted Android touch events. Some read on-screen cues and others know the solutions. Frame rates are samples during play. A range of five-second averages can hide individual slow frames. A passed run shows that a route worked on the test device. Human enjoyment, first-time difficulty and long sessions in individual games remain open.
+
+## Device results
 
 | Game | Stage | Problems and scope | Gameplay, art and audio | Device and levels | Performance | Remaining work | Commit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [31-kart-time-trial](31-kart-time-trial/GOALS.txt) | Device tested | See audit below | Rebuilt tracks, physics, UI, sound | Three laps per circuit via touchscreen | 59.7–60.6 FPS retest | Long soak and human feedback | [ee03a72](https://github.com/CC-David-CC/sIII_games/commit/ee03a72) |
-| [32-thermal-glider](32-thermal-glider/GOALS.txt) | Device tested | See audit below | New routes, stick, sailplane, sound | Six flights twice via touch | 58.2–60.5 FPS | Soak, process death, human feedback | [e5ddf01](https://github.com/CC-David-CC/sIII_games/commit/e5ddf01) |
-| [33-last-train-home](33-last-train-home/GOALS.txt) | Device tested | [Audit and plan](33-last-train-home/tests/AUDIT.md) | Three mysteries, six portraits, 27 exhibits, six endings and an original nocturne | See results below | 32.0–59.4 FPS | Soak and human testing | [bff0b2e](https://github.com/CC-David-CC/sIII_games/commit/bff0b2e) |
 | [01-tap-to-dodge](01-tap-to-dodge/GOALS.txt) | Device tested | See audit below | Courier runs, trains, drones, practice, audio | 3 routes plus endless sample | 59.6–60.5 FPS | Soak, restoration, human feedback | [c51c6c1](https://github.com/CC-David-CC/sIII_games/commit/c51c6c1) |
 | [02-clockwork-workshop](02-clockwork-workshop/GOALS.txt) | Device tested | See audit below | Assembly, timed crafting, brass workshop, audio | 5 shifts and time trial | 59.8–60.5 FPS production | Soak and human feedback | [a5fb59d](https://github.com/CC-David-CC/sIII_games/commit/a5fb59d) |
 | [03-paddle-duel](03-paddle-duel/GOALS.txt) | Device tested | See audit below | Serve and rebound physics, opponents, Cup, audio | Three opponents, Cup and practice loss | 59.6–60.5 FPS | Soak and human feedback | [350d081](https://github.com/CC-David-CC/sIII_games/commit/350d081) |
@@ -39,11 +40,14 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [28-3d-marble-maze](28-3d-marble-maze/GOALS.txt) | Device tested | See audit below | Corrected tilt projection, 3D wooden boards, live neutral indicator and chimes | See results below | 59.0–60.0 FPS | Soak and human testing | [8f8c3f6](https://github.com/CC-David-CC/sIII_games/commit/8f8c3f6) |
 | [29-mini-golf-3d](29-mini-golf-3d/GOALS.txt) | Device tested | [Audit and plan](29-mini-golf-3d/tests/AUDIT.md) | Nine greens, trajectory previews, timber rails and original cup sounds | See results below | 59.0–61.0 FPS | Soak and human testing | [26a73dc](https://github.com/CC-David-CC/sIII_games/commit/26a73dc) |
 | [30-first-person-key-hunt](30-first-person-key-hunt/GOALS.txt) | Device tested | [Audit and plan](30-first-person-key-hunt/tests/AUDIT.md) | Six stone courtyards, auto-facing movement, manual look, map and key chimes | See results below | 59.3–60.6 FPS | Soak and human testing | [00bac80](https://github.com/CC-David-CC/sIII_games/commit/00bac80) |
+| [31-kart-time-trial](31-kart-time-trial/GOALS.txt) | Device tested | See audit below | Rebuilt tracks, physics, UI, sound | Three laps per circuit via touchscreen | 59.7–60.6 FPS retest | Long soak and human feedback | [ee03a72](https://github.com/CC-David-CC/sIII_games/commit/ee03a72) |
+| [32-thermal-glider](32-thermal-glider/GOALS.txt) | Device tested | See audit below | New routes, stick, sailplane, sound | Six flights twice via touch | 58.2–60.5 FPS | Soak and human feedback | [e5ddf01](https://github.com/CC-David-CC/sIII_games/commit/e5ddf01) |
+| [33-last-train-home](33-last-train-home/GOALS.txt) | Device tested | [Audit and plan](33-last-train-home/tests/AUDIT.md) | Three mysteries, six portraits, 27 exhibits, six endings and an original nocturne | See results below | 32.0–59.4 FPS | Soak and human testing | [bff0b2e](https://github.com/CC-David-CC/sIII_games/commit/bff0b2e) |
 | [34-whistle-woods](34-whistle-woods/GOALS.txt) | Device tested | [Audit and plan](34-whistle-woods/tests/AUDIT.md) | Sliding tracks, animal passengers, animated train rides, illustrated forest and whistle cues | See results below | 60.0–60.2 FPS | Soak and human testing | [5929e6f](https://github.com/CC-David-CC/sIII_games/commit/5929e6f) |
 | [35-otter-rapids](35-otter-rapids/GOALS.txt) | Device tested | [Audit and plan](35-otter-rapids/tests/AUDIT.md) | Six illustrated rivers, duckling rescues, forgiving Gentle mode, drag or tilt and river music | See results below | 60.0–60.6 FPS | Soak and human testing | [e78e5d3](https://github.com/CC-David-CC/sIII_games/commit/e78e5d3) |
 | [36-parking-picnic](36-parking-picnic/GOALS.txt) | Device tested | [Audit and plan](36-parking-picnic/tests/AUDIT.md) | Sixteen picnic lots, illustrated vehicles, tap or drag, hints, undo and audio | See results below | 60.3–60.4 FPS | Soak and human testing | [3f3aadb](https://github.com/CC-David-CC/sIII_games/commit/3f3aadb) |
 | [37-moon-bounce](37-moon-bounce/GOALS.txt) | Device tested | [Audit and plan](37-moon-bounce/tests/AUDIT.md) | Two circus mice, seesaw landings, star rescues, optional treats and gentle play | See results below | 60.0–60.4 FPS | Soak and human testing | [96380a7](https://github.com/CC-David-CC/sIII_games/commit/96380a7) |
-| [38-parade-pals](38-parade-pals/GOALS.txt) | Device tested | [Audit and plan](38-parade-pals/tests/AUDIT.md) | Four animal musicians, five original marches, large shape pads, optional letters and rehearsal | See results below | 59.6–60.5 FPS | Soak and human testing | Rebuild pending |
+| [38-parade-pals](38-parade-pals/GOALS.txt) | Device tested | [Audit and plan](38-parade-pals/tests/AUDIT.md) | Four animal musicians, five original marches, large shape pads, optional letters and rehearsal | See results below | 59.6–60.5 FPS | Soak and human testing | [8a37567](https://github.com/CC-David-CC/sIII_games/commit/8a37567) |
 | [39-tinker-treehouse](39-tinker-treehouse/GOALS.txt) | Device tested | [Audit and plan](39-tinker-treehouse/tests/AUDIT.md) | Ten chain reaction machines, creative workshop, illustrated squirrel, acorn trails and music | See results below | 48.3–60.0 FPS | Soak and human testing | [864a96f](https://github.com/CC-David-CC/sIII_games/commit/864a96f) |
 | [40-firefly-choir](40-firefly-choir/GOALS.txt) | Device tested | [Audit and plan](40-firefly-choir/tests/AUDIT.md) | Four animated singers, free recording, duet, two speeds and untimed pattern play | See results below | 60.2–60.5 FPS | Soak and human testing | [2ebb2e4](https://github.com/CC-David-CC/sIII_games/commit/2ebb2e4) |
 
@@ -383,19 +387,19 @@ Put the camera at positive Z with positive X to screen right and positive Z down
 
 [Audit, plan and changes](29-mini-golf-3d/tests/AUDIT.md) and [checks](29-mini-golf-3d/tests/README.md). Ordinary touch sank all nine holes and covered practice, aiming cancellation, stroke limit, retry and scorecards. JVM trials also solved each with a second route. [Device telemetry](29-mini-golf-3d/evidence/telemetry.txt). 59.0–61.0 FPS during active gameplay. Longest sampled frame 27 ms. PSS samples 31,569–31,630 KiB. Extended soak and human playtesting remain open.
 
-### 17-beat-lanes follow-up
+## 17-beat-lanes follow-up
 
 Learn now opens the first song from any selection. All eight songs cleared, a deliberate miss failed, slow rehearsal covered song five and calibration returned to the first song. [S III retest](17-beat-lanes/evidence/retest/telemetry.txt) measured 60.0–60.5 FPS with scripted touch input.
 
-### 12-gem-swap follow-up
+## 12-gem-swap follow-up
 
 Brighter jewel faces and markings tested across eight boards, a failed mine, retry, reversal and practice. [S III retest](12-gem-swap/evidence/retest/telemetry.txt) measured 59.8–60.4 FPS with scripted touch input.
 
-### 16-flick-curling follow-up
+## 16-flick-curling follow-up
 
 Aim labels now leave the line of play clear. Retested the six drills and three ends including crowded ice, a short throw, curl and pause. [S III retest](16-flick-curling/evidence/retest/telemetry.txt) measured 60.0–61.0 FPS with scripted touch input.
 
-### 23-lantern-dungeon follow-up
+## 23-lantern-dungeon follow-up
 
 The explorer turns on a successful step, keeps facing the same way on a wait or blocked swipe, and carries the lantern on the leading side. Inspected all four direction captures. The phone run included a blocked swipe, pause, loss and six escapes with treasure. [S III retest](23-lantern-dungeon/evidence/retest/telemetry.txt) measured 59.0–60.4 FPS with scripted touch input.
 
@@ -415,7 +419,7 @@ The explorer turns on a successful step, keeps facing the same way on a wait or 
 
 [Audit, plan and changes](20-switchyard/tests/AUDIT.md) and [checks](20-switchyard/tests/README.md). Scripted taps cleared all five shifts including seven deliveries in Night Freight, rejected a late switch, produced a track conflict and a wrong depot, and completed slow practice. [Before caching](20-switchyard/evidence/before-cache.txt), redrawing sleepers and scenery fell to 25 FPS. Cached scenery retained the animated trains and lights. [Device telemetry](20-switchyard/evidence/telemetry.txt). 60.2–60.5 FPS during active gameplay. Longest sampled frame 35 ms. PSS samples 34,806–35,289 KiB. Extended soak and human playtesting remain open.
 
-### 31-kart-time-trial follow-up
+## 31-kart-time-trial follow-up
 
 The banner previews the next bend while the bars show current steering and account for wheel position. Nine consecutive race laps across the three circuits produced zero rail contacts and 74 combined brake and steering samples. [Simulated response delays](31-kart-time-trial/evidence/delayed-steering.txt) yielded legal finishes in 45 trials, with no contacts through 150 ms extra delay and 33 contacts at 200–250 ms. [S III retest](31-kart-time-trial/evidence/retest/telemetry.txt) measured 59.4–60.5 FPS with scripted touch input.
 
@@ -427,15 +431,15 @@ The banner previews the next bend while the bars show current steering and accou
 
 [Audit, plan and changes](35-otter-rapids/tests/AUDIT.md) and [checks](35-otter-rapids/tests/README.md). The phone run used drag, checked cancellation and the steering menu, waited for a missed duckling, paused, recovered, retried after a loss and collected every star in six Rapids runs. Physical tilt comfort remains unverified. [Device telemetry](35-otter-rapids/evidence/telemetry.txt). 60.0–60.6 FPS during active gameplay. Longest sampled frame 45 ms. PSS samples 34,132–35,520 KiB. Extended soak and human playtesting remain open.
 
-### 08-crate-keeper follow-up
+## 08-crate-keeper follow-up
 
 The worker turns to follow each step including undo and redo. All nine depots cleared, with hints, a stuck crate and undo exercised. [S III retest](08-crate-keeper/evidence/retest/telemetry.txt) measured 60.1–60.2 FPS with scripted touch input.
 
-### 18-shadow-patrol follow-up
+## 18-shadow-patrol follow-up
 
 The courier now faces each step and stays facing that way when waiting. The phone exercised alarms, preview, recovery and all six gallery escapes with seals. [S III retest](18-shadow-patrol/evidence/retest/telemetry.txt) measured 57.4–59.3 FPS with scripted touch input.
 
-### 15-river-crossing follow-up
+## 15-river-crossing follow-up
 
 Frog turns with accepted hops and faces upstream on recovery. Five crossings, moving logs, drift, traffic, restarting and practice passed. [S III retest](15-river-crossing/evidence/retest/telemetry.txt) measured 55.4–59.2 FPS with scripted touch input.
 
@@ -447,7 +451,7 @@ Frog turns with accepted hops and faces upstream on recovery. Five crossings, mo
 
 [Audit, plan and changes](36-parking-picnic/tests/AUDIT.md) and [checks](36-parking-picnic/tests/README.md). The retest cleared all sixteen lots and checked both controls, a collision clamp, hint, undo, departure, pause, updated final menu and star records. Shortest solutions range from one move to twenty. [Device telemetry](36-parking-picnic/evidence/telemetry.txt). 60.3–60.4 FPS during active gameplay. Longest sampled frame 26 ms. PSS samples 42,920–43,408 KiB. Extended soak and human playtesting remain open.
 
-### 34-whistle-woods follow-up
+## 34-whistle-woods follow-up
 
 All twelve puzzles passed again after removing a second route selector from the final screen. Restart now spans the button row. [S III retest](34-whistle-woods/evidence/retest/telemetry.txt) measured 60.0–60.4 FPS with scripted touch input.
 
@@ -458,3 +462,21 @@ All twelve puzzles passed again after removing a second route selector from the 
 ## 38 · Parade Pals
 
 [Audit, plan and changes](38-parade-pals/tests/AUDIT.md) and [checks](38-parade-pals/tests/README.md). Rebuilt the star and heart paths at higher resolution after seeing blurred symbols on API 25. Confirmed the sharper icons on device. Checked deliberate error, rehearsal waiting, letters, pause, resume, 64 matched notes across five marches and records after relaunch. [Device telemetry](38-parade-pals/evidence/telemetry.txt). 59.6–60.5 FPS during active gameplay. Longest sampled frame 41 ms. PSS samples 32,827–34,604 KiB. Extended soak and human playtesting remain open.
+
+## Android background process replacement
+
+The S III opened each of these five games, entered play, returned Home and ended the background test process under its own isolated app ID. The launcher intent then reopened the same task in a new process. Each screenshot pair shows the current stage and its restored pause screen. These checks cover the shown starting states. They do not establish recovery from every later state.
+
+| Game | Before | After process replacement |
+| --- | --- | --- |
+| Lantern Dungeon | [Ember Gate practice](23-lantern-dungeon/evidence/restore/before.png) | [Paused on turn zero](23-lantern-dungeon/evidence/restore/restored.png) |
+| Marble Maze | [Sun Deck](28-3d-marble-maze/evidence/restore/before.png) | [Paused with zero falls](28-3d-marble-maze/evidence/restore/restored.png) |
+| First-Person Key Hunt | [Courtyard Hut](30-first-person-key-hunt/evidence/restore/before.png) | [Guided practice with auto turn](30-first-person-key-hunt/evidence/restore/restored.png) |
+| Kart Time Trial | [Harbor Oval countdown](31-kart-time-trial/evidence/restore/before.png) | [Pit stop on Harbor Oval](31-kart-time-trial/evidence/restore/restored.png) |
+| Thermal Glider | [First Bank countdown](32-thermal-glider/evidence/restore/before.png) | [First Bank on hold](32-thermal-glider/evidence/restore/restored.png) |
+
+After installing the isolated builds with verify_tour.py, run the following from gles2-games on an unlocked 720 × 1280 test phone. This resets each listed .tour save and ends only its background process. Compare before.png and restored.png in each output folder.
+
+```sh
+python3 verify_restore.py 23 28 30 31 32 --output "$(mktemp -d)"
+```
