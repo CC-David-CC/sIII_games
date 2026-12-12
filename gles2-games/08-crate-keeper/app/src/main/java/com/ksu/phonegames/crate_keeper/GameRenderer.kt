@@ -84,6 +84,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private fun start(i:Int){
         level=i
         prefs.edit().putInt("recent",i).apply()
+        facing=2
         d=Depot(i,bytes(i))
         time=0f;hint=-1
         align()
@@ -95,7 +96,9 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         audio.play(Cue.WIN)
         show(Page.RESULT)
     }
+    private var facing=saved?.getInt("facing",2)?:2
     override fun save(out:Bundle){
+        out.putInt("facing",facing)
         out.putString("page",page.name)
         out.putInt("level",level)
         out.putSerializable("depot",d)
@@ -130,6 +133,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             audio.play(Cue.BLOCK)
             refresh(when(key){4->"No earlier move";5->"Nothing to redo";else->"Blocked   •   Try another side"})
         }else{
+            facing=when(d.keeper-prevK){1->1;-1->3;else->if(d.keeper<prevK)0 else 2}
             time=.115f
             audio.play(when{
                 key==4->Cue.UNDO
@@ -186,20 +190,24 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         }
         for(i in 0..1)for(j in 0..1)dot(x+6.5f+i*27,y+5.5f+j*27,1.3f,ink)
     }
-    private fun Canvas.worker(x:Int,y:Int){
+    private fun Canvas.worker(x:Int,y:Int,dir:Int=2){
+        val side=when(dir){1->1;3->-1;else->0}
         panel(x+6,y+30,29,9,ink)
         panel(x+9,y+19,22,17,0xff3e9fe1.toInt(),4f)
         panel(x+5,y+19,30,8,ink)
         panel(x+6,y+8,28,16,0xffc26842.toInt(),5f)
-        panel(x+9,y+12,22,11,ink)
+        if(dir!=0)panel(x+9+side*5,y+12,22,11,ink)
         for(i in 0..1){
-            panel(x+14+10*i,y+14,3,6,mint)
+            if(dir==2 || side==2*i-1)panel(x+14+10*i+side*4,y+14,3,6,mint)
             dot(x+7f+i*26,y+27f,4f,gold)
         }
         panel(x+7,y,26,13,gold,7f)
         panel(x+17,y,6,11,light)
-        panel(x+3,y+9,34,4,0xffff9239.toInt())
-        panel(x+14,y+28,12,4,light)
+        panel(x+3+side*3,y+9,34,4,0xffff9239.toInt())
+        if(dir==0){
+            panel(x+12,y+22,16,13,ink,3f)
+            panel(x+14,y+24,12,6,gold)
+        }else panel(x+14+side*4,y+28,12,4,light)
     }
     private fun Canvas.settings(){
         button(12,if(audio.effects)"Sound on" else "Sound off",18,565,158,49,metal,light)
@@ -257,7 +265,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         fun y(pos:Int,old:Int)=oy+40*(pos/8)+(40*f*(old/8-pos/8)).roundToInt()
         crate(x(d.a,prevA),y(d.a,prevA),d.target(d.a))
         crate(x(d.b,prevB),y(d.b,prevB),d.target(d.b))
-        worker(x(d.keeper,prevK),y(d.keeper,prevK))
+        worker(x(d.keeper,prevK),y(d.keeper,prevK),facing)
         label(tip,180,439,16,if(d.distance()<0)coral else mint)
         label("Swipe or tap arrows   •   Hints disable records",180,466,14,light)
         for(i in 0..3)button(i,arrow[i],14+84*i,483,79,58,if(i==hint)gold else metal,if(i==hint)ink else light,32)

@@ -1,0 +1,15 @@
+Keeper  : stage=1 moves=5 par=5 assisted=false
+Keeper  : stage=2 moves=6 par=6 assisted=false
+Keeper  : stage=3 moves=9 par=9 assisted=false
+Keeper  : stage=4 moves=15 par=15 assisted=false
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=24 hw=true
+Keeper  : stage=5 moves=17 par=17 assisted=false
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=27 hw=true
+Keeper  : stage=6 moves=18 par=18 assisted=false
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=28 hw=true
+Keeper  : stage=7 moves=23 par=23 assisted=false
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=23 hw=true
+Keeper  : stage=8 moves=24 par=24 assisted=false
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=27 hw=true
+Arcade  : fps=60.1 frames=301 over34ms=0 maxMs=29 hw=true
+Keeper  : stage=9 moves=38 par=38 assisted=false

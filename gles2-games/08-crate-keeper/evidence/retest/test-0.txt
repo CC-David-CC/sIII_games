@@ -1,0 +1,6 @@
+
+com.ksu.phonegames.crate_keeper.KeeperTour:.
+Test results for InstrumentationTestRunner=.
+Time: 67.67
+
+OK (1 test)
