@@ -143,14 +143,12 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         campaignScore = 0
         hitWindow = 0.30f
         state = State.PLAY
-        pushEnd?.invoke(null)
         restartTrack()
         Log.i(TAG, "startGame: track 1/$maxLevel")
     }
 
     private fun retryTrack() {
         state = State.PLAY
-        pushEnd?.invoke(null)
         restartTrack()
         Log.i(TAG, "retryTrack: track $level replayed from results")
     }
@@ -159,7 +157,6 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         level++
         hitWindow = (0.30f - (level - 1) * 0.02f).coerceAtLeast(0.20f)
         state = State.PLAY
-        pushEnd?.invoke(null)
         restartTrack()
         Log.i(TAG, "nextLevel: track $level/$maxLevel")
     }
@@ -248,7 +245,6 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         drillMode = true
         level = n.coerceIn(1, maxLevel)
         state = State.PLAY
-        pushEnd?.invoke(null)
         restartTrack()
         Log.i(TAG, "drill: forced track $level")
     }
@@ -261,7 +257,6 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         calibOffset = 0f
         level = 1
         state = State.PLAY
-        pushEnd?.invoke(null)
         buildCalibChart()
         for (note in chart) { note.judged = false; note.missed = false; note.drumLogged = false }
         score = 0; combo = 0; done = false
@@ -269,6 +264,7 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         clockBase = 0f
         resumeNanos = System.nanoTime()
         startAudio()
+        pushEnd?.invoke(null)
         pushHud()
         Log.i(TAG, "calibration: click track started (10 clicks at 1.0s)")
     }
@@ -284,6 +280,7 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         clockBase = 0f
         resumeNanos = System.nanoTime()
         startAudio()
+        pushEnd?.invoke(null)
         pushHud()
         Log.i(TAG, "restartTrack level=$level hitWindow=%.2f".format(hitWindow))
     }
@@ -648,10 +645,7 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         hitTrack = makeSfx(880f, 0.09f, 40f)
         missTrack = makeSfx(130f, 0.14f, 30f)
         for (i in 0 until 4) toneTracks[i] = makeSfx(laneFreq[i], 0.3f, 5f)
-        if (!drillMode) {
-            buildChart()
-            showMenu()
-        }
+        if (inMenu && !drillMode) buildChart()
     }
 
     override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {

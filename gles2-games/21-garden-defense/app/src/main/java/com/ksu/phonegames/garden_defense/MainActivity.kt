@@ -45,7 +45,7 @@ class MainActivity : Activity() {
             setRenderer(renderer)
             renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
         }
-        val bar = LinearLayout(this).apply {
+        bar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             layoutParams = FrameLayout.LayoutParams(-1, -2).apply { gravity = Gravity.BOTTOM }
         }
@@ -62,8 +62,8 @@ class MainActivity : Activity() {
         shell.attach(renderer)
         root.addView(glSurfaceView, FrameLayout.LayoutParams(-1, -1))
         root.addView(hud, FrameLayout.LayoutParams(-1, -2))
-        shell.addTo(root)
         root.addView(bar)
+        shell.addTo(root, hud)
         setContentView(root)
     }
 
@@ -72,8 +72,21 @@ class MainActivity : Activity() {
         if (!shell.onBackPressed()) finish()
     }
 
+    private lateinit var bar: LinearLayout
+    private var usingToolbar = false
+    private var startingGame = false
+
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-    if (shell.swallowTouch(event.x, event.y)) return super.dispatchTouchEvent(event)
+        if (shell.isPaused) return super.dispatchTouchEvent(event)
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            startingGame = !renderer.isPlaying
+            usingToolbar = event.y >= bar.top
+        }
+        if (startingGame) {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) renderer.startGame()
+            return true
+        }
+        if (usingToolbar) return super.dispatchTouchEvent(event)
         val w = glSurfaceView.width.toFloat()
         val h = glSurfaceView.height.toFloat()
         if (w > 0 && h > 0) {
@@ -83,6 +96,7 @@ class MainActivity : Activity() {
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> renderer.holdAt(gx, gy)
                 MotionEvent.ACTION_MOVE -> renderer.holdAt(gx, gy)
+                MotionEvent.ACTION_CANCEL -> renderer.cancelHold()
                 MotionEvent.ACTION_UP -> renderer.release()
             }
         }
@@ -96,6 +110,7 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        if (renderer.isPlaying) renderer.togglePause()
         glSurfaceView.onPause()
         super.onPause()
     }

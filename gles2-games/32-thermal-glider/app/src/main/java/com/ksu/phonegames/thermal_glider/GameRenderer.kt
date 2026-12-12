@@ -113,7 +113,11 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
 
     private val pDown = HashMap<Int, FloatArray>()
 
-    fun clearInput() { synchronized(pDown) { pDown.clear() } }
+    fun clearInput() {
+        pDown.clear()
+        bank = 0f
+        pitch = 0f
+    }
 
     private fun resetFlight() {
         val d = ld()
@@ -124,6 +128,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
     }
 
     private fun startGame() {
+        endKind = 0
         menu = false
         paused = false
         campaignDone = false
@@ -135,6 +140,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
 
     override fun togglePause() {
         if (menu || endKind != 0) return
+        clearInput()
         paused = !paused
         pushEnd?.invoke(if (paused) PAUSE_TEXT else null)
         Log.i(TAG, if (paused) "pause" else "resume")
@@ -172,7 +178,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
             resetFlight()
             return
         }
-        pDown[id] = floatArrayOf(x, y)
+        if (pDown.isEmpty()) pDown[id] = floatArrayOf(x, y)
     }
 
     fun thumbMove(id: Int, x: Float, y: Float) {
@@ -183,7 +189,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
     }
 
     fun thumbUp(id: Int) {
-        pDown.remove(id)
+        if (pDown.remove(id) == null) return
         bank = 0f; pitch = 0f
     }
 
@@ -448,7 +454,12 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
                 val a = (2 * Math.PI * k / 6).toFloat()
                 val ca = cos(a); val sa = sin(a)
                 val px = tx + ca * rr * 0.95f; val pz = tz + sa * rr * 0.95f
-                val gx2 = -sa * 0.35f; val gz2 = ca * 0.35f
+                // Keep nearby markers out of the flight path and chase camera.
+                val ahead = (px - gx) * sin(yaw) - (pz - gz) * cos(yaw)
+                val sideways = (px - gx) * cos(yaw) + (pz - gz) * sin(yaw)
+                if (ahead < 1f && abs(sideways) < 1.8f) continue
+                val gx2 = -sa * 0.16f
+                val gz2 = ca * 0.16f
                 quad3(px - gx2, 0f, pz - gz2, px + gx2, 0f, pz + gz2,
                     px + gx2, 20f, pz + gz2, px - gx2, 20f, pz - gz2,
                     -ca, 0f, -sa, 0.25f, 0.75f, 0.75f)
@@ -575,7 +586,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
         GLES20.glLinkProgram(prog)
         posB = ByteBuffer.allocateDirect(posArr.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
         colB = ByteBuffer.allocateDirect(colArr.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
-        resetFlight()
+        if (inMenu) resetFlight()
         Log.i(TAG, "started seed=$seed drill=$drill mode=$drillMode level=$level")
     }
 
@@ -615,9 +626,9 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
         GLES20.glUniformMatrix4fv(GLES20.glGetUniformLocation(prog, "MV"), 1, false, mv, 0)
         GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, nV)
         val d = ld()
-        var hud = "%s alt=%.1f rings=%d/%d %s".format(d.name, gy, ringNext, d.rings.size,
+        var hud = "%s   Altitude %.1f\nRings %d/%d   %s".format(d.name, gy, ringNext, d.rings.size,
             if (landed) "LANDED" else if (crashed) "crash" else if (inTh) "THERMAL" else "glide")
-        if (d.training == 2) hud += " target=%.0f".format(d.targetAlt)
+        if (d.training == 2) hud += "   Target %.0f".format(d.targetAlt)
         pushHud?.invoke(hud)
     }
 }

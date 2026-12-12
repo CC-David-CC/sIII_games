@@ -14,11 +14,11 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
     companion object {
         const val TAG = "TileTown"
         val MENU_TEXT = "TILE TOWN\n\n" +
-            "five sites, each with its own\n" +
-            "rivers, rocks and goal\n" +
-            "connected homes pay tax\n" +
-            "but the day limit keeps you honest\n" +
-            "UNDO refunds a misplacement\n\n" +
+            "Choose a tool. Tap a tile twice\n" +
+            "to build. Link homes by road\n" +
+            "to the gold town hall and put\n" +
+            "a park beside a connected home.\n" +
+            "End the day to collect tax.\n\n" +
             "TAP TO START"
         val PAUSE_TEXT = "PAUSED\n\ntap or BACK to resume"
         const val COLS = 9
@@ -214,6 +214,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
     }
 
     private fun startGame() {
+        endKind = 0
         menu = false
         paused = false
         campaignDone = false
@@ -301,13 +302,18 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
                 px in 20..220 -> tool = 0
                 px in 260..460 -> tool = 1
                 px in 500..700 -> tool = 2
-                px in 740..940 -> { undo(); return }
             }
             cursor = -1
             Log.i(TAG, "tool=${nameOf(tool)}")
             return
         }
-        if (py in 1120..1210 && px in 240..480) { advanceDay(); return }
+        if (py in 1120..1210) {
+            when (px) {
+                in 20..220 -> undo()
+                in 240..480 -> advanceDay()
+            }
+            return
+        }
         if (py >= OY && py < OY + ROWS * TS && px >= 0 && px < COLS * TS) {
             val c = px / TS; val r = (py - OY) / TS
             val i = r * COLS + c
@@ -376,7 +382,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
         GLES20.glLinkProgram(prog)
         posB = ByteBuffer.allocateDirect(posArr.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
         colB = ByteBuffer.allocateDirect(colArr.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
-        resetTown()
+        if (inMenu) resetTown()
         Log.i(TAG, "started seed=$seed drill=$drill coins=$coins")
     }
 
@@ -385,15 +391,13 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
     }
 
     private fun hudText(): String {
-        val sb = StringBuilder()
-        sb.append("coins=").append(coins).append(" day=").append(day).append("/").append(dayCap())
-            .append(" homes=").append(netHomes.size).append("/").append(needHomes())
-            .append(" tool=").append(nameOf(tool))
-            .append("\nsite: ").append(site().name).append(" goal: ").append(goalText())
-        if (cursor >= 0) sb.append("\ncursor (").append(cursor % COLS).append(',').append(cursor / COLS)
-            .append(") cost=").append(costOf(tool)).append(" avail=").append(availText(cursor % COLS, cursor / COLS))
-        if (complete) sb.append("\nTOWN COMPLETE!")
-        return sb.toString()
+        val status = if (cursor < 0) site().name else when {
+            grid[cursor] != 0 -> "Occupied"
+            coins < costOf(tool) -> "Need more coins"
+            else -> "Tap again to build"
+        }
+        return "Coins $coins    Day $day/${dayCap()}    Homes ${netHomes.size}/${needHomes()}" +
+            "\n${goalText()}\n$status"
     }
 
     private fun drawButtons() {
@@ -405,7 +409,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
             quad(px2x(bx[i] + 100f), px2y(1020f), 100f / 360f, 40f / 640f * HH, col[0], col[1], col[2], 1f)
         }
         quad(px2x(360f), px2y(1165f), 120f / 360f, 45f / 640f * HH, 0.2f, 0.3f, 0.2f, 1f)
-        quad(px2x(840f), px2y(1020f), 100f / 360f, 40f / 640f * HH, 0.3f, 0.2f, 0.2f, 1f)
+        quad(px2x(120f), px2y(1165f), 100f / 360f, 45f / 640f * HH, 0.3f, 0.2f, 0.2f, 1f)
     }
 
     private fun drawWorld() {
@@ -464,7 +468,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
         val now = System.currentTimeMillis()
         if (drill) drillTick(now)
         scriptTick(now)
-        synchronized(ev) { while (ev.isNotEmpty()) handleTouch(ev.removeFirst(), ev.removeLast()) }
+        synchronized(ev) { while (ev.isNotEmpty()) handleTouch(ev.removeFirst(), ev.removeFirst()) }
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
         nV = 0
         drawWorld()

@@ -250,7 +250,6 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         GLES20.glEnableVertexAttribArray(aPos)
         GLES20.glEnableVertexAttribArray(aUv)
         uploadAtlas(CardAtlas.build())
-        showMenu()
         pushHud()
     }
 

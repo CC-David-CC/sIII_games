@@ -308,7 +308,7 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
     private fun pushHud() {
         val left = columns.sumOf { it.size }
         val tail = if (left == 0) "\nALL COLUMNS CLEAR" else ""
-        onHud("Discard: ${discard.last()}  Stock: ${stock.size}  Cards left: $left$tail")
+        onHud("Discard: ${rankName(discard.last())}  Stock: ${stock.size}  Cards left: $left$tail")
     }
 
     override fun onSurfaceCreated(gl: GL10, config: EGLConfig?) {
@@ -325,7 +325,6 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         GLES20.glEnableVertexAttribArray(aUv)
         GLES20.glEnableVertexAttribArray(aCol)
         uploadTexture(glyphAtlas())
-        if (!drillMode) showMenu()
         pushHud()
     }
 

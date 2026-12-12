@@ -289,7 +289,6 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         aCol = GLES20.glGetAttribLocation(program, "vColor")
         GLES20.glEnableVertexAttribArray(aPos)
         GLES20.glEnableVertexAttribArray(aCol)
-        if (!drillMode) showMenu()
         pushHud()
     }
 
@@ -336,10 +335,13 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
             quad(cx, p.top - 0.06f, w, 0.06f, 0.45f, 0.75f, 0.30f)    // grass top
         }
         if (flagX >= left && flagX <= right) {
-            quad(flagX, 0.6f, 0.03f, 0.6f, 0.8f, 0.8f, 0.85f)         // pole
-            quad(flagX + 0.22f, 1.0f, 0.2f, 0.16f, 0.9f, 0.2f, 0.2f)  // flag
+            val finishY = plats.last().top
+            quad(flagX, finishY + 0.6f, 0.03f, 0.6f, 0.8f, 0.8f, 0.85f)         // pole
+            quad(flagX + 0.22f, finishY + 1.0f, 0.2f, 0.16f, 0.9f, 0.2f, 0.2f)  // flag
         }
         quad(x, y + 0.30f, 0.20f, 0.30f, 0.95f, 0.75f, 0.25f)         // runner
+        quad(x + 0.10f, y + 0.44f, 0.06f, 0.06f, 0.12f, 0.15f, 0.22f)
+        quad(x - 0.25f, y + 0.31f, 0.15f, 0.045f, 0.95f, 0.25f, 0.19f)
         uploadAndDraw()
     }
 

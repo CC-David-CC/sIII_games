@@ -403,7 +403,6 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         aCol = GLES20.glGetAttribLocation(program, "vColor")
         GLES20.glEnableVertexAttribArray(aPos)
         GLES20.glEnableVertexAttribArray(aCol)
-        if (!drillMode) showMenu()
         pushHud()
     }
 
@@ -557,6 +556,12 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
         posV.clear(); colV.clear()
 
+        // The selected gem stays visible inside its border.
+        if (selected[0] >= 0 && stage == Stage.IDLE) {
+            val (x, y) = cellCenter(selected[0], selected[1])
+            quad(x, y, cell * 0.46f, cell * 0.46f, 1f, 1f, 1f)
+        }
+
         for (r in 0 until n) for (c in 0 until n) {
             var drawR = r.toFloat()
             var scale = 1f
@@ -587,7 +592,6 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
             drawCell(r, c, drawR, c.toFloat(), scale)
         }
 
-        // selection marker
         // marked-cell corners: which cells the round objective is about
         for (r in 0 until n) for (c in 0 until n) {
             val key = r * n + c
@@ -599,11 +603,6 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
             quad(x - d, y + d, 0.03f, 0.03f, 1f, 0.9f, 0.3f)
             quad(x + d, y + d, 0.03f, 0.03f, 1f, 0.9f, 0.3f)
         }
-        if (selected[0] >= 0 && stage == Stage.IDLE) {
-            val (x, y) = cellCenter(selected[0], selected[1])
-            quad(x, y, cell * 0.46f, cell * 0.46f, 1f, 1f, 1f)
-        }
-
         uploadAndDraw()
     }
 
@@ -612,8 +611,13 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         val y = gridTop - (drawR + 0.5f) * cell
         val t = grid[row][col]
         val colr = gemColors[t]
-        quad(x, y, cell * 0.40f * scale, cell * 0.40f * scale,
-            colr[0], colr[1], colr[2])
+        val radius = cell * 0.40f * scale
+        quad(x, y, radius, radius, colr[0], colr[1], colr[2])
+        // One, two or three facets distinguish colors even in grayscale.
+        for (i in 0..t) {
+            val offset = (i - t * 0.5f) * radius * 0.48f
+            quad(x + offset, y, radius * 0.12f, radius * 0.38f, 1f, 1f, 1f)
+        }
     }
 
     private fun uploadAndDraw() {
@@ -676,7 +680,7 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         const val TAG = "GemSwap"
         private const val PRACTICE_SEED = 1L
         val MENU_TEXT = "GEM SWAP\n\n" +
-            "swap two neighboring gems\n" +
+            "Tap two neighboring gems\n" +
             "to line up three or more\n" +
             "3 rounds, bigger goals\n\n" +
             "TAP TO START"

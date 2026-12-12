@@ -119,8 +119,8 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
     private var state = State.MENU
     private var paused = false
     override var pushEnd: ((String?) -> Unit)? = null
-    override val isPlaying: Boolean get() = state == State.PLAY && !paused
-    override val isPaused: Boolean get() = state == State.PLAY && paused
+    override val isPlaying: Boolean get() = (state == State.PLAY || state == State.BUILD) && !paused
+    override val isPaused: Boolean get() = (state == State.PLAY || state == State.BUILD) && paused
     override val inMenu: Boolean get() = state == State.MENU
     private var won = false
     private var selFast = true
@@ -152,7 +152,7 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
     private fun cost() = if (selFast) 10 else 15
     private fun range() = if (selFast) 0.45f else 0.85f
 
-    private fun startGame() {
+    fun startGame() {
         restart()
         state = State.BUILD
         buildT = 0f
@@ -216,7 +216,8 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
     }
 
     override fun togglePause() {
-        if (state != State.PLAY) return
+        if (state != State.PLAY && state != State.BUILD) return
+        holding = false
         paused = !paused
         pushEnd?.invoke(if (paused) PAUSE_TEXT else null)
         Log.i(TAG, if (paused) "pause" else "resume")
@@ -246,6 +247,8 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         holding = true
         holdX = gx; holdY = gy
     }
+
+    fun cancelHold() { holding = false }
 
     fun release() {
         if (!holding) return
@@ -403,7 +406,7 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
             state == State.BUILD -> "BUILD - water $water  vault $vault\n" +
                 "next wave ${wave + 1}/4: ${WAVES[wave].label}\n" +
                 (if (wave == 2) "new trail: parallel lanes - long spray covers two\n" else "") +
-                "place sprinklers, then WAVE!"
+                "${if (selFast) "Fast" else "Long"} selected • Tap WAVE to start"
             else -> "Water $water  Vault $vault  Wave ${wave + 1}/4  ${if (selFast) "fast" else "long"} selected"
         })
     }

@@ -24,17 +24,17 @@ class MainActivity : Activity() {
         gl.renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
         hud = TextView(this)
         hud.setTextColor(0xFFFFFFFF.toInt())
-        hud.textSize = 18f
-        hud.setPadding(16, 12, 16, 0)
+        hud.textSize = 14f
+        hud.setPadding(36, 28, 180, 0)
         val root = FrameLayout(this)
         shell.attach(renderer)
         root.addView(gl, FrameLayout.LayoutParams(-1, -1))
         root.addView(hud, FrameLayout.LayoutParams(-1, -2))
-        shell.addTo(root)
+        shell.addTo(root, hud)
         setContentView(root)
         renderer.ctx = this
         renderer.showMenu()
-        renderer.pushHud = { s -> runOnUiThread { hud.text = s } }
+        renderer.pushHud = shell.hudUpdates(hud)
         intent.extras?.let { ex ->
             renderer.forceLevel = ex.getInt("level", ex.getInt("forceLevel", 0))
             renderer.drill = ex.getBoolean("drill", false)
@@ -54,7 +54,8 @@ class MainActivity : Activity() {
                 val i = e.actionIndex
                 renderer.pointer(e.getPointerId(i), e.getX(i) < resources.displayMetrics.widthPixels / 2f, true)
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_CANCEL -> {
+            MotionEvent.ACTION_CANCEL -> renderer.clearInput()
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
                 val i = e.actionIndex
                 renderer.pointer(e.getPointerId(i), e.getX(i) < resources.displayMetrics.widthPixels / 2f, false)
             }
@@ -62,6 +63,10 @@ class MainActivity : Activity() {
         return true
     }
 
-    override fun onPause() { super.onPause(); gl.onPause() }
+    override fun onPause() {
+        if (renderer.isPlaying) renderer.togglePause()
+        super.onPause()
+        gl.onPause()
+    }
     override fun onResume() { super.onResume(); gl.onResume() }
 }

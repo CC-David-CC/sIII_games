@@ -28,6 +28,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_HORIZONTAL
         }
         renderer = GameRenderer(applicationContext) { text -> runOnUiThread { hud.text = text } }
+        renderer.restore()
         glSurfaceView = GLSurfaceView(this).apply {
             setEGLContextClientVersion(2)
             setRenderer(renderer)
@@ -50,8 +51,8 @@ class MainActivity : Activity() {
         shell.attach(renderer)
         root.addView(glSurfaceView, FrameLayout.LayoutParams(-1, -1))
         root.addView(hud, FrameLayout.LayoutParams(-1, -2))
-        shell.addTo(root)
         root.addView(bar)
+        shell.addTo(root, hud)
         setContentView(root)
     }
 
@@ -61,14 +62,18 @@ class MainActivity : Activity() {
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-    if (shell.swallowTouch(event.x, event.y)) return super.dispatchTouchEvent(event)
+        if (shell.isPaused) return super.dispatchTouchEvent(event)
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-            renderer.screenTap()
+            if (!renderer.isPlaying) {
+                renderer.screenTap()
+                return true
+            }
         }
         return super.dispatchTouchEvent(event)
     }
 
     override fun onPause() {
+        if (renderer.isPlaying) renderer.togglePause()
         renderer.saveNow()
         glSurfaceView.onPause()
         super.onPause()

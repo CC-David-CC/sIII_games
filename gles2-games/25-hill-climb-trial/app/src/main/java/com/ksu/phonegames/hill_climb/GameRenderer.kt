@@ -119,6 +119,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
     }
 
     private fun startGame() {
+        endKind = 0
         menu = false
         paused = false
         campaignDone = false
@@ -130,6 +131,8 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
 
     override fun togglePause() {
         if (menu || endKind != 0) return
+        throttle = false
+        brake = true
         paused = !paused
         pushEnd?.invoke(if (paused) PAUSE_TEXT else null)
         Log.i(TAG, if (paused) "pause" else "resume")
@@ -174,7 +177,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
             vy = 0f
             ang += (slopeAt(x) - ang) * 0.35f
             if (throttle) vx += 7f * dt * cos(ang)
-            if (brake) vx -= 9f * dt
+            if (brake) vx = (vx - 9f * dt).coerceAtLeast(0f)
             vx *= 0.995f
             if (vx > 12f) vx = 12f
             if (vx < -3f) vx = -3f
@@ -245,10 +248,13 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
             }
             if (down && !active) { restart("tap"); return }
             throttle = down
+            brake = !down
         }
     }
 
     private fun restart(why: String) {
+        throttle = false
+        brake = false
         buildTerrain()
         resetPose()
         runTime = 0f
@@ -336,8 +342,8 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
         GLES20.glLinkProgram(prog)
         posB = ByteBuffer.allocateDirect(posArr.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
         colB = ByteBuffer.allocateDirect(colArr.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
-        buildTerrain()
-        resetPose()
+        if (inMenu) buildTerrain()
+        if (inMenu) resetPose()
         best = ctx?.getSharedPreferences("hc", 0)?.getFloat("best", 999f) ?: 999f
         Log.i(TAG, "started seed=$seed drill=$drill best=%.2f".format(best))
     }
@@ -419,7 +425,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
         GLES20.glVertexAttribPointer(cLoc, 4, GLES20.GL_FLOAT, false, 0, colB)
         GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, nV)
         val st = if (active) "RUN" else if (x >= FINISH - 0.01f) "FINISH" else "ROOF"
-        pushHud?.invoke("route=${ROUTES[(level - 1).coerceIn(0, 2)]} t=%.1f best=%s spd=%.1f %s (hold=throttle)"
+        pushHud?.invoke("${ROUTES[(level - 1).coerceIn(0, 2)]}   %.1fs   Best %s\nSpeed %.1f   %s   Hold to drive"
             .format(runTime, if (best > 998f) "-" else "%.2f".format(best), vx, st))
     }
 }

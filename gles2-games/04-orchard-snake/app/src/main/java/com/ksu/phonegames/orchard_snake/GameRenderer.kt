@@ -262,7 +262,6 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         aCol = GLES20.glGetAttribLocation(program, "vColor")
         GLES20.glEnableVertexAttribArray(aPos)
         GLES20.glEnableVertexAttribArray(aCol)
-        showMenu()
         pushHud()
     }
 
@@ -366,11 +365,22 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         val (ax, ay) = cellCenter(apple[0], apple[1])
         quad(ax, ay, cell * 0.32f, cell * 0.32f, 1f, 0.15f, 0.15f)
 
+        quad(ax + cell * 0.13f, ay + cell * 0.38f, cell * 0.12f, cell * 0.06f, 0.55f, 0.9f, 0.2f)
+
         // snake from the same grid used for movement
         for (i in snake.indices.reversed()) {
             val (x, y) = cellCenter(snake[i][0], snake[i][1])
-            if (i == 0) quad(x, y, cell * 0.42f, cell * 0.42f, 0.6f, 1f, 0.6f)
-            else quad(x, y, cell * 0.38f, cell * 0.38f, 0.2f, 0.8f, 0.3f)
+            if (i == 0) {
+                quad(x, y, cell * 0.42f, cell * 0.42f, 0.6f, 1f, 0.6f)
+                // Eyes face the current heading so the next step is clear.
+                for (side in -1..1 step 2) {
+                    val eyeX = x + cell * 0.18f * (dir[0] - side * dir[1])
+                    val eyeY = y + cell * 0.18f * (dir[1] + side * dir[0])
+                    quad(eyeX, eyeY, cell * 0.085f, cell * 0.085f, 0.04f, 0.14f, 0.08f)
+                }
+            } else {
+                quad(x, y, cell * 0.38f, cell * 0.38f, 0.2f, 0.8f, 0.3f)
+            }
         }
 
         uploadAndDraw()
@@ -436,7 +446,7 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         const val TAG = "OrchardSnake"
         val MENU_TEXT = "ORCHARD SNAKE\n\n" +
             "swipe to turn the snake\n" +
-            "eat 8 apples to win the round\n" +
+            "eat the target number of apples\n" +
             "fences and your own tail end it\n\n" +
             "TAP TO START"
         val PAUSE_TEXT = "PAUSED\n\ntap or BACK to resume"

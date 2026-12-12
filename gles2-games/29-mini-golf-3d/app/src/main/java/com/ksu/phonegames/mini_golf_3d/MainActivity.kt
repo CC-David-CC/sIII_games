@@ -30,10 +30,10 @@ class MainActivity : Activity() {
         shell.attach(renderer)
         root.addView(gl, FrameLayout.LayoutParams(-1, -1))
         root.addView(hud, FrameLayout.LayoutParams(-1, -2))
-        shell.addTo(root)
+        shell.addTo(root, hud)
         setContentView(root)
         renderer.showMenu()
-        renderer.pushHud = { s -> runOnUiThread { hud.text = s } }
+        renderer.pushHud = shell.hudUpdates(hud)
         intent.extras?.let { ex ->
             renderer.seed = ex.getInt("seed", 1)
             renderer.drill = ex.getBoolean("drill", false)
@@ -50,11 +50,17 @@ class MainActivity : Activity() {
     override fun onTouchEvent(e: MotionEvent): Boolean {
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> renderer.touchDown(e.x, e.y)
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> renderer.touchUp(e.x, e.y)
+            MotionEvent.ACTION_MOVE -> renderer.touchMove(e.x, e.y)
+            MotionEvent.ACTION_CANCEL -> renderer.cancelAim()
+            MotionEvent.ACTION_UP -> renderer.touchUp(e.x, e.y)
         }
         return true
     }
 
-    override fun onPause() { super.onPause(); gl.onPause() }
+    override fun onPause() {
+        if (renderer.isPlaying) renderer.togglePause()
+        super.onPause()
+        gl.onPause()
+    }
     override fun onResume() { super.onResume(); gl.onResume() }
 }

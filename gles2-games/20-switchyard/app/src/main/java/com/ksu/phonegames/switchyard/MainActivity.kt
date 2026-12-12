@@ -38,7 +38,7 @@ class MainActivity : Activity() {
         shell.attach(renderer)
         root.addView(glSurfaceView, FrameLayout.LayoutParams(-1, -1))
         root.addView(hud, FrameLayout.LayoutParams(-1, -2))
-        shell.addTo(root)
+        shell.addTo(root, hud)
         setContentView(root)
     }
 
@@ -48,7 +48,7 @@ class MainActivity : Activity() {
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-    if (shell.swallowTouch(event.x, event.y)) return super.dispatchTouchEvent(event)
+        if (shell.isPaused) return super.dispatchTouchEvent(event)
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             if (renderer.screenTap()) return true
             val w = glSurfaceView.width.toFloat()
@@ -58,8 +58,8 @@ class MainActivity : Activity() {
                 val gx = event.x / w * 2f - 1f
                 val gy = (1f - event.y / h * 2f) * hh
                 // taps near a junction flip its switch
-                if (hypot(gx + 0.85f, gy + 0.7f) < 0.6f) renderer.tapSwitch(1)
-                else if (hypot(gx + 0.85f, gy - 0.3f) < 0.6f) renderer.tapSwitch(2)
+                if (hypot(gx + 0.70f, gy + 0.7f) < 0.48f) renderer.tapSwitch(1)
+                else if (hypot(gx + 0.70f, gy - 0.3f) < 0.48f) renderer.tapSwitch(2)
             }
         }
         return super.dispatchTouchEvent(event)
@@ -72,6 +72,7 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        if (renderer.isPlaying) renderer.togglePause()
         glSurfaceView.onPause()
         super.onPause()
     }

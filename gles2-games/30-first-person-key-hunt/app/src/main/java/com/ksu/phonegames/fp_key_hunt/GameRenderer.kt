@@ -119,7 +119,12 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
     private val pDown = HashMap<Int, Int>()
     private val pOrg = HashMap<Int, FloatArray>()
 
-    fun clearInput() { synchronized(pDown) { pDown.clear(); pOrg.clear() } }
+    fun clearInput() {
+        pDown.clear()
+        pOrg.clear()
+        stickX = 0f
+        stickY = 0f
+    }
     private var stickX = 0f
     private var stickY = 0f
 
@@ -158,6 +163,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
     }
 
     private fun startGame() {
+        endKind = 0
         menu = false
         paused = false
         campaignDone = false
@@ -169,6 +175,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
 
     override fun togglePause() {
         if (menu || endKind != 0) return
+        clearInput()
         paused = !paused
         pushEnd?.invoke(if (paused) PAUSE_TEXT else null)
         Log.i(TAG, if (paused) "pause" else "resume")
@@ -199,7 +206,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
             Log.i(TAG, "next level=$level")
             return
         }
-        val half = if (x < 360f) 0 else 1
+        val half = if (x < viewW / 2f) 0 else 1
         pDown[id] = half
         pOrg[id] = floatArrayOf(x, y)
         Log.i(TAG, "ptrDown id=$id half=${if (half == 0) "L" else "R"}")
@@ -610,8 +617,10 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
         GLES20.glLinkProgram(prog)
         posB = ByteBuffer.allocateDirect(posArr.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
         colB = ByteBuffer.allocateDirect(colArr.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
-        parseMap()
-        px = startC + 0.5f; pz = startR + 0.5f
+        if (inMenu) {
+            parseMap()
+            px = startC + 0.5f; pz = startR + 0.5f
+        }
         Log.i(TAG, "started seed=$seed drill=$drill mode=$drillMode level=$level")
     }
 
@@ -647,8 +656,8 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
         GLES20.glUniformMatrix4fv(GLES20.glGetUniformLocation(prog, "PR"), 1, false, ident, 0)
         GLES20.glUniformMatrix4fv(GLES20.glGetUniformLocation(prog, "MV"), 1, false, ident, 0)
         GLES20.glDrawArrays(GLES20.GL_TRIANGLES, nVMain, nV - nVMain)
-        var hud = "map $level/$maxLevel ${mapNames[level - 1]}" +
-            "\nkey=${if (hasKey) "yes" else "no"} door=${if (opened) "open" else if (hasKey) "unlocked!" else "locked"}"
+        var hud = "Room $level/$maxLevel   ${mapNames[level - 1]}" +
+            "\n${if (opened) "Door open" else if (hasKey) "Key found • Go to red door" else "Find the brass key"}"
         if (level == 1 && t < 7f && !drill) hud += "\nleft thumb walks, right thumb turns"
         pushHud?.invoke(hud)
     }

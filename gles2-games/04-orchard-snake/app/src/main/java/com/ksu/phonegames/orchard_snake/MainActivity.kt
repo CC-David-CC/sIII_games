@@ -59,7 +59,7 @@ class MainActivity : Activity() {
         shell.attach(renderer)
         root.addView(glSurfaceView, FrameLayout.LayoutParams(-1, -1))
         root.addView(hud, FrameLayout.LayoutParams(-1, -2))
-        shell.addTo(root)
+        shell.addTo(root, hud)
         setContentView(root)
     }
 
@@ -69,7 +69,7 @@ class MainActivity : Activity() {
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-    if (shell.swallowTouch(event.x, event.y)) return super.dispatchTouchEvent(event)
+        if (shell.isPaused) return super.dispatchTouchEvent(event)
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downX = event.x
@@ -97,6 +97,7 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        if (renderer.isPlaying) renderer.togglePause()
         glSurfaceView.onPause()
         super.onPause()
     }

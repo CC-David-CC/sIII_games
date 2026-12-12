@@ -110,7 +110,6 @@ class GameRenderer(private val onHud: (Int, Boolean, Int) -> Unit) :
         aCol = GLES20.glGetAttribLocation(program, "vColor")
         GLES20.glEnableVertexAttribArray(aPos)
         GLES20.glEnableVertexAttribArray(aCol)
-        showMenu()
     }
 
     override fun onSurfaceChanged(gl: GL10, width: Int, height: Int) {

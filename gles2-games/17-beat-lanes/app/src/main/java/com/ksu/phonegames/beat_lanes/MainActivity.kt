@@ -64,18 +64,18 @@ class MainActivity : Activity() {
         }
         root.addView(glSurfaceView, FrameLayout.LayoutParams(-1, -1))
         root.addView(hud, FrameLayout.LayoutParams(-1, -2))
-        shell.addTo(root)
+        shell.addTo(root, hud)
         val jp = FrameLayout.LayoutParams(-1, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL)
         jp.topMargin = 180
         root.addView(judge, jp)
         val mp = FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END)
-        mp.rightMargin = 8; mp.topMargin = 8
+        mp.rightMargin = 8; mp.topMargin = 92
         root.addView(musicBtn, mp)
         setContentView(root)
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-    if (shell.swallowTouch(event.x, event.y)) return super.dispatchTouchEvent(event)
+        if (shell.isPaused) return super.dispatchTouchEvent(event)
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             val b = musicBtn
             if (event.x >= b.x && event.x <= b.x + b.width &&
@@ -89,12 +89,13 @@ class MainActivity : Activity() {
             event.actionMasked == MotionEvent.ACTION_POINTER_DOWN) {
             val w = glSurfaceView.width.toFloat()
             if (w > 0) {
-                val lane = (event.x / w * 4f).toInt().coerceIn(0, 3)
+                val x = event.getX(event.actionIndex)
+                val lane = (x / w * 4f).toInt().coerceIn(0, 3)
                 // eventTime is uptime-based for real touches; some injected
                 // sources report bogus stamps, so clamp to a sane range
-                val raw = (SystemClock.uptimeMillis() - event.eventTime / 1_000_000L) / 1000f
+                val raw = (SystemClock.uptimeMillis() - event.eventTime) / 1000f
                 val delay = if (raw >= 0f && raw <= 0.5f) raw else 0f
-                renderer.tapLane(lane, delay, event.x / w)
+                renderer.tapLane(lane, delay, x / w)
             }
         }
         return super.dispatchTouchEvent(event)

@@ -283,7 +283,6 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         aCol = GLES20.glGetAttribLocation(program, "vColor")
         GLES20.glEnableVertexAttribArray(aPos)
         GLES20.glEnableVertexAttribArray(aCol)
-        showMenu()
         pushHud()
     }
 
@@ -411,7 +410,7 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
             "swipe to walk and push crates\n" +
             "crates only move to empty floor\n" +
             "cover every marked target\n" +
-            "3 rooms, tap UNDO to rewind\n\n" +
+            "Tap the red bar to undo a push\n\n" +
             "TAP TO START"
         val PAUSE_TEXT = "PAUSED\n\ntap or BACK to resume"
     }

@@ -44,7 +44,7 @@ class MainActivity : Activity() {
         if (intent.getBooleanExtra("buffer", false)) renderer.debugBufferTap()
         root.addView(glSurfaceView, FrameLayout.LayoutParams(-1, -1))
         root.addView(hud, FrameLayout.LayoutParams(-1, -2))
-        shell.addTo(root)
+        shell.addTo(root, hud)
         setContentView(root)
     }
 
@@ -54,7 +54,7 @@ class MainActivity : Activity() {
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-    if (shell.swallowTouch(event.x, event.y)) return super.dispatchTouchEvent(event)
+        if (shell.isPaused) return super.dispatchTouchEvent(event)
         // taps must run on the GL thread: physics state is only touched there,
         // and a main-thread tap can otherwise interleave mid-step (seen on first launch)
         if (event.actionMasked == MotionEvent.ACTION_DOWN) glSurfaceView.queueEvent { renderer.tap() }
@@ -68,6 +68,7 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        if (renderer.isPlaying) renderer.togglePause()
         glSurfaceView.onPause()
         super.onPause()
     }

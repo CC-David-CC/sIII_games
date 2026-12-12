@@ -155,7 +155,7 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
 
     fun holdAt(gx: Float, gy: Float) {
         if (routeInput(gy)) return
-        if (done || sliding) return
+        if (done || sliding || practiceActive) return
         if (!holding) { downWX = gx; downWY = gy }
         holding = true
         holdX = gx; holdY = gy
@@ -164,6 +164,8 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
     /** Launch velocity from the pull-back drag delta (release flicks opposite). */
     private fun pullVx() = (downWX - holdX) * 3f
     private fun pullVy() = (downWY - holdY) * 3f
+
+    fun cancelHold() { holding = false }
 
     fun release() {
         if (!holding) return
@@ -197,7 +199,7 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         when (state) {
             State.MENU -> {
                 // top half of the menu = solo practice, rest = two-player match
-                if (gy > 0.5f) startPractice() else startMatch()
+                if (gy > 0f) startPractice() else startMatch()
                 return true
             }
             State.END -> {
@@ -233,6 +235,7 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
 
     override fun togglePause() {
         if (state != State.PLAY) return
+        holding = false
         paused = !paused
         pushEnd?.invoke(if (paused) PAUSE_TEXT else null)
         Log.i(TAG, if (paused) "pause" else "resume")
@@ -381,6 +384,7 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
 
     fun restart() {
         for (s in stones) { s.active = false; s.moving = false }
+        holding = false
         throwsUsed = 0
         done = false
         sliding = false
@@ -420,7 +424,6 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         aCol = GLES20.glGetAttribLocation(program, "vColor")
         GLES20.glEnableVertexAttribArray(aPos)
         GLES20.glEnableVertexAttribArray(aCol)
-        if (!drillMode) showMenu()
         pushHud()
     }
 
@@ -538,8 +541,8 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
             "closest to the button scores\n" +
             "3 ends decide the match\n" +
             "empty house = blank end\n" +
-            "tap TOP: solo practice\n" +
-            "tap bottom: 2 players\n\n" +
+            "Tap top: watch practice shots\n" +
+            "Tap bottom: play with a friend\n\n" +
             "TAP TO START"
         val PAUSE_TEXT = "PAUSED\n\ntap or BACK to resume"
     }

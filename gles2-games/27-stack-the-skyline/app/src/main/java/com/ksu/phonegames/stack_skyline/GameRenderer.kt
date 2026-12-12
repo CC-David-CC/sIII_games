@@ -166,6 +166,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
     }
 
     private fun startGame() {
+        endKind = 0
         menu = false
         paused = false
         campaignDone = false
@@ -328,7 +329,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
         iBuf = ByteBuffer.allocateDirect(cubeI.size * 2).order(ByteOrder.nativeOrder()).asShortBuffer()
         iBuf.put(cubeI)
         iBuf.position(0)
-        reset()
+        if (inMenu) reset()
         Log.i(TAG, "started seed=$seed drill=$drill")
     }
 
@@ -379,6 +380,6 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
         }
         val st = if (won) " WIN!" else if (over) " miss - tap to retry" else ""
         val msg = if (hudMsgT > 0f) "  |  $hudMsg" else ""
-        pushHud?.invoke("floor $n/${totalFloors()} streak x$streak ${patternName()}$st$msg")
+        pushHud?.invoke("Floor $n/${totalFloors()}   Streak ×$streak\n${patternName()}$st$msg")
     }
 }

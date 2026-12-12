@@ -31,9 +31,9 @@ class MainActivity : Activity() {
         shell.attach(renderer)
         root.addView(gl, FrameLayout.LayoutParams(-1, -1))
         root.addView(hud, FrameLayout.LayoutParams(-1, -2))
-        shell.addTo(root)
+        shell.addTo(root, hud)
         setContentView(root)
-        renderer.pushHud = { s -> runOnUiThread { hud.text = s } }
+        renderer.pushHud = shell.hudUpdates(hud)
         renderer.showMenu()
         intent.extras?.let { ex ->
             renderer.seed = ex.getInt("seed", 1)
@@ -52,17 +52,22 @@ class MainActivity : Activity() {
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 val i = e.actionIndex
-                renderer.steer(e.getPointerId(i), e.getX(i) < 360f, true)
+                renderer.steer(e.getPointerId(i), e.getX(i) < gl.width / 2f, true)
             }
             MotionEvent.ACTION_MOVE -> {}
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_CANCEL -> {
+            MotionEvent.ACTION_CANCEL -> renderer.clearInput()
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
                 val i = e.actionIndex
-                renderer.steer(e.getPointerId(i), e.getX(i) < 360f, false)
+                renderer.steer(e.getPointerId(i), e.getX(i) < gl.width / 2f, false)
             }
         }
         return true
     }
 
-    override fun onPause() { renderer.clearInput(); super.onPause(); gl.onPause() }
+    override fun onPause() {
+        if (renderer.isPlaying) renderer.togglePause()
+        renderer.clearInput(); super.onPause()
+        gl.onPause()
+    }
     override fun onResume() { super.onResume(); gl.onResume() }
 }

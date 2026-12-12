@@ -276,6 +276,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
     }
 
     private fun startGame() {
+        endKind = 0
         menu = false
         paused = false
         campaignDone = false
@@ -467,7 +468,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
 
     private fun hudText(): String {
         val msg = if (hudMsgT > 0f) "  |  $hudMsg" else ""
-        return "lvl=$level/$maxLevel falls=$falls '${routeName}' calib=${if (calib) "ok" else "hold still"}$msg"
+        return "Maze $level/$maxLevel   $routeName\nFalls $falls   ${if (calib) "Tap to recalibrate" else "Hold still"}$msg"
     }
 
     override fun onDrawFrame(gl: GL10?) {

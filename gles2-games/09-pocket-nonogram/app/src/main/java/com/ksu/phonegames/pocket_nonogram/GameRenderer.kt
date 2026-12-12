@@ -126,6 +126,7 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         colClues = Array(n) { c -> runsOf(Array(n) { r -> picture[r][c] }) }
         for (r in 0 until n) { filled[r].fill(false); marked[r].fill(false) }
         solved = false
+        markMode = false
         pushHud()
     }
 
@@ -239,7 +240,6 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         GLES20.glEnableVertexAttribArray(aUv)
         GLES20.glEnableVertexAttribArray(aCol)
         uploadTexture(digitAtlas())
-        showMenu()
         pushHud()
     }
 
@@ -366,9 +366,9 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         solidQuadBg((g[0] + g[2]) / 2f, (g[1] + g[3]) / 2f, (g[2] - g[0]) / 2f, (g[1] - g[3]) / 2f)
         for (i in 0..n) {
             val x = g[0] + i * s
-            solidQuadBg(x, (g[1] + g[3]) / 2f, 0.006f, (g[1] - g[3]) / 2f)
+            solidTinted(x, (g[1] + g[3]) / 2f, 0.006f, (g[1] - g[3]) / 2f, 0.42f, 0.45f, 0.54f)
             val y = g[1] - i * s
-            solidQuadBg((g[0] + g[2]) / 2f, y, (g[2] - g[0]) / 2f, 0.006f)
+            solidTinted((g[0] + g[2]) / 2f, y, (g[2] - g[0]) / 2f, 0.006f, 0.42f, 0.45f, 0.54f)
         }
 
         // cells: filled = solid square, marked = X shape
@@ -391,7 +391,7 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
             val (_, y) = cellCenter(r, 0)
             val clue = rowClues[r]
             for (i in clue.indices.reversed()) {
-                val x = g[0] - 0.10f - i * 0.17f
+                val x = g[0] - 0.09f - (clue.lastIndex - i) * 0.13f
                 digitQuad(clue[i], x, y, 0.15f, rowDone[r])
             }
         }
@@ -400,7 +400,7 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
             val (x, _) = cellCenter(0, c)
             val clue = colClues[c]
             for (i in clue.indices.reversed()) {
-                val y = g[1] + 0.12f + i * 0.17f
+                val y = g[1] + 0.12f + (clue.lastIndex - i) * 0.17f
                 digitQuad(clue[i], x, y, 0.15f, colDone[c])
             }
         }
@@ -496,7 +496,7 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         const val TAG = "PocketNonogram"
         val MENU_TEXT = "POCKET NONOGRAM\n\n" +
             "tap a square to fill it\n" +
-            "tap the bar to switch to MARK\n" +
+            "Tap the bar to switch modes\n" +
             "clues show runs per row and column\n" +
             "3 pictures to reveal\n\n" +
             "TAP TO START"

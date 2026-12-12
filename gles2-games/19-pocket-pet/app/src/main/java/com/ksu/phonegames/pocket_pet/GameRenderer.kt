@@ -101,6 +101,7 @@ class GameRenderer(
     }
 
     fun play() {
+        if (!isPlaying) return
         if (act == Act.RESTING || act == Act.PLAYING) return
         if (energy <= 20f) {
             Log.i(TAG, "play refused: too tired (energy=%.0f)".format(energy))
@@ -116,7 +117,7 @@ class GameRenderer(
     }
 
     fun bed() {
-        if (state != State.PLAY) return
+        if (!isPlaying || act == Act.RESTING) return
         // a routine is not over just because someone tapped BED
         val need = ArrayList<String>()
         if (!doneEat) need.add("feed")
@@ -131,6 +132,7 @@ class GameRenderer(
             pushHud()
             return
         }
+        hudMsg = null
         act = Act.RESTING
         actT = 0f
         Log.i(TAG, "put to bed: sleep animation starting (routine complete)")
@@ -213,8 +215,10 @@ class GameRenderer(
 
     private fun update(dt: Float) {
         if (paused || state != State.PLAY) return
+        val lastSecond = t.toInt()
         t += dt
         actT += dt
+        if (lastSecond != t.toInt()) pushHud()
         if (hudMsg != null) {
             hudMsgT += dt
             if (hudMsgT >= 2.5f) { hudMsg = null; pushHud() }
@@ -247,6 +251,11 @@ class GameRenderer(
 
     fun saveNow() {
         ctx.getSharedPreferences("pet", Context.MODE_PRIVATE).edit()
+            .putInt("cycle", campaign.level)
+            .putBoolean("nextCycle", cycleDone)
+            .putBoolean("finished", campaign.campaignDone)
+            .putBoolean("fed", doneEat)
+            .putBoolean("played", donePlay)
             .putInt("hunger", hunger.toInt())
             .putInt("energy", energy.toInt())
             .putString("act", act.name)
@@ -262,19 +271,32 @@ class GameRenderer(
             Log.i(TAG, "wake: hunger=40 energy=80 activity=WAITING (first cycle)")
             return
         }
+        campaign.reset()
+        if (p.getBoolean("finished", false)) {
+            resetCycle()
+            return
+        }
+        val cycle = p.getInt("cycle", 1).coerceIn(1, campaign.maxLevel)
+        repeat(cycle - 1) { campaign.advance() }
+        restoredFresh = true
+        if (p.getBoolean("nextCycle", false)) {
+            resetCycle()
+            return
+        }
         hunger = p.getInt("hunger", 40).toFloat()
         energy = p.getInt("energy", 80).toFloat()
         act = runCatching { Act.valueOf(p.getString("act", "WAITING")!!) }
             .getOrDefault(Act.WAITING)
         actT = p.getFloat("actT", 0f)
-        restoredFresh = true
+        doneEat = p.getBoolean("fed", act == Act.EATING || act == Act.RESTING)
+        donePlay = p.getBoolean("played", act == Act.PLAYING || act == Act.RESTING)
         Log.i(TAG, "resume: hunger=%.0f energy=%.0f activity=%s actT=%.1f (same foreground moment)"
             .format(hunger, energy, act.name, actT))
         pushHud()
     }
 
     private fun pushHud() {
-        val base = "Hunger %.0f  Energy %.0f  %s".format(hunger, energy, act.name.lowercase())
+        val base = "Cycle ${campaign.level}/3   Hunger %.0f   Energy %.0f\n%s".format(hunger, energy, act.name.lowercase())
         onHud(hudMsg?.let { "$base\n$it" } ?: base)
     }
 
@@ -415,7 +437,6 @@ class GameRenderer(
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
         GLES20.glUniform1i(uTex, 0)
-        restore()
         pushHud()
     }
 

@@ -306,9 +306,9 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
     private fun pushHud() {
         onHud(when {
             done -> "P$winner wins the game - tap to ${if (matchOver) "menu" else "next map"}"
-            else -> "MAP ${mapIdx + 1}/3${if (practice) " - PRACTICE vs bot" else ""}" +
-                " - P$active to move (P$opener opened)\n" +
-                "last: $lastMove"
+            else -> "Map ${mapIdx + 1}/3   ${if (practice) "vs bot" else "2 players"}" +
+                "\n${if (active == 0) "Red" else "Blue"} to move" +
+                if (lastMove == "none") "" else "   $lastMove"
         })
     }
 

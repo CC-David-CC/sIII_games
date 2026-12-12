@@ -42,7 +42,7 @@ class GameRenderer(
     """.trimIndent()
 
     // Game-coordinate zones
-    private val benchRect = floatArrayOf(-0.6f, -0.9f, 0.6f, -1.5f)   // x0,y0,x1,y1
+    private val benchRect = floatArrayOf(-0.65f, -0.79f, 0.65f, -1.5f)   // x0,y0,x1,y1
     private val pressRect = floatArrayOf(-0.6f, 0.55f, 0.6f, -0.35f)
     private val crateRect = floatArrayOf(-0.8f, 1.7f, 0.8f, 1.0f)
 
@@ -105,7 +105,15 @@ class GameRenderer(
 
     fun tap(gx: Float, gy: Float) {
         when (state) {
-            State.MENU -> { newCampaign(); startPlay(); return }
+            State.MENU -> {
+                if (shiftComplete && shift < maxShift) {
+                    nextShift()
+                } else {
+                    if (shiftComplete) newCampaign()
+                    startPlay()
+                }
+                return
+            }
             State.BETWEEN -> { nextShift(); return }
             State.CAMPAIGN_DONE -> { newCampaign(); showMenu(); return }
             State.PLAY -> if (paused) {
@@ -167,6 +175,7 @@ class GameRenderer(
     }
 
     private fun startPlay() {
+        pushHud()
         state = State.PLAY
         pushEnd?.invoke(null)
         Log.i(TAG, "startPlay shift=$shift/$maxShift goal=$goal")
@@ -185,6 +194,7 @@ class GameRenderer(
     }
 
     private fun newCampaign() {
+        balance = 0
         shift = 1
         order = 0
         shiftComplete = false
@@ -234,7 +244,6 @@ class GameRenderer(
         aCol = GLES20.glGetAttribLocation(program, "vColor")
         GLES20.glEnableVertexAttribArray(aPos)
         GLES20.glEnableVertexAttribArray(aCol)
-        showMenu()
         pushHud()
     }
 
@@ -317,7 +326,7 @@ class GameRenderer(
         quad(0f, 1.45f, 0.78f, 0.08f, 0.15f, 0.12f, 0.10f)          // gauge track
         val frac = order.toFloat() / goal
         if (frac > 0f) {
-            val w = 0.78f * frac
+            val w = 1.56f * frac
             quad(-0.78f + w / 2f, 1.45f, w / 2f, 0.06f, 0.9f, 0.75f, 0.2f)  // scaled fill
         }
 
@@ -413,13 +422,13 @@ class GameRenderer(
     companion object {
         const val TAG = "Clockwork"
         val MENU_TEXT = "CLOCKWORK WORKSHOP\n\n" +
-            "tap the bench: +1 gear\n" +
-            "buy the press: 5 gears\n" +
+            "Bottom bench: craft a gear\n" +
+            "Center press: buy for 5 gears\n" +
             "shift 2+: upgrade press (8)\n" +
             "for more gears per second\n" +
             "shift 3+: buy second part (12)\n" +
             "bench then crafts 2 per tap\n" +
-            "deliver gears to the crate\n\n" +
+            "Top crate: deliver gears\n\n" +
             "fill the order to finish a shift\n" +
             "5 shifts build the workshop\n\n" +
             "TAP TO START"

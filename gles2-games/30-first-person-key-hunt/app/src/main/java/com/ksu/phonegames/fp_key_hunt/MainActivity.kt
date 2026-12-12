@@ -25,15 +25,15 @@ class MainActivity : Activity() {
         hud = TextView(this)
         hud.setTextColor(0xFFFFFFFF.toInt())
         hud.textSize = 18f
-        hud.setPadding(16, 12, 16, 0)
+        hud.setPadding(16, 12, resources.displayMetrics.widthPixels / 3, 0)
         val root = FrameLayout(this)
         shell.attach(renderer)
         root.addView(gl, FrameLayout.LayoutParams(-1, -1))
         root.addView(hud, FrameLayout.LayoutParams(-1, -2))
-        shell.addTo(root)
+        shell.addTo(root, hud)
         setContentView(root)
         renderer.showMenu()
-        renderer.pushHud = { s -> runOnUiThread { hud.text = s } }
+        renderer.pushHud = shell.hudUpdates(hud)
         intent.extras?.let { ex ->
             renderer.seed = ex.getInt("seed", 1)
             renderer.drill = ex.getBoolean("drill", false)
@@ -54,10 +54,12 @@ class MainActivity : Activity() {
                 renderer.ptrDown(e.getPointerId(i), e.getX(i), e.getY(i))
             }
             MotionEvent.ACTION_MOVE -> {
-                val i = e.actionIndex
-                renderer.ptrMove(e.getPointerId(i), e.getX(i), e.getY(i))
+                for (i in 0 until e.pointerCount) {
+                    renderer.ptrMove(e.getPointerId(i), e.getX(i), e.getY(i))
+                }
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_CANCEL -> {
+            MotionEvent.ACTION_CANCEL -> renderer.clearInput()
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
                 val i = e.actionIndex
                 renderer.ptrUp(e.getPointerId(i))
             }
@@ -65,6 +67,10 @@ class MainActivity : Activity() {
         return true
     }
 
-    override fun onPause() { renderer.clearInput(); super.onPause(); gl.onPause() }
+    override fun onPause() {
+        if (renderer.isPlaying) renderer.togglePause()
+        renderer.clearInput(); super.onPause()
+        gl.onPause()
+    }
     override fun onResume() { super.onResume(); gl.onResume() }
 }

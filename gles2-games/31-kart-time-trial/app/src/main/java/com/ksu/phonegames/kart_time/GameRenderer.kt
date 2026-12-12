@@ -25,7 +25,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
             "hairpin, sweep\n" +
             "hold left or right half to steer\n" +
             "both halves brake\n" +
-            "grass slows the kart\n" +
+            "Stay on track for 3 laps\n" +
             "best lap per circuit\n\n" +
             "TAP TO START"
         val PAUSE_TEXT = "PAUSED\n\ntap or BACK to resume"
@@ -129,6 +129,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
 
     override fun togglePause() {
         if (menu || sessionDone) return
+        clearInput()
         paused = !paused
         pushEnd?.invoke(if (paused) PAUSE_TEXT else null)
         Log.i(TAG, if (paused) "pause" else "resume")
@@ -214,7 +215,21 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
         var steer = 0f
         if (st[0] && !st[1]) steer = -1f
         if (st[1] && !st[0]) steer = 1f
-        onGrass = segDist(kx, kz) > WID
+        val distance = segDist(kx, kz)
+        if (!drill && distance > WID * 3f) {
+            // Recover at the last valid gate without skipping gates or resetting the timer.
+            val gate = (cpNext - 1).coerceAtLeast(0) * (NP / NCP)
+            kx = cx[gate]
+            kz = cz[gate]
+            yaw = atan2(tx[gate], -tz[gate])
+            spd = 2f
+            onGrass = false
+            armed = false
+            missMsg = "Back on track"
+            missT = t
+            return
+        }
+        onGrass = distance > WID
         val maxS = if (onGrass) 3f else 8f
         if (brake) spd *= 0.96f else spd += (maxS - spd) * (if (onGrass) 0.8f else 1.6f) * dt
         if (spd < 0.5f) spd = 0.5f
@@ -228,16 +243,16 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
             val d = sqrt((kx - cx[ci]) * (kx - cx[ci]) + (kz - cz[ci]) * (kz - cz[ci]))
             if (d < 1.8f) {
                 val dot = sin(yaw) * tx[ci] + (-cos(yaw)) * tz[ci]
-                if (dot < 0f) {
+                if (dot <= 0f) {
                     if (ci == 0 && !backLogged) { backLogged = true; Log.i(TAG, "finish crossed backward - no lap") }
                 } else if (k == cpNext) {
                     cpNext++
                     armed = false
                     Log.i(TAG, "checkpoint $k ok (next=$cpNext)")
                 }
-                if (ci == 0 && cpNext == NCP) {
+                if (ci == 0 && cpNext == NCP && dot > 0f) {
                     val time = lapT
-                    cpNext = 0
+                    cpNext = 1
                     lapT = 0f
                     backLogged = false
                     armed = false
@@ -497,6 +512,9 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
                     e[0] + nx * 0.09f, 1.4f, e[1] + nz * 0.09f, e[0] - nx * 0.09f, 1.4f, e[1] - nz * 0.09f,
                     -nx, 0f, -nz, col[0], col[1], col[2])
             }
+            // A gate between the chase camera and the kart hides the road.
+            val ahead = (cx[ci] - kx) * sin(yaw) - (cz[ci] - kz) * cos(yaw)
+            if (ahead < 0f) continue
             if (k == 0) {
                 quad3(l1[0], 1.05f, l1[1], (l1[0] + r1[0]) * 0.5f, 1.05f, (l1[1] + r1[1]) * 0.5f,
                     (l1[0] + r1[0]) * 0.5f, 1.45f, (l1[1] + r1[1]) * 0.5f, l1[0], 1.45f, l1[1],
@@ -576,8 +594,8 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
         posB = ByteBuffer.allocateDirect(posArr.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
         colB = ByteBuffer.allocateDirect(colArr.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
         for (l in 0 until 3) bestArr[l] = ctx?.getSharedPreferences("kt", 0)?.getFloat("best${l + 1}", -1f) ?: -1f
-        buildTrack()
-        resetKart(0)
+        if (inMenu) buildTrack()
+        if (inMenu) resetKart(0)
         Log.i(TAG, "build=v12 seed=$seed drill=$drill mode=$drillMode bests=" +
             bestArr.joinToString(",") { if (it < 0f) "--" else "%.2f".format(it) })
     }
@@ -618,8 +636,8 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
         GLES20.glUniformMatrix4fv(GLES20.glGetUniformLocation(prog, "MV"), 1, false, mv, 0)
         GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, nV)
         val bs = if (best() < 0f) "--" else "%.2f".format(best())
-        var hud = "%s spd=%.1f lap=%.1f best=%s cp=%d/4 grass=%s".format(
-            trackNames[level - 1], spd, lapT, bs, cpNext, onGrass)
+        var hud = "%s   Lap ${(lapsDone + 1).coerceAtMost(maxLaps)}/$maxLaps   Speed %.1f\n%.1fs   Best %s   Gates %d/4   %s".format(
+            trackNames[level - 1], spd, lapT, bs, cpNext, if (onGrass) "Grass" else "")
         if (t - missT < 3f) hud += "\n$missMsg"
         pushHud?.invoke(hud)
     }

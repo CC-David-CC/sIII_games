@@ -21,7 +21,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
         // exact physics tick: matches the offline verifier's 1/60 s step
         const val TICK = 1.0 / 60.0
         val MENU_TEXT = "POCKET PINBALL\n\n" +
-            "3 tables, each with a job:\n" +
+            "Hold left or right to flip.\n" +
             "1 first lane - launch lights\n" +
             "  the first bumper for you\n" +
             "2 bank lane - bank off the\n" +
@@ -160,6 +160,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
     }
 
     private fun startGame() {
+        endKind = 0
         menu = false
         paused = false
         campaignDone = false
@@ -171,6 +172,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
 
     override fun togglePause() {
         if (menu || endKind != 0) return
+        clearInput()
         paused = !paused
         pushEnd?.invoke(if (paused) PAUSE_TEXT else null)
         Log.i(TAG, if (paused) "pause" else "resume")
@@ -182,6 +184,14 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
         campaignDone = false
         pushEnd?.invoke(MENU_TEXT)
         Log.i(TAG, "menu shown")
+    }
+
+    fun clearInput() {
+        synchronized(ptrs) {
+            ptrs.clear()
+            heldL = false
+            heldR = false
+        }
     }
 
     fun pointer(id: Int, left: Boolean, down: Boolean) {
@@ -269,7 +279,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
     // 6 substeps per 1/60s frame: a 20 u/s ball moves 0.055 u per substep,
     // well under the 0.18 wall radius, so fast balls cannot tunnel rails.
     private fun step(dt: Double) {
-        if (paused || menu) return
+        if (paused || menu || endKind != 0) return
         val t = tbl
         for (s in 0..5) {
             subSteps++
@@ -535,8 +545,8 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
     private fun hudText(): String {
         val lit = bumpLit.count { it }
         val t = tbl
-        return "t=$level/$maxLevel '${t.name}' balls=$balls score=$score bump=$lit/3" +
-            " goal=${if (goalHit) "HIT" else "-"} best=$best"
+        return "$level/$maxLevel  ${t.name}   Balls $balls\nScore $score   Best $best" +
+            "\nBumpers $lit/3   ${if (goalHit) "Gold hit!" else "Aim for gold"}"
     }
 
     private fun drawTable() {
@@ -575,7 +585,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
         if (drill) drillTick()
         // deterministic lane feed: after a drain (or a ball that fell back
         // into the shooter lane) wait 1.2s, then launch at full power
-        if (!drill && endKind == 0 && laneFeed && !dead) {
+        if (!drill && isPlaying && laneFeed && !dead) {
             laneWait += dt
             if (laneWait >= 1.2f) {
                 laneWait = 0f

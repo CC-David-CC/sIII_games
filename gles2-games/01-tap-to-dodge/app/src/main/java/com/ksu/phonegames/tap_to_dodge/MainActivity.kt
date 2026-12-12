@@ -34,7 +34,7 @@ class MainActivity : Activity() {
                 hud.text = if (gameOver) {
                     "GAME OVER  ·  Score: $score\nTAP TO RETRY"
                 } else {
-                    "Level $level/3  Score: $score"
+                    "Level $level/3   Dodged $score/${8 + 4 * (level - 1)}"
                 }
             }
         }
@@ -51,7 +51,7 @@ class MainActivity : Activity() {
 
         root.addView(glSurfaceView, FrameLayout.LayoutParams(-1, -1))
         root.addView(hud, FrameLayout.LayoutParams(-1, -2))
-        shell.addTo(root)
+        shell.addTo(root, hud)
         setContentView(root)
     }
 
@@ -63,7 +63,7 @@ class MainActivity : Activity() {
     // One ACTION_DOWN = one lane switch (or restart when game over),
     // even if the finger stays down.
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-    if (shell.swallowTouch(event.x, event.y)) return super.dispatchTouchEvent(event)
+        if (shell.isPaused) return super.dispatchTouchEvent(event)
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             renderer.touchDown()
         }
@@ -77,6 +77,7 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        if (renderer.isPlaying) renderer.togglePause()
         glSurfaceView.onPause()
         super.onPause()
     }

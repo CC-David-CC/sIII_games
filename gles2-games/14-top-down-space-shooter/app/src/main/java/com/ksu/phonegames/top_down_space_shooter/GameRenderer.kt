@@ -192,18 +192,26 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         c.drawPath(android.graphics.Path().apply {
             moveTo(32f, 6f); lineTo(56f, 56f); lineTo(8f, 56f); close()
         }, p)
+        p.color = Color.rgb(25, 51, 96)
+        c.drawOval(26f, 26f, 38f, 46f, p)
+        p.color = Color.rgb(90, 225, 255)
+        c.drawRect(25f, 54f, 39f, 63f, p)
         // drone: red body with green wings
         p.color = Color.rgb(220, 60, 60)
-        c.drawRect(76f, 24f, 116f, 44f, p)
+        c.drawOval(72f, 7f, 120f, 57f, p)
         p.color = Color.rgb(80, 200, 90)
         c.drawRect(64f, 28f, 76f, 40f, p)
         c.drawRect(116f, 28f, 128f, 40f, p)
-        // player bullet: white slab
+        p.color = Color.rgb(30, 15, 44)
+        c.drawRect(82f, 25f, 110f, 37f, p)
+        // Use enough of each atlas cell to keep projectiles legible on the S III.
         p.color = Color.WHITE
-        c.drawRect(158f, 8f, 166f, 56f, p)
+        c.drawRect(140f, 5f, 180f, 59f, p)
         // enemy bullet: orange blob
         p.color = Color.rgb(250, 140, 40)
-        c.drawCircle(224f, 32f, 10f, p)
+        c.drawCircle(224f, 32f, 28f, p)
+        p.color = Color.YELLOW
+        c.drawCircle(224f, 32f, 12f, p)
         return bmp
     }
 
@@ -481,7 +489,6 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
         GLES20.glUniform1i(uTex, 0)
-        if (!drillMode) showMenu()
         pushHud()
     }
 

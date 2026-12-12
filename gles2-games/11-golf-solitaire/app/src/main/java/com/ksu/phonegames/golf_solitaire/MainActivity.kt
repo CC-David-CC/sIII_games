@@ -62,13 +62,20 @@ class MainActivity : Activity() {
             }
             true
         }
+        root.addView(glSurfaceView, FrameLayout.LayoutParams(-1, -1))
+        root.addView(hud, FrameLayout.LayoutParams(-1, -2))
+        shell.addTo(root, hud)
         root.addView(replayBtn, FrameLayout.LayoutParams(-2, -2).apply {
             gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             bottomMargin = 12
         })
-        root.addView(glSurfaceView, FrameLayout.LayoutParams(-1, -1))
-        root.addView(hud, FrameLayout.LayoutParams(-1, -2))
-        shell.addTo(root)
+        val updateOverlay = renderer.pushEnd
+        renderer.pushEnd = { message ->
+            updateOverlay?.invoke(message)
+            runOnUiThread {
+                replayBtn.visibility = if (renderer.inMenu) android.view.View.VISIBLE else android.view.View.GONE
+            }
+        }
         setContentView(root)
     }
 
@@ -78,15 +85,11 @@ class MainActivity : Activity() {
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-    if (shell.swallowTouch(event.x, event.y)) return super.dispatchTouchEvent(event)
-    // taps on the replay button belong to the button, not to the game board
-    if (::replayBtn.isInitialized) {
-        val b = replayBtn
-        if (event.x >= b.left && event.x <= b.right &&
-            event.y >= b.top && event.y <= b.bottom) {
+        if (shell.isPaused) return super.dispatchTouchEvent(event)
+        if (renderer.inMenu && event.x in replayBtn.x..(replayBtn.x + replayBtn.width) &&
+            event.y in replayBtn.y..(replayBtn.y + replayBtn.height)) {
             return super.dispatchTouchEvent(event)
         }
-    }
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             val w = glSurfaceView.width.toFloat()
             val h = glSurfaceView.height.toFloat()
@@ -107,6 +110,7 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        if (renderer.isPlaying) renderer.togglePause()
         glSurfaceView.onPause()
         super.onPause()
     }

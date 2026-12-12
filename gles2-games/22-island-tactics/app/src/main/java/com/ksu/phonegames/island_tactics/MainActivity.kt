@@ -21,7 +21,7 @@ class MainActivity : Activity() {
         val root = FrameLayout(this)
         hud = TextView(this).apply {
             setTextColor(0xFFFFFFFF.toInt())
-            setPadding(24, 32, 24, 24)
+            setPadding(64, 8, 64, 8)
             textSize = 16f
             gravity = Gravity.CENTER_HORIZONTAL
         }
@@ -46,7 +46,7 @@ class MainActivity : Activity() {
         shell.attach(renderer)
         root.addView(glSurfaceView, FrameLayout.LayoutParams(-1, -1))
         root.addView(hud, FrameLayout.LayoutParams(-1, -2))
-        shell.addTo(root)
+        shell.addTo(root, hud)
         setContentView(root)
     }
 
@@ -56,7 +56,7 @@ class MainActivity : Activity() {
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-    if (shell.swallowTouch(event.x, event.y)) return super.dispatchTouchEvent(event)
+        if (shell.isPaused) return super.dispatchTouchEvent(event)
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             val w = glSurfaceView.width.toFloat()
             val h = glSurfaceView.height.toFloat()
@@ -83,6 +83,7 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        if (renderer.isPlaying) renderer.togglePause()
         glSurfaceView.onPause()
         super.onPause()
     }

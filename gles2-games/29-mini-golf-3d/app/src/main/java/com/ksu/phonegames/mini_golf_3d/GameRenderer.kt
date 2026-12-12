@@ -134,6 +134,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
     }
 
     private fun startGame() {
+        endKind = 0
         menu = false
         paused = false
         campaignDone = false
@@ -149,6 +150,7 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
 
     override fun togglePause() {
         if (menu || endKind != 0) return
+        cancelAim()
         paused = !paused
         pushEnd?.invoke(if (paused) PAUSE_TEXT else null)
         Log.i(TAG, if (paused) "pause" else "resume")
@@ -199,6 +201,15 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
         if (!settled) return
         aiming = true
         aimX = w[0]; aimZ = w[1]
+    }
+
+    fun cancelAim() { aiming = false }
+
+    fun touchMove(px: Float, py: Float) {
+        if (!aiming) return
+        val target = touchWorld(px, py) ?: return
+        aimX = target[0]
+        aimZ = target[1]
     }
 
     fun touchUp(px: Float, py: Float) {
@@ -597,6 +608,6 @@ class GameRenderer : GLSurfaceView.Renderer, Session {
         GLES20.glUniformMatrix4fv(GLES20.glGetUniformLocation(prog, "PR"), 1, false, pr, 0)
         GLES20.glUniformMatrix4fv(GLES20.glGetUniformLocation(prog, "MV"), 1, false, mv, 0)
         GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, nV)
-        pushHud?.invoke("course=${course + 1}/$maxCourse hole=${hole + 1}/3 par=${hd().par} strokes=$strokes total=$total")
+        pushHud?.invoke("Course ${course + 1}/$maxCourse   Hole ${hole + 1}/3   Par ${hd().par}\nStrokes $strokes   Total $total")
     }
 }

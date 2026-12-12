@@ -37,7 +37,7 @@ class MainActivity : Activity() {
         if (intent.getBooleanExtra("blankend", false)) renderer.startBlankTest()
         root.addView(glSurfaceView, FrameLayout.LayoutParams(-1, -1))
         root.addView(hud, FrameLayout.LayoutParams(-1, -2))
-        shell.addTo(root)
+        shell.addTo(root, hud)
         setContentView(root)
     }
 
@@ -54,11 +54,12 @@ class MainActivity : Activity() {
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-    if (shell.swallowTouch(event.x, event.y)) return super.dispatchTouchEvent(event)
+        if (shell.isPaused) return super.dispatchTouchEvent(event)
         val (gx, gy) = toWorld(event.x, event.y)
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> renderer.holdAt(gx, gy)
-            MotionEvent.ACTION_MOVE -> if (event.actionMasked == MotionEvent.ACTION_MOVE) renderer.holdAt(gx, gy)
+            MotionEvent.ACTION_MOVE -> renderer.holdAt(gx, gy)
+            MotionEvent.ACTION_CANCEL -> renderer.cancelHold()
             MotionEvent.ACTION_UP -> renderer.release()
         }
         return super.dispatchTouchEvent(event)
@@ -71,6 +72,7 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        if (renderer.isPlaying) renderer.togglePause()
         glSurfaceView.onPause()
         super.onPause()
     }

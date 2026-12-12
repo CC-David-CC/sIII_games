@@ -214,9 +214,7 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         uTex = GLES20.glGetUniformLocation(program, "uTex")
         GLES20.glEnableVertexAttribArray(aPos)
         GLES20.glEnableVertexAttribArray(aUv)
-        currentPicture = 0
-        uploadPicture(PictureAtlas.build(0))
-        showMenu()
+        uploadPicture(PictureAtlas.build(currentPicture))
         pushHud()
     }
 

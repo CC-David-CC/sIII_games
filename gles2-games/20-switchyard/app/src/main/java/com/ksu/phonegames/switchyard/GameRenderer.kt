@@ -41,10 +41,10 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         }
     """.trimIndent()
 
-    private val S = floatArrayOf(-0.85f, -1.5f)
-    private val J1 = floatArrayOf(-0.85f, -0.7f)
-    private val J2 = floatArrayOf(-0.85f, 0.3f)
-    private val J3 = floatArrayOf(-0.85f, 1.2f)
+    private val S = floatArrayOf(-0.70f, -1.5f)
+    private val J1 = floatArrayOf(-0.70f, -0.7f)
+    private val J2 = floatArrayOf(-0.70f, 0.3f)
+    private val J3 = floatArrayOf(-0.70f, 1.2f)
     private val D1 = floatArrayOf(0.6f, -0.7f)
     private val D2 = floatArrayOf(0.6f, 0.3f)
     private val D3 = floatArrayOf(0.6f, 1.2f)

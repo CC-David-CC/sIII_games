@@ -201,6 +201,7 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
 
     override fun togglePause() {
         if (menu || endKind != 0) return
+        cancelTrace()
         paused = !paused
         pushEnd?.invoke(if (paused) PAUSE_TEXT else null)
         Log.i(TAG, if (paused) "pause" else "resume")
@@ -217,6 +218,11 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         pushEnd?.invoke(MENU_TEXT)
         pushHud()
         Log.i(TAG, "menu shown")
+    }
+
+    fun cancelTrace() {
+        dragging = false
+        path.clear()
     }
 
     fun touchDown(gx: Float, gy: Float) {
@@ -270,6 +276,7 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
 
     fun touchUp(gx: Float, gy: Float) {
         if (!dragging || paused) return
+        touchMove(gx, gy)
         dragging = false
         val letters = StringBuilder()
         for (cell in path) letters.append(board[cell[0]][cell[1]])
@@ -297,8 +304,9 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
     }
 
     private fun pushHud() {
-        val tail = if (found.size == targetWords().size) "\nALL WORDS FOUND" else ""
-        onHud("round=$level Found: ${found.size}/${targetWords().size}  ${found.joinToString(" ")}$tail")
+        val remaining = targetWords().filterNot { it in found }
+        val hint = if (remaining.isEmpty()) "All words found!" else "Find   " + remaining.joinToString("   ")
+        onHud("Round $level/4   Found ${found.size}/${targetWords().size}\n$hint")
     }
 
     override fun onSurfaceCreated(gl: GL10, config: EGLConfig?) {
@@ -316,7 +324,6 @@ class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer
         GLES20.glEnableVertexAttribArray(aCol)
         uploadTexture(letterAtlas())
         Log.i(TAG, "board words: ${targetWords()}")
-        if (!drillMode) showMenu()
         pushHud()
     }
 
