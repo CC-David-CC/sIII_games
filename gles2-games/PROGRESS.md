@@ -386,3 +386,7 @@ Put the camera at positive Z with positive X to screen right and positive Z down
 ### 17-beat-lanes follow-up
 
 Learn now opens the first song from any selection. All eight songs cleared, a deliberate miss failed, slow rehearsal covered song five and calibration returned to the first song. [S III retest](17-beat-lanes/evidence/retest/telemetry.txt) measured 60.0–60.5 FPS with scripted touch input.
+
+### 12-gem-swap follow-up
+
+Brighter jewel faces and markings tested across eight boards, a failed mine, retry, reversal and practice. [S III retest](12-gem-swap/evidence/retest/telemetry.txt) measured 59.8–60.4 FPS with scripted touch input.

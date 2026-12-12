@@ -1,0 +1,26 @@
+Gems    : stage=1 practice=false won=true moves=2 gems=70 goldLeft=0 longest=6 hint=false
+Arcade  : fps=60.0 frames=300 over34ms=1 maxMs=45 hw=true
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=32 hw=true
+Gems    : stage=2 practice=false won=true moves=7 gems=132 goldLeft=0 longest=4 hint=false
+Arcade  : fps=60.1 frames=302 over34ms=0 maxMs=30 hw=true
+Arcade  : fps=60.1 frames=301 over34ms=0 maxMs=29 hw=true
+Gems    : stage=3 practice=false won=true moves=6 gems=137 goldLeft=0 longest=5 hint=false
+Arcade  : fps=60.3 frames=303 over34ms=0 maxMs=22 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=26 hw=true
+Gems    : stage=4 practice=false won=true moves=8 gems=82 goldLeft=0 longest=4 hint=false
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=25 hw=true
+Arcade  : fps=59.8 frames=300 over34ms=0 maxMs=32 hw=true
+Gems    : stage=5 practice=false won=true moves=10 gems=74 goldLeft=0 longest=3 hint=false
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=27 hw=true
+Gems    : stage=6 practice=false won=true moves=9 gems=70 goldLeft=0 longest=3 hint=false
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=32 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=29 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=30 hw=true
+Gems    : stage=7 practice=false won=true moves=11 gems=152 goldLeft=0 longest=7 hint=false
+Arcade  : fps=60.2 frames=301 over34ms=0 maxMs=30 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=28 hw=true
+Gems    : stage=8 practice=false won=true moves=11 gems=116 goldLeft=0 longest=5 hint=false
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=28 hw=true
+Arcade  : fps=60.1 frames=301 over34ms=0 maxMs=32 hw=true
+Gems    : stage=2 practice=false won=false moves=12 gems=135 goldLeft=1 longest=6 hint=false
+Gems    : stage=1 practice=true won=true moves=2 gems=70 goldLeft=0 longest=6 hint=false

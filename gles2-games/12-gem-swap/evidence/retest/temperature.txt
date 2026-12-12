@@ -1,0 +1,6 @@
+1797064482 temperature: 359
+1797064503 temperature: 358
+1797064524 temperature: 358
+1797064544 temperature: 358
+1797064565 temperature: 358
+1797064585 temperature: 358

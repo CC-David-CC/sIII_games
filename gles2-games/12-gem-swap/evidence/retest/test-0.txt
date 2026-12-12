@@ -1,0 +1,6 @@
+
+com.ksu.phonegames.gem_swap.GemTour:.
+Test results for InstrumentationTestRunner=.
+Time: 118.034
+
+OK (1 test)

@@ -54,6 +54,8 @@ internal class Jewels {
             canvas.drawCircle(-6f,-7f,1.85f,Paint(Paint.ANTI_ALIAS_FLAG).apply{this.color=Color.WHITE})
             canvas.restore()
         }
+        // The last facet uses translucent white. Composite the baked sprite at full opacity.
+        paint.alpha=255
     }
     fun draw(c:Canvas,id:Int,x:Float,y:Float,scale:Float){
         val r=25f*scale
