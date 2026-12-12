@@ -1,0 +1,60 @@
+# Galaxy S III game qualification
+
+Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807](https://github.com/CC-David-CC/sIII_games/commit/881f807) preserves the initial input, pause, HUD, menu and icon pass. All 32 debug builds launched and received ADB input in that pass. These were automated smoke checks. Human testing, sustained frame rate and full campaigns remain open. See each game’s GOALS.txt and REVIEW.txt for original design notes. FIXLOG.md describes earlier work.
+
+## Work queue
+
+| Game | Stage | Problems and scope | Gameplay, art and audio | Device and levels | Performance | Remaining work | Commit |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [31-kart-time-trial](31-kart-time-trial/GOALS.txt) | In progress | See audit below | Rebuilt tracks, physics, UI, sound | Three laps per circuit via touchscreen | 56.7–60.5 FPS averages | Audio retest, soak, lifecycle, human feedback | Rebuild pending |
+| [32-thermal-glider](32-thermal-glider/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [01-tap-to-dodge](01-tap-to-dodge/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [02-clockwork-workshop](02-clockwork-workshop/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [03-paddle-duel](03-paddle-duel/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [04-orchard-snake](04-orchard-snake/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [05-memory-pairs](05-memory-pairs/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [06-brick-breaker](06-brick-breaker/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [07-sliding-picture](07-sliding-picture/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [08-crate-keeper](08-crate-keeper/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [09-pocket-nonogram](09-pocket-nonogram/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [10-word-trail](10-word-trail/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [11-golf-solitaire](11-golf-solitaire/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [12-gem-swap](12-gem-swap/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [13-one-button-platformer](13-one-button-platformer/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [14-top-down-space-shooter](14-top-down-space-shooter/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [15-river-crossing](15-river-crossing/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [16-flick-curling](16-flick-curling/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [17-beat-lanes](17-beat-lanes/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [18-shadow-patrol](18-shadow-patrol/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [19-pocket-pet](19-pocket-pet/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [20-switchyard](20-switchyard/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [21-garden-defense](21-garden-defense/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [22-island-tactics](22-island-tactics/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [23-lantern-dungeon](23-lantern-dungeon/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [24-tile-town](24-tile-town/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [25-hill-climb-trial](25-hill-climb-trial/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [26-pocket-pinball](26-pocket-pinball/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [27-stack-the-skyline](27-stack-the-skyline/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [28-3d-marble-maze](28-3d-marble-maze/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [29-mini-golf-3d](29-mini-golf-3d/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [30-first-person-key-hunt](30-first-person-key-hunt/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+
+## 31 · Kart Time Trial
+
+### Baseline audit and plan
+
+On the S III the original oval loop repeatedly put the kart back at gates after driving through guardrails. The renderer draws walls at 1.75 units from the centerline but the only enforcement was teleportation at 3.6. Brake cancels steering, steering ignores dragging, and a 1.34-unit hairpin radius competes with a 3.64-unit full-speed turn radius. The earlier AI crossed the curb. Gate scoring used distance and heading, permitting credit without a crossing. The camera sees little road ahead. A solid block represents the kart. No audio, corner guidance or circuit selection.
+
+1. Rebuild circuits from measured straights and arcs. Put a wider, slower U-turn after a braking straight. Use the exact visible rails for physical contact, bounded steps, a kart-sized footprint, shoulder drag and speed loss. Validate ordered directional gate crossings and reject reversal or skipped gates. Preserve old records separately for the original layouts.
+2. Allow simultaneous steering and braking. Offer an approachable assisted drive and a manual time trial, touch feedback, a practice lap, restart and selection. Add advance cues, route overview, lap times and mastery targets.
+3. Build an original open-wheel kart with wheels, driver and spoiler. Add distinct track scenery, curb and finish markings, a follow camera that sees around bends and persistent audio options.
+4. Run repeatable JVM checks against production physics and recorded input, then drive through the public controls on the S III. Inspect barriers, visibility, braking, recovery, every circuit over consecutive laps, records, pause and return, sustained frame times and memory. Preserve evidence and identify automated versus human checks.
+
+### First track rebuild and device runs
+
+- Three circuits share sampled arc geometry between the camera, minimap, renderer, rails and simulation. With a 0.65 m swept clearance radius and 0.10 m maximum tick distance, the center has about 2.4 m of room on either side. Shoulder drag starts when the outer wheel reaches the shoulder. An idle phone initially completed Canyon by bouncing off 14 rails. Repeated impacts now stall the kart with a specific steering prompt.
+- At 12 m/s the grip limit gives a 9.6 m turn radius. Braking to 7.5 m/s takes 3.66 m, giving a 3.75 m radius inside the new 5 m hairpin. The 22 m approach, turn warnings and suggested controls give time to slow down. Recovery returns to the previous gate and voids the lap record. Legacy times are separate because all layouts changed.
+- New garage, route maps, practice, three-lap runs, split times, medals, automatic pause, persisted bests and audio toggles. Authored low-poly kart and driver, circuit-specific scenery, overhead lighting, colored curbs and timing strips, original PCM effects and optional looping music.
+- [Test procedures](31-kart-time-trial/tests/README.md) include 54 manual-physics laps with 150–242 ms control sampling, 180,000 random driving ticks, idle stalls, clearance, reverse and skipped crossings, recovery and practice. All passed. Three consecutive laps per course without contact in the fixed 150 ms case. Variable intervals sometimes produced contact, with every run finishing.
+- [First device tour](31-kart-time-trial/evidence/tour.txt) used the visible steering hints and touchscreen events. Canyon 13.90 / 12.85 / 12.48 s, two contacts total. Forest 15.87 / 14.65 / 14.43 s, Harbor 13.40 / 12.52 / 12.59 s, neither with contact. 55 samples with simultaneous steering and braking. Five-second averages 56.7–60.5 FPS. Process PSS samples 42,775 / 44,420 / 44,038 KiB. Guided Canyon finished in 14.30 s. The test records were moved out of player preferences. Subsequent instrumentation uses an isolated install.
+- Another run reproduced a 234 ms frame with a 203 ms render lock wait coinciding with audio device startup. Moved playback to a sound thread. Follow-up timing, extended soak, interruption and human comfort testing remain open. All results so far are automated.

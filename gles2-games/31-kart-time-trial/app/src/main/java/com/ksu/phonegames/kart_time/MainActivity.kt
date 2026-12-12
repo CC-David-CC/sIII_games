@@ -3,71 +3,69 @@ package com.ksu.phonegames.kart_time
 import android.app.Activity
 import android.opengl.GLSurfaceView
 import android.os.Bundle
-import android.view.Gravity
-import android.view.MotionEvent
+import android.view.View
 import android.view.WindowManager
-import android.widget.FrameLayout
-import android.widget.TextView
-import com.ksu.phonegames.core.UiShell
 
 class MainActivity : Activity() {
     private lateinit var gl: GLSurfaceView
-    private lateinit var hud: TextView
-    private val renderer = GameRenderer()
-    private val shell = UiShell(this)
+    private lateinit var game: GameRenderer
+    private lateinit var sound: Soundtrack
+    private lateinit var hud: RaceHud
 
-    override fun onCreate(b: Bundle?) {
-        super.onCreate(b)
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        gl = GLSurfaceView(this)
-        gl.setEGLContextClientVersion(2)
-        gl.setRenderer(renderer)
-        gl.renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
-        hud = TextView(this)
-        hud.setTextColor(0xFFFFFFFF.toInt())
-        hud.textSize = 18f
-        hud.setPadding(16, 12, 16, 0)
-        val root = FrameLayout(this)
-        shell.attach(renderer)
-        root.addView(gl, FrameLayout.LayoutParams(-1, -1))
-        root.addView(hud, FrameLayout.LayoutParams(-1, -2))
-        shell.addTo(root, hud)
-        setContentView(root)
-        renderer.pushHud = shell.hudUpdates(hud)
-        renderer.showMenu()
-        intent.extras?.let { ex ->
-            renderer.seed = ex.getInt("seed", 1)
-            renderer.drill = ex.getBoolean("drill", false)
-            renderer.drillMode = ex.getString("drillMode", "all") ?: "all"
-            renderer.forceLevel = ex.getInt("level", 0)
+        volumeControlStream = android.media.AudioManager.STREAM_MUSIC
+        val prefs = getSharedPreferences("kt", MODE_PRIVATE)
+        sound = Soundtrack(this, prefs)
+        game = GameRenderer({ course, best, _ ->
+            prefs.edit().putFloat("tour2_best_$course", best.toFloat()).apply()
+        }, sound::play)
+        game.garage(prefs.getInt("tour2_course", 0).coerceIn(0, 2))
+        (state?.getSerializable("race") as? KartRace)?.let { game.restore(it) }
+        gl = GLSurfaceView(this).apply {
+            setEGLContextClientVersion(2)
+            setRenderer(game)
         }
+        hud = RaceHud(this, game, sound, prefs)
+        setContentView(gl)
+        addContentView(hud, WindowManager.LayoutParams(-1, -1))
     }
 
-    @Deprecated("override in later APIs")
-    override fun onBackPressed() {
-        if (!shell.onBackPressed()) finish()
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or
+                View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+        } else hud.suspendRace()
     }
 
-    override fun onTouchEvent(e: MotionEvent): Boolean {
-        when (e.actionMasked) {
-            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
-                val i = e.actionIndex
-                renderer.steer(e.getPointerId(i), e.getX(i) < gl.width / 2f, true)
-            }
-            MotionEvent.ACTION_MOVE -> {}
-            MotionEvent.ACTION_CANCEL -> renderer.clearInput()
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
-                val i = e.actionIndex
-                renderer.steer(e.getPointerId(i), e.getX(i) < gl.width / 2f, false)
-            }
-        }
-        return true
+    override fun onResume() {
+        super.onResume()
+        gl.onResume()
+        sound.active = true
     }
 
     override fun onPause() {
-        if (renderer.isPlaying) renderer.togglePause()
-        renderer.clearInput(); super.onPause()
+        hud.suspendRace()
+        sound.active = false
         gl.onPause()
+        super.onPause()
     }
-    override fun onResume() { super.onResume(); gl.onResume() }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        synchronized(game) {
+            if (game.screen != Screen.GARAGE) outState.putSerializable("race", game.race)
+        }
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onDestroy() {
+        sound.release()
+        super.onDestroy()
+    }
+
+    override fun onBackPressed() {
+        if (!hud.back()) super.onBackPressed()
+    }
 }
