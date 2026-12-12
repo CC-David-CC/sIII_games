@@ -434,3 +434,7 @@ The worker turns to follow each step including undo and redo. All nine depots cl
 ### 18-shadow-patrol follow-up
 
 The courier now faces each step and stays facing that way when waiting. The phone exercised alarms, preview, recovery and all six gallery escapes with seals. [S III retest](18-shadow-patrol/evidence/retest/telemetry.txt) measured 57.4–59.3 FPS with scripted touch input.
+
+### 15-river-crossing follow-up
+
+Frog turns with accepted hops and faces upstream on recovery. Five crossings, moving logs, drift, traffic, restarting and practice passed. [S III retest](15-river-crossing/evidence/retest/telemetry.txt) measured 55.4–59.2 FPS with scripted touch input.

@@ -32,7 +32,9 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     override val measuring get()=page==Page.PLAY && g.started
 
     init { if(page==Page.PLAY)page=Page.PAUSE }
+    private var facing=saved?.getInt("facing",0)?:0
     override fun save(out:Bundle){
+        out.putInt("facing",facing)
         out.putSerializable("run",g)
         out.putBoolean("practice",practice)
         out.putString("page",page.name)
@@ -55,11 +57,12 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         return true
     }
     private fun begin(i:Int){
+        facing=0
         g=Crossing(i,practice)
         show(Page.PLAY)
     }
     private fun hop(i:Int){
-        if(page==Page.PLAY && g.hop(i))audio.play(Cue.HOP)
+        if(page==Page.PLAY && g.hop(i)){facing=i;audio.play(Cue.HOP)}
     }
     override fun activate(id:Int){
         when(id){
@@ -181,9 +184,9 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         audioButtons(563)
     }
 
-    private fun Canvas.frog(x:Float,y:Float,s:Float){
+    private fun Canvas.frog(x:Float,y:Float,s:Float,dir:Int=0){
         save()
-        translate(x,y);scale(s,s)
+        translate(x,y);rotate(dir*90f);scale(s,s)
         val green=0xff6ac445.toInt()
         for(d in -1..1 step 2){
             dot(d*10f,7f,6f,dark)
@@ -282,12 +285,13 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         val x=g.x.toFloat()*40
         val y=455-g.y().toFloat()*45
         if(g.recover>0 || g.state==Crossing.LOST){
+            facing=0
             val px=x.coerceIn(19f,341f)
             dot(px,y,18f,if(g.cause==Crossing.CAR)coral else mint)
             label("!",px.toInt(),y.toInt()+8,23,dark,heavy)
         }else{
             dot(x,y+6,14f,0x60000000)
-            frog(x,y-g.arc().toFloat()*11,1f+.17f*g.arc().toFloat())
+            frog(x,y-g.arc().toFloat()*11,1f+.17f*g.arc().toFloat(),facing)
         }
     }
     private fun Canvas.controls(){
