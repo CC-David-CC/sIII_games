@@ -8,8 +8,8 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [31-kart-time-trial](31-kart-time-trial/GOALS.txt) | In progress | See audit below | Rebuilt tracks, physics, UI, sound | Three laps per circuit via touchscreen | 59.7–60.6 FPS retest | Long soak and human feedback | [ee03a72](https://github.com/CC-David-CC/sIII_games/commit/ee03a72) |
 | [32-thermal-glider](32-thermal-glider/GOALS.txt) | In progress | See audit below | New routes, stick, sailplane, sound | Six flights twice via touch | 58.2–60.5 FPS | Soak, process death, human feedback | [e5ddf01](https://github.com/CC-David-CC/sIII_games/commit/e5ddf01) |
-| [01-tap-to-dodge](01-tap-to-dodge/GOALS.txt) | Device tested | See audit below | Courier runs, trains, drones, practice, audio | 3 routes plus endless sample | 59.6–60.5 FPS | Soak, restoration, human feedback | Rebuild pending |
-| [02-clockwork-workshop](02-clockwork-workshop/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [01-tap-to-dodge](01-tap-to-dodge/GOALS.txt) | Device tested | See audit below | Courier runs, trains, drones, practice, audio | 3 routes plus endless sample | 59.6–60.5 FPS | Soak, restoration, human feedback | [c51c6c1](https://github.com/CC-David-CC/sIII_games/commit/c51c6c1) |
+| [02-clockwork-workshop](02-clockwork-workshop/GOALS.txt) | Device tested | See audit below | Assembly, timed crafting, brass workshop, audio | 5 shifts and time trial | 59.8–60.5 FPS production | Soak and human feedback | Rebuild pending |
 | [03-paddle-duel](03-paddle-duel/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [04-orchard-snake](04-orchard-snake/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [05-memory-pairs](05-memory-pairs/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
@@ -98,3 +98,19 @@ Baseline on S III. A held press switched once, one block scored, the second kill
 The 2D game uses a shared hardware-accelerated Android Canvas view instead of rebuilding GLES vertex arrays. The S III verified hardware acceleration. New continuous collision intervals, trains, crossing drones, immediate steering trails, visible rails, ship art, music, sound effects and persistent unlocks. Three routes, practice and endless mode. Fixed a misleading prompt during countdown and removed a repeated score after review.
 
 [Regression tests](01-tap-to-dodge/tests/README.md) passed delayed switches for every route and 40,000 endless obstacles. The [touchscreen run](01-tap-to-dodge/evidence/tour.txt) held for 800 ms, switched once, scored one, crashed, retried, paused, resumed and cleared 8, 12 and 16 hazards. Endless was still running after 26 seconds. [Captures](01-tap-to-dodge/evidence/) include paired cargo, drone crossover, completion and failure. The normal install also ran practice through an impact. Draw callback averages 59.6–60.5 FPS, PSS 29,585 KiB during endless play. Longer endurance, human feedback and process restoration testing remain open.
+
+## 02 · Clockwork Workshop
+
+### Audit and plan
+
+On the original install the workshop contained 226 gears, enough to finish every shift without touching a machine. One bench tap produced 227. Back paused. A flat brown block represents each station. Status text overlays the delivery gauge. Buying controls have unexplained costs and the second upgrade occupies a narrow unlabeled slot. Failed purchases are silent. Balance and purchases persist, elapsed fractional production does not. Input and GL update the same inventory from different threads. Finishing the last order can silently erase the workshop on the next menu tap.
+
+1. Retain all old saves including machines, tier, order and completion. Make production and purchasing deterministic on a single thread. Save fractional production, upgrade inventory and assembled items. Pause when interrupted. Keep a replay slot separate from campaign progress.
+2. Author five short commissions, introducing a five-gear press, gear-speed decisions, springs, clock faces and a final assembly. Make the delivery and crafting choices explicit. Add an optional timing bonus, personal records and shift replay. Keep orders solvable by hand with no dead ends.
+3. Draw a brass and enamel workshop with meshing wheels, press, order ticket, visible stock and an animated timing gauge. Add original clicks, bells and optional music. Exercise every shift, purchase, pause, failed action and relaunch including press production on phone and deterministic stock tests.
+
+### Workshop rebuild
+
+Preserved the original press and inventory keys and added partial production, timed crafting, springs, dials and separate time trials. Production uses the full foreground interval. Commission records survive delivery. Hardware Canvas draws the moving press, toothed wheels, order gauge, timing bar and receipt. Original effects and looping music have independent toggles.
+
+[Deterministic checks](02-clockwork-workshop/tests/README.md) finished every order without upgrades and verified costs, rates and duplicate delivery. [S III runs](02-clockwork-workshop/evidence/orders.txt) confirmed rejection at zero gears, a five-gear purchase, automatic production, relaunch with press, both speed upgrades, double die and all five deliveries. Trials started empty. A screenshot-heavy run had a 183 ms frame. After reducing allocations and removing the update time cap for production, a trial produced exactly 31 gears in 31 seconds, with 59.8–60.5 FPS, max 39 ms, PSS 26,154 KiB. [Screenshots](02-clockwork-workshop/evidence/) include the restored campaign, errors, production and final receipt. Long soak and human evaluation remain open.

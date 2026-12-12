@@ -60,6 +60,7 @@ abstract class ArcadeView(context:Context,val sound:GameAudio<*>):View(context) 
     private var worst=0L
     private var frames=0
     private var slow=0
+    protected open val maxDelta=.08
     protected open val measuring get()=false
     protected abstract fun drawScene(c:Canvas,dt:Double):Boolean
     protected abstract fun activate(id:Int)
@@ -101,7 +102,7 @@ abstract class ArcadeView(context:Context,val sound:GameAudio<*>):View(context) 
         } else sample=0
         canvas.scale(width/360f,height/640f)
         for(b in buttons)b.setEmpty()
-        if(drawScene(canvas,minOf(.08,elapsed/1e9))) postInvalidateOnAnimation()
+        if(drawScene(canvas,minOf(maxDelta,elapsed/1e9))) postInvalidateOnAnimation()
         else last=0
     }
 

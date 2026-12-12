@@ -1,0 +1,25 @@
+started: testPurchase(com.ksu.phonegames.clockwork_workshop.WorkshopTour)
+fps=59.4 frames=297 over34ms=1 maxMs=67 hw=true
+finished: testPurchase(com.ksu.phonegames.clockwork_workshop.WorkshopTour)
+passed: testPurchase(com.ksu.phonegames.clockwork_workshop.WorkshopTour)
+started: testOrders(com.ksu.phonegames.clockwork_workshop.WorkshopTour)
+shift=1 delivered strokes=13 tier=1 trial=false
+shift=2 delivered strokes=17 tier=2 trial=false
+fps=55.2 frames=277 over34ms=4 maxMs=183 hw=true
+shift=3 delivered strokes=19 tier=3 trial=false
+shift=4 delivered strokes=12 tier=3 trial=false
+fps=60.4 frames=302 over34ms=0 maxMs=31 hw=true
+shift=5 delivered strokes=18 tier=3 trial=false
+finished: testOrders(com.ksu.phonegames.clockwork_workshop.WorkshopTour)
+passed: testOrders(com.ksu.phonegames.clockwork_workshop.WorkshopTour)
+started: testProduction(com.ksu.phonegames.clockwork_workshop.WorkshopTour)
+fps=59.8 frames=300 over34ms=2 maxMs=39 hw=true
+fps=60.4 frames=303 over34ms=0 maxMs=24 hw=true
+fps=60.4 frames=303 over34ms=0 maxMs=26 hw=true
+fps=60.2 frames=302 over34ms=0 maxMs=23 hw=true
+fps=60.5 frames=303 over34ms=0 maxMs=21 hw=true
+fps=60.2 frames=301 over34ms=0 maxMs=31 hw=true
+31 second trial produced 31
+shift=1 delivered strokes=6 tier=1 trial=true
+finished: testProduction(com.ksu.phonegames.clockwork_workshop.WorkshopTour)
+passed: testProduction(com.ksu.phonegames.clockwork_workshop.WorkshopTour)

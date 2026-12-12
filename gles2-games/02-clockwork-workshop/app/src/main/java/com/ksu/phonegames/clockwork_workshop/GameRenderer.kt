@@ -1,437 +1,329 @@
 package com.ksu.phonegames.clockwork_workshop
 
-import com.ksu.phonegames.core.Session
+import android.content.Context
 import android.content.SharedPreferences
-import android.opengl.GLES20
-import android.opengl.GLSurfaceView
-import android.opengl.Matrix
+import android.graphics.*
+import android.os.Bundle
 import android.util.Log
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.nio.FloatBuffer
-import javax.microedition.khronos.egl.EGLConfig
-import javax.microedition.khronos.opengles.GL10
+import com.ksu.phonegames.core.*
+import kotlin.math.*
 
-/**
- * 02 Clockwork Workshop: tap the workbench for gears, buy the automatic press
- * (5 gears, 1 gear/sec), deliver a 20-gear order. Balance + purchase are saved
- * together in SharedPreferences so reopening preserves them.
- */
-class GameRenderer(
-    private val prefs: SharedPreferences,
-    private val onHud: (String) -> Unit,
-) : GLSurfaceView.Renderer, Session {
+internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
+                            private val audio:GameAudio<Cue>,saved:Bundle?):ArcadeView(context,audio) {
+    private enum class Screen { LOBBY, WORK, PAUSE, RECEIPT }
+    private var replay=saved?.getBoolean("replay")?:false
+    private var shop=saved?.getSerializable("shop") as? Shop ?: loadShop()
+    private var screen=if(saved==null || !saved.containsKey("shop")) Screen.LOBBY
+        else if(shop.complete)Screen.RECEIPT else Screen.PAUSE
+    private var selected=shop.level
+    private var feedback=""
+    private var duration=0.0
+    private var swing=.0
+    private var made=0
+    private val cream=0xffffedcc.toInt()
+    private val ink=0xff30212a.toInt()
+    private val wood=0xff633c34.toInt()
+    private val sea=0xff185858.toInt()
+    private val deep=0xff10393f.toInt()
+    private val gold=0xffffbd55.toInt()
+    private val brass=0xffb97039.toInt()
+    private val mint=0xff9bf2c5.toInt()
+    private val steel=0xff90a7ac.toInt()
+    private var lastStock=-1
+    private var stockLabel=""
+    private var partsLabel=""
+    private var speedLabel=""
+    private var lastSecond=-1
+    private var timeLabel=""
+    private val open get()=min(4,shop.level+if(shop.complete)1 else 0)
+    // Production uses the whole foreground interval, even across slow frames.
+    override val maxDelta=Double.POSITIVE_INFINITY
+    override val measuring get()=screen==Screen.WORK
 
-    private val vertexShaderCode = """
-        uniform mat4 uMvp;
-        attribute vec2 vPosition;
-        attribute vec4 vColor;
-        varying vec4 vColorVar;
-        void main() {
-            vColorVar = vColor;
-            gl_Position = uMvp * vec4(vPosition, 0.0, 1.0);
+    private fun loadShop()=Shop().apply {
+        level=(prefs.getInt("shiftN",1)-1).coerceIn(0,4)
+        balance=prefs.getInt("balance",0).coerceAtLeast(0)
+        tier=if(prefs.getBoolean("press",false))prefs.getInt("tier",1).coerceIn(1,3) else 0
+        doubleDie=prefs.getBoolean("part",false)
+        sent=prefs.getInt("order",0).coerceIn(0,Shop.GEARS[level])
+        complete=prefs.getBoolean("shift",false)
+        springs=prefs.getInt("springs",if(complete)springGoal() else 0)
+        faces=prefs.getInt("faces",if(complete)faceGoal() else 0)
+        strokes=prefs.getInt("strokes",0)
+        perfect=prefs.getInt("perfect",0)
+        partial=prefs.getFloat("partial",0f).toDouble()
+        elapsed=prefs.getFloat("elapsed",0f).toDouble()
+    }
+    private fun persist(){
+        if(replay)return
+        with(shop){
+            prefs.edit().putInt("shiftN",level+1).putBoolean("shift",complete)
+                .putInt("balance",balance).putBoolean("press",tier>0).putInt("tier",tier)
+                .putBoolean("part",doubleDie).putInt("order",sent).putInt("springs",springs)
+                .putInt("faces",faces).putInt("strokes",strokes).putInt("perfect",perfect)
+                .putFloat("partial",partial.toFloat()).putFloat("elapsed",elapsed.toFloat()).apply()
         }
-    """.trimIndent()
-
-    private val fragmentShaderCode = """
-        precision mediump float;
-        varying vec4 vColorVar;
-        void main() {
-            gl_FragColor = vColorVar;
+    }
+    private fun show(page:Screen){
+        clearButtons()
+        screen=page
+        duration=.0
+        swing=.0
+        lastStock=-1
+        invalidate()
+    }
+    override fun save(out:Bundle){
+        if(screen!=Screen.LOBBY){
+            out.putSerializable("shop",shop)
+            out.putBoolean("replay",replay)
         }
-    """.trimIndent()
-
-    // Game-coordinate zones
-    private val benchRect = floatArrayOf(-0.65f, -0.79f, 0.65f, -1.5f)   // x0,y0,x1,y1
-    private val pressRect = floatArrayOf(-0.6f, 0.55f, 0.6f, -0.35f)
-    private val crateRect = floatArrayOf(-0.8f, 1.7f, 0.8f, 1.0f)
-
-    private var balance = 0
-    private var pressOwned = false
-    private var pressTier = 1
-    private var secondPart = false
-    private val partRect = floatArrayOf(0.65f, 0.55f, 0.95f, -0.35f)
-    private var order = 0
-    private var shiftComplete = false
-    private enum class State { MENU, PLAY, BETWEEN, CAMPAIGN_DONE }
-    private var state = State.MENU
-    private var paused = false
-    var shift = 1
-    val maxShift = 5
-    val goal: Int get() = 12 + 6 * (shift - 1)
-    override var pushEnd: ((String?) -> Unit)? = null
-    override val isPlaying: Boolean get() = state == State.PLAY && !paused
-    override val isPaused: Boolean get() = state == State.PLAY && paused
-    override val inMenu: Boolean get() = state == State.MENU
-    private var prodAccum = 0f
-    private var lastNanos = 0L
-
-    private var program = 0
-    private var uMvp = 0
-    private var aPos = 0
-    private var aCol = 0
-    private val projectionM = FloatArray(16)
-    private var posBuffer: FloatBuffer? = null
-    private var colBuffer: FloatBuffer? = null
-    private val posV = ArrayList<Float>(6 * 2 * 32)
-    private val colV = ArrayList<Float>(6 * 3 * 32)
-
-    init {
-        balance = prefs.getInt("balance", 0)
-        pressOwned = prefs.getBoolean("press", false)
-        pressTier = prefs.getInt("tier", 1).coerceIn(1, 3)
-        secondPart = prefs.getBoolean("part", false)
-        order = prefs.getInt("order", 0)
-        shiftComplete = prefs.getBoolean("shift", false)
-        shift = prefs.getInt("shiftN", 1).coerceIn(1, 5)
+    }
+    override fun pause(){
+        if(screen==Screen.WORK){
+            persist()
+            show(Screen.PAUSE)
+        }
+    }
+    private fun lobby(){
+        persist()
+        replay=false
+        shop=loadShop()
+        selected=shop.level
+        show(Screen.LOBBY)
+    }
+    override fun back():Boolean{
+        when(screen){
+            Screen.LOBBY ->return false
+            Screen.WORK ->pause()
+            else ->lobby()
+        }
+        return true
+    }
+    private fun status(message:String){
+        feedback=message
+        duration=1.6
+    }
+    private fun beginReplay(){
+        replay=true
+        shop=Shop().apply { level=selected }
+        show(Screen.WORK)
+        status("Trial shift   •   Start with an empty bench")
+    }
+    override fun activate(id:Int){
+        var cue=Cue.TAP
+        var error:String?=null
+        val s=shop
+        when(id){
+            0 ->{
+                if(s.complete && s.level<4)s.next()
+                show(if(s.complete)Screen.RECEIPT else Screen.WORK)
+            }
+            1 ->{
+                made=s.craft()
+                swing=.33
+                cue=if(made>if(s.doubleDie)2 else 1)Cue.BONUS else Cue.CRAFT
+            }
+            2 ->{
+                error=s.press()
+                if(error==null)status("Press running   •   ${s.tier} gear/s")
+                cue=Cue.PART
+            }
+            3 ->{ error=s.die();cue=Cue.PART }
+            4 ->{ error=s.wind();cue=Cue.PART }
+            5 ->{ error=s.face();cue=Cue.PART }
+            6 ->{
+                error=s.deliver()
+                if(error==null){
+                    val key="trial${s.level}"
+                    if(replay && s.elapsed<prefs.getFloat(key,Float.MAX_VALUE))
+                        prefs.edit().putFloat(key,s.elapsed.toFloat()).apply()
+                    cue=Cue.DONE
+                    show(Screen.RECEIPT)
+                    Log.i("Workshop","shift=${s.level+1} delivered strokes=${s.strokes} tier=${s.tier} trial=$replay")
+                }
+            }
+            7 ->pause()
+            8 ->show(Screen.WORK)
+            9 ->lobby()
+            10 ->audio.effects=!audio.effects
+            11 ->audio.music=!audio.music
+            12 ->selected=(selected+open)%(open+1)
+            13 ->selected=(selected+1)%(open+1)
+            14 ->beginReplay()
+        }
+        if(error!=null){
+            status(error)
+            cue=Cue.BLOCK
+        }
+        audio.play(cue)
+        if(id in 0..6){
+            lastStock=-1
+            persist()
+        }
     }
 
-    fun resetClock() {
-        lastNanos = 0L
-    }
-
-    private fun save() {
-        // balance and purchase saved together in one write
-        prefs.edit()
-            .putInt("balance", balance)
-            .putBoolean("press", pressOwned)
-            .putInt("tier", pressTier)
-            .putBoolean("part", secondPart)
-            .putInt("order", order)
-            .putBoolean("shift", shiftComplete)
-            .putInt("shiftN", shift)
-            .apply()
-    }
-
-    fun tap(gx: Float, gy: Float) {
-        when (state) {
-            State.MENU -> {
-                if (shiftComplete && shift < maxShift) {
-                    nextShift()
-                } else {
-                    if (shiftComplete) newCampaign()
-                    startPlay()
-                }
-                return
-            }
-            State.BETWEEN -> { nextShift(); return }
-            State.CAMPAIGN_DONE -> { newCampaign(); showMenu(); return }
-            State.PLAY -> if (paused) {
-                paused = false
-                pushEnd?.invoke(null)
-                Log.i(TAG, "resume")
-                return
-            }
-        }
-        when {
-            inRect(gx, gy, benchRect) -> {
-                val made = if (secondPart) 2 else 1
-                balance += made
-                Log.i(TAG, "craft -> gears=$balance made=$made")
-            }
-            inRect(gx, gy, partRect) -> {
-                if (!secondPart && shift >= 3 && balance >= 12) {
-                    balance -= 12
-                    secondPart = true
-                    Log.i(TAG, "second part bought, bench crafts 2, balance=$balance")
-                }
-            }
-            inRect(gx, gy, pressRect) -> {
-                if (!pressOwned && balance >= 5) {
-                    balance -= 5
-                    pressOwned = true
-                    pressTier = 1
-                    Log.i(TAG, "press bought, balance=$balance")
-                } else if (pressOwned && shift >= 2 && pressTier < 3 && balance >= 8) {
-                    balance -= 8
-                    pressTier++
-                    Log.i(TAG, "press upgraded to tier $pressTier, balance=$balance")
-                }
-            }
-            inRect(gx, gy, crateRect) -> {
-                val deliver = minOf(balance, goal - order)
-                if (deliver > 0) {
-                    order += deliver
-                    balance -= deliver
-                    if (order >= goal) {
-                        shiftComplete = true
-                        if (shift >= maxShift) {
-                            state = State.CAMPAIGN_DONE
-                            pushEnd?.invoke("ALL $maxShift SHIFTS COMPLETE!\n\n" +
-                                "the workshop is built\nbalance $balance\n\nTAP FOR MENU")
-                        } else {
-                            state = State.BETWEEN
-                            pushEnd?.invoke("SHIFT $shift/$maxShift COMPLETE!\n\n" +
-                                "order of $goal gears filled\nbalance $balance\n\n" +
-                                "TAP FOR SHIFT ${shift + 1}")
-                        }
-                    }
-                    Log.i(TAG, "delivered=$deliver order=$order/$goal balance=$balance complete=$shiftComplete state=$state")
-                }
-            }
-        }
+    private fun Canvas.cog(x:Float,y:Float,r:Float,angle:Float,c:Int){
         save()
-        pushHud()
+        translate(x,y)
+        rotate(angle)
+        brush.color=c
+        repeat(12){
+            drawRoundRect(-r*.116f,-r*1.08f,r*.116f,-r*.79f,1.8f,1.8f,brush)
+            rotate(30f)
+        }
+        dot(0f,0f,.91f*r,c)
+        dot(0f,0f,.7f*r,deep)
+        brush.color=c
+        repeat(3){
+            drawRect(-r*.09f,-r*.77f,r*.09f,r*.77f,brush)
+            rotate(60f)
+        }
+        dot(0f,0f,.32f*r,c)
+        dot(0f,0f,.18f*r,ink)
+        dot(-.035f*r,-.035f*r,.09f*r,cream)
+        restore()
     }
-
-    private fun startPlay() {
-        pushHud()
-        state = State.PLAY
-        pushEnd?.invoke(null)
-        Log.i(TAG, "startPlay shift=$shift/$maxShift goal=$goal")
-    }
-
-    private fun nextShift() {
-        shift++
-        order = 0
-        shiftComplete = false
-        prodAccum = 0f
-        state = State.PLAY
-        pushEnd?.invoke(null)
+    private fun Canvas.machine(y:Int,scale:Float){
         save()
-        pushHud()
-        Log.i(TAG, "nextShift shift=$shift/$maxShift goal=$goal")
+        translate(180f,y.toFloat())
+        scale(scale,scale)
+        val active=screen==Screen.LOBBY || shop.tier>0
+        val angle=if(active)shop.partial.toFloat()*30 else 0f
+        val down=if(active) (cos(shop.partial*2*PI)*10).toInt() else -9
+        panel(-116,-60,232,136,deep,21f)
+        panel(-106,55,212,16,wood,4f)
+        panel(-100,52,200,7,brass,2f)
+        panel(44,-48,42,100,sea,6f)
+        panel(15,-58,82,24,brass,6f)
+        panel(23,-42,23,63+down,steel,2f)
+        panel(6,down+13,56,16,if(active)gold else steel,3f)
+        panel(2,40,67,11,steel,4f)
+        cog(-49f,-3f,47f,angle,if(active)gold else steel)
+        cog(6f,-43f,22f,15-angle*2,brass)
+        dot(-104f,-47f,3f,cream)
+        dot(104f,-47f,3f,cream)
+        restore()
     }
-
-    private fun newCampaign() {
-        balance = 0
-        shift = 1
-        order = 0
-        shiftComplete = false
-        pressOwned = false
-        pressTier = 1
-        secondPart = false
-        prodAccum = 0f
-        save()
-        Log.i(TAG, "newCampaign")
+    private fun Canvas.settings(){
+        button(10,if(audio.effects)"SOUND ON" else "SOUND OFF",16,580,159,46,deep,cream,14)
+        button(11,if(audio.music)"MUSIC ON" else "MUSIC OFF",185,580,159,46,deep,cream,14)
     }
-
-    override fun showMenu() {
-        state = State.MENU
-        paused = false
-        pushEnd?.invoke(MENU_TEXT)
-        Log.i(TAG, "menu shown shift=$shift order=$order")
+    private fun Canvas.lobbyView(){
+        label("CLOCKWORK",180,61,40,gold,heavy)
+        label("W O R K S H O P",180,93,21,cream)
+        machine(194,1.16f)
+        label(if(shop.complete && shop.level==4)"All five commissions delivered" else
+            "Stock   ${shop.balance} gears     •     Press   ${shop.tier}/s",180,319,17,cream)
+        val next=if(shop.complete)min(4,shop.level+1) else shop.level
+        button(0,if(shop.complete && shop.level==4)"FINAL RECEIPT" else
+            "SHIFT ${next+1}    /    ${Shop.TITLES[next]}",16,339,328,58,gold,ink,19)
+        panel(16,417,328,147,deep)
+        label("TIME TRIAL    •    SEPARATE BENCH",180,442,13,mint)
+        button(12,"‹",25,451,48,48,sea,cream,24)
+        button(13,"›",287,451,48,48,sea,cream,24)
+        label(Shop.TITLES[selected],180,472,17,cream,heavy)
+        val time=prefs.getFloat("trial$selected",0f)
+        label(if(time>0)"Best   %.1f s".format(time) else "Finish as fast as you can",180,492,14,gold)
+        button(14,"START TRIAL",26,510,308,44,sea,cream)
+        settings()
+        contentDescription="Workshop"
     }
-
-    override fun togglePause() {
-        if (state != State.PLAY) return
-        paused = !paused
-        pushEnd?.invoke(if (paused) PAUSE_TEXT else null)
-        Log.i(TAG, if (paused) "pause" else "resume")
-    }
-
-    private fun inRect(x: Float, y: Float, r: FloatArray) =
-        x >= r[0] && x <= r[2] && y >= r[3] && y <= r[1]
-
-    private fun pushHud() {
-        val pressState = when {
-            shiftComplete -> "done"
-            pressOwned -> "running x$pressTier" +
-                if (shift >= 2 && pressTier < 3) " (up 8)" else ""
-            else -> "cost 5"
+    private fun Canvas.work(){
+        val s=shop
+        label(Shop.TITLES[s.level],122,36,23,cream,heavy,212)
+        if(lastSecond!=s.elapsed.toInt() || lastStock<0) {
+            lastSecond=s.elapsed.toInt()
+            timeLabel=if(replay)"TRIAL   $lastSecond s" else "SHIFT  ${s.level+1}  /  5"
         }
-        val partNote = if (secondPart) "  part:yes"
-        else if (shift >= 3) "  part:12" else ""
-        val tail = if (shiftComplete) "\nSHIFT $shift/$maxShift DONE!" else ""
-        onHud("Shift: $shift/$maxShift  Gears: $balance\nPress: $pressState$partNote\nOrder: $order/$goal$tail")
-    }
-
-    override fun onSurfaceCreated(gl: GL10, config: EGLConfig?) {
-        GLES20.glClearColor(0.10f, 0.08f, 0.06f, 1f)
-        program = buildProgram(vertexShaderCode, fragmentShaderCode)
-        uMvp = GLES20.glGetUniformLocation(program, "uMvp")
-        aPos = GLES20.glGetAttribLocation(program, "vPosition")
-        aCol = GLES20.glGetAttribLocation(program, "vColor")
-        GLES20.glEnableVertexAttribArray(aPos)
-        GLES20.glEnableVertexAttribArray(aCol)
-        pushHud()
-    }
-
-    override fun onSurfaceChanged(gl: GL10, width: Int, height: Int) {
-        GLES20.glViewport(0, 0, width, height)
-        val h = height.toFloat() / width.toFloat()
-        Matrix.orthoM(projectionM, 0, -1f, 1f, -h, h, -5f, 5f)
-    }
-
-    override fun onDrawFrame(gl: GL10?) {
-        val now = System.nanoTime()
-        val dt = if (lastNanos == 0L) 0f else minOf((now - lastNanos) / 1_000_000_000f, 0.05f)
-        lastNanos = now
-
-        // Production runs on elapsed time, independent of the animation
-        if (pressOwned && state == State.PLAY && !paused) {
-            prodAccum += dt * pressTier
-            var produced = 0
-            while (prodAccum >= 1f) {
-                prodAccum -= 1f
-                balance++
-                produced++
+        label(timeLabel,122,58,14,mint)
+        button(7,"Ⅱ",285,12,59,51,deep,cream,21)
+        panel(15,76,330,108,cream)
+        if(lastStock!=s.balance){
+            contentDescription="Gears ${s.balance} Press ${s.tier} Springs ${s.springs} Dials ${s.faces} Shift ${s.level+1}"
+            partsLabel="Springs ${s.springs}/${s.springGoal()}   Dials ${s.faces}/${s.faceGoal()}"
+            speedLabel=when{
+                s.tier==0 ->"PRESS   •   5 gears"
+                s.tier==3 || s.level==0 ->"PRESS   •   ${s.tier}/s"
+                else ->"${s.tier}/s   ↑   8 gears"
             }
-            if (produced > 0) {
-                Log.i(TAG, "press produced $produced, gears=$balance")
-                save()
-                pushHud()
+            stockLabel="GEARS   ${s.balance} / ${s.needed()}"
+            lastStock=s.balance
+        }
+        label(stockLabel,112,109,19,ink,heavy,174)
+        panel(31,123,162,10,0xffc8a980.toInt(),5f)
+        panel(31,123,(162.0*min(s.balance,s.needed())/s.needed().coerceAtLeast(1)).toInt(),10,sea,5f)
+        label(if(s.level==0)"Fill your first order" else partsLabel,112,162,15,ink)
+        button(6,"DELIVER",205,90,128,78,if(s.ready())sea else wood,cream)
+        machine(249,.88f)
+        button(2,speedLabel,15,322,160,50,gold,ink,15)
+        button(3,when{
+            s.doubleDie ->"2 PER TAP"
+            s.level<2 ->"DIE   /   SHIFT 3"
+            else ->"2× DIE   •   12 gears"
+        },185,322,160,50,if(s.level>=2)gold else deep,if(s.level>=2)ink else cream,15)
+        if(s.level>0){
+            button(4,if(s.springs>=s.springGoal())"SPRINGS  ✓" else "SPRING   •   3 gears",15,381,160,47,deep,cream,14)
+            button(5,when{
+                s.level<3 ->"DIAL   /   SHIFT 4"
+                s.faces>=s.faceGoal() ->"DIALS  ✓"
+                else ->"DIAL   •   4 gears"
+            },185,381,160,47,deep,cream,14)
+        }else label("Five gears buys a press that works every second.",180,411,15,cream)
+        val hint=when {
+            duration>0 ->feedback
+            s.ready() ->"Order ready   •   Deliver above"
+            s.level==0 ->"Tap the workbench to make gears"
+            else ->"Tap in the green zone for a bonus gear"
+        }
+        label(hint,180,457,16,if(duration>0)gold else cream,body,322)
+        if(s.level>0){
+            panel(28,473,304,13,deep)
+            panel(148,473,64,13,mint)
+            panel(177+(((s.elapsed%1.5)/1.5-.5)*304).toInt(),468,6,23,cream)
+        }
+        panel(15,519,330,98,ink)
+        val y=if(swing>.22)515 else 508
+        button(1,"CRAFT   +${if(s.doubleDie)2 else 1}",15,y,330,99,wood,cream,25)
+        cog(63f,y+49f,24f,(s.strokes*19).toFloat(),gold)
+        cog(297f,y+49f,24f,15f-s.strokes*19,brass)
+        if(swing>0)label("+$made",274,245-(25*(.33-swing)/.33).toInt(),25,gold,heavy)
+
+    }
+    private fun Canvas.receipt(){
+        panel(16,66,328,477,cream,16f)
+        cog(180f,137f,44f,15f,brass)
+        label(if(shop.level==4)"WORKSHOP COMPLETE" else "ORDER FILLED",180,225,24,ink,heavy)
+        label(Shop.TITLES[shop.level],180,263,22,sea)
+        label("${shop.strokes} taps   •   ${shop.perfect} timed bonuses",180,300,17,ink)
+        label(if(replay)"Time   %.1f s".format(shop.elapsed) else "Stock remaining   ${shop.balance}",180,337,18,sea)
+        if(replay)button(14,"RETRY TRIAL",32,374,296,58,sea,cream)
+        else if(shop.level<4)button(0,"NEXT SHIFT",32,374,296,58,sea,cream)
+        button(9,"WORKSHOP",32,448,296,58,ink,cream)
+        contentDescription="Delivered ${shop.level+1}"
+    }
+    override fun drawScene(c:Canvas,dt:Double):Boolean{
+        c.drawColor(sea)
+        when(screen){
+            Screen.LOBBY ->c.lobbyView()
+            Screen.WORK ->{
+                val before=shop.balance
+                shop.tick(dt)
+                if(before!=shop.balance)persist()
+                duration-=dt
+                swing-=dt
+                c.work()
             }
+            Screen.PAUSE ->with(c){
+                label("ON BREAK",180,145,34,gold,heavy)
+                label("Production paused",180,185,18,cream)
+                button(8,"RESUME",26,236,308,59,gold,ink)
+                if(replay)button(14,"RESTART TRIAL",26,310,308,59,deep,cream)
+                button(9,"WORKSHOP",26,384,308,59,deep,cream)
+                settings()
+                contentDescription="Paused"
+            }
+            Screen.RECEIPT ->c.receipt()
         }
-
-        draw()
-    }
-
-    private fun quad(cx: Float, cy: Float, hw: Float, hh: Float, r: Float, g: Float, b: Float) {
-        addQuad(
-            cx - hw, cy - hh, cx + hw, cy - hh, cx + hw, cy + hh,
-            cx - hw, cy - hh, cx + hw, cy + hh, cx - hw, cy + hh, r, g, b,
-        )
-    }
-
-    private fun addQuad(
-        x0: Float, y0: Float, x1: Float, y1: Float, x2: Float, y2: Float,
-        x3: Float, y3: Float, x4: Float, y4: Float, x5: Float, y5: Float,
-        r: Float, g: Float, b: Float,
-    ) {
-        for (i in 0 until 6) {
-            val x = arrayOf(x0, x1, x2, x3, x4, x5)[i]
-            val y = arrayOf(y0, y1, y2, y3, y4, y5)[i]
-            posV.add(x); posV.add(y)
-            colV.add(r); colV.add(g); colV.add(b)
-        }
-    }
-
-    private fun rotatedQuad(px: Float, py: Float, angle: Float, len: Float, hw: Float,
-                              r: Float, g: Float, b: Float) {
-        val cos = kotlin.math.cos(angle)
-        val sin = kotlin.math.sin(angle)
-        // local corners (0,0)-(0,-len) with half width hw, rotated about pivot (px,py)
-        val pts = arrayOf(
-            Pair(-hw, 0f), Pair(hw, 0f), Pair(hw, -len), Pair(-hw, -len),
-        ).map { (lx, ly) ->
-            Pair(px + lx * cos - ly * sin, py + lx * sin + ly * cos)
-        }
-        val p = pts
-        fun v(i: Int) {
-            posV.add(p[i].first); posV.add(p[i].second)
-            colV.add(r); colV.add(g); colV.add(b)
-        }
-        v(0); v(1); v(2); v(0); v(2); v(3)
-    }
-
-    private fun draw() {
-        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
-        posV.clear()
-        colV.clear()
-
-        // Order crate body (tap to deliver) with the gauge inside it
-        quad(0f, 1.35f, 0.85f, 0.32f, 0.42f, 0.30f, 0.20f)
-        // Order gauge: outline + fill as a horizontally scaled rectangle
-        quad(0f, 1.45f, 0.78f, 0.08f, 0.15f, 0.12f, 0.10f)          // gauge track
-        val frac = order.toFloat() / goal
-        if (frac > 0f) {
-            val w = 1.56f * frac
-            quad(-0.78f + w / 2f, 1.45f, w / 2f, 0.06f, 0.9f, 0.75f, 0.2f)  // scaled fill
-        }
-
-        // Press: base + rotating arm (arm swings each produced second)
-        quad(0f, 0.45f, 0.10f, 0.10f, 0.5f, 0.5f, 0.55f)            // pivot housing
-        val armAngle = if (pressOwned) -1.2f + 1.0f * prodAccum else -1.57f
-        val armR = if (pressOwned) 0.8f else 0.35f
-        rotatedQuad(0f, 0.45f, armAngle, 0.55f, 0.06f, armR, armR * 0.8f, armR * 0.5f)
-        if (!pressOwned) {
-            quad(0f, 0.05f, 0.5f, 0.28f, 0.25f, 0.20f, 0.15f)       // empty press slot
-        } else {
-            quad(0f, -0.15f, 0.5f, 0.12f, 0.45f, 0.40f, 0.35f)      // press base
-        }
-
-        // Second-part slot: visible only while it is a real decision
-        if (shift >= 3 && !secondPart) {
-            quad(0.8f, 0.1f, 0.14f, 0.42f, 0.85f, 0.75f, 0.25f)
-            quad(0.8f, 0.1f, 0.08f, 0.2f, 0.2f, 0.15f, 0.1f)
-        } else if (secondPart) {
-            quad(0.8f, 0.1f, 0.14f, 0.42f, 0.3f, 0.6f, 0.3f)
-        }
-
-        // Workbench (tap to craft)
-        quad(0f, -1.2f, 0.6f, 0.3f, 0.55f, 0.35f, 0.15f)
-        quad(0f, -0.85f, 0.65f, 0.06f, 0.7f, 0.5f, 0.3f)            // bench top
-
-        uploadAndDraw()
-    }
-
-    private fun uploadAndDraw() {
-        val pos = FloatArray(posV.size)
-        for (i in pos.indices) pos[i] = posV[i]
-        val col = FloatArray(colV.size)
-        for (i in col.indices) col[i] = colV[i]
-
-        var pb = posBuffer
-        if (pb == null || pb.capacity() < pos.size) {
-            pb = ByteBuffer.allocateDirect(pos.size * 4)
-                .order(ByteOrder.nativeOrder()).asFloatBuffer()
-            posBuffer = pb
-        }
-        var cb = colBuffer
-        if (cb == null || cb.capacity() < col.size) {
-            cb = ByteBuffer.allocateDirect(col.size * 4)
-                .order(ByteOrder.nativeOrder()).asFloatBuffer()
-            colBuffer = cb
-        }
-
-        pb!!.position(0); pb.put(pos)
-        cb!!.position(0); cb.put(col)
-        pb.position(0); cb.position(0)
-
-        GLES20.glUseProgram(program)
-        GLES20.glUniformMatrix4fv(uMvp, 1, false, projectionM, 0)
-        GLES20.glVertexAttribPointer(aPos, 2, GLES20.GL_FLOAT, false, 0, pb)
-        GLES20.glVertexAttribPointer(aCol, 3, GLES20.GL_FLOAT, false, 0, cb)
-        GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, pos.size / 2)
-        val err = GLES20.glGetError()
-        if (err != 0) Log.e(TAG, "GL error after draw: 0x" + Integer.toHexString(err))
-    }
-
-    private fun buildProgram(vsCode: String, fsCode: String): Int {
-        val vs = loadShader(GLES20.GL_VERTEX_SHADER, vsCode)
-        val fs = loadShader(GLES20.GL_FRAGMENT_SHADER, fsCode)
-        val prog = GLES20.glCreateProgram()
-        GLES20.glAttachShader(prog, vs)
-        GLES20.glAttachShader(prog, fs)
-        GLES20.glLinkProgram(prog)
-        val status = IntArray(1)
-        GLES20.glGetProgramiv(prog, GLES20.GL_LINK_STATUS, status, 0)
-        if (status[0] == 0) {
-            val log = GLES20.glGetProgramInfoLog(prog)
-            GLES20.glDeleteProgram(prog)
-            throw RuntimeException("Program link failed: $log")
-        }
-        return prog
-    }
-
-    private fun loadShader(type: Int, code: String): Int {
-        val shader = GLES20.glCreateShader(type)
-        GLES20.glShaderSource(shader, code)
-        GLES20.glCompileShader(shader)
-        val compiled = IntArray(1)
-        GLES20.glGetShaderiv(shader, GLES20.GL_COMPILE_STATUS, compiled, 0)
-        if (compiled[0] == 0) {
-            val log = GLES20.glGetShaderInfoLog(shader)
-            GLES20.glDeleteShader(shader)
-            throw RuntimeException("Shader compile failed: $log")
-        }
-        return shader
-    }
-
-    companion object {
-        const val TAG = "Clockwork"
-        val MENU_TEXT = "CLOCKWORK WORKSHOP\n\n" +
-            "Bottom bench: craft a gear\n" +
-            "Center press: buy for 5 gears\n" +
-            "shift 2+: upgrade press (8)\n" +
-            "for more gears per second\n" +
-            "shift 3+: buy second part (12)\n" +
-            "bench then crafts 2 per tap\n" +
-            "Top crate: deliver gears\n\n" +
-            "fill the order to finish a shift\n" +
-            "5 shifts build the workshop\n\n" +
-            "TAP TO START"
-        val PAUSE_TEXT = "PAUSED\n\ntap or BACK to resume"
+        return screen==Screen.WORK
     }
 }
