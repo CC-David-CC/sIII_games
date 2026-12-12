@@ -1,0 +1,6 @@
+
+com.ksu.phonegames.shadow_patrol.PatrolTour:.
+Test results for InstrumentationTestRunner=.
+Time: 54.527
+
+OK (1 test)

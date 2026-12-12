@@ -42,7 +42,9 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private val rows=Array(6){""}
     private val index=Array(6){(it+1).toString()}
     override val measuring get()=page==Page.PLAY
+    private var facing=saved?.getInt("facing",2)?:2
     override fun save(out:Bundle){
+        out.putInt("facing",facing)
         out.putSerializable("gallery",g)
         out.putInt("page",page.ordinal)
     }
@@ -60,6 +62,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         return true
     }
     private fun start(level:Int,practice:Boolean){
+        facing=2
         g=Gallery(level,practice)
         show(Page.PLAY)
     }
@@ -118,6 +121,9 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         note=text
         noteTime=1.35f
     }
+    private fun turn(delta:Int){
+        facing=when(delta){1->1;-1->3;7->2;-7->0;else->facing}
+    }
     private fun move(tile:Int){
         if(page!=Page.PLAY || preview)return
         prev=g.position
@@ -127,6 +133,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             return
         }
         noteTime=0f
+        turn(g.position-prev)
         if(g.state!=Gallery.LIVE)Log.i("Patrol","stage=${g.stage+1} turns=${g.turn} seal=${g.seal} state=${g.state} practice=${g.practice}")
         when(g.state){
             Gallery.ESCAPED->{
@@ -182,7 +189,10 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             5->start(g.stage,!g.practice)
             6->move(g.position)
             7->{preview=!preview;step=0f;noteTime=0f;refresh()}
-            8->if(g.undo())show(Page.PLAY) else hint("No earlier turn.")
+            8->{
+                val old=g.position
+                if(g.undo()){turn(g.position-old);show(Page.PLAY)} else hint("No earlier turn.")
+            }
             9->start(g.stage+1,g.practice)
             20->{audio.effects=!audio.effects;audio.play(Cue.SEAL)}
             21->audio.music=!audio.music
@@ -211,20 +221,28 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         drawLine(16f,5f,21f,0f,brush)
         restore()
     }
-    private fun Canvas.courier(){
+    private fun Canvas.courier(dir:Int=2){
+        save()
+        if(dir==3)scale(-1f,1f)
         panel(-11,1,22,17,ink,6f)
         panel(-9,0,18,15,teal,5f)
         dot(0f,-4f,15f,ink)
         dot(0f,-4f,13f,mint)
         dot(0f,-2f,11f,teal)
-        panel(-10,-7,20,13,ink,7f)
-        dot(-3f,-1f,1.7f,snow)
-        dot(4f,-1f,1.7f,snow)
+        if(dir==0){
+            panel(-7,0,14,14,ink,4f)
+            panel(-5,2,10,6,mint,2f)
+        }else{
+            panel(if(dir==2)-10 else -5,-7,20,13,ink,7f)
+            if(dir==2)dot(-3f,-1f,1.7f,snow)
+            dot(if(dir==2)4f else 9f,-1f,1.7f,snow)
+        }
         panel(-11,7,21,4,gold)
         dot(14f,9f,9f,0x44ffcd66)
         panel(10,2,9,14,ink,3f)
         panel(11,5,7,9,gold,2f)
         dot(14f,9f,2.3f,snow)
+        restore()
     }
     private fun Canvas.seal(){
         dot(0f,0f,17f,0x44ffb547)
@@ -349,7 +367,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             panel(-19,16,38,5,mint)
         }else{
             translate(0f,-5f*sin(progress*3.14159f))
-            courier()
+            courier(facing)
         }
         restore()
     }

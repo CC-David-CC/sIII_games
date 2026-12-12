@@ -430,3 +430,7 @@ The banner previews the next bend while the bars show current steering and accou
 ### 08-crate-keeper follow-up
 
 The worker turns to follow each step including undo and redo. All nine depots cleared, with hints, a stuck crate and undo exercised. [S III retest](08-crate-keeper/evidence/retest/telemetry.txt) measured 60.1–60.2 FPS with scripted touch input.
+
+### 18-shadow-patrol follow-up
+
+The courier now faces each step and stays facing that way when waiting. The phone exercised alarms, preview, recovery and all six gallery escapes with seals. [S III retest](18-shadow-patrol/evidence/retest/telemetry.txt) measured 57.4–59.3 FPS with scripted touch input.
