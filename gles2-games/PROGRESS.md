@@ -29,7 +29,7 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [18-shadow-patrol](18-shadow-patrol/GOALS.txt) | Device tested | [Audit and plan](18-shadow-patrol/tests/AUDIT.md) | Owls and light cones, six galleries, optional seals and original score | See results below | 57.5–59.8 FPS | Soak and human testing | [b3dd643](https://github.com/CC-David-CC/sIII_games/commit/b3dd643) |
 | [19-pocket-pet](19-pocket-pet/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [20-switchyard](20-switchyard/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
-| [21-garden-defense](21-garden-defense/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [21-garden-defense](21-garden-defense/GOALS.txt) | Device tested | [Audit and plan](21-garden-defense/tests/AUDIT.md) | Three gardens, range preview, rain, beetle art and spray effects | See results below | 60.0–60.4 FPS | Soak and human testing | Rebuild pending |
 | [22-island-tactics](22-island-tactics/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [23-lantern-dungeon](23-lantern-dungeon/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [24-tile-town](24-tile-town/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
@@ -323,3 +323,13 @@ Use a finite seeded room and corridor generator, a lantern-bearing explorer, rea
 ## 13 · Mountain Mail
 
 [Audit, plan and changes](13-one-button-platformer/tests/AUDIT.md) and [checks](13-one-button-platformer/tests/README.md). All six normal courses and practice recovery passed on automated touch. Cached scenery after [initial run](13-one-button-platformer/evidence/before-cache.txt) around 39–44 FPS. Retested the night course after adding a contrast panel. [Device telemetry](13-one-button-platformer/evidence/telemetry.txt). 59.8–60.4 FPS during active gameplay. Longest sampled frame 34 ms. PSS samples 31,761–32,481 KiB. Extended soak and human playtesting remain open.
+
+## 27 · Stack the Skyline audit and plan
+
+The S III showed side-on bars against black, with the moving floor clipped at the right. Two ordinary drops left a thin slab with no clear indication of depth. The renderer computes the camera but uploads the model alone. Touch mutates the render thread lists directly. Several patterns start aligned and reward rapid taps, perfect drops still shrink the tower, and the result hard-codes ten floors.
+
+Use a real orthographic view and indexed building mesh with windows, lighting and skyline silhouettes. Center the camera on the supporting block, alternate approach directions, vary motion patterns, enforce a fresh approach after every drop and match the overlap gauge to world coordinates. Snap near-perfect placements and reward streaks with visible restoration. Separate slower practice, records and level choice. Test timing jitter, trims, loss, pause and all routes on the phone.
+
+## 21 · Garden Defense
+
+[Audit, plan and changes](21-garden-defense/tests/AUDIT.md) and [checks](21-garden-defense/tests/README.md). Automated touch cleared all twelve waves with full vaults and exercised failed defense, retry, pause and rain. JVM tests verified two winning build orders per garden. [Device telemetry](21-garden-defense/evidence/telemetry.txt). 60.0–60.4 FPS during active gameplay. Longest sampled frame 42 ms. PSS samples 31,986–32,535 KiB. Extended soak and human playtesting remain open.
