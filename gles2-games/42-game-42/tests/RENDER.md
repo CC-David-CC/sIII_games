@@ -1,0 +1,71 @@
+# Harbor rendering on the SPH-L710
+
+Both APKs use the same GLES 2.0 scene. The screen is a native portrait
+720 × 1280 depth-tested SurfaceView plus a native Android control overlay.
+The scene keeps metric world positions through projection. The street survey
+and the car narrow phase provide the positions used by the inspection modes.
+No model files, streamed city or pretrained splat dataset are required.
+
+## Geometry and light
+
+Each cell of the static 90 m grid has an axis-aligned bound computed from
+actual vertices. Horizontal clip tests reject a batch only when even the
+nearest bound lies outside one side of the camera. The clipping test includes
+the tallest tank and stage scenery. A long road can extend beyond the cell
+that owns it. Its full bounds remain in the test. The 530 m far plane is
+well beyond the stopping distances. The GL thread creates immutable vertex,
+triangle and edge buffers at context creation. The same indexed quads draw
+the contact shape in Road test and supply explicit outlines for Wireframe.
+Wireframe performs an offset depth prepass before the edge pass. X-ray
+disables depth only for the edges.
+
+[Pose.java](../app/src/main/java/com/ksu/phonegames/game42/Pose.java)
+blends the last and current fixed steps, including the shortest yaw arc.
+Wheel locations follow suspension travel. Nearby cars use rotating wheels,
+lamp panels and glass details. Distant traffic keeps the body and lamp
+silhouette. The contact patch follows the sampled wheel planes. The swept
+display connects last and current corners. A separate, translucent ghost
+batch never writes depth. Diagnostic tint, normals and candidate outlines
+use the actual active objects. Some cosmetic elements, including antennae,
+lamp flares, raised gantry arms and the top of the water tower, have no
+collision volume. Ground-level supports come from World.
+
+[Halo.kt](../app/src/main/java/com/ksu/phonegames/game42/Halo.kt)
+adds bounded, depth-tested elliptical Gaussian kernels. Each has a world
+center and two radii. The fragment shader evaluates exp(−4.5 r²) across
+a pair of triangles, bounded to three standard deviations on each axis.
+Brake, running and head lights follow the car. Two kernels mark the active
+gate. Small dust puffs depend on wheel slip, ground and speed. The bounded
+buffer supports 96 kernels. Additive blending avoids a depth-sorting pass.
+Wireframe, Road test and Collision keep the transparent effects off.
+
+This is a selective use of Gaussian splats. The road and car surfaces remain
+opaque meshes. A full scene trained from calibrated views would require a
+different asset pipeline, many overlapping kernels and visibility sorting.
+We have no full-scene splat throughput measurement for this phone.
+
+## Reproduction
+
+Use [DRIVER.md](DRIVER.md) and [README.md](README.md). The named development
+profiles live under [evidence/render](../evidence/render/). Each trace has its
+own APK hash, build revision and dirty flag. The short profiles use a five
+second lead-in and the same first minute of the workload with all eight
+drivers. These cover the initial tower drive. The full qualification clock
+instead starts two minutes later at the waterfront. Menus and development
+screenshots are excluded from throughput measurements.
+
+| Profile | Surface | Change | Display FPS | p95 / p99 ms | Longest ms |
+| --- | --- | --- | ---: | ---: | ---: |
+| [Static buffers](../evidence/render/vbo/summary.json) | 720 × 1280 | Early High Road | 30.23 | 49.75 / 66.23 | 68.82 |
+| [Fill test](../evidence/render/small/summary.json) | 432 × 768 | 47 s, system SurfaceView scaling, native HUD | 30.23 | 49.72 / 66.08 | 66.60 |
+| [Geometry](../evidence/render/geometry/perf/summary.json) | 720 × 1280 | Cutaway bridge, tinted buildings, silhouettes and haze | 30.20 | 49.69 / 65.62 | 66.29 |
+| [Light](../evidence/render/light/perf/summary.json) | 720 × 1280 | Warm sky, signs, selective splats | 30.22 | 49.66 / 50.05 | 66.38 |
+| [Trim](../evidence/render/trim/perf/summary.json) | 720 × 1280 | Vehicle trim, projected shadows, 42 ms presentation offset | 30.20 | 49.69 / 49.87 | 66.11 |
+
+The first two development traces have incomplete warmup evidence. They
+support a fill comparison only. Downscaling lost edge definition without
+materially improving the tails. The actual filter selected by the compositor
+was unavailable. Retained native resolution. The trim experiment isolated a
+problem with the shorter presentation offset. It saw 392 intervals over 40 ms
+compared with 151 on Light. The next experiment moved the presentation
+request later and batched the animated geometry into contiguous writes.

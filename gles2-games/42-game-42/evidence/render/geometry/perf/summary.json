@@ -5,6 +5,8 @@
   "quality": "harbor",
   "pacing": "failed",
   "display": {
+    "min_sliding_1s": 29,
+    "intervals_over_1_24s": 247,
     "count": 1812,
     "fps": 30.2,
     "interval_ms": {
@@ -58,6 +60,8 @@
     "longest": true
   },
   "submission": {
+    "min_sliding_1s": 29,
+    "intervals_over_1_24s": 147,
     "count": 1813,
     "fps": 30.21667,
     "interval_ms": {
@@ -164,6 +168,8 @@
       "start_s": 0,
       "seconds": 60,
       "display": {
+        "min_sliding_1s": 29,
+        "intervals_over_1_24s": 247,
         "count": 1812,
         "fps": 30.2,
         "interval_ms": {

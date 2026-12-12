@@ -171,7 +171,41 @@ public final class WorldTest {
                 r.name+" surface #"+r.id+" vertex at "+r.x[i]+","+r.z[i]);
         }
     }
+    static void dynamicGeometry(){
+        Batch direct=new Batch(14000),stream=new Batch(14000,true);
+        for(int model=0;model<3;model++){
+            direct.clear();stream.clear();
+            Car c=new Car(model);
+            c.place(0,0,0,0);
+            check(c.align(w),"car placement");
+            Pose pose=new Pose();pose.capture(c);
+            for(int i=0;i<9;i++){
+                c.steer=.05*i;c.spin=.7*i;
+                pose.draw(direct,c,.75,0xf4b849,true);
+                pose.draw(stream,c,.75,0xf4b849,true);
+                if(i==0){
+                    // The glass and body must terminate below the sheet-metal roof.
+                    for(int j=0;j<72;j++)
+                        check(stream.nv>j&&direct.vertices.getFloat(16*j+4)<c.y+c.height-.03,
+                            "coincident roof at vertex "+j+" car "+model);
+                }
+            }
+            Harbor.gate(direct,new Race(1,false),false);
+            Harbor.gate(stream,new Race(1,false),false);
+            stream.publish(false);stream.publish(true);
+            check(direct.nv==stream.nv&&direct.nf==stream.nf&&direct.nl==stream.nl,"buffer length");
+            for(int j=0;j<direct.nv*16;j+=4)check(direct.vertices.getInt(j)==stream.vertices.getInt(j),"vertex "+j);
+            for(int j=0;j<direct.nf;j++)check(direct.faces.get(j)==stream.faces.get(j),"face "+j);
+            for(int j=0;j<direct.nl;j++)check(direct.lines.get(j)==stream.lines.get(j),"line "+j);
+        }
+        for(World.Sign sign:w.signs){direct.clear();Harbor.sign(direct,sign);check(direct.nv<2000,sign.text);}
+        for(World.Solid s:w.solids){
+            direct.clear();Harbor.detail(direct,s);
+            check(direct.nv<2000,"detail chunk capacity "+s.name+" "+direct.nv);
+        }
+    }
     public static void main(String[] args){
+        dynamicGeometry();
         network();routes();gates();meshes();
         System.out.printf(Locale.ROOT,"solids=%d surfaces=%d stripes=%d placements=%d max_height_error_m=%.4f max_grade=%.4f%n",
             w.solids.size(),w.roads.size(),w.marks.size(),placements,maxHeightError,maxGrade);

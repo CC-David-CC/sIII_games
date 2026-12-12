@@ -36,6 +36,7 @@ internal class Dial(val host:MainActivity):View(host),Choreographer.FrameCallbac
     private fun flag(name:String)=host.packageName.endsWith(".tour")&&java.io.File(host.cacheDir,name).exists()
     private val measuring=if(flag("measure"))java.io.File(host.cacheDir,"measure").readText().trim() else ""
     val quality=if(flag("flat"))0 else if(flag("iron"))1 else 2
+    private var repeats=0
     private var serial=0
     private var pending=0
     private var request=0L
@@ -102,7 +103,7 @@ internal class Dial(val host:MainActivity):View(host),Choreographer.FrameCallbac
     }
     private fun save(){store.record(s);dirty=false}
     fun switch(n:Int){
-        chimes.active(active&&n==0);ask=-1;pending=0;finger=-1;picked=-1;last=0;page=n;seeking=false;clock.reset();nextFrame=0
+        chimes.active(active&&n==0);ask=-1;pending=0;repeats=0;finger=-1;picked=-1;last=0;page=n;seeking=false;clock.reset();nextFrame=0
         for(b in buttons)b.setEmpty()
         refresh()
         invalidate()
@@ -133,11 +134,11 @@ internal class Dial(val host:MainActivity):View(host),Choreographer.FrameCallbac
         }else if(r.floor==2&&assist)when{
             g.won->"Lift powered!"
             g.timeout->s.unfinished()
-            g.actors[1].blocked>=0->"Now open the shutter for yourself."
+            g.actors[1].blocked>=0->"Now step on P to open your shutter."
             g.actors[0].blocked>=0->"Save that walk."
-            g.power[r.index("W")]->"Walk to the lift."
-            s.tapes[1]!=null->"Stand on the brass plate."
-            else->"Tap the winch."
+            g.power[r.index("W")]->"Walk to lift X."
+            s.tapes[1]!=null->"Stand on the brass plate P."
+            else->"Tap winch W across the shutter."
         }else if(g.won)"Floor complete" else if(g.timeout)s.unfinished() else s.unfinished()
         if(node>=0){
             msg=s.status(g,node)
@@ -146,6 +147,16 @@ internal class Dial(val host:MainActivity):View(host),Choreographer.FrameCallbac
         }else{
             msg=s.describe(g,focus)
             follow=s.nextOrder(g,focus)
+        }
+        if(node<0&&focus==0){
+            for(i in r.nodes.indices){
+                val n=r.nodes[i]
+                if(n.kind==Room.RELAY&&!g.power[i]&&g.lit(i)>0){
+                    val hold="${n.id}   ${g.lit(i)}/${n.inputs.size} lit   •   ${g.charge[i]} / ${n.duration} ticks"
+                    if(details&&g.actors[0].cursor>=s.tapes[0].size)follow=hold
+                    if(!details)heading=hold
+                }
+            }
         }
         if(measuring.isEmpty()&&host.packageName.endsWith(".tour"))contentDescription="Floor ${r.floor}|${page}|${g.tick}|${s.count}|${g.won}|${g.timeout}|${s.assisted}|${g.actors[1].blocked}|$msg"
     }
@@ -200,7 +211,7 @@ internal class Dial(val host:MainActivity):View(host),Choreographer.FrameCallbac
             3->{s.retry();live()}
             4->s.start()
             5->s.waitHere()
-            6->if(s.tapes[0].size>0){if(s.count==3)switch(4)else{s.keep();live()}}
+            6->if(s.tapes[0].size>0){if(s.count==3)switch(4)else{s.keep();live()}}else switch(4)
             7->{s=s.select(r.floor);live()}
             8->review()
             9->if(cursor<=s.world.tick&&cursor<900&&(!s.world.won||cursor<s.world.tick))confirm(9)
@@ -280,7 +291,7 @@ internal class Dial(val host:MainActivity):View(host),Choreographer.FrameCallbac
             }
             MotionEvent.ACTION_CANCEL->{finger=-1;picked=-1;seeking=false;ask=-1}
         }
-        if(!seeking&&page!=2||picked>=0)invalidate()
+        if((!seeking&&page!=2)||picked>=0)invalidate()
         return true
     }
     fun Canvas.panel(x:Number,y:Number,w:Number,h:Number,col:Int,rad:Float=9f){
@@ -510,6 +521,11 @@ internal class Dial(val host:MainActivity):View(host),Choreographer.FrameCallbac
                 3->{dot(-4,-26,3f,color);dot(4,-26,3f,color)}
             }
             label(marks[a.slot],0,-3,9f,ink)
+            val id=r.at[a.cell]
+            if(id>=0&&a.step==0&&rank==0){
+                dot(13,1,7.5f,ink)
+                label(r.nodes[id].id,13,5,11f,if(g.power[id])teal else cream)
+            }
             if(a.blocked>=0){panel(-6,-41,12,12,rust,2f);line(-3f,-38f,-3f,-32f,2f,ink);line(3f,-38f,3f,-32f,2f,ink)}
             restore()
         }
@@ -673,7 +689,9 @@ internal class Dial(val host:MainActivity):View(host),Choreographer.FrameCallbac
             7->{
                 label("Wind back time",180,121,24f,gold)
                 paragraph("Tap a floor or winch. Wait releases a job. Keep saves your orders. Your echo keeps its last order until the clock ends.",182)
-                paragraph("Start lets an echo go first. Tap a portrait to see its path. In Review drag the ruler to change a decision.",312)
+                paragraph("Start lets echoes go first. Tap a portrait to see its path. Drag the ruler in Review to change a decision.",295)
+                label("Dots walk   •   Bars work   •   Stripes wait",180,410,14f,teal)
+                label("Blue marks show low tide",180,434,14f,actors[1])
                 key(2,"Play",35,466,290,52,teal)
             }
         }
@@ -684,8 +702,12 @@ internal class Dial(val host:MainActivity):View(host),Choreographer.FrameCallbac
         val g=shown
         label(r.title,122,33,19f)
         key(1,"Pause",269,9,82,42)
-        label(if(details)msg else heading,180,66,14f,gold)
-        label(if(details)follow else if(s.assisted)"Assisted practice" else timeLabel(g.tick),180,85,13f)
+        val blurb=if(details)msg else heading
+        p.textSize=14f
+        label(blurb,180,66,min(14f,4648f/max(1f,p.measureText(blurb))),gold)
+        val sub=if(details)follow else if(s.assisted)"Assisted practice   •   "+timeLabel(g.tick) else timeLabel(g.tick)
+        p.textSize=13f
+        label(sub,180,85,min(13f,4316f/max(1f,p.measureText(sub))),cream)
         if(page!=8){room(g);reader(g)}
         if(page==2){
             key(2,"Return",8,526,98,46);key(10,"Replay",115,526,101,46)
@@ -694,7 +716,7 @@ internal class Dial(val host:MainActivity):View(host),Choreographer.FrameCallbac
         }else{
             key(4,"Start",8,525,76,46);key(5,"Wait",89,525,76,46)
             key(3,"Retry",170,525,80,46);key(8,"Review",255,525,97,46)
-            key(6,"Keep & rewind",8,581,178,48,gold);key(12,"Tapes",192,581,76,48);key(20,"Inspect",273,581,79,48)
+            key(6,"Keep & rewind",8,581,178,48,gold);key(12,"Tapes",192,581,76,48);key(20,if(details)"Done" else "Inspect",273,581,79,48)
         }
         if(page==8)drawColor(ink)
         if(page!=2&&(page!=0||g.won||g.timeout))menus(g)
@@ -702,6 +724,12 @@ internal class Dial(val host:MainActivity):View(host),Choreographer.FrameCallbac
         if(pending>0){
             trace("DRAW $pending ${System.nanoTime()} ${g.tick}")
             pending=0
+            // Some Nougat display drivers publish the previous release fence.
+            // Repeat the same review frame for a conservative display-time bound.
+            if(measuring=="seek"){repeats=3;postInvalidateOnAnimation()}
+        }else if(repeats>0){
+            trace("REDRAW $serial ${System.nanoTime()} ${g.tick}")
+            if(--repeats>0)postInvalidateOnAnimation()
         }
     }
 }

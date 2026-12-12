@@ -6,6 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from report import analyze, display
+from bounds import analyze_bound
 from shared import NS
 
 ORIGIN=500*NS
@@ -79,6 +80,45 @@ class Traces(unittest.TestCase):
         d=self.trace('seek',25,messages,buffers)
         self.assertEqual(d['status'],'unverified')
         self.assertEqual(d['verified'],99)
+
+    def test_retirement_bound(self):
+        messages,buffers=[],[]
+        for i in range(100):
+            t=ORIGIN+i*NS//4
+            messages.extend([f'SEEK {i} {t} {i}',f'DRAW {i} {t+5000000} {i}'])
+            for delay in (25,42,59):
+                messages.append(f'REDRAW {i} {t+delay*1000000} {i}')
+            # A previous frame retires 12 ms into this request. Its own ready
+            # timestamp precedes this request, so it cannot prove a 12 ms bound.
+            for delay in (12,80,97,114):
+                buffers.append(t+delay*1000000)
+        self.trace('seek',25,messages,buffers)
+        original=(self.path/'summary.json').read_bytes()
+        lines=[]
+        with gzip.open(self.path/'rings.jsonl.gz','rt') as stream:
+            for line in stream:
+                poll=json.loads(line)
+                records=['16666667']
+                for row in poll['ring'].splitlines()[1:]:
+                    _,present,_=map(int,row.split())
+                    delay=(present-ORIGIN)%250000000
+                    lead=135000000 if delay==12000000 else 50000000
+                    records.append(f'{present-lead-5000000} {present} {present-lead}')
+                poll['ring']='\n'.join(records)
+                lines.append(json.dumps(poll))
+        with gzip.open(self.path/'rings.jsonl.gz','wt') as stream:
+            stream.write('\n'.join(lines)+'\n')
+        measured=analyze_bound(self.path)
+        self.assertEqual(measured['complete_bounds'],100)
+        self.assertEqual(measured['bound_ms']['p95'],80)
+        self.assertEqual(original,(self.path/'summary.json').read_bytes())
+        with gzip.open(self.path/'game.log.gz','rt') as stream:
+            log=stream.read().replace(f'REDRAW 0 {ORIGIN+25000000} 0',f'REDRAW 0 {ORIGIN+25000000} 1')
+        with gzip.open(self.path/'game.log.gz','wt') as stream:
+            stream.write(log)
+        invalid=analyze_bound(self.path)
+        self.assertEqual(invalid['status'],'unverified')
+        self.assertFalse(invalid['bound_ms'])
 
     def test_memory(self):
         before=dict(name='BEFORE',ns=ORIGIN,total_pss_kib=27000)

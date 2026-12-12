@@ -37,14 +37,14 @@ internal class Scene(private val d:Drive):GLSurfaceView.Renderer{
         glBindBuffer(GL_ARRAY_BUFFER,0);glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,0)
     }
     private val ghost=Batch(256)
-    private val moving=Batch(18000)
+    private val moving=Batch(14000,true)
     private val colors=intArrayOf(0xff6234,0x31b2a2,0xd14937,0xf7bc53,0x779ed5,0xe8dbbe,0x7babc2,0x29b4ae,0x9a655c)
     private val halo=Halo()
     private val sky=Batch(128)
     private var program=0
     private var fog=0
     private var opacity=0
-    private val debug=Batch(12000)
+    private val debug=Batch(10000,true)
     private var calls=0
     private var faces=0
     private var objects=0
@@ -56,7 +56,28 @@ internal class Scene(private val d:Drive):GLSurfaceView.Renderer{
         check(ok[0]!=0){glGetShaderInfoLog(id)}
         return id
     }
+    /** One repeating 8 m pavement tile. Mipmaps suppress shimmer at speed. */
+    private fun asphalt(){
+        val id=IntArray(1)
+        glGenTextures(1,id,0)
+        glBindTexture(GL_TEXTURE_2D,id[0])
+        val tile=Batch.buffer(128*128)
+        val seed=java.util.Random(42)
+        for(y in 0..127)for(x in 0..127){
+            val joint=if(x==0||y==0)23 else if(x==1||y==1)-10 else 0
+            val tracks=if(x in 12..19||x in 44..51||x in 76..83||x in 108..115)9 else 0
+            val fleck=seed.nextInt(43)
+            tile.put((111+fleck-joint-tracks).toByte())
+        }
+        tile.position(0)
+        glTexImage2D(GL_TEXTURE_2D,0,GL_LUMINANCE,128,128,0,GL_LUMINANCE,GL_UNSIGNED_BYTE,tile)
+        glGenerateMipmap(GL_TEXTURE_2D)
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR_MIPMAP_LINEAR)
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR)
+    }
     override fun onSurfaceCreated(gl:GL10?,config:EGLConfig?){
+        android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_DISPLAY)
+        asphalt()
         halo.create(::shader)
         val id=glCreateProgram()
         program=id
@@ -68,15 +89,22 @@ internal class Scene(private val d:Drive):GLSurfaceView.Renderer{
             uniform float opacity;
             uniform float fog;
             varying lowp vec4 v;
+            varying mediump vec3 stone;
             void main(){
                 gl_Position=pv*vec4(pos,1.);
+                stone=vec3(pos.xz*.125,(1.-color.a)*fog);
                 vec3 lit=mix(color.rgb,tint.rgb,tint.a);
                 v=vec4(mix(lit,vec3(.99,.84,.67),fog*smoothstep(35.,320.,gl_Position.w)),opacity);
             }
         """))
         glAttachShader(id,shader(GL_FRAGMENT_SHADER,"""
             varying lowp vec4 v;
-            void main(){gl_FragColor=v;}
+            varying mediump vec3 stone;
+            uniform sampler2D road;
+            void main(){
+                lowp float grain=texture2D(road,stone.xy).r;
+                gl_FragColor=vec4(v.rgb*(1.+stone.z*(grain-.5)),v.a);
+            }
         """))
         glBindAttribLocation(id,0,"pos");glBindAttribLocation(id,1,"color")
         glLinkProgram(id)
@@ -124,6 +152,7 @@ internal class Scene(private val d:Drive):GLSurfaceView.Renderer{
     }
     private fun send(b:Batch,edge:Boolean){
         if(b.nv==0)return
+        b.publish(edge)
         b.vertices.position(0)
         glVertexAttribPointer(0,3,GL_FLOAT,false,16,b.vertices)
         b.vertices.position(12)
@@ -242,7 +271,7 @@ internal class Scene(private val d:Drive):GLSurfaceView.Renderer{
             }
             if(d.mode==Drive.COLLISION||d.overlay)inspect()
             val c=d.player
-            if(vsync>0)android.opengl.EGLExt.eglPresentationTimeANDROID(display,surface,vsync+53_000_000L)
+            if(vsync>0)android.opengl.EGLExt.eglPresentationTimeANDROID(display,surface,vsync+56_000_000L)
             perf.frame(d.ticks,d.simUs,(System.nanoTime()-start)/1000,d.clock.dropped,
                 if(d.screen==0)Drive.MODES[d.mode] else "paused",d.count-1,c.x,c.y,c.z,c.speed(),objects,faces,calls,c.deck,d.flags,d.blend)
             d.flags=0;d.simUs=0

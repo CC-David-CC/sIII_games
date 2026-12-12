@@ -54,7 +54,15 @@ def timing(times, lo, hi, output=None):
         windows.append(n / 10)
         if output:
             output.writerow([s, n, n / 10])
-    result = dict(count=j-i, fps=round((j-i) * NS / (hi-lo), 5),
+    # Every possible one-second window changes at a timestamp or just after
+    # one. Check both ends, including dropouts between nominal sample times.
+    floor_1s = None
+    if sec >= 1:
+        floor_1s = min(idx(lo+NS)-i, j-idx(hi-NS))
+        for k in range(i,idx(hi-NS)):
+            floor_1s = min(floor_1s,bisect.bisect_right(times,times[k]+NS)-k-1)
+    result = dict(min_sliding_1s=floor_1s,
+                  intervals_over_1_24s=sum(x*24>NS for x in gaps),count=j-i, fps=round((j-i) * NS / (hi-lo), 5),
                   interval_ms=stats(x / 1e6 for x in gaps),
                   worst_window_fps=min(windows, default=None),
                   worst_window_s=windows.index(min(windows)) if windows else None,

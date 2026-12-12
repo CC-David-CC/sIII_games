@@ -8,6 +8,7 @@ final class Batch {
     final java.nio.ShortBuffer faces,lines;
     int nv,nf,nl,objects;
     boolean detail;
+    private int surfaceAlpha=0xff000000;
     float xMin=Float.MAX_VALUE,zMin=Float.MAX_VALUE,xMax=-Float.MAX_VALUE,zMax=-Float.MAX_VALUE;
     boolean visible(float[] m){
         for(int i=-1;i<=1;i+=2){
@@ -18,13 +19,27 @@ final class Batch {
     }
     double x0,y0,z0,cs=1,sn,cp=1,sp,cr=1,sr;
     final double[] X=new double[8],Y=new double[8],Z=new double[8];
-    Batch(int maxVertices){
+    private final int[] packed;
+    private final java.nio.IntBuffer upload;
+    private final short[] triangles,edges;
+    Batch(int maxVertices){this(maxVertices,false);}
+    Batch(int maxVertices,boolean streaming){
+        packed=streaming?new int[maxVertices*4]:null;
+        triangles=streaming?new short[maxVertices*2]:null;
+        edges=streaming?new short[maxVertices*4]:null;
         vertices=buffer(maxVertices*16);
+        upload=streaming?vertices.asIntBuffer():null;
         faces=buffer(maxVertices*4).asShortBuffer();
         lines=buffer(maxVertices*8).asShortBuffer();
     }
     static java.nio.ByteBuffer buffer(int n){
         return java.nio.ByteBuffer.allocateDirect(n).order(java.nio.ByteOrder.nativeOrder());
+    }
+    void publish(boolean wire){
+        if(upload==null)return;
+        upload.position(0);upload.put(packed,0,nv*4);
+        if(wire){lines.position(0);lines.put(edges,0,nl);}
+        else{faces.position(0);faces.put(triangles,0,nf);}
     }
     void clear(){nv=nf=nl=objects=0;vertices.clear();faces.clear();lines.clear();}
     void frame(double x,double y,double z,double yaw,double pitch,double roll){
@@ -35,17 +50,28 @@ final class Batch {
         X[i]=x0+u*cs+w*sn;Y[i]=y0+v*cp+f*sp;Z[i]=z0+u*sn-w*cs;
     }
     void vertex(double x,double y,double z,int color){
+        if(packed!=null){
+            int offset=nv++*4;
+            packed[offset]=Float.floatToRawIntBits((float)x);
+            packed[offset+1]=Float.floatToRawIntBits((float)y);
+            packed[offset+2]=Float.floatToRawIntBits((float)z);
+            packed[offset+3]=0xff000000|((color&255)<<16)|(color&65280)|((color>>16)&255);
+            return;
+        }
         xMin=min(xMin,(float)x);zMin=min(zMin,(float)z);
         xMax=max(xMax,(float)x);zMax=max(zMax,(float)z);
         vertices.putFloat((float)x).putFloat((float)y).putFloat((float)z);
-        vertices.putInt(0xff000000|((color&255)<<16)|(color&65280)|((color>>16)&255));
+        vertices.putInt(surfaceAlpha|((color&255)<<16)|(color&65280)|((color>>16)&255));
         nv++;
     }
     void put(int i,int color){vertex(X[i],Y[i],Z[i],color);}
     void tri(int a,int b,int c){
+        if(triangles!=null){triangles[nf++]=(short)a;triangles[nf++]=(short)b;triangles[nf++]=(short)c;return;}
         faces.put((short)a).put((short)b).put((short)c);nf+=3;
     }
-    void edge(int a,int b){lines.put((short)a).put((short)b);nl+=2;}
+    void edge(int a,int b){
+        if(edges!=null){edges[nl++]=(short)a;edges[nl++]=(short)b;return;}
+        lines.put((short)a).put((short)b);nl+=2;}
     void line(double x,double y,double z,double a,double b,double c,int rgb){
         vertex(x,y,z,rgb);vertex(a,b,c,rgb);edge(nv-2,nv-1);
     }
@@ -101,13 +127,14 @@ final class Batch {
     }
     void road(World.Road r){
         int n=nv;
+        surfaceAlpha=0;
         int c=r.material==World.LOOSE?0xb09b7f:r.material==World.DAMP?0x536f82:r.material==World.CURB?0xe2c6a3:0x62707c;
         for(int i=0;i<r.x.length;i++){
             vertex(r.x[i],r.y[i],r.z[i],c);
             if(i>1)tri(n,n+i-1,n+i);
             if(i>0)edge(n+i-1,n+i);
         }
-        edge(nv-1,n);objects++;
+        edge(nv-1,n);objects++;surfaceAlpha=0xff000000;
     }
     void solid(World.Solid s){
         frame(s.x,s.bottom,s.z,s.yaw,0,0);

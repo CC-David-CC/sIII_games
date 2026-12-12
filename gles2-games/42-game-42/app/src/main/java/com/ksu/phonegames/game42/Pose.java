@@ -20,16 +20,22 @@ final class Pose {
         double roofWidth=w*(van?.95:.78), roofLength=l*(van?.75:coupe?.31:.435);
         double rear=van?-.119:coupe?-.068:-.102;
         double glassTop=h-.085;
-        b.taper(.185,belt,w*.975,l,0,w,l*.966,0,rgb);
+        b.taper(.245,belt-.1,w*.92,l-.028,0,w,l,0,rgb);
+        b.taper(belt-.098,belt,w,l-.001,0,w*.94,l*.946,0,rgb);
         b.taper(belt+.002,glassTop,w*.932,l*(van?.834:.642),l*(van?-.078:-.061),
                 roofWidth,roofLength,l*rear,0x32546a);
         b.box(0,h-.04,l*rear,roofWidth+.037,.08,roofLength+.039,rgb);
         if(van)b.box(0,(belt+h)*.5,-.222*l,w*.968,h-belt-.012,l*.548,rgb);
         if(near){
-            b.box(0,.273,back+.052,w*.99,.151,.15,0x243342);
-            b.box(0,belt-.027,0,w*1.008,.063,l*.98,0xffc078);
-            b.panel(0,.47,back-.009,.47,.145,0xffecc3);
-            b.panel(0,.47,back-.012,.325,.056,0x204458);
+            b.taper(.195,.345,w*.88,.205,back+.094,w*.977,.232,back+.088,0x263242);
+            b.panel(0,.298,back-.034,w*.86,.045,0x789295);
+            b.panel(0,.455,back-.025,w*.48,.197,0x252d3a);
+            b.panel(-w*.318,.242,back-.03,.175,.077,0xa4aaaa);
+            b.panel(-w*.318,.242,back-.04,.138,.051,0x0a1723);
+            b.panel(0,belt-.059,back-.01,w*.926,.044,0xffaa6e);
+            b.panel(0,belt-.234,back-.008,w*.933,.037,0x692c2a);
+            b.panel(0,.47,back-.031,.47,.145,0xffecc3);
+            b.panel(0,.47,back-.033,.325,.056,0x204458);
             b.panel(0,belt-.146,back-.012,.125,.067,0xf8dec1);
             b.panel(0,.347,-back+.01,w*.58,.154,0x132330);
             if(van){
@@ -40,6 +46,16 @@ final class Pose {
                     b.box(j*w*.464,belt+.084,l*.182,.169,.118,.179,rgb);
                     b.box(j*roofWidth*.491,h-.078,l*rear,.064,.117,roofLength,0xffc078);
                 }
+                // Defroster, wiper and roof seam follow the sloping rear glass.
+                double lo=-l*.382,hi=l*rear-roofLength*.5;
+                for(int j=1;j<6;j++){
+                    double t0=j/6.;
+                    b.panel(0,mix(belt,glassTop,t0),mix(lo,hi,t0)-.014,w*.68,.012,0x517281);
+                }
+                b.panel(0,glassTop-.037,hi-.085,.4,.045,c.brake>.05?0xff4934:0x932337);
+                b.box(0,belt+.077,lo+.027,w*.45,.027,.142,0x192f3d);
+                b.box(0,h+.023,l*rear-roofLength*.35,.115,.061,.21,0x24394c);
+                b.box(0,h+.105,l*rear-roofLength*.35,.023,.166,.025,0x273a4d);
                 if(coupe)b.box(0,belt+.05,-l*.458,w,.083,.16,0x232a33);
             }
         }
@@ -58,8 +74,17 @@ final class Pose {
                 int i=j==2?3:j==3?2:j;
                 World.Hit a=c.hits[i];
                 double u=mix(wx[i],c.wx[i],t),v=mix(wz[i],c.wz[i],t);
-                double dx=(u-b.x0)*.145,dz=(v-b.z0)*.145;
-                b.vertex(u+dx,a.y+.027-(a.nx*(u+dx-c.wx[i])+a.nz*(v+dz-c.wz[i]))/a.ny,v+dz,0x27303b);
+                double dx=(u-b.x0)*.17-.27,dz=(v-b.z0)*.17+.41;
+                if(i>1){dx-=.79*sin(angle);dz+=.79*cos(angle);}
+                b.vertex(u+dx,a.y+.027-(a.nx*(u+dx-c.wx[i])+a.nz*(v+dz-c.wz[i]))/a.ny,v+dz,0x3c4d60);
+            }
+            b.endQuad();
+            for(int j=0;j<4;j++){
+                int i=j==2?3:j==3?2:j;
+                World.Hit a=c.hits[i];
+                double u=mix(wx[i],c.wx[i],t),v=mix(wz[i],c.wz[i],t);
+                double dx=(u-b.x0)*.16,dz=(v-b.z0)*.16;
+                b.vertex(u+dx,a.y+.036-(a.nx*(u+dx-c.wx[i])+a.nz*(v+dz-c.wz[i]))/a.ny,v+dz,0x172235);
             }
             b.endQuad();
         }

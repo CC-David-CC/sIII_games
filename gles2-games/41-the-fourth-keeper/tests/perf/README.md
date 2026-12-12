@@ -36,3 +36,19 @@ Add `--serial SERIAL` and use `adb -s SERIAL` for the workload command if severa
 * `samples.jsonl` records `dumpsys meminfo` after the `BEFORE ns` and `AFTER ns operationCount` markers. The driver holds the same scene while each snapshot runs. The summary gives the changes in KiB over 100 operations. PSS can move with resource caches and garbage collection. A single pair of snapshots cannot establish the cause of growth.
 
 The host tests generate synthetic timing records in temporary folders. Their results verify the collector's calculations and rejection cases only.
+
+## Seek timing with repeated identical frames
+
+The first isolated seek trace on the SPH-L710 showed why the timestamp of the next layer presentation alone is insufficient. All 100 requests had matching ticks in the draw log, yet the one SurfaceFlinger row presented inside each request had a ready fence from an earlier state. The first such timestamp even preceded the first correct draw. This pattern is consistent with a driver reporting a buffer's retirement. The trace cannot establish the precise cause or a display-latency pass. No timestamps are shifted across rows.
+
+For a separate bound measurement the isolated seek workload schedules three extra invalidations after the correct frame. The timeline remains paused on the requested tick. The main report still applies its original single-frame rule. Run the supplemental check on the saved directory.
+
+```sh
+out=$(mktemp -d)
+python3 tests/run41.py --mode seek --quality full --output "$out"
+python3 tests/perf/bounds.py "$out/perf"
+```
+
+The supplemental script writes `seek-bounds.csv` and `seek-bounds.json` alongside the unchanged `seeks.csv` and `summary.json`. For each request it checks one matching initial draw plus three ordered redraws at the same tick before the next request. It accepts only complete SurfaceFlinger triplets from the activity layer. The time order must be request ≤ correct draw end ≤ desired ≤ ready ≤ reported presentation < next request or END. The earliest such reported time bounds the first correct frame from above if the timestamp denotes presentation or subsequent buffer retirement. This depends on the layer remaining on the logged tick and the driver timestamp representing a completed display operation. There is no independent measurement of light from the panel.
+
+A result requires 100 complete bounds and clean ring coverage. The p95 threshold of 100 ms is strict. An upper bound above the threshold leaves actual first-display latency unresolved. Keep the extra redraws separate from the normal single-refresh experience. Draw completion and ready-fence statistics are diagnostic measurements only. The synthetic test supplies a misleading earlier retirement, checks that the analyzer selects the later same-state row, then changes one redraw tick and verifies that the analyzer withholds the aggregate bound.

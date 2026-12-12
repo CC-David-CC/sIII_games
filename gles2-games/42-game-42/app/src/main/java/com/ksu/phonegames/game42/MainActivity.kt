@@ -89,6 +89,7 @@ internal class Dash(val host:MainActivity,val gl:GLSurfaceView,val d:Drive,val s
     private val modes=arrayOf("Road test","Wireframe","Collision","Finished")
     private var line1="";private var line2="";private var line3=""
     private var lastStatus=0L
+    private var lastInstruments=0L
     init{
         d.garage(selected)
         if(!quiet)d.traffic(42)
@@ -139,7 +140,12 @@ internal class Dash(val host:MainActivity,val gl:GLSurfaceView,val d:Drive,val s
                 if(d.screen==2||d.mode==2)diagnostics()
             }
         }
-        invalidate()
+        // Inputs invalidate immediately. Refresh numeric instruments at ten Hz,
+        // avoiding a second full-screen surface transaction on every city frame.
+        if(ns-lastInstruments>=94_000_000L||mapOpen){
+            invalidate()
+            lastInstruments=ns
+        }
         scene.vsync=ns
         gl.requestRender()
     }

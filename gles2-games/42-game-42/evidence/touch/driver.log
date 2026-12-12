@@ -1,0 +1,7 @@
+--------- beginning of crash
+--------- beginning of system
+--------- beginning of main
+12-12 05:16:01.995  4534  4550 I RoadTest: automated touch Stop Line best ticks=630
+12-12 05:16:05.782  4534  4550 I RoadTest: invalidated attempt and restarts preserved best
+12-12 05:16:10.158  4534  4550 I RoadTest: resume, save and car switch passed
+12-12 05:16:17.269  4639  4655 I RoadTest: restored to garage, van, best ticks=630

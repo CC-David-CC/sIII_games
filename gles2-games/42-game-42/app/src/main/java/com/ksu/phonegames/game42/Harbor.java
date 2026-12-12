@@ -27,6 +27,18 @@ final class Harbor {
     }
     static void detail(Batch b,World.Solid s){
         b.frame(s.x,s.top,s.z,s.yaw,0,0);
+        if(s.kind==World.BUILDING&&s.yaw==0){
+            double floor=s.bottom<5?0:12;
+            double x=s.x-s.width*.5,z=s.z-s.length*.5,h=s.top-floor;
+            double dx=-h*.42,dz=h*.28;
+            for(int edge=0;edge<2;edge++){
+                double a=x+(edge==0?s.width:0),v=z+s.length;
+                double start=z+(edge==0?s.length:0);
+                b.vertex(x,floor+.012,start,0x384456);b.vertex(a,floor+.012,v,0x384456);
+                b.vertex(a+dx,floor+.012,v+dz,0x4a596d);b.vertex(x+dx,floor+.012,start+dz,0x4a596d);
+                b.endQuad();
+            }
+        }
         if(s.name.equals("Tower")){
             for(int j=0;j<12;j++){
                 double a=j*PI/6;

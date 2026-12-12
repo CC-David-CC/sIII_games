@@ -40,3 +40,24 @@ python3 tests/survey.py build/survey --verify-only
 Choose a fresh directory for each capture. The script sets the isolated `cache/survey` marker and removes it on exit. It leaves ordinary saves alone. Allow about eight minutes. RoadTour taps Free Drive and supplies the same analog commands as the performance driver. It pauses, taps Freeze & inspect and advances one tick at a time to isolate four moments on one continuous drive. The first two show the upper and lower roads at Sail Bridge. The third catches the transition out of flight at the dock ramp. The last records a side contact with the ferry wall.
 
 For each pose the test taps Road test, Wireframe, Collision and Finished. It checks the same tick, state digest, camera and interpolation value after every capture. The output includes sixteen 720 × 1280 PNGs, `survey.csv`, the instrumentation log and the installed APK hash. Compare the wheels and deck edges in each group, then the wall and contact normals. The report verifies the capture sequence and state equality. A person still needs to inspect rendering and label readability.
+
+See [Driving and medals](DRIVER.md) for the two-thumb tour and workload runner.
+The geometry, light and trim folders in [render](../evidence/render/) contain
+full-size phone images and matching one-minute diagnostic workload traces.
+Replay the analyses with the following commands.
+
+```sh
+for result in evidence/render/*/perf; do python3 tests/perf/analyze.py "$result"; done
+```
+
+The two initial screenshots for each revision use the same launch and four
+seconds of straight acceleration. Android shell input and asynchronous capture
+can shift the moving position slightly. These are scene comparisons. For exact
+matches across views use the frozen survey above. No screenshots are taken
+while collecting display intervals.
+
+A sustained floor of 24 FPS is evaluated in *all* one-second windows. A separate
+interval counter measures individual gaps above 1/24 s. At 60 Hz an interval
+of three refreshes is close to 50 ms and misses that tighter limit even when
+every one-second window contains at least 29 distinct buffers. The original
+30 FPS contract and its stricter percentiles stay in every pacing verdict.
