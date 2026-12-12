@@ -28,11 +28,13 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private var filtered=0f
     private var gotSample=false
     private var listening=false
+    private var adjustingRide=saved?.getBoolean("adjustRide")?:false
     private var level=saved?.getInt("level")?:0
     @Suppress("DEPRECATION")
     private var r=saved?.getSerializable("river") as? River ?:River(level,true)
     private var page=when(saved?.getString("page")){
         "RIDE","REST"->Page.REST
+        "TILT"->if(adjustingRide)Page.REST else Page.MAP
         "RESULT"->Page.RESULT
         else->Page.MAP
     }
@@ -80,18 +82,23 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         if(page==Page.RIDE && r.state==River.PLAY && finger<0)r.steer(River.lean(filtered.toDouble(),neutral.toDouble()))
     }
     override fun pause(){
-        if(page==Page.RIDE)show(Page.REST)
-        else if(page==Page.TILT)show(Page.MAP)
+        if(page==Page.RIDE){r.target=r.x;show(Page.REST)}
+        else if(page==Page.TILT)finishSetup()
     }
     override fun save(out:Bundle){
         out.putSerializable("river",r)
         out.putString("page",page.name)
         out.putInt("level",level)
+        out.putBoolean("adjustRide",adjustingRide)
     }
     override fun back():Boolean{
         if(page==Page.MAP)return false
-        if(page==Page.RIDE)pause() else show(Page.MAP)
+        if(page==Page.RIDE||page==Page.TILT)pause() else show(Page.MAP)
         return true
+    }
+    private fun finishSetup(){
+        show(if(adjustingRide)Page.REST else Page.MAP)
+        adjustingRide=false
     }
     private fun start(gentle:Boolean){
         r=River(level,gentle)
@@ -103,12 +110,12 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             in 1..6->{level=id-1;refresh()}
             7->start(true)
             8->start(false)
-            9->show(Page.TILT)
+            9->{adjustingRide=page==Page.REST;show(Page.TILT)}
             10->audio.effects=!audio.effects
             11->audio.music=!audio.music
             12->pause()
             13->show(Page.RIDE)
-            14->show(Page.MAP)
+            14->if(page==Page.TILT)finishSetup() else show(Page.MAP)
             15->start(r.gentle)
             16->{level=(level+1)%6;start(r.gentle)}
             17,18->{
@@ -116,7 +123,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                 tilt=id==17
                 if(tilt)neutral=filtered
                 prefs.edit().putBoolean("tilt",tilt).putFloat("neutral",neutral).apply()
-                show(Page.MAP)
+                finishSetup()
             }
         }
     }
@@ -238,6 +245,16 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             }else art.stamp(this,art.star,x,cy,39+bob())
         }
         if(r.familyY()>40)art.stamp(this,art.mama,180f,r.familyY().toFloat(),83f)
+        if(r.state==River.PLAY){
+            // Short wakes end at the raft. They freeze with gentle mode.
+            for(i in 0..6){
+                val t=((r.time*1.9+i*.143)%1).toFloat()
+                val radius=3.6f-2*t
+                val offset=24+21*t
+                dot(raft-offset,y+14+41*t,radius,0x99c6f8ff.toInt())
+                dot(raft+offset,y+14+41*t,radius,0x99c6f8ff.toInt())
+            }
+        }
         for(i in 0 until r.ducks){
             val dx=if(i%2==0)-15 else 15
             art.stamp(this,art.duck,(raft+dx+bob(i)*1.3f),y+40+i/2*26+bob(i),31f)
@@ -275,7 +292,17 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         panel(15,547,330,76,teal,32f)
         panel(47,580,266,9,pine,4f)
         arrow(36,585,10,-1,paper);arrow(324,585,10,1,paper)
+        val target=r.target.toFloat()
+        if(abs(target-raft)>12f){
+            panel(min(raft,target).toInt(),581,abs(target-raft).toInt(),6,grass,3f)
+            dot(target,584f,10f,paper)
+            dot(target,584f,6f,teal)
+        }
         dot(raft,584f,18f,lemon)
+        if(tilt&&finger<0){
+            panel(178,558,4,10,mist,2f)
+            panel(178,602,4,10,mist,2f)
+        }
         for(i in 0 until r.stars)art.stamp(this,art.star,150f+i*30,544f,30f)
         if(r.state==River.READY || r.waiting){
             val x=if(r.waiting && goal>=0)goal else 180f+95*sin(elapsed*2).toFloat()
@@ -288,6 +315,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         playButton(13,"Resume",40,268,280,grass)
         button(15,"Restart",40,355,280,61,teal,paper)
         button(14,"Map",40,430,280,61,teal,paper)
+        button(9,if(tilt)"Recenter or switch to drag" else "Try tilt",40,497,280,43,teal,paper,16)
         button(10,if(audio.effects)"Sound on" else "Sound off",25,548,149,56,teal,paper)
         button(11,if(audio.music)"Music on" else "Music off",186,548,149,56,teal,paper)
     }
@@ -314,9 +342,10 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         label("Hold comfortably, then set the center.",180,150,17,mist)
         panel(23,193,314,163,teal,31f)
         val x=if(gotSample)River.lean(filtered.toDouble(),neutral.toDouble()).toFloat() else 180f
+        panel(178,204,4,139,mist,2f)
         art.stamp(this,art.boats[level%3],x,274f,114f)
         if(gotSample)playButton(17,"Set tilt center",33,389,294,grass)
         button(18,"Use drag",33,473,294,60,lemon,ink)
-        button(14,"Map",33,550,294,56,teal,paper)
+        button(14,if(adjustingRide)"Back to pause" else "Map",33,550,294,56,teal,paper)
     }
 }

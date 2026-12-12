@@ -74,7 +74,19 @@ public class WorkshopTest {
         }
         Workshop loop=new Workshop(10);
         loop.select(1);loop.tap(11);loop.tap(11);loop.tap(11);finish(loop);
-        check(loop.wave==2&&loop.stuck!=0,"loop ends");
+        check(loop.wave==2&&loop.stopReason()==Workshop.REPEATED,"loop ends");
+        Workshop test=new Workshop(2);
+        finish(test);
+        check(test.stopReason()==Workshop.EMPTY,"missing part");
+        test.select(Workshop.SPRING);test.tap(11);test.tap(11);test.tap(11);finish(test);
+        check(test.stopReason()==Workshop.EDGE,"jump off board");
+        test=new Workshop(1);
+        test.tap(16);finish(test);
+        check(test.stopReason()==Workshop.ROCK,"rock");
+        test=new Workshop(4);
+        test.select(Workshop.ROLL);
+        test.tap(11);test.tap(12);test.tap(13);finish(test);
+        check(test.stuck==0&&test.lit!=0&&test.stopReason()==Workshop.MORE_HOMES,"unlit house");
         check(!build(3,21,4,22,4,23,11).star(),"optional detour");
         build(4,11,4,12,4,13,12,18,6);
         build(10,11,4,12,12,13,15,8,7,3,4,17,5,22,4,23,4);

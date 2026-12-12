@@ -167,6 +167,9 @@ internal class PicnicArt {
         save();translate(0f,2*sin(t*4).toFloat())
         for(x in intArrayOf(94,224)){
             oval(x,192,20,20,ink);oval(x,192,11,11,cream);oval(x,192,6,6,glass)
+            save();translate(x.toFloat(),192f);rotate((t*122%360).toFloat())
+            for(k in 0..3){oval(0,-8,2,2,ink);rotate(90f)}
+            restore()
         }
         rect(51,114,140,75,9,red)
         rect(65,127,107,41,4,glass)

@@ -111,7 +111,8 @@ internal class Cockpit(context: Context, private val game: GameRenderer,
             text("BEST   $record     •     %.1f s".format(f.elapsed),180,215,15)
         } else {
             text(f.failure,180,178,17,paper,false,308)
-            text("Follow the dot to correct your path.",180,208,15,aqua)
+            text(if(f.returning||f.missTime>0)"Circle back until the amber dot is ahead."
+                else "Match the stick to the amber dot.",180,208,15,aqua)
         }
         if (f.won) {
             plate(16,252,328,49)
@@ -124,6 +125,29 @@ internal class Cockpit(context: Context, private val game: GameRenderer,
         if(f.won && game.level<Route.ALL.lastIndex) button(Button.NEXT,"NEXT FLIGHT",16,414,328,56,sun)
         button(Button.START,if(f.won)"FLY AGAIN" else "RETRY",16,482,328,56,if(f.won)paper else sun)
         button(Button.BACK,"HANGAR",16,550,328,56,ink)
+    }
+
+    // The orange point is the actual bearing to the aim point, including
+    // off-screen targets. The white glider always points along our heading.
+    private fun Canvas.bearing(f:Flight){
+        val accent=if(f.lift && f.route().climb)aqua else sun
+        circle(313f,173f,32f,glass)
+        save()
+        translate(313f,173f)
+        brush.strokeWidth=2f
+        brush.color=paper
+        for(i in 0..3){
+            drawLine(0f,-28f,0f,-25f,brush)
+            rotate(90f)
+        }
+        brush.strokeWidth=3f
+        drawLine(-10f,2f,0f,-3f,brush)
+        drawLine(10f,2f,0f,-3f,brush)
+        drawLine(-4f,8f,4f,8f,brush)
+        drawLine(0f,-8f,0f,10f,brush)
+        rotate(Math.toDegrees(f.bearing).toFloat())
+        circle(0f,-20f,4.7f,accent)
+        restore()
     }
 
     private fun Canvas.flight() {
@@ -150,7 +174,9 @@ internal class Cockpit(context: Context, private val game: GameRenderer,
         val error=when {
             f.missTime>0 -> "Missed hoop   •   Turn back"
             f.returning -> if (f.bearing<0) "‹   Circle left for another approach" else "Circle right for another approach   ›"
-            landing && f.z<route.stripZ -> "Level the wings for touchdown"
+            landing && f.z<route.stripZ && f.y<1.8 && f.vertical< -1.8 -> "Hard descent   •   Lift the nose"
+            landing && f.z<route.stripZ && abs(f.bank)>.45 -> "Release the bank to level your wings"
+            landing && f.z<route.stripZ -> "Hold steady for touchdown"
             route.climb && f.lift -> "Circle inside the lift"
             f.bearing<-.23 -> "‹   Bank left"
             f.bearing>.23 -> "Bank right   ›"
@@ -162,6 +188,12 @@ internal class Cockpit(context: Context, private val game: GameRenderer,
         // Remote sight repeats the control position above the pilot's thumb.
         plate(12,137,90,88)
         sight(57f,181f,5.6f)
+        bearing(f)
+        if(!route.climb){
+            val cells=route.gates.size
+            for(i in 0 until cells)plate(180-cells*9+i*18,134,15,5,
+                when{ i<f.passed -> aqua; i==f.passed -> sun; else -> glass },2f)
+        }
         if(game.screen==Screen.READY) {
             circle(180f,282f,36f,glass)
             text(ceil(game.count).toInt().toString(),180,297,39,sun,true)

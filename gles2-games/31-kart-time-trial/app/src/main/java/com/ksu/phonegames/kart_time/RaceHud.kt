@@ -77,6 +77,20 @@ internal class RaceHud(
         drawPath(path,paint)
         paint.style = Paint.Style.FILL
         val r = game.race
+        for ((index,gate) in r.track.gates.withIndex()){
+            dot[0]=gate.x.toFloat()
+            dot[1]=gate.z.toFloat()
+            matrix.mapPoints(dot)
+            val target=live && index==r.nextGate % Circuit.GATES
+            paint.color=ink
+            drawCircle(dot[0],dot[1],if(target)5f else 3.2f,paint)
+            paint.color=if(target)white else if(index==0)yellow else mint
+            drawCircle(dot[0],dot[1],if(target)3.9f else 2f,paint)
+            if(target){
+                paint.color=ink
+                drawCircle(dot[0],dot[1],1.6f,paint)
+            }
+        }
         dot[0] = if (live) r.x.toFloat() else 0f
         dot[1] = if (live) r.z.toFloat() else 0f
         matrix.mapPoints(dot)
@@ -132,7 +146,7 @@ internal class RaceHud(
         val t = best()
         label(if (t>0) "%.2f s   •   %s".format(t,medal(t)) else "SET YOUR FIRST TIME",101,379,17,yellow,true)
         label("Auto throttle  •  Hold arrows to steer",101,405,14,white,true)
-        label("Brake into tight bends while turning.",101,426,14,white,true)
+        label(if(game.level==1) "Hairpin   •   Brake to 27 km/h." else "Aim for the white ring on the map.",101,426,14,white,true)
         label("Mint bars suggest which keys to hold.",101,445,14,mint,true)
         button(Action.RACE,"RACE    /    3 LAPS",16,468,328,52,yellow,20)
         button(Action.SCHOOL,"PRACTICE    /    1 LAP WITH STEERING HELP",16,528,328,44,panel,14)
@@ -182,7 +196,7 @@ internal class RaceHud(
         box(10,10,92,94,panel)
         map(24,19,true)
         box(108,10,178,94,panel)
-        label(if (r.assisted) "GUIDED" else laps[r.laps+1],153,34,15,mint)
+        label(if (r.assisted) "GUIDED" else laps[(r.laps+1).coerceAtMost(3)],153,34,15,mint)
         label(flags[r.nextGate-1],238,34,14)
         val ticks = (r.elapsed*100).toInt()
         clock.setLength(0)
@@ -196,6 +210,8 @@ internal class RaceHud(
             r.escapeDirection == -1 -> "‹   HOLD LEFT TO REJOIN"
             r.invalid -> "MISSED GATE    •    Pause to recover"
             r.wrongWay -> "WRONG WAY    •    Pause to recover"
+            r.suggestedBrake() && game.level==1 && abs(turn)>1.65 ->
+                if(turn>0) "BRAKE   •   27 km/h   ›" else "‹   BRAKE   •   27 km/h"
             r.suggestedBrake() -> if(turn>0) "BRAKE • RIGHT BEND AHEAD" else "BRAKE • LEFT BEND AHEAD"
             abs(turn)>.38 -> if(turn>0) "RIGHT BEND AHEAD" else "LEFT BEND AHEAD"
             r.grass -> "BACK TO TARMAC"

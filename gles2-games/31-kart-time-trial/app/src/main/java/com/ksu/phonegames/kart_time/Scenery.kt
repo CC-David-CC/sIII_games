@@ -72,6 +72,24 @@ internal fun landscape(track: Circuit, level: Int): Mesh = Model().apply {
                 if (i%12 < 6) 0x26354c else 0x394c66)
             quad(a.at(wall,0.47), b.at(wall,0.47), b.at(wall+side*0.13,0.47),
                 a.at(wall+side*0.13,0.47), band)
+            // Mark the outside of each real bend. Faces point upstream and
+            // are raised above the rail, clear of the kart and contact area.
+            if(i%7==0){
+                val sweep=KartRace.wrap(track.ahead(i,3.8).yaw-a.yaw)
+                if(sweep*side < -.23){
+                    val post=a.at(wall+.065*side,0.0)
+                    box(post.x,.46,post.z,.04,.30,.04,0x27334b)
+                    fun mark(u:Double,y:Double,depth:Double)=V(
+                        a.edgeX(wall-u*side)-a.forwardX*depth,y,a.edgeZ(wall-u*side)-a.forwardZ*depth)
+                    quad(mark(-.43,.76,0.0),mark(.43,.76,0.0),
+                        mark(.43,1.47,0.0),mark(-.43,1.47,0.0),0xffcf39)
+                    for(k in listOf(-1,1)){
+                        val h=1.11+.27*k
+                        quad(mark(.05,1.11,.016),mark(.29,1.11,.016),
+                            mark(-.05,h,.016),mark(-.29,h,.016),0x182542)
+                    }
+                }
+            }
             if (i%9 == 0) {
                 val p = a.at((5.1 + sin(i * 2.7))*side, 0.0)
                 val near = track.points[track.nearest(p.x,p.z)]

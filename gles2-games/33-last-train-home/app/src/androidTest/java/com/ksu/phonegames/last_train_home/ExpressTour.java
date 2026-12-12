@@ -146,7 +146,14 @@ public class ExpressTour extends InstrumentationTestCase {
                     see("Mina");
                 }
                 pin(pairs[i][n].charAt(1)-48);
-                if(n==3)capture("report"+i);
+                if(n==3){
+                    capture("report"+i);
+                    touch(289,87);
+                    see("LINKS");
+                    capture("log"+i);
+                    touch(172,584);
+                    see("Notebook 4");
+                }
                 touch(180,510);
                 if(n!=3){
                     see("INFER");

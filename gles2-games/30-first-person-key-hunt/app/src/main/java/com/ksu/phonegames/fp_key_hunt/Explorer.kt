@@ -264,7 +264,7 @@ internal class Explorer(context:Context,private val prefs:SharedPreferences,
         label("Blue crystals reward side trips.",180,392,16,cyan)
         steering(400)
         button(5,if(guide)"Guide on   /   Practice" else "Guide off   /   Timed",15,458,330,60,if(guide)jade else marine,if(guide)deep else white,19)
-        label("Guide mode suggests your next step.",180,545,15,ice)
+        label("Guide mode lights your route and next step.",180,545,15,ice)
         settings()
     }
     private fun Canvas.minimap(){
@@ -280,13 +280,34 @@ internal class Explorer(context:Context,private val prefs:SharedPreferences,
                 '*'->if(!g.gem)dot(a+4f,b+4f,3.8f,cyan)
             }
         }
+        if(guide){
+            // Draw the same shortest path the highlighted step button follows.
+            val cost=if(g.key)room.toDoor else room.toKey
+            var tile=g.tile()
+            while(cost[tile]>1 && cost[tile]<999){
+                var next=tile
+                for(delta in Vault.DIR)if(cost[tile+delta]<cost[tile]){
+                    next=tile+delta
+                    break
+                }
+                if(next==tile)break
+                tile=next
+                dot(255f+(tile%12)*8,17f+(tile/12)*8,1.6f,jade)
+            }
+        }
         val a=251+g.x.toFloat()*8
         val b=13+g.z.toFloat()*8
         dot(a,b,4.8f,deep)
         dot(a,b,3.7f,white)
+        save()
+        translate(a,b)
+        rotate(Math.toDegrees(g.angle).toFloat())
+        brush.strokeWidth=2f
         brush.color=white
-        brush.strokeWidth=2.5f
-        drawLine(a,b,a+sin(g.angle).toFloat()*9,b-cos(g.angle).toFloat()*9,brush)
+        drawLine(0f,0f,0f,-10f,brush)
+        drawLine(0f,-10f,-3f,-6f,brush)
+        drawLine(0f,-10f,3f,-6f,brush)
+        restore()
     }
     private fun Canvas.walk(){
         panel(0,0,360,100,deep,0f)
@@ -312,6 +333,7 @@ internal class Explorer(context:Context,private val prefs:SharedPreferences,
             flash>0->prompt
             g.locked->"Locked. Find the gold key."
             direction>=0->hint[direction]
+            guide&&!g.key&&g.tile()==room.key->"Move to the middle of the key tile."
             else->if(assist)"Left side walks and turns. Arrows step." else "Left side walks. Right side turns."
         },180,536,16,if(flash>0)gold else white)
         button(14,"Turn L",8,555,62,62,marine,white,15)

@@ -72,6 +72,15 @@ internal fun ocean(route: Route) = Model().apply {
         val z=155*sin(angle)-75
         taper(x,z,-.4,8+19*abs(cos(angle*4)),21.0,19.0,.06,0x377586,8)
     }
+    // High banks of cloud give the pilot a horizon when climbing.
+    // All are above the 30 m ceiling and share the static ocean batch.
+    for(i in 0..13){
+        val x=sin(i*4.3)*97
+        val z=cos(i*4.3)*119-78
+        val y=35+4*sin(i*2.0)
+        taper(x,z,y,3.5,18.0,6.0,.43,if(route.index==4)0xffd59d else 0xfff9df,7)
+        taper(x+2,z,y+2,4.1,8.0,5.0,.28,if(route.index==4)0xffedd5 else 0xf6feff,7)
+    }
     for (i in 1..150) {
         val x=sin(i*141.0)*85
         val z=cos(i*97.0)*150-72
@@ -99,6 +108,12 @@ internal fun field(r: Route) = Model().apply {
     box(x,.025,z-18,width,.008,18.0,0x39485c)
     for (i in 0..7) box(x,.034,z-2-i*4,.13,.004,1.05,0xfffaea)
     for (side in listOf(-1,1)) {
+        // Approach arrows lead to the threshold, set below wing height.
+        for(i in 1..3){
+            val anchor=z+3*i
+            val a=x+side*5.0
+            tri(V(a+.96,.04,anchor+.65),V(a-.96,.04,anchor+.65),V(a,.04,anchor-1.1),0xffdc5e)
+        }
         box(x+side*5.8,.035,z-18,.12,.004,18.0,0xffffff)
         for(i in 1..5) box(x+side*i,.036,z-1.6,.31,.005,1.4,0xfff8e0)
         for(i in 0..8) box(x+side*6.2,.03,z-i*4,.28,.04,.28,if(i==0) 0x58ffb9 else 0xff823b)

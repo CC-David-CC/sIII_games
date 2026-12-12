@@ -9,7 +9,7 @@ import com.ksu.phonegames.core.*
 
 internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private val audio:GameAudio<Cue>,saved:Bundle?):ArcadeView(context,audio) {
-    private enum class Page { MENU,INTRO,BOARD,READ,NAME,FEEDBACK,HINT,PROOF,CHOICE,END,PAUSE,REPLAY,INFER }
+    private enum class Page { MENU,INTRO,BOARD,READ,NAME,FEEDBACK,HINT,PROOF,CHOICE,END,PAUSE,REPLAY,INFER,LINKS }
     private val navy=0xff142339.toInt()
     private val panelInk=0xff203952.toInt()
     private val night=0xff0d192b.toInt()
@@ -23,7 +23,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private val titleFont=Typeface.create("serif",Typeface.BOLD)
     private val cases=Array(3){Casebook(context.assets.open("case$it.txt"))}
     private val progress=Array(3){Casebook.Progress(prefs.getString("save$it","")!!)}
-    private var i=saved?.getInt("case") ?: 0
+    private var i=(saved?.getInt("case") ?: 0).coerceIn(cases.indices)
     private val book get()=cases[i]
     private val p get()=progress[i]
     private var page=Page.valueOf(saved?.getString("page") ?: "MENU")
@@ -52,6 +52,21 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         out.putInt("leaf",leaf)
         out.putInt("feedback",feedback)
     }
+    init{
+        // An old Android task may be reopened after this case was restarted.
+        val state=if(page==Page.PAUSE)resume else page
+        val stale=when(state){
+            Page.END->p.choice<0
+            Page.NAME->p.step!=3
+            Page.INFER->p.step>=3
+            Page.PROOF,Page.CHOICE->p.step!=4 || p.choice>=0
+            Page.READ->focus !in 0 until p.count() || p.step==4
+            Page.FEEDBACK->p.step==4 || feedback==Casebook.RETHINK&&p.step>=3
+            Page.LINKS,Page.BOARD,Page.HINT->p.step==4
+            else->false
+        }
+        if(stale){page=Page.MENU;resume=Page.MENU}
+    }
     private fun store(){
         prefs.edit().putString("save$i",p.save()).apply()
     }
@@ -71,7 +86,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     override fun back():Boolean{
         when(page){
             Page.MENU->return false
-            Page.READ,Page.FEEDBACK,Page.HINT,Page.NAME,Page.INFER->show(Page.BOARD)
+            Page.LINKS,Page.READ,Page.FEEDBACK,Page.HINT,Page.NAME,Page.INFER->show(Page.BOARD)
             Page.CHOICE->show(Page.PROOF)
             Page.PAUSE->show(resume)
             Page.REPLAY->show(if(p.choice>=0)Page.END else Page.PAUSE)
@@ -143,6 +158,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             33->if(i<2)open(i+1) else menu()
             34->show(Page.REPLAY)
             in 35..37->submit(id-35)
+            38->if(p.step in 1..3)show(Page.LINKS)
         }
     }
     private fun pinNames():String{
@@ -223,6 +239,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             when(page){
                 Page.READ->readScreen()
                 Page.BOARD->board()
+                Page.LINKS->links()
                 else->dialog()
             }
         }
@@ -259,10 +276,24 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         label("Resolve a case without hints to earn a star",180,549,15,muted)
         soundBar(567)
     }
+    private fun Canvas.links(){
+        label("Conductor’s log",180,93,24,gold,titleFont)
+        for(j in 0 until p.step){
+            val pair=book.round[j][0]
+            val question=book.question[j]
+            val y=112+142*j
+            panel(15,y,330,132,cream)
+            label(book.files[pair[0]-'0'][1]+"  +  "+book.files[pair[1]-'0'][1],180,y+23,16,red,titleFont,308)
+            paragraph(question[0],y+31,65,15)
+            label(question[question[4].toInt()+1],180,y+115,16,navy,heavy,301)
+        }
+        button(2,"Back to notebook",15,555,330,61,gold,navy)
+    }
     private fun Canvas.board(){
         window(60,119)
         panel(14,71,332,99,cream)
-        label(if(p.step==3)"FINAL REPORT" else "LEAD  ${p.step+1} / 3",180,95,13,red,heavy)
+        if(p.step>0)button(38,"Log   ›",242,73,98,29,navy,gold,14)
+        label(if(p.step==3)"FINAL REPORT" else "LEAD  ${p.step+1} / 3",if(p.step>0)123 else 180,95,13,red,heavy)
         paragraph(book.round[p.step][1],102,64,16)
         for(j in 0..8){
             val x=14+j%3*112
@@ -273,6 +304,10 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             }else{
                 val pinned=p.pinned(j)
                 button(10+j,"",x,y,106,69,if(pinned)gold else panelInk,cream)
+                if(pinned){
+                    dot(x+14f,y+14f,5f,red)
+                    dot(x+13f,y+12f,1.6f,cream)
+                }
                 val ink=if(pinned)navy else cream
                 label(if(pinned)"PINNED" else if(p.visited(j))"READ" else "OPEN",x+53,y+22,11,if(pinned)red else mint,heavy)
                 label(book.files[j][1],x+53,y+49,16,ink,body,99)
@@ -415,6 +450,13 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             tri(x,42f+k%3*12,17f,20f,muted)
         }
         panel(0,107,360,h-100,0xff385c70.toInt(),0f)
+        // Moonlight on the passing water, with the distant lamps moving
+        // more slowly than trees at the window.
+        for(k in 0..9){
+            val x=(k*43-t*9%43).toInt()
+            panel(x,103-k%3*3,4,4,gold,1f)
+            panel(288+(kotlin.math.sin(t*1.6+k)*9).toInt()-k,109+k*6,8+k*2,2,0x99ffdfa4.toInt(),1f)
+        }
         for(k in 0..8){
             val x=(k*58-t*25%58).toFloat()
             tri(x,80f+(k%3)*5,22f,49f,night)
@@ -436,6 +478,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         panel(285,84,29,11,night,2f)
         panel(251,112,74,43,night)
         panel(19,145,307,7,gold)
+        dot(324f,123f,19f,0x2dffc575);dot(324f,123f,13f,0x44ffc575)
         dot(324f,123f,9f,gold);dot(324f,123f,5f,cream)
         for(j in 0..7){
             val x=47+j*37f
@@ -548,11 +591,17 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         if(curls)for(x in -29..29 step 58)dot(x.toFloat(),2f,20f,hair)
         dot(0f,-15f,36f,hair)
         panel(-29,-29,58,61,skin,26f)
+        val blink=(t+focus*.47)%3.85<.12
+        val glance=if((t+focus)%5.5<1)-1.1f else .65f
         for(j in -1..1 step 2){
             dot(j*28f,0f,6f,skin)
             panel(j*12-6,-11,12,3,hair)
-            dot(j*12f,-2f,4f,cream)
-            dot(j*12f+1,-2f,2.6f,night)
+            if(blink)panel(j*12-4,-2,9,2,hair)
+            else{
+                dot(j*12f,-2f,4.6f,cream)
+                dot(j*12f+glance,-2f,3f,night)
+                dot(j*12f+glance+1,-3f,.92f,cream)
+            }
             if(name=="otto" || name=="nell"){
                 brush.style=Paint.Style.STROKE;brush.strokeWidth=2f
                 dot(j*12f,-2f,10f,navy);brush.style=Paint.Style.FILL

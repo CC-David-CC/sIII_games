@@ -12,6 +12,8 @@ public class ChoirTest {
     }
     public static void main(String[] args){
         Choir c=new Choir();
+        check(Choir.validTune("") && Choir.validTune("012301230123"));
+        check(!Choir.validTune(null) && !Choir.validTune("0x") && !Choir.validTune("0123012301234"));
         for(int i=0;i<16;i++)c.press(i%4);
         check(c.song.equals("012301230123"));
         for(int mode=1;mode<=3;mode++)for(int l=0;l<15;l++)for(int trial=0;trial<2;trial++){

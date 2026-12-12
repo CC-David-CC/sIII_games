@@ -43,7 +43,16 @@ final class March implements Serializable {
         end=centers[count-1]+beat+350;
     }
     Song song(){return SONGS[level];}
-    int beatIndex(){return Math.min(2*count-1,(playhead+beat/6)/beat-4);}
+    int beatIndex(){
+        // Bring up each target when its whole scoring window opens. Keep
+        // the band's own count-in close to the sound of the instruments.
+        int next=(playhead+window)/beat-4;
+        if(next>=0 && next<2*count && (next/width)%2==1)return next;
+        return Math.min(2*count-1,(playhead+beat/6)/beat-4);
+    }
+    boolean accepting(int i){
+        return i==settled && i<count && (waiting||Math.abs(playhead-centers[i])<=window);
+    }
     boolean echo(){return beatIndex()>=0 && (beatIndex()/width)%2==1;}
     int phrase(){return Math.max(0,beatIndex())/(2*width);}
     int index(){return phrase()*width+Math.max(0,beatIndex())%width;}

@@ -39,6 +39,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private var shake=0.0
     private var fast=false
     private var route=IntArray(16)
+    private val approach=IntArray(16)
     private var count=0
     private var collected=0
     private var dirty=true
@@ -194,7 +195,11 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     }
     private fun refresh(){
         val q=game.status()
-        total="Moves   ${game.moves()} / ${spec.par}"
+        total="Moves ${game.moves()}  •  Par ${spec.par}"
+        if(page==Page.PLAY){
+            approach.fill(-1)
+            spec.trace(game.board,approach)
+        }
         message=when{
             page==Page.RIDE->"All aboard!   $collected / ${spec.animals.size}"
             shake>0->"Slide a loose tile into the gap"
@@ -202,7 +207,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             loading->"Finding a track…"
             q<0->"Don't leave a friend behind!"
             game.level<3->"Join the train to the little station"
-            else->"Visit every friend on the way"
+            else->"Follow the lights to the broken track"
         }
         contentDescription=when(page){
             Page.MENU->"Whistle Woods"
@@ -262,6 +267,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             art.drawTile(this,cx(into)+(cx(from)-cx(into))*u,cy(into)+(cy(from)-cy(into))*u,
                 Woods.kind(game.board,into),false,into)
         }
+        if(page==Page.PLAY && slide<=0)lanterns()
         for(j in spec.animals.indices){
             val k=spec.animals[j]
             if(include and (1 shl k)!=0){
@@ -299,6 +305,27 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             }
         }
     }
+    private fun Canvas.lanterns(){
+        // Mark only the track the locomotive can actually reach. Quarter arcs
+        // use the same centerline as the moving engine.
+        for(j in approach.indices){
+            val k=approach[j]
+            if(k<0)break
+            val entry=if(j==0)3 else Woods.DELTA.indexOf(approach[j-1]-k)
+            val exit=Integer.numberOfTrailingZeros(Woods.MASK[Woods.kind(game.board,k)] xor (1 shl entry))
+            val end=j==approach.lastIndex || approach[j+1]<0
+            for(q in 1..3){
+                val u=q*.25
+                val straight=entry==(exit xor 2)
+                val a=if(straight)u*2-1 else 1-cos(u*PI*.5)
+                val b=if(straight)0.0 else 1-sin(u*PI*.5)
+                val x=cx(k)+36*(a*dx[exit]+b*dx[entry]).toFloat()
+                val y=cy(k)+36*(a*dy[exit]+b*dy[entry]).toFloat()
+                val r=if(end&&q==3)5f+sin(clock*5).toFloat() else 2.65f
+                dot(x,y,r+1f,dark);dot(x,y,r,gold)
+            }
+        }
+    }
     private fun Canvas.train(){
         // Centerline uses the exact same quarter circles as the rail art.
         val j=floor(ride).toInt().coerceIn(0,count-1)
@@ -329,8 +356,14 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         label(message,180,499,17,wood,heavy,314)
         if(page==Page.RIDE){
             for(pos in spec.animals.indices){
-                if(include and (1 shl spec.animals[pos])==0)
-                    art.pet(this,47f+pos*47,558f,pos,1f)
+                val tile=spec.animals[pos]
+                if(include and (1 shl tile)==0){
+                    val u=((ride-route.indexOf(tile)-.5)/.82).toFloat().coerceIn(0f,1f)
+                    val v=1f-u
+                    val x=(cx(tile)+13)*v+(47f+pos*47)*u
+                    val y=(cy(tile)-16)*v+558f*u-70f*u*v
+                    art.pet(this,x,y,pos,.76f+.24f*u)
+                }
             }
             button(9,if(fast)"1×" else "2×",198,518,132,73,gold,wood,21)
         }else{

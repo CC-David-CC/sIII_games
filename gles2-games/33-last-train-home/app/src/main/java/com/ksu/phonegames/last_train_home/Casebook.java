@@ -29,11 +29,20 @@ final class Casebook {
         boolean medal;
         Progress(String saved){
             if(saved.isEmpty())return;
-            String[] p=saved.split(",");
-            step=Integer.parseInt(p[0]);pins=Integer.parseInt(p[1]);
-            hints=Integer.parseInt(p[2]);errors=Integer.parseInt(p[3]);
-            choice=Integer.parseInt(p[4]);seen=Integer.parseInt(p[5]);
-            history=Integer.parseInt(p[6]);medal="1".equals(p[7]);
+            String[] fields=saved.split(",",-1);
+            if(fields.length!=8)return;
+            int[] a=new int[8];
+            try{
+                for(int j=0;j<a.length;j++)a[j]=Integer.parseInt(fields[j]);
+            }catch(NumberFormatException ex){return;}
+            if(a[0]<0 || a[0]>4 || a[3]<0 || a[4]<-1 || a[4]>1 ||
+                a[6]<0 || a[6]>3 || a[7]<0 || a[7]>1)return;
+            int available=1<<Math.min(9,6+a[0]);
+            if(a[1]<0 || a[1]>=available || Integer.bitCount(a[1])>2 ||
+                a[5]<0 || a[5]>=available || a[2]<0 || a[2]>=16)return;
+            if(a[0]==4 && a[1]!=0 || a[4]>=0 && (a[0]!=4 || (a[6]&(1<<a[4]))==0))return;
+            step=a[0];pins=a[1];hints=a[2];errors=a[3];
+            choice=a[4];seen=a[5];history=a[6];medal=a[7]==1;
         }
         String save(){
             return step+","+pins+","+hints+","+errors+","+choice+","+seen+","+history+","+(medal?1:0);

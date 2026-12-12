@@ -3,6 +3,10 @@ import java.io.*;
 public class CasebookTest{
     private static void check(boolean b){if(!b)throw new AssertionError();}
     public static void main(String[] args)throws Exception{
+        for(String bad:new String[]{"0,0,", "0,3,nan,0,-1,0,0,0", "99,1,0,0,0,0,0,0",
+                "2,4,1,0,1,7,1,0","3,7,1,0,-1,100,0,0","4,0,1,0,1,200,0,0"}){
+            check(new Casebook.Progress(bad).save().equals(new Casebook.Progress("").save()));
+        }
         String[][] chains={{"23","25","01","67"},{"34","25","01","78"},{"34","25","17","67"}};
         int[][] answers={{1,2,2,1},{0,1,2,0},{0,2,1,1}};
         for(int i=0;i<3;i++){

@@ -131,6 +131,14 @@ public class OtterTour extends InstrumentationTestCase {
         tap(625,76);
         expect("Paused");
         capture("pause");
+        tap(360,1036);
+        expect("Tilt setup");
+        tap(360,1150);
+        expect("Paused");
+        tap(360,1036);
+        expect("Tilt setup");
+        tap(360,1010);
+        expect("Paused");
         tap(365,590);
         tap(360,1167);
         expect("1 / 4");

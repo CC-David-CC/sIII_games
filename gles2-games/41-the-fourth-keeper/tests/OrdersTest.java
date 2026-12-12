@@ -15,6 +15,33 @@ public final class OrdersTest {
         while(s.world.tick<tick&&!s.world.timeout&&!s.world.won)s.advance();
     }
     static int cell(Session s,String token){return s.room.nodes[s.room.index(token)].cell;}
+    static void guidance(){
+        Tower.Guide guide=new Tower.Guide();
+        Session s=new Session(2);
+        int w=s.room.index("W"),p=s.room.index("P");
+        guide.prompt(s);
+        ok(guide.target==w && !guide.keep,"first target");
+        s.order(cell(s,"W"));until(s,90);
+        guide.prompt(s);
+        ok(guide.keep,"save blocked job");
+        s.keep(3);guide.prompt(s);
+        ok(guide.target==p,"guide finds third echo");
+        s.mute(3);guide.prompt(s);
+        ok(guide.target<0 && !guide.keep,"muted echo");
+        s.mute(3);s.order(cell(s,"P"));until(s,15);
+        guide.prompt(s);
+        ok(guide.target<0,"wait for crossing");
+        until(s,90);guide.prompt(s);
+        ok(guide.target==s.room.at[s.room.exit],"target powered lift");
+        s.order(s.room.exit);until(s,180);
+        ok(s.world.won && !s.canBranch(s.world.tick) && s.canBranch(s.world.tick-1),"terminal review");
+        s=new Session(2);
+        s.order(cell(s,"W"));until(s,68);s.waitHere();s.keep();
+        guide.prompt(s);
+        ok(guide.target==s.room.index("W"),"explicit wait cancels the job");
+        until(s,900);
+        ok(!s.canBranch(900) && s.canBranch(899),"time out review");
+    }
     static void cutAndCancel(){
         for(int stop=0;stop<2;stop++){
             Session s=new Session(2);
@@ -167,7 +194,7 @@ public final class OrdersTest {
         s.retry();ok(!s.assisted,"fresh retry");
     }
     public static void main(String[] args){
-        cutAndCancel();doors();sharing();boundaries();persistence();management();frameClock();
+        guidance();cutAndCancel();doors();sharing();boundaries();persistence();management();frameClock();
         branch(0);branch(40);branch(90);
         System.out.println("Cut, cancel, gates, shared work, relay, last tick, restore, slots, clock and branch passed");
     }

@@ -251,6 +251,59 @@ final class Tower {
             "Echoes → A, B, C. You → P, D at 5 s, X at 20 s."
         },
     };
+    /** Read-only prompts for the two introductory rooms. Never alters an order. */
+    static final class Guide {
+        int target=-1;
+        boolean keep;
+        private String point(int node,String caption){target=node;return caption;}
+        private boolean needsDoor(Room room,Loop.Actor a,int cell){
+            int from=a.step>0?a.to:a.cell;
+            while(from!=cell){
+                int next=room.next(from,cell);
+                if(next<0||next==from)return false;
+                if(room.door(from,next)>=0)return true;
+                from=next;
+            }
+            return false;
+        }
+        String prompt(Session s){
+            Room room=s.room;
+            Loop live=s.world;
+            target=-1;keep=false;
+            if(live.won)return "Lift powered!";
+            if(live.timeout)return s.unfinished();
+            int winch=room.index("W"),lift=room.at[room.exit];
+            if(room.floor==1){
+                if(live.power[winch])return point(lift,"Tap lift X before the power fades.");
+                if(live.occupied[winch])return "Stay until the gold ring fills.";
+                return point(winch,"Tap the winch W to power the lift.");
+            }
+            int plate=room.index("P");
+            if((live.workers[winch]&~1)!=0)return point(lift,"Your echo powers the lift. Tap X.");
+            boolean muted=false;
+            for(int i=1;i<4;i++){
+                Tape t=s.tapes[i];
+                if(t==null||t.size==0||t.job[t.size-1]!=winch)continue;
+                if(s.muted[i]){muted=true;continue;}
+                Loop.Actor echo=live.actors[i];
+                if(!needsDoor(room,echo,room.nodes[winch].cell))
+                    return "Your echo is through. Watch W.";
+                if(live.power[plate])return "Stay on P until your echo crosses.";
+                if(echo.blocked>=0)return point(plate,"Step on P to let your echo through.");
+                return point(plate,"Tap plate P. Your echo will walk to W.");
+            }
+            Loop.Actor first=live.actors[0];
+            if(first.job==winch){
+                if(first.blocked>=0||live.occupied[winch]){
+                    keep=true;
+                    return "Save that walk with Keep & rewind.";
+                }
+                return "Follow the gold path to the shutter.";
+            }
+            if(muted)return "Enable your winch echo in Tapes.";
+            return point(winch,"Tap winch W across the shutter.");
+        }
+    }
     static String hint(int floor,int level){return HINTS[floor-1][level-1];}
     static Room room(int floor){
         if(floor<1||floor>COUNT)throw new IllegalArgumentException("Unknown floor "+floor);

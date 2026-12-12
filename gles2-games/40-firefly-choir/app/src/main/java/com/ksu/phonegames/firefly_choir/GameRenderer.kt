@@ -16,12 +16,13 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private val mint=art.colors[1]
     private val blue=0xff39436c.toInt()
     private val c=saved?.getSerializable("choir") as? Choir?:Choir().also{
-        it.song=prefs.getString("song","")!!
+        it.song=prefs.getString("song","")?.takeIf { tune -> Choir.validTune(tune) } ?: ""
         it.slow=prefs.getBoolean("slow",false)
     }
     private val voices=arrayOf(Cue.POND,Cue.REED,Cue.STAR,Cue.MOON)
     private val labels=arrayOf("Free play","Echo","Find the missing note","Your duet")
     private val lit=DoubleArray(4)
+    private val slots=IntArray(4){-1}
     private val progress=Array(2){m->IntArray(15){i->prefs.getInt("r$m.$i",0)}}
     private var page=saved?.getInt("page")?:0
     private var pick=saved?.getInt("pick")?:1
@@ -48,6 +49,11 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     }
     private fun sing(i:Int){
         lit[i]=clock+.46
+        slots[i]=when{
+            c.listening->c.cursor-1
+            c.mode==Choir.FREE->c.song.lastIndex
+            else->c.index-1
+        }
         audio.play(voices[i])
     }
     private fun saveTune(){prefs.edit().putString("song",c.song).apply()}
@@ -55,6 +61,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         c.open(mode,level)
         first=false
         lit.fill(0.0)
+        slots.fill(-1)
         help=0.0;celebrate=0.0;praise=0.0
         show(0)
     }
@@ -63,10 +70,14 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         val v=c.press(note)
         if(v==0)return
         if(v<0){
+            audio.play(Cue.RESET)
             help=clock+1.4
             return
         }
         help=0.0
+        // The free tape rolls forward when it fills up.
+        if(c.mode==Choir.FREE && c.song.length==12 && slots.any{it==11})
+            for(j in slots.indices)slots[j]--
         sing(note)
         if(c.mode==0)saveTune()
         if(v==2){
@@ -96,7 +107,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             5->audio.effects=!audio.effects
             6->audio.music=!audio.music
             7->{c.slow=!c.slow;prefs.edit().putBoolean("slow",c.slow).apply()}
-            8->{if(c.song.isNotEmpty() && !c.listening){c.song=c.song.dropLast(1);saveTune()}}
+            8->{if(c.song.isNotEmpty() && !c.listening){c.song=c.song.dropLast(1);slots.fill(-1);audio.play(Cue.RESET);saveTune()}}
             9->if(c.song.isNotEmpty() && !c.listening)open(3,0)
             10->if(!c.listening){help=0.0;c.listen(true)}
             11->if(c.mode in 1..2 && c.level<14)open(c.mode,c.level+1) else if(c.mode==3)open(0,0) else {pick=c.mode;show(2)}
@@ -146,6 +157,23 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             label(if(visible)art.marks[voice] else if(j==c.index)"?" else "·",x,y,if(width<30)18 else 22,if(visible)art.colors[voice] else milk,heavy)
         }
     }
+    // A note travels from its singer to the exact slot in the displayed score.
+    private fun Canvas.follow(i:Int,x:Int,y:Int,length:Int){
+        val j=slots[i]
+        if(j !in 0 until length || clock>=lit[i])return
+        val n=if(c.mode==Choir.PATTERN)length/2 else length
+        val width=minOf(42,318/n)
+        val targetX=180+((j%n)*2+1-n)*width/2
+        val targetY=if(c.mode==Choir.PATTERN)103+j/n*31 else 117
+        val t=(1-(lit[i]-clock)/.46).toFloat().coerceIn(0f,1f)
+        val u=t*(2-t)
+        val cx=x+(targetX-x)*u+(if(x<180)-1 else 1)*49f*4*u*(1-u)
+        val cy=y-25+(targetY-y+25)*u
+        val r=10f-7f*t
+        dot(cx,cy,r+2,ink)
+        dot(cx,cy,r,art.colors[i])
+        dot(cx-1f,cy-1.5f,r*.4f,milk)
+    }
     private fun Canvas.play(){
         panel(0,0,360,70,ink,0f)
         label(if(c.mode==0)"Firefly Choir" else labels[c.mode]+if(c.mode==3)"" else "  "+(c.level+1),128,44,23,milk,heavy,239)
@@ -166,6 +194,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             val glowing=clock<lit[i] || focus || (first && s.isEmpty() && (clock/.88).toInt()%4==i)
             art.draw(this,i,x,y,clock,glowing)
         }
+        for(i in 0..3)follow(i,92+176*(i%2),235+150*(i/2),s.length)
         if(clock<celebrate){
             for(i in 0..15){
                 val a=(celebrate-clock+i*.21)%1.5
@@ -182,7 +211,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             else->"Your turn • repeat the tune"
         },180,495,19,milk,heavy)
         if(c.done){
-            button(11,if(c.mode==3)"Make another" else if(c.level==14)"Songbook" else "Next  ▶",14,510,332,53,mint,ink,19)
+            button(11,if(c.mode==3)"Edit your tune" else if(c.level==14)"Songbook" else "Next  ▶",14,510,332,53,mint,ink,19)
             button(12,"Try again",14,574,158,50,blue,milk)
             button(10,"Hear it",188,574,158,50,blue,milk)
         }else if(c.mode==0){
@@ -209,7 +238,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                 praise=0.0
             }
         }
-        art.background(canvas)
+        art.background(canvas,clock)
         when(page){0->canvas.play();1->canvas.menu();else->canvas.map()}
         val cue=when{
             page==1->"Menu"

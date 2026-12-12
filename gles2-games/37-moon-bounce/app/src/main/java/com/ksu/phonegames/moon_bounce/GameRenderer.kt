@@ -57,7 +57,12 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         out.putInt("act",level)
         out.putString("page",page.name)
     }
-    override fun pause(){if(page==Page.SHOW)show(Page.REST)}
+    override fun pause(){
+        if(page==Page.SHOW){
+            if(finger>=0)game.cancel()
+            show(Page.REST)
+        }
+    }
     override fun back():Boolean{
         if(page==Page.POSTER)return false
         if(page==Page.SHOW)pause() else show(Page.POSTER)
@@ -205,6 +210,14 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             val f=i/18.0
             if(f>u)dot(g.x(f).toFloat(),g.y(f).toFloat()-25f,2.1f,0x99fff5c9.toInt())
         }
+        // Glitter trails behind the real path, including the short safety bounce.
+        for(i in 1..6){
+            val f=u-i*.024
+            if(f<=0)break
+            val px=g.x(f).toFloat()+side*(if(i%2==0)7 else -7)
+            val py=g.y(f).toFloat()-22
+            dot(px,py,4.2f-.48f*i,if(i%2==0)lemon else rose)
+        }
         if(u<.54)art.stamp(this,if(g.star())art.star else art.treats[(level+g.index/2)%3],
             g.x(.5).toFloat(),g.y(.5).toFloat()-22f,48f)
         if(g.rescue){
@@ -215,7 +228,14 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         art.mouse(this,-side,x-side*Circus.ARM,416f+side*tilt*Circus.RISE,0f)
         val radius=if(g.gentle)36f else 30f
         preview.color=color
-        drawCircle(goal,403f,radius+2*sin(elapsed*5).toFloat(),preview)
+        drawCircle(goal,403f,radius,preview)
+        if(g.state==Circus.FLY){
+            // Countdown ends at touchdown, including on retries.
+            val r=radius+6f
+            preview.color=cream
+            drawArc(goal-r,403f-r,goal+r,403f+r,-90f,360f*(1f-u.toFloat()),false,preview)
+            preview.color=color
+        }
         if(g.aligned())dot(goal,403f,radius,0x338effc1)
         if(g.glow>0){
             for(i in 0..9){
@@ -228,9 +248,19 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         art.mouse(this,side,g.airX().toFloat(),g.feet().toFloat()-25,spin)
         panel(10,538,340,82,plum,28f)
         panel(24,577,312,5,night,2f)
+        // Full catch interval and optional narrower treat target use model limits.
+        val outer=g.reach().toInt()
+        val left=max(21,goal.toInt()-outer)
+        val right=min(339,goal.toInt()+outer)
+        panel(left,573,right-left,12,if(g.aligned())mint else lemon,6f)
         dot(goal,579f,24f,night)
         drawCircle(goal,579f,24f,preview)
-        dot(seat,579f,14f,if(g.aligned())mint else cream)
+        if(!g.star() && !g.gentle){
+            preview.color=rose
+            drawCircle(goal,579f,g.sweetReach().toFloat(),preview)
+        }
+        dot(seat,579f,14f,if(!g.star() && g.perfect())rose else if(g.aligned())mint else cream)
+        if(!g.star() && g.perfect())art.stamp(this,art.treats[(level+g.index/2)%3],seat,579f,22f)
         if(!g.aligned())arrow((goal+seat)*.5f,579f,if(goal>seat)1 else -1,10f,lemon)
         if(g.state==Circus.READY){
             panel(33,264,294,73,night,18f)
@@ -238,7 +268,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             arrow(300f,298f,1,13f,lemon)
             label("Slide to catch",180,294,20,cream,heavy)
             label("Line up the two circles",180,318,16,haze)
-            val hand=goal+44*sin(elapsed*2).toFloat()
+            val hand=(goal+44*sin(elapsed*2).toFloat()).coerceIn(26f,334f)
             dot(hand,579f,14f,lemon)
             panel(hand.toInt()-7,581,14,31,lemon,7f)
         }else label(if(g.rescue)"Try the same ring again" else if(g.star())"Rescue the star!" else "Catch the center for a treat",

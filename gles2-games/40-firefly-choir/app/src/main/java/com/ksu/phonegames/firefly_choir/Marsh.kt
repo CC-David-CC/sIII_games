@@ -21,9 +21,9 @@ internal class Marsh{
         p.shader=null
         val rng=java.util.Random(31)
         for(i in 0..95)c.dot(rng.nextInt(360),rng.nextInt(380),1+rng.nextInt(2),0x80ffe8b4.toInt())
-        c.dot(307,106,34,0x22ffdb86)
-        c.dot(307,106,25,cream)
-        c.dot(297,98,24,0xff2a3159.toInt())
+        c.dot(180,183,28,0x22ffdb86)
+        c.dot(180,183,19,cream)
+        c.dot(174,177,18,0xff51447d.toInt())
         for(i in 0..22)c.dot(i*18,458+rng.nextInt(38),52,0xff34285d.toInt())
         p.color=0xff1b3657.toInt()
         c.drawRect(0f,464f,360f,640f,p)
@@ -93,7 +93,18 @@ internal class Marsh{
         if(i==2){dot(24,-38,9,color);dot(34,-34,8,color);dot(29,-35,4,cream)}
         if(i==3){oval(0,-41,23,5,color);oval(0,-48,17,9,color)}
     }
-    fun background(c:Canvas){c.drawBitmap(sky,null,field,p)}
+    fun background(c:Canvas,t:Double){
+        c.drawBitmap(sky,null,field,p)
+        for(i in 0..12){
+            val x=(17+i*67+t*6)%360
+            val y=176+(i*39%267)+11*sin(.74*t+i*2)
+            val pulse=(.5+.5*sin(2.7*t+i*7)).toFloat()
+            p.color=0x36ffdb86
+            c.drawCircle(x.toFloat(),y.toFloat(),2f+5f*pulse,p)
+            p.color=cream
+            c.drawCircle(x.toFloat(),y.toFloat(),.5f+1.8f*pulse,p)
+        }
+    }
     fun draw(c:Canvas,i:Int,x:Int,y:Int,t:Double,on:Boolean){
         val h=y+(4*sin(t*2+i*2)).toInt()-if(on)7 else 0
         rect.set(x-84f,h-78f,x+84f,h+78f)

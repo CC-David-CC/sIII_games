@@ -99,6 +99,9 @@ internal class GameRenderer:GLSurfaceView.Renderer{
         glEnableVertexAttribArray(0)
         glEnableVertexAttribArray(1)
         glEnable(GL_DEPTH_TEST)
+        // The inlay follows its stone backing in the same batch. A 16-bit
+        // depth buffer can quantize both to the same value down a corridor.
+        glDepthFunc(GL_LEQUAL)
         glClearColor(.49f,.77f,.91f,1f)
         key=brass().apply{upload()}
         gem=crystal().apply{upload()}
@@ -107,7 +110,9 @@ internal class GameRenderer:GLSurfaceView.Renderer{
     }
     override fun onSurfaceChanged(gl:GL10?,w:Int,h:Int){
         glViewport(0,h*135/640,w,h*405/640)
-        Matrix.perspectiveM(projection,0,78f,w*640f/(h*405f),.045f,28f)
+        // The 0.245 m player radius keeps even the viewport corners off
+        // the nearest wall. Save depth precision for small distant details.
+        Matrix.perspectiveM(projection,0,78f,w*640f/(h*405f),.13f,28f)
     }
     private fun brass():Mesh{
         val m=Model()
@@ -145,6 +150,13 @@ internal class GameRenderer:GLSurfaceView.Renderer{
                 }
                 ground(.5,0.0,0x665865)
                 ground(.485,.003,if((t+t/12)%2==0)0xeec791 else 0xdfaf83)
+                // Low contact shadows follow the actual walls. Raised tiles catch the light.
+                for(d in Vault.DIR)if(room.solid(t+d)){
+                    val dx=d%12
+                    val dz=d/12
+                    fun edge(r:Double,u:Double)=V(cx+dx*r-dz*u,.006,z+dz*r+dx*u)
+                    stone.quad(edge(.494,-.494),edge(.494,.494),edge(.397,.397),edge(.397,-.397),0xb57c64)
+                }
                 if(t==room.key||t==room.gem){
                     ground(.34,.008,0x695674)
                     ground(.3,.012,if(t==room.key)0xffce58 else 0x54d6f8)
@@ -183,11 +195,20 @@ internal class GameRenderer:GLSurfaceView.Renderer{
                     val cut=if(k%2==0).19 else -.19
                     strip(-.495,cut-.007,y,.298,tint,.004)
                     strip(cut+.007,.495,y,.298,tint,.004)
+                    strip(-.488,cut-.014,y+.275,.022,if(landmark)0xbbf7ea else 0xffd4a6,.007)
+                    strip(cut+.014,.488,y+.275,.022,if(landmark)0xbbf7ea else 0xffd4a6,.007)
                 }
                 strip(-.5,.5,.0,.16,0x4a4864,.009)
                 strip(-.5,.5,.11,.033,room.color,.012)
                 strip(-.5,.5,1.43,.17,room.color,.008)
                 strip(-.5,.5,1.56,.044,0xffd277,.013)
+                // Compass rose on each courtyard landmark. Other walls carry a
+                // band of painted lozenges to read the turn rate at close range.
+                if(!landmark)for(j in -1..1){
+                    val x=j*.30
+                    stone.quad(p(x-.066,1.495,.014),p(x,1.447,.014),
+                        p(x+.066,1.495,.014),p(x,1.544,.014),0xffcf78,light)
+                }
                 if(landmark||t%4==1){
                     strip(-.235,.235,.43,.86,0x433555,.014)
                     strip(-.205,.205,.46,.80,room.color,.018)
@@ -196,6 +217,13 @@ internal class GameRenderer:GLSurfaceView.Renderer{
                     val c=p(.0,.64,.024)
                     val e=p(-.135,.85,.024)
                     stone.quad(a,b,c,e,0xffdf7c)
+                    if(landmark){
+                        for(i in 0..7){
+                            fun ray(a:Double,r:Double)=p(sin(a)*r,.85+cos(a)*r,.027)
+                            val angle=i*PI/4
+                            stone.tri(ray(angle-.38,.08),ray(angle,.19),ray(angle+.38,.08),0xfff8b7)
+                        }
+                    }
                     strip(-.045,.045,.81,.09,0x955567,.029)
                 }
             }

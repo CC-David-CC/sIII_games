@@ -28,7 +28,8 @@ final class Circus implements Serializable{
     double gap(){return Math.abs(target()-seat());}
     double reach(){return gentle?44:32;}
     boolean aligned(){return gap()<=reach();}
-    boolean perfect(){return gap()<=(gentle?44:20);}
+    double sweetReach(){return gentle?reach():20;}
+    boolean perfect(){return gap()<=sweetReach();}
     double span(){
         if(rescue)return gentle?1.95:1.35;
         if(gentle)return 2.22;

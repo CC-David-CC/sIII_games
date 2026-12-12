@@ -112,7 +112,13 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                 g.tiles[suggestion/16]/4==highlighted->"Tap again to turn the arrow."
                 else->"Tap the glowing square."
             }
-            g.state==Workshop.STOPPED->"Check the red marks. Try a new path."
+            g.state==Workshop.STOPPED->when(g.stopReason()){
+                Workshop.EMPTY->"Add a gadget at the red mark."
+                Workshop.ROCK->"Jump over the rock or go around."
+                Workshop.EDGE->"Turn the arrow back onto the board."
+                Workshop.REPEATED->"One turn per gadget. Try a new path."
+                else->"Split the path to light more homes."
+            }
             else->when(g.tool){
                 1->"Roll one square. Tap again to turn."
                 2->"Jump two squares, even over rocks."
@@ -302,8 +308,16 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         dot(1f,-5f,21f,0xffed9149.toInt())
         for(i in -1..1 step 2){
             dot(4+i*8f,-5f,8f,cream)
-            dot(6+i*8f,-5f,4f,ink)
-            dot(7+i*8f,-7f,1.5f,cream)
+            val follow=if(g.front!=0)Integer.numberOfTrailingZeros(g.front) else -1
+            val dx=if(follow<0)2f else follow%5*.9f-1.8f
+            val dy=if(follow<0)0f else 1f+follow/5*.32f
+            if(g.state==Workshop.WON){
+                line(1+i*8f,-5f,4+i*8f,-7f,2.8f,ink)
+                line(4+i*8f,-7f,7+i*8f,-5f,2.8f,ink)
+            }else{
+                dot(4+i*8f+dx,-5f+dy,4f,ink)
+                dot(5+i*8f+dx,-7f+dy,1.5f,cream)
+            }
         }
         dot(6f,4f,9f,cream)
         dot(8f,1f,4f,ink)
@@ -326,7 +340,14 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         panel(-13,-5,26,22,ink,3f)
         for(i in 0..1)panel(-10+i*11,-2,9,16,if(lit)glow else fir,2f)
         panel(-22,19,44,5,bark)
-        if(lit)spark(0f,-11f,6f,glow)
+        if(lit){
+            spark(0f,-11f,6f,glow)
+            for(i in 0..2){
+                val phase=(clock*.73f+i/3f)%1f
+                val rise=sin(PI.toFloat()*phase)
+                spark(11f+phase*12f,-20f-phase*12f,1f+rise*3f,gold)
+            }
+        }
     }
     private fun Canvas.arrow(dir:Int,offset:Float){
         save()
@@ -442,6 +463,19 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                     }
                 }
             }
+            // Hint chevrons point along the intended outputs, including both arms of a fork.
+            if(selected && highlighted!=4 && highlighted==g.tool){
+                for(branch in 0 until if(highlighted==3)2 else 1){
+                    save()
+                    rotate(((suggestion+branch) and 3)*90f)
+                    val tip=27f+sin(clock*5)
+                    for(side in -1..1 step 2){
+                        line(tip-5,side*6f,tip,0f,6f,ink)
+                        line(tip-5,side*6f,tip,0f,3f,cream)
+                    }
+                    restore()
+                }
+            }
             if(t==plan.star){
                 dot(19f,-18f,10f,bark)
                 spark(19f,-18f,9f,if(hit)glow else gold)
@@ -457,6 +491,15 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                 val a=x(t)+(x(next)-x(t))*beat
                 val b=y(t)+(y(next)-y(t))*beat
                 val bounce=sin(PI.toFloat()*beat)
+                if(spring){
+                    dot(a,b+7f,8-4*bounce,0x77452423)
+                    for(i in 1..3){
+                        val u=beat-i*.085f
+                        if(u<0)break
+                        spark(x(t)+(x(next)-x(t))*u,
+                            y(t)+(y(next)-y(t))*u-40*sin(PI.toFloat()*u),6f-i,glow)
+                    }
+                }
                 acorn(a,b-bounce*(if(spring)40 else 10),10+4*bounce)
             }
         }

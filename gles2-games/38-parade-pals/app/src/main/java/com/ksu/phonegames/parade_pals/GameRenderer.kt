@@ -38,6 +38,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private var result=""
     private var response=""
     private var responseTime=0f
+    private var cheers=-1
     private var player=-1
     private var pad=-1
     private val cues=Cue.values()
@@ -97,6 +98,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         if(p==Page.END)result=if(g.practice)"All ${g.count} echoes played!" else "${g.hits} matched   ·   ${g.perfect} on the beat"
         marker=-99
         responseTime=0f
+        cheers=-1
         clearButtons()
         player=-1
         pad=-1
@@ -162,7 +164,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         g.advance(track.time())
         if(g.done){finish();return}
         if(g.waiting)track.pause()
-        if(missed<g.misses){response="Keep marching!";responseTime=.33f}
+        if(missed<g.misses){cheers=-1;response="Keep marching!";responseTime=.33f}
         if(g.waiting||marker!=g.beatIndex()||missed!=g.misses)refresh()
     }
     override fun activate(id:Int){
@@ -191,6 +193,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                 val waiting=g.waiting
                 val ms=if(waiting)g.playhead else track.time()-(SystemClock.uptimeMillis()-e.eventTime).toInt()
                 val grade=g.tap(pad,ms)
+                cheers=if(grade>0)pad else -1
                 when{
                     grade>0->{
                         audio.play(cues[g.level*4+pad])
@@ -393,6 +396,15 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         label("Tap the yellow bar to switch modes.",180,560,14,white)
         settings()
     }
+    private fun Canvas.ribbons(player:Int,dt:Float){
+        val x=48f+88*player
+        for(j in 0..7){
+            val d=if(j%2==0)1 else -1
+            val px=x+d*(15f+dt*(12+j*3))
+            val py=153f-j*5f-99*dt+111*dt*dt
+            line(px,py,px+d*5f,py+4,3f,colors[(player+j)%4])
+        }
+    }
     private fun Canvas.play(){
         val t=g.playhead.toFloat()/g.beat
         val pulse=abs(sin(PI.toFloat()*t))
@@ -400,9 +412,20 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         val call=g.beatIndex()>=0
         val echo=g.echo()
         val current=if(!call)-1 else g.symbols[i]
-        val musician=if(pad>=0)pad else if(!echo)current else -1
+        val celebrate=responseTime>0f&&cheers>=0
+        val musician=if(pad>=0)pad else if(!echo)current else if(celebrate)cheers else -1
         drawColor(ink)
         band(t,musician)
+        if(celebrate)ribbons(cheers,1f-responseTime/.42f)
+        val phrases=g.count/g.width
+        for(k in 0 until phrases){
+            val x=180+(k-(phrases-1)*.5f)*47
+            val active=g.phrase()==k
+            line(x-18,269f,x+18,269f,5f,ink)
+            val passed=(g.settled-k*g.width).coerceIn(0,g.width)
+            if(passed>0)line(x-18,269f,x-18+36f*passed/g.width,269f,5f,mint)
+            if(active)dot(x-18+36f*passed/g.width,269f,5f,gold)
+        }
         label(g.song().name,139,29,22,white,heavy,253)
         label(progress,139,54,16,mint)
         button(1,"Pause",273,10,76,49,teal,white)
@@ -418,7 +441,15 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             dot(x,375f,27f,colors[symbol])
             badge(symbol,x,if(abc)369f else 375f,if(abc)14f else 20f,ink)
             if(abc)label(letters[symbol],x.toInt(),396,14,ink,heavy)
-            if(selected)dot(x,338f-pulse*15,7f,white)
+            if(selected){
+                dot(x,338f-pulse*15,7f,white)
+                if(echo && g.accepting(n)){
+                    // The two taps meet directly below the note on the beat.
+                    val gap=25f*abs(g.playhead-g.centers[n])/g.window
+                    dot(x-gap,415f,4f,gold)
+                    dot(x+gap,415f,4f,gold)
+                }
+            }
             if(done!=0){
                 dot(x+20,394f,10f,if(done>0)mint else white)
                 label(if(done>0)"✓" else "·",x.toInt()+20,400,15,ink,heavy)
@@ -432,7 +463,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         },180,443,17,white,body,322)
         for(j in 0..3){
             val x=48+j*88
-            val focus=echo&&current==j&&g.grade[i]==0
+            val focus=echo&&current==j&&g.accepting(i)
             if(focus)panel(x-43,476,86,150,white,16f)
             panel(x-39,481,78,140,if(pad==j)white else colors[j],13f)
             val y=if(pad==j)541 else 531

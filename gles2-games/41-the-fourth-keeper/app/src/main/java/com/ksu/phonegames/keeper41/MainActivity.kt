@@ -125,21 +125,12 @@ internal class Dial(val host:MainActivity):View(host),Choreographer.FrameCallbac
     private fun live(){
         chimes.rewind();node=-1;focus=0;details=false;cursor=-1;replay=false;save();switch(0)
     }
+    private val guide=Tower.Guide()
+    private val guiding get()=assist && !details && page==0 && r.floor<=2
     private fun refresh(){
         val g=shown
-        heading=if(r.floor==1&&assist){
-            if(g.power[r.index("W")])"Tap lift X before power fades."
-            else if(g.occupied[r.index("W")])"Fill the winch ring."
-            else "Tap the winch W to power the lift."
-        }else if(r.floor==2&&assist)when{
-            g.won->"Lift powered!"
-            g.timeout->s.unfinished()
-            g.actors[1].blocked>=0->"Now step on P to open your shutter."
-            g.actors[0].blocked>=0->"Save that walk."
-            g.power[r.index("W")]->"Walk to lift X."
-            s.tapes[1]!=null->"Stand on the brass plate P."
-            else->"Tap winch W across the shutter."
-        }else if(g.won)"Floor complete" else if(g.timeout)s.unfinished() else s.unfinished()
+        heading=if(guiding)guide.prompt(s)
+            else if(g.won)"Floor complete" else s.unfinished()
         if(node>=0){
             msg=s.status(g,node)
             val n=r.nodes[node]
@@ -152,7 +143,8 @@ internal class Dial(val host:MainActivity):View(host),Choreographer.FrameCallbac
             for(i in r.nodes.indices){
                 val n=r.nodes[i]
                 if(n.kind==Room.RELAY&&!g.power[i]&&g.lit(i)>0){
-                    val hold="${n.id}   ${g.lit(i)}/${n.inputs.size} lit   •   ${g.charge[i]} / ${n.duration} ticks"
+                    val left=(n.duration-g.charge[i]+2)/3
+                    val hold="${n.id}   ${g.lit(i)}/${n.inputs.size} lit   •   ${g.charge[i]}/${n.duration} ticks   •   hold ${left/10}.${left%10} s"
                     if(details&&g.actors[0].cursor>=s.tapes[0].size)follow=hold
                     if(!details)heading=hold
                 }
@@ -214,7 +206,7 @@ internal class Dial(val host:MainActivity):View(host),Choreographer.FrameCallbac
             6->if(s.tapes[0].size>0){if(s.count==3)switch(4)else{s.keep();live()}}else switch(4)
             7->{s=s.select(r.floor);live()}
             8->review()
-            9->if(cursor<=s.world.tick&&cursor<900&&(!s.world.won||cursor<s.world.tick))confirm(9)
+            9->if(s.canBranch(cursor))confirm(9)
             10->{seek(0);last=0;replay=true}
             11->{s.undo();live()}
             12->switch(4)
@@ -338,6 +330,15 @@ internal class Dial(val host:MainActivity):View(host),Choreographer.FrameCallbac
                         val u=(i*59%357).toFloat();val v=92f+(i*121%271)
                         line(u,v,u+5+i%13,v,.7f,0x355cbcc6)
                     }
+                    // Plated clock housing, rivets and weathered seams are baked once.
+                    for(j in 0..11){
+                        val a=j*PI/6
+                        val dx=cos(a).toFloat()
+                        val dy=sin(a).toFloat()
+                        arc(180f,220f,130f,j*30f+2,26f,7f,0x70477678)
+                        dot(180f+130*dx,220f+130*dy,3.6f,ink)
+                        dot(180f+130*dx,219f+130*dy,2.4f,0xffcb9966.toInt())
+                    }
                     for(j in 0..2)arc(180f,220f,114f+j*6,-90f,360f,if(j==1)7f else 1.4f,if(j==1)0xff142d38.toInt() else 0xffae8151.toInt())
                     save()
                     for(j in 0..59){
@@ -361,6 +362,7 @@ internal class Dial(val host:MainActivity):View(host),Choreographer.FrameCallbac
                     if(quality>0){
                         for(j in -1..1 step 2)for(k in -1..1 step 2)dot(u+tile*.402f*j,v+row*.39f*k,1f,0xff284351.toInt())
                         line(left+6,top+3,left+tile*.5f,top+3,1f,0x63dffefc)
+                        line(left+5,top+row-3,left+tile-5,top+row-3,1.4f,0x7020323f)
                         if(!r.floorCell(i+r.w)){
                             for(j in 0..3)line(left+6+10*j,v+row*.5f+2,left+4+10*j,v+row*.5f+6,3f,0xff96734a.toInt())
                         }
@@ -398,8 +400,17 @@ internal class Dial(val host:MainActivity):View(host),Choreographer.FrameCallbac
                     line(a,b,a,j,size,col);line(a,j,u,j,size,col);line(u,j,u,v,size,col)
                 }
                 if(active&&motion&&quality>1){
-                    val t=g.tick%30/30f
-                    if(u!=a)dot(a+(u-a)*t,j,2.1f,cream) else dot(a,j+(v-j)*t,2.1f,cream)
+                    // The entire cable lights on the committed tick. The sparkle
+                    // follows its real bends to show which end feeds the other.
+                    val start=abs(j-b)
+                    val across=abs(u-a)
+                    val end=abs(v-j)
+                    val d=(start+across+end)*(g.tick%45)/45f
+                    when{
+                        d<start->dot(a,b+(j-b)*d/start,2.1f,cream)
+                        d<start+across->dot(a+(u-a)*(d-start)/across,j,2.1f,cream)
+                        end>0->dot(u,j+(v-j)*(d-start-across)/end,2.1f,cream)
+                    }
                 }
                 if(node==i)arc(a,b,18f,-90f,360f,2f,gold)
             }
@@ -417,12 +428,23 @@ internal class Dial(val host:MainActivity):View(host),Choreographer.FrameCallbac
             for(side in -1..1 step 2){
                 val j=row*.38f*side
                 panel(-6,j-4,12,9,ink,2f)
+                if(quality>0){
+                    line(-5f,j+side*4,-5f,j-side*3,1.4f,gold)
+                    line(5f,j+side*4,5f,j-side*3,1.4f,gold)
+                }
                 dot(0,j,3.2f,paint)
             }
             if(!open){
                 panel(-5,-row*.34f,10,row*.68f,ink,2f)
                 for(j in -2..2)line(-3f,j*5f+2,3f,j*5f-1,3.8f,paint)
             }else if(!on)dot(0,0,3f,rust)
+            else if(quality>0){
+                // Recessed slats leave the admitted crossing completely clear.
+                for(side in -1..1 step 2){
+                    val j=row*.38f*side
+                    line(-4f,j-5*side,4f,j-5*side,2f,teal)
+                }
+            }
             restore()
             if(tide){
                 val phase=(g.tick+n.phase)%n.period
@@ -435,6 +457,13 @@ internal class Dial(val host:MainActivity):View(host),Choreographer.FrameCallbac
         }
         val plate=n.kind==Room.PLATE
         if(node==i)arc(u,v,19f,0f,360f,2f,gold)
+        if(guiding&&guide.target==i){
+            val radius=20f+if(motion)sin(frame*.16).toFloat()*1.4f else 0f
+            for(j in 0..3){
+                arc(u,v,radius,j*90f-27,54f,4.5f,ink)
+                arc(u,v,radius,j*90f-27,54f,2.5f,cream)
+            }
+        }
         if(plate){
             panel(u-15,v-12,30,28,ink,6f)
             panel(u-13,v-13+if(on)3 else 0,26,24,if(on)teal else gold,4f)
@@ -452,10 +481,20 @@ internal class Dial(val host:MainActivity):View(host),Choreographer.FrameCallbac
             if(n.kind==Room.RELAY||n.kind==Room.WINCH){
                 val f=if(n.decay>1&&on)g.remaining[i].toFloat()/n.decay else g.charge[i].toFloat()/n.duration
                 arc(u,v,11f,-90f,360f*f,3f,if(on)teal else gold)
+                if(n.kind==Room.WINCH && n.duration>1 && g.occupied[i]){
+                    // A working keeper covers the inner dial. Leave a second
+                    // gauge around the feet until the winch is released.
+                    arc(u,v,18.5f,2f,176f,4.8f,ink)
+                    arc(u,v,18.5f,2f,176f*f,3f,if(on)teal else gold)
+                }
             }else{
                 panel(u-11,v-12,22,22,if(on)teal else slate,4f)
                 if(n.kind==Room.BEACON){
                     for(j in -1..1)line(u-9,v+6*j,u+9,v+6*j,1f,cream)
+                    if(on){
+                        val phase=if(motion)3f*g.tick else 0f
+                        for(j in 0..3)arc(u,v,18.5f,phase+j*90,43f,3f,gold)
+                    }
                 }
             }
         }
@@ -590,22 +629,49 @@ internal class Dial(val host:MainActivity):View(host),Choreographer.FrameCallbac
     private fun Canvas.harbor(x:Float,y:Float,lit:Boolean){
         save();translate(x,y)
         val f=if(!lit||!motion)1f else ((System.nanoTime()-endingAt)/3400000000f).coerceIn(0f,1f)
+        val sweep=-132f+f*264f
+        for(j in 0..13){
+            val a=-132f+j*20
+            val h=(j*19%32).toFloat()
+            panel(a-9,17-h,18,10+h,0xff183742.toInt(),2f)
+            panel(a+2,11-h,4,10,0xff183742.toInt(),1f)
+            if(lit&&a<sweep){
+                panel(a-5,21-h,3,4,gold,1f)
+                panel(a+1,21-h,3,4,cream,1f)
+            }
+        }
         for(j in 0..6)line(-139f,26f+4*j,139f,26f+4*j,3.5f,if(j%2==0)slate else 0xff244f60.toInt())
+        for(j in 0..19){
+            val a=-129f+(j*31+f*25)%245
+            val b=30f+j*11%20
+            line(a,b,a+5+j%7,b,1.6f,0x744fadb1)
+        }
         for(j in -1..1 step 2){
             val a=j*(100f-f*26)
-            panel(a-15,27,30,7,0xff081823.toInt())
-            panel(a-5,21,12,6,cream)
-            line(a,26f,a,9f,1.7f,cream)
-            dot(a,9f,if(f>.78f&&lit)4f else 2f,gold)
-            if(f>.78f&&lit)line(a,35f,a,45f,2f,gold)
+            val answer=lit&&sweep>=a
+            val bob=if(lit&&motion)sin(f*21+j)*1.4f else 0f
+            save();translate(a,bob)
+            panel(-15,27,30,7,0xff081823.toInt())
+            panel(-14,27,28,2,rust)
+            panel(-5,21,12,6,cream,1.5f)
+            panel(-3,22,7,3,slate,1f)
+            line(0f,26f,0f,9f,1.7f,cream)
+            line(0f,12f,j*7f,14f,3f,rust)
+            if(answer){
+                dot(0,9,10f,0x45ffde71)
+                for(k in 0..3)line(-6f+k,37f+k*3,6f-k,37f+k*3,1.6f,gold)
+            }
+            dot(0,9,if(answer)4f else 2f,if(answer)cream else gold)
+            restore()
         }
         for(i in 0..5)panel(-13-i,-13+i*7,26+i*2,8,if(i%2==0)rust else cream,1f)
         panel(-21,-18,42,5,slate)
         brass(0f,-29f,15f)
         for(j in -2..2)line(-9f,-29f+3*j,9f,-29f+3*j,1f,teal)
         if(lit){
-            val end=-130f+f*247
-            for(j in -4..4)line(0f,-29f,end,12f+4*j,4f,0x53ffe788)
+            for(j in -4..4)line(0f,-29f,sweep,10f+4*j,4f,0x53ffe788)
+            for(j in 0..3)arc(0f,-29f,17f,f*180+j*90,53f,2f,gold)
+            dot(0,-29,10f,0x78ffdb6a)
         }
         dot(0,-29,5f,gold)
         restore()
@@ -629,7 +695,7 @@ internal class Dial(val host:MainActivity):View(host),Choreographer.FrameCallbac
                     label("The coast is alight",180,86,25f,gold)
                     harbor(180f,153f,true)
                 }else label(if(g.won)"Lift ready" else "Thirty seconds",180,129,27f,gold)
-                paragraph(if(g.won)"${s.playing()} echoes   •   ${timeLabel(g.tick)}" else s.unfinished(),if(g.won&&r.floor==12)229 else 186)
+                paragraph(if(g.won)"${s.playing()} ${if(s.playing()==1)"echo" else "echoes"}   •   ${timeLabel(g.tick)}" else s.unfinished(),if(g.won&&r.floor==12)229 else 186)
                 if(g.won)key(24,if(r.floor==12)"All floors" else "Next floor",35,253,290,53,gold)
                 else key(6,"Keep & rewind",35,253,290,53,gold)
                 key(8,"Review",35,320,290,51)
@@ -712,10 +778,15 @@ internal class Dial(val host:MainActivity):View(host),Choreographer.FrameCallbac
         if(page==2){
             key(2,"Return",8,526,98,46);key(10,"Replay",115,526,101,46)
             label(timeLabel(g.tick),282,555,19f,gold)
-            key(9,if(cursor<=s.world.tick)"Practice from here" else "Preview only",8,581,344,48,teal)
+            if(s.canBranch(cursor))key(9,"Practice from here",8,581,344,48,teal)
+            else{
+                panel(8,581,344,48,slate)
+                label(if(cursor>s.world.tick)"Preview only" else "Slide back to practice",180,610,15f)
+            }
         }else{
             key(4,"Start",8,525,76,46);key(5,"Wait",89,525,76,46)
             key(3,"Retry",170,525,80,46);key(8,"Review",255,525,97,46)
+            if(guiding&&guide.keep)panel(5,578,184,54,cream,11f)
             key(6,"Keep & rewind",8,581,178,48,gold);key(12,"Tapes",192,581,76,48);key(20,if(details)"Done" else "Inspect",273,581,79,48)
         }
         if(page==8)drawColor(ink)

@@ -130,6 +130,16 @@ final class Workshop implements Serializable {
         int y=t/5+(dir==1?d:dir==3?-d:0);
         return x<0||y<0||x>4||y>4?-1:x+y*5;
     }
+    // Explain one failed branch even when another branch lit a house.
+    static final int MORE_HOMES=0, EMPTY=1, ROCK=2, EDGE=3, REPEATED=4;
+    int stopReason(){
+        if(stuck==0)return MORE_HOMES;
+        int t=Integer.numberOfTrailingZeros(stuck);
+        if((plan().blocked&bit(t))!=0)return ROCK;
+        if(tiles[t]==0)return EMPTY;
+        if(destination(t,0)<0 || tiles[t]/4==FORK && destination(t,1)<0)return EDGE;
+        return REPEATED;
+    }
     void go(){
         if(state==RUN||state==WON)return;
         edit();

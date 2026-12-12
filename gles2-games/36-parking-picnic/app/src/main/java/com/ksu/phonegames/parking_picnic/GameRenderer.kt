@@ -84,7 +84,12 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         return true
     }
     private fun suggest(){
-        if(loading || hint>=0)return
+        if(loading)return
+        if(hint>=0){
+            selected=-1;bad=0.0;dirty=true
+            audio.play(Cue.TIP)
+            return
+        }
         val p=game
         val z=p.board
         loading=true;dirty=true
@@ -202,8 +207,10 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             page==Page.DRIVE->"Off to the picnic!"
             bad>0->"Blocked! Move a neighbour first"
             loading->"Looking for a move…"
+            selected>=0&&low==high->"Blocked! Free an end of this car"
             selected>=0->"Drag or tap a green dot"
             hint>=0->"Slide the glowing car to the arrow"
+            lot.clamp(game.board,0,4)==4->"Lane clear! Slide the van to the flag"
             else->"Get the tomato van to the exit"
         }
         contentDescription=when(page){
@@ -268,12 +275,27 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         label(names[game.index],104,51,20,ink,heavy,172)
         label(moves,232,51,17,red,heavy,79)
         for(k in 0..35)if((lot.bushes and (1L shl k))!=0L)art.bush(this,38+k%6*52,163+k/6*52)
+        if(page==Page.PLAY && slide<=0){
+            // Track the lane only as far as the van can really drive. A moving
+            // chevron in each empty space stops short of the blocking vehicle.
+            val n=lot.clamp(game.board,0,4)
+            val start=Picnic.position(game.board,0)+2
+            val y=163f+52*(lot.base[0]/6)
+            for(k in start..n+1){
+                val x=38f+52*k+3f*sin(time*4-k).toFloat()
+                brush.strokeWidth=4f
+                brush.color=if(n==4)leaf else 0xffb78550.toInt()
+                drawLine(x-5,y-7,x+3,y,brush)
+                drawLine(x-5,y+7,x+3,y,brush)
+            }
+        }
         for(i in 1 until lot.count)drawCar(i)
         drawCar(0)
         if(selected>=0 && abs(drift)<5){
             val p=Picnic.position(game.board,selected)
             for(q in low..high)if(q!=p){
                 val k=lot.base[selected]+lot.step[selected]*(if(q<p)q else q+lot.size[selected]-1)
+                dot(38f+k%6*52,163f+k/6*52,12f+sin(time*4).toFloat(),cream)
                 dot(38f+k%6*52,163f+k/6*52,9f,leaf)
                 dot(38f+k%6*52,163f+k/6*52,5f,cream)
             }

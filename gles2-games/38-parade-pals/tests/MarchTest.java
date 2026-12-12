@@ -15,6 +15,8 @@ public class MarchTest {
                 int t=g.centers[i];
                 March watch=new March(song,false);watch.advance(t-g.width*g.beat);
                 check(!watch.echo()&&watch.index()==i,"listen");
+                g.advance(t-g.window);
+                check(g.echo()&&g.index()==i&&g.accepting(i),"pad lights at the first valid instant");
                 g.advance(t);
                 check(g.echo()&&g.index()==i,"echo");
                 check(g.tap(g.symbols[i],t)==2&&g.tap(g.symbols[i],t)==0,"double");

@@ -131,6 +131,11 @@ public class PicnicTour extends InstrumentationTestCase {
                     SystemClock.sleep(390);
                     see("glowing");
                     capture("hint");
+                    touch(194,319);
+                    see("green dot");
+                    touch(257,568);
+                    see("glowing");
+                    see("0 moves");
                     touch(305,41);
                     see("Paused");capture("pause");
                     touch(180,319);

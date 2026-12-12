@@ -110,8 +110,11 @@ final class Session {
         world.reset(tapes,muted);
         while(world.tick<tick&&!world.won&&!world.timeout)advanceWorld();
     }
+    boolean canBranch(int tick){
+        return tick>=0 && tick<=world.tick && tick<Loop.END && !(world.won && tick==world.tick);
+    }
     boolean branch(int tick){
-        if(tick<0||tick>world.tick||tick>=Loop.END||world.won&&tick==world.tick)return false;
+        if(!canBranch(tick))return false;
         tapes[0]=tapes[0].copy(room,0,tick);
         tapes[0].cut=tick;started=true;assisted=true;
         rebuild(tick);return true;
