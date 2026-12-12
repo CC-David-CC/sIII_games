@@ -30,3 +30,16 @@ state and a subsequent valid fence on the same row within that request.
 All 100 targets matched. The p95 upper bound was 95.59 ms and the maximum
 was 109.14 ms. The stricter single-frame analyzer rejects both experiments.
 Reproduce with the commands in tests/perf/README.md.
+
+Physical pacing
+The regular visual profile on SPH-L710, Android 7.1.2, uses hardware Canvas
+with the Adreno 225 GLES compositor at 720 × 1280. The isolated tour APK
+was 662b2e25bc1fda9fa8046b33681ef4aa705d407d4ea8ca1e1ff39111726f422d.
+After two minutes of warmup, ten minutes of floor 12 with four keepers,
+sound and 28 measured retries yielded 18,113 distinct presented buffers.
+The average was 30.188 FPS. Lowest sliding second 26 frames, lowest sliding
+ten seconds 29.6 FPS. First and last two minutes 30.267 and 30.225 FPS.
+p50 / p95 / p99 / max were 33.08 / 49.66 / 66.17 / 82.98 ms. No gap
+exceeded 100 ms. 2,942 intervals exceeded 1/24 second. Sustained throughput
+passed the revised floor. The original p95 and p99 pacing targets failed.
+The complete untrimmed trace lives in evidence/perf/full.
