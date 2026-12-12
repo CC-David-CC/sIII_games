@@ -1,0 +1,7 @@
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=27 hw=true
+Arcade  : fps=60.1 frames=301 over34ms=1 maxMs=34 hw=true
+Moon    : stage=1 gentle=true win=true stars=3 treats=2 misses=0
+Moon    : stage=1 gentle=false win=false stars=0 treats=0 misses=3
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=29 hw=true
+Arcade  : fps=60.2 frames=301 over34ms=0 maxMs=26 hw=true
+Moon    : stage=1 gentle=false win=false stars=2 treats=1 misses=3

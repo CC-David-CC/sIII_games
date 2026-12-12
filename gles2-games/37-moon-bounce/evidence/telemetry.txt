@@ -1,0 +1,23 @@
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=24 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=23 hw=true
+Moon    : stage=1 gentle=true win=true stars=3 treats=2 misses=0
+Moon    : stage=1 gentle=false win=false stars=0 treats=0 misses=3
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=31 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=1 maxMs=34 hw=true
+Moon    : stage=1 gentle=false win=true stars=3 treats=2 misses=0
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=20 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=26 hw=true
+Moon    : stage=2 gentle=false win=true stars=3 treats=3 misses=0
+Arcade  : fps=60.2 frames=301 over34ms=1 maxMs=42 hw=true
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=22 hw=true
+Moon    : stage=3 gentle=false win=true stars=4 treats=3 misses=0
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=27 hw=true
+Arcade  : fps=60.0 frames=301 over34ms=1 maxMs=35 hw=true
+Moon    : stage=4 gentle=false win=true stars=4 treats=4 misses=0
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=27 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=24 hw=true
+Moon    : stage=5 gentle=false win=true stars=5 treats=4 misses=0
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=22 hw=true
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=26 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=26 hw=true
+Moon    : stage=6 gentle=false win=true stars=5 treats=5 misses=0

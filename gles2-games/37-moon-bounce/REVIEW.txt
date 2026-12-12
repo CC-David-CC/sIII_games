@@ -1,0 +1,9 @@
+New original game with no prior builds or saves. The main risks are
+confusing which cushion to move, collecting rewards for misses, hiding
+the flight path under a finger, and making a catch depend on the frame
+rate. Let the raised cushion follow a finger. Signal landing locations
+before launch and distinguish ordinary catches from treat bonuses.
+
+Test edge catches, reversals, movement limits, alternating throw and catch,
+unlimited gentle recovery and show-mode retries. Check physical input
+and small-screen legibility separately from simulations.
