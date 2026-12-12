@@ -1,0 +1,10 @@
+Original game, no previous build or saved progress. The risk is that train
+stories become quizzes decided by guessing a name. Require evidence links
+and a specific contradiction for every accusation. Distractors should have
+credible explanations. Hints should narrow the search without locking
+players out of a solution. Keep travel details consistent from case to case.
+
+On the S III check long passages, narrow buttons, returning from an interview,
+bookmark restoration, errors and correction, different resolutions and the
+bonus for reasoning without help. Instrumented play can check all paths
+and displays. It cannot establish a new reader's solving time.

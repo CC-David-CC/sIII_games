@@ -1,0 +1,14 @@
+33. Last Train Home
+===================
+
+Samsung Galaxy S III SPH-L710, Android 7.1.2, 720 × 1280.
+
+Investigate a night train on the way to the coast. Start with two passengers
+claiming one suitcase. Compare their tickets and accounts with the station
+timetable. Identify the liar and provide proof. Return to familiar passengers
+in further cases involving different kinds of evidence.
+
+Build a one-handed notebook for comparing statements and objects. Let the
+player choose which leads to pursue and how to handle their findings. Provide
+optional hints, a no-hint bonus, meaningful consequences and persistent
+progress. Aim for about ten minutes per mystery for a first-time reader.

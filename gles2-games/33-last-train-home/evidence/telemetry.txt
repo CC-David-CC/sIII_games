@@ -1,0 +1,39 @@
+Arcade  : fps=55.4 frames=278 over34ms=5 maxMs=131 hw=true
+Arcade  : fps=59.4 frames=298 over34ms=1 maxMs=34 hw=true
+Express : stage=0 result=0 linked=0 hints=0
+Express : stage=0 result=4 linked=0 hints=0
+Express : stage=0 result=5 linked=0 hints=0
+Express : stage=0 result=4 linked=0 hints=0
+Express : stage=0 result=1 linked=1 hints=0
+Express : stage=0 result=4 linked=1 hints=0
+Express : stage=0 result=1 linked=2 hints=0
+Express : stage=0 result=4 linked=2 hints=0
+Express : stage=0 result=1 linked=3 hints=0
+Arcade  : fps=54.7 frames=274 over34ms=1 maxMs=34 hw=true
+Express : stage=0 result=2 linked=3 hints=0
+Express : stage=0 result=3 linked=4 hints=0
+Express : stage=0 decision=0 medal=true errors=3
+Arcade  : fps=32.0 frames=160 over34ms=1 maxMs=51 hw=true
+Arcade  : fps=58.6 frames=294 over34ms=1 maxMs=48 hw=true
+Express : stage=1 result=4 linked=0 hints=1
+Express : stage=1 result=1 linked=1 hints=1
+Express : stage=1 result=4 linked=1 hints=1
+Arcade  : fps=46.8 frames=234 over34ms=1 maxMs=38 hw=true
+Express : stage=1 result=1 linked=2 hints=1
+Express : stage=1 result=4 linked=2 hints=1
+Express : stage=1 result=1 linked=3 hints=1
+Arcade  : fps=52.4 frames=269 over34ms=1 maxMs=35 hw=true
+Express : stage=1 result=3 linked=4 hints=1
+Express : stage=1 decision=1 medal=false errors=0
+Arcade  : fps=40.1 frames=201 over34ms=2 maxMs=51 hw=true
+Arcade  : fps=53.2 frames=267 over34ms=1 maxMs=35 hw=true
+Express : stage=2 result=4 linked=0 hints=0
+Express : stage=2 result=1 linked=1 hints=0
+Express : stage=2 result=4 linked=1 hints=0
+Express : stage=2 result=1 linked=2 hints=0
+Arcade  : fps=47.1 frames=236 over34ms=0 maxMs=33 hw=true
+Express : stage=2 result=4 linked=2 hints=0
+Express : stage=2 result=1 linked=3 hints=0
+Express : stage=2 result=3 linked=4 hints=0
+Express : stage=2 decision=0 medal=true errors=0
+Arcade  : fps=41.3 frames=208 over34ms=2 maxMs=37 hw=true
