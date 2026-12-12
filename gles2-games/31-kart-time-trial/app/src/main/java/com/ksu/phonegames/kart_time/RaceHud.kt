@@ -196,8 +196,8 @@ internal class RaceHud(
             r.escapeDirection == -1 -> "‹   HOLD LEFT TO REJOIN"
             r.invalid -> "MISSED GATE    •    Pause to recover"
             r.wrongWay -> "WRONG WAY    •    Pause to recover"
-            r.suggestedBrake() -> if(turn>0) "BRAKE    •    RIGHT  ›" else "‹  LEFT    •    BRAKE"
-            abs(turn)>.38 -> if(turn>0) "RIGHT   ››" else "‹‹   LEFT"
+            r.suggestedBrake() -> if(turn>0) "BRAKE • RIGHT BEND AHEAD" else "BRAKE • LEFT BEND AHEAD"
+            abs(turn)>.38 -> if(turn>0) "RIGHT BEND AHEAD" else "LEFT BEND AHEAD"
             r.grass -> "BACK TO TARMAC"
             else -> ""
         }

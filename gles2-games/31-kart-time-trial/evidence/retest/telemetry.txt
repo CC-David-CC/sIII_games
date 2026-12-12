@@ -1,0 +1,34 @@
+KartTime: course=0 fps=59.4 frames=298 over34ms=1 maxMs=38
+KartTime: course=0 fps=60.4 frames=303 over34ms=0 maxMs=26
+KartTime: course=0 school=false lap=1 seconds=13.415636098449545 hits=0
+KartTime: course=0 fps=60.4 frames=302 over34ms=1 maxMs=37
+KartTime: course=0 fps=60.3 frames=302 over34ms=0 maxMs=31
+KartTime: course=0 fps=60.5 frames=303 over34ms=0 maxMs=31
+KartTime: course=0 school=false lap=2 seconds=12.337604495380335 hits=0
+KartTime: course=0 fps=60.2 frames=302 over34ms=0 maxMs=27
+KartTime: course=0 fps=60.4 frames=303 over34ms=1 maxMs=39
+KartTime: course=0 school=false lap=3 seconds=12.294597558759673 hits=0
+TourInput: samples=236 simultaneous=21 final=RESULTS
+KartTime: course=1 fps=60.5 frames=303 over34ms=0 maxMs=27
+KartTime: course=1 fps=60.4 frames=302 over34ms=0 maxMs=26
+KartTime: course=1 school=false lap=1 seconds=12.83463631452944 hits=0
+KartTime: course=1 fps=60.4 frames=303 over34ms=0 maxMs=29
+KartTime: course=1 fps=60.4 frames=302 over34ms=0 maxMs=27
+KartTime: course=1 school=false lap=2 seconds=12.118677563863281 hits=0
+KartTime: course=1 fps=60.5 frames=303 over34ms=0 maxMs=27
+KartTime: course=1 fps=60.4 frames=303 over34ms=0 maxMs=27
+KartTime: course=1 fps=60.4 frames=303 over34ms=0 maxMs=26
+KartTime: course=1 school=false lap=3 seconds=12.322774547722045 hits=0
+TourInput: samples=235 simultaneous=27 final=RESULTS
+KartTime: course=2 fps=60.5 frames=303 over34ms=0 maxMs=25
+KartTime: course=2 fps=60.4 frames=303 over34ms=0 maxMs=30
+KartTime: course=2 fps=60.3 frames=302 over34ms=0 maxMs=27
+KartTime: course=2 school=false lap=1 seconds=15.539869080664237 hits=0
+KartTime: course=2 fps=60.0 frames=301 over34ms=1 maxMs=38
+KartTime: course=2 fps=60.4 frames=302 over34ms=0 maxMs=24
+KartTime: course=2 fps=60.3 frames=302 over34ms=1 maxMs=37
+KartTime: course=2 school=false lap=2 seconds=14.622151845831944 hits=0
+KartTime: course=2 fps=60.4 frames=303 over34ms=0 maxMs=27
+KartTime: course=2 fps=60.1 frames=301 over34ms=1 maxMs=37
+KartTime: course=2 school=false lap=3 seconds=14.71710168969155 hits=0
+TourInput: samples=276 simultaneous=26 final=RESULTS

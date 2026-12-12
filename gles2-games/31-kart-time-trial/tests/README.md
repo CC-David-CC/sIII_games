@@ -22,3 +22,7 @@ adb logcat -d -s KartTime:I TourInput:I
 ```
 
 TouchTour reads the accessible text equivalent of the mint bars. It taps the visible race and next buttons and sends Android finger events to the steering and brake buttons. It has no physics access. Inspect logcat for lap times, cumulative impacts, combined steering and braking, and five-second render samples. Screenshots and input instrumentation may introduce stalls. This does not establish human comfort or enjoyment.
+
+### Reacting to a cue
+
+The delay test samples the visible recommendations every 100, 150 or 200 ms and adds a separate 0, 100, 150, 200 or 250 ms before each command reaches the kart. Each pairing must finish three laps per course with legal rail clearance. The upper banner previews the road ahead. The mint bars indicate the keys to hold now and account for steering already in progress. These tests do not measure a human reaction distribution.

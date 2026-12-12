@@ -44,6 +44,38 @@ public final class KartRaceTest {
         if (track.name.contains("Hairpin")) require(combined>0,"no trail braking");
     }
 
+    // Queue observations separately from taps. Even a player checking the
+    // bar frequently may still be reacting to the previous recommendation.
+    private static void delayed(Circuit c) {
+        int total=0;
+        for(int lag:new int[]{0,12,18,24,30}) {
+            int hits=0;
+            for(int period:new int[]{12,18,24}) {
+                KartRace r=new KartRace(c,false,3,0);
+                int[] steering=new int[lag+1];
+                boolean[] braking=new boolean[lag+1];
+                int command=0;
+                boolean brake=false;
+                for(int i=0;i<14400 && !r.finished();i++) {
+                    if(i%period==0) {
+                        command=r.suggestedSteer();
+                        brake=r.suggestedBrake();
+                    }
+                    steering[(i+lag)%steering.length]=command;
+                    braking[(i+lag)%braking.length]=brake;
+                    r.step(steering[i%steering.length],braking[i%braking.length]);
+                    clearance(r);
+                }
+                require(r.finished(),"delayed cue stalled");
+                hits+=r.hits;
+            }
+            System.out.printf("%s delay %d ms contacts %d%n",c.name,lag*1000/120,hits);
+            if(lag<=18)require(hits<=2,"overcorrection at moderate latency");
+            total+=hits;
+        }
+        require(total<40,"too many delayed contacts");
+    }
+
     private static void impact(Circuit c) {
         KartRace r = new KartRace(c,false,3,0);
         for (int i=0;i<7200;i++) r.step(0,false);
@@ -106,6 +138,7 @@ public final class KartRaceTest {
             tour(c,18,0);
             for (int seed=1;seed<=5;seed++) tour(c,25,seed);
             response(c);
+            delayed(c);
             impact(c);
             gates(c);
         }

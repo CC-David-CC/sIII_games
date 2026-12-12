@@ -1,0 +1,36 @@
+Checking 31-kart-time-trial
+Harbor Oval interval 18 seed 0 laps 3 contacts 0 combined 26 best 12.37
+Harbor Oval interval 25 seed 1 laps 3 contacts 0 combined 18 best 12.67
+Harbor Oval interval 25 seed 2 laps 3 contacts 0 combined 19 best 12.53
+Harbor Oval interval 25 seed 3 laps 3 contacts 0 combined 23 best 12.42
+Harbor Oval interval 25 seed 4 laps 3 contacts 0 combined 20 best 12.85
+Harbor Oval interval 25 seed 5 laps 3 contacts 0 combined 21 best 12.43
+Harbor Oval delay 0 ms contacts 0
+Harbor Oval delay 100 ms contacts 0
+Harbor Oval delay 150 ms contacts 0
+Harbor Oval delay 200 ms contacts 1
+Harbor Oval delay 250 ms contacts 1
+Canyon Hairpin interval 18 seed 0 laps 3 contacts 0 combined 32 best 11.90
+Canyon Hairpin interval 25 seed 1 laps 3 contacts 0 combined 20 best 12.27
+Canyon Hairpin interval 25 seed 2 laps 3 contacts 0 combined 21 best 12.28
+Canyon Hairpin interval 25 seed 3 laps 3 contacts 0 combined 24 best 12.55
+Canyon Hairpin interval 25 seed 4 laps 3 contacts 0 combined 18 best 12.49
+Canyon Hairpin interval 25 seed 5 laps 3 contacts 0 combined 19 best 12.26
+Canyon Hairpin delay 0 ms contacts 0
+Canyon Hairpin delay 100 ms contacts 0
+Canyon Hairpin delay 150 ms contacts 0
+Canyon Hairpin delay 200 ms contacts 10
+Canyon Hairpin delay 250 ms contacts 8
+Forest Sweep interval 18 seed 0 laps 3 contacts 0 combined 33 best 14.54
+Forest Sweep interval 25 seed 1 laps 3 contacts 0 combined 26 best 14.60
+Forest Sweep interval 25 seed 2 laps 3 contacts 0 combined 24 best 14.65
+Forest Sweep interval 25 seed 3 laps 3 contacts 0 combined 23 best 14.92
+Forest Sweep interval 25 seed 4 laps 3 contacts 0 combined 24 best 14.89
+Forest Sweep interval 25 seed 5 laps 3 contacts 0 combined 23 best 14.65
+Forest Sweep delay 0 ms contacts 0
+Forest Sweep delay 100 ms contacts 0
+Forest Sweep delay 150 ms contacts 0
+Forest Sweep delay 200 ms contacts 3
+Forest Sweep delay 250 ms contacts 10
+  PASS  2.5s
+1/1 games passed, 1 checks passed

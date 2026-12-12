@@ -1,0 +1,6 @@
+
+com.ksu.phonegames.kart_time.TouchTour:.
+Test results for InstrumentationTestRunner=.
+Time: 142.152
+
+OK (1 test)

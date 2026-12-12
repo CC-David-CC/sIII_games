@@ -48,8 +48,10 @@ final class KartRace implements java.io.Serializable {
     // A short-range steering suggestion. The driver must apply it manually.
     int suggestedSteer() {
         if (escapeDirection != 0) return escapeDirection;
-        Circuit.Point target = track.ahead(nearest, 5);
-        double error = wrap(Math.atan2(target.x - x, z - target.z) - yaw);
+        // Anticipate rotation already under way to prevent alternating corrections
+        // while the driver is still reacting to the previous bar.
+        Circuit.Point target = track.ahead(nearest, 7.5);
+        double error = wrap(Math.atan2(target.x - x, z - target.z) - yaw - .23 * steering);
         return Math.abs(error) < 0.1 ? 0 : error > 0 ? 1 : -1;
     }
 
