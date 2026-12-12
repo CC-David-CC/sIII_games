@@ -1,0 +1,19 @@
+Roll    : fps=59 frames=299
+Roll    : fps=60 frames=302
+Roll    : stage=1 practice=false tilt=false falls=3 won=false
+Roll    : fps=59 frames=301
+Roll    : stage=1 practice=false tilt=false falls=0 won=true
+Roll    : fps=60 frames=302
+Roll    : fps=60 frames=301
+Roll    : stage=2 practice=false tilt=false falls=0 won=true
+Roll    : fps=60 frames=303
+Roll    : fps=60 frames=301
+Roll    : stage=3 practice=false tilt=false falls=0 won=true
+Roll    : fps=60 frames=303
+Roll    : stage=4 practice=false tilt=false falls=0 won=true
+Roll    : fps=60 frames=301
+Roll    : stage=5 practice=false tilt=false falls=0 won=true
+Roll    : fps=60 frames=302
+Roll    : fps=59 frames=300
+Roll    : stage=6 practice=false tilt=false falls=0 won=true
+Roll    : stage=4 practice=true tilt=false falls=0 won=true

@@ -34,9 +34,9 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [23-lantern-dungeon](23-lantern-dungeon/GOALS.txt) | Device tested | See audit below | Six seeds, ghost previews, treasure, torchlight and chamber music | See results below | 57.3–60.2 FPS | Soak and human testing | [e278115](https://github.com/CC-David-CC/sIII_games/commit/e278115) |
 | [24-tile-town](24-tile-town/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [25-hill-climb-trial](25-hill-climb-trial/GOALS.txt) | Device tested | [Audit and plan](25-hill-climb-trial/tests/AUDIT.md) | Suspension, pitch, jumps, illustrated courses and audio | See results below | 25.9–30.6 FPS | Frame rate below target, soak and human testing | [a15fd72](https://github.com/CC-David-CC/sIII_games/commit/a15fd72) |
-| [26-pocket-pinball](26-pocket-pinball/GOALS.txt) | Device tested | [Audit and plan](26-pocket-pinball/tests/AUDIT.md) | Five orbital tables, animated flippers, gold ring and synth cues | See results below | 59.8–60.4 FPS | Soak and human testing | Rebuild pending |
+| [26-pocket-pinball](26-pocket-pinball/GOALS.txt) | Device tested | [Audit and plan](26-pocket-pinball/tests/AUDIT.md) | Five orbital tables, animated flippers, gold ring and synth cues | See results below | 59.8–60.4 FPS | Soak and human testing | [3458323](https://github.com/CC-David-CC/sIII_games/commit/3458323) |
 | [27-stack-the-skyline](27-stack-the-skyline/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
-| [28-3d-marble-maze](28-3d-marble-maze/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [28-3d-marble-maze](28-3d-marble-maze/GOALS.txt) | Device tested | See audit below | Corrected tilt projection, 3D wooden boards, live neutral indicator and chimes | See results below | 59.0–60.0 FPS | Soak and human testing | Rebuild pending |
 | [29-mini-golf-3d](29-mini-golf-3d/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [30-first-person-key-hunt](30-first-person-key-hunt/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 
@@ -359,3 +359,7 @@ Put the camera at positive Z with positive X to screen right and positive Z down
 ## 26 · Pocket Pinball
 
 [Audit, plan and changes](26-pocket-pinball/tests/AUDIT.md) and [checks](26-pocket-pinball/tests/README.md). Automated touch won on five tables, including a gold ring bonus. Also checked loss and simultaneous flippers. JVM trials tested 285 hold timings and 800 randomized traces. [Device telemetry](26-pocket-pinball/evidence/telemetry.txt). 59.8–60.4 FPS during active gameplay. Longest sampled frame 36 ms. PSS samples 28,593–29,009 KiB. Extended soak and human playtesting remain open.
+
+## 28 · Marble Maze
+
+[Checks](28-3d-marble-maze/tests/README.md). Sensor calibration passed. Touch stick cleared six mazes without falls, including an extra practice shortcut after deliberate pit losses and retry. JVM checks passed both sensor directions and 1,200 routes within ±100 ms. Human tilt direction and feel remain to be confirmed. [Device telemetry](28-3d-marble-maze/evidence/telemetry.txt). PSS samples 40,670–41,184 KiB. Extended soak and human playtesting remain open.
