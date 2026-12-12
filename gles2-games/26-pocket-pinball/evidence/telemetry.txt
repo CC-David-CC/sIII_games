@@ -1,0 +1,10 @@
+Pinball : stage=4 state=4 balls=0 points=0 shots=0 flips=0 gold=false practice=false
+Pinball : stage=1 state=3 balls=3 points=500 shots=2 flips=0 gold=false practice=false
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=27 hw=true
+Pinball : stage=2 state=3 balls=3 points=525 shots=2 flips=0 gold=false practice=false
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=32 hw=true
+Pinball : stage=3 state=3 balls=3 points=525 shots=2 flips=0 gold=false practice=false
+Arcade  : fps=59.8 frames=300 over34ms=1 maxMs=36 hw=true
+Pinball : stage=4 state=3 balls=3 points=1000 shots=3 flips=0 gold=true practice=false
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=27 hw=true
+Pinball : stage=5 state=3 balls=3 points=500 shots=3 flips=0 gold=false practice=false

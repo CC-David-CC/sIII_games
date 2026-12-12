@@ -6,9 +6,12 @@ plugins {
 android {
     namespace = "com.ksu.phonegames.pocket_pinball"
     compileSdk = 36
+    useLibrary("android.test.runner", false)
+    useLibrary("android.test.base", false)
 
     defaultConfig {
         applicationId = "com.ksu.phonegames.pocket_pinball"
+        if (project.hasProperty("tourTest")) applicationIdSuffix = ".tour"
         minSdk = 25
         targetSdk = 36
         versionCode = 1
