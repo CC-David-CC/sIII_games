@@ -32,13 +32,20 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [21-garden-defense](21-garden-defense/GOALS.txt) | Device tested | [Audit and plan](21-garden-defense/tests/AUDIT.md) | Three gardens, range preview, rain, beetle art and spray effects | See results below | 60.0–60.4 FPS | Soak and human testing | [a873833](https://github.com/CC-David-CC/sIII_games/commit/a873833) |
 | [22-island-tactics](22-island-tactics/GOALS.txt) | Device tested | [Audit and plan](22-island-tactics/tests/AUDIT.md) | Six maps, terrain art, local cup and sound cues | See results below | 59.8–60.4 FPS | Soak and human testing | [568f19a](https://github.com/CC-David-CC/sIII_games/commit/568f19a) |
 | [23-lantern-dungeon](23-lantern-dungeon/GOALS.txt) | Device tested | See audit below | Six seeds, ghost previews, treasure, torchlight and chamber music | See results below | 57.3–60.2 FPS | Soak and human testing | [e278115](https://github.com/CC-David-CC/sIII_games/commit/e278115) |
-| [24-tile-town](24-tile-town/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
-| [25-hill-climb-trial](25-hill-climb-trial/GOALS.txt) | Device tested | [Audit and plan](25-hill-climb-trial/tests/AUDIT.md) | Suspension, pitch, jumps, illustrated courses and audio | See results below | 60.2–60.4 FPS | Soak and human testing | Rebuild pending |
+| [24-tile-town](24-tile-town/GOALS.txt) | Device tested | [Audit and plan](24-tile-town/tests/AUDIT.md) | Five building sites, road networks, animated river, town square tune | See results below | 59.2–60.0 FPS | Soak and human testing | Rebuild pending |
+| [25-hill-climb-trial](25-hill-climb-trial/GOALS.txt) | Device tested | [Audit and plan](25-hill-climb-trial/tests/AUDIT.md) | Suspension, pitch, jumps, illustrated courses and audio | See results below | 60.2–60.4 FPS | Soak and human testing | [35cf8fc](https://github.com/CC-David-CC/sIII_games/commit/35cf8fc) |
 | [26-pocket-pinball](26-pocket-pinball/GOALS.txt) | Device tested | [Audit and plan](26-pocket-pinball/tests/AUDIT.md) | Five orbital tables, animated flippers, gold ring and synth cues | See results below | 59.8–60.4 FPS | Soak and human testing | [3458323](https://github.com/CC-David-CC/sIII_games/commit/3458323) |
 | [27-stack-the-skyline](27-stack-the-skyline/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [28-3d-marble-maze](28-3d-marble-maze/GOALS.txt) | Device tested | See audit below | Corrected tilt projection, 3D wooden boards, live neutral indicator and chimes | See results below | 59.0–60.0 FPS | Soak and human testing | [8f8c3f6](https://github.com/CC-David-CC/sIII_games/commit/8f8c3f6) |
 | [29-mini-golf-3d](29-mini-golf-3d/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [30-first-person-key-hunt](30-first-person-key-hunt/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [34-whistle-woods](34-whistle-woods/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
+| [35-otter-rapids](35-otter-rapids/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
+| [36-parking-picnic](36-parking-picnic/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
+| [37-moon-bounce](37-moon-bounce/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
+| [38-parade-pals](38-parade-pals/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
+| [39-tinker-treehouse](39-tinker-treehouse/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
+| [40-firefly-choir](40-firefly-choir/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
 
 ## 31 · Kart Time Trial
 
@@ -367,3 +374,7 @@ Put the camera at positive Z with positive X to screen right and positive Z down
 ## 33 · Last Train Home
 
 [Audit, plan and changes](33-last-train-home/tests/AUDIT.md) and [checks](33-last-train-home/tests/README.md). New standalone game. The S III tour inspected all exhibits, tested wrong deductions, hints, pause and resume, and solved all three cases. JVM checks covered 792 combinations and six endings. The tour knows the answers. Human reading pace and difficulty are unmeasured. [Device telemetry](33-last-train-home/evidence/telemetry.txt). 32.0–59.4 FPS during active gameplay. Longest sampled frame 131 ms. PSS samples 41,427–65,720 KiB. Extended soak and human playtesting remain open.
+
+## 24 · Tile Town
+
+[Audit, plan and changes](24-tile-town/tests/AUDIT.md) and [checks](24-tile-town/tests/README.md). All five towns cleared via automated touch. Also checked preview cancellation, undo, disconnected tax, deadline failure, retry and free building. [Device telemetry](24-tile-town/evidence/telemetry.txt). 59.2–60.0 FPS during active gameplay. Longest sampled frame 42 ms. PSS samples 30,137–31,630 KiB. Extended soak and human playtesting remain open.

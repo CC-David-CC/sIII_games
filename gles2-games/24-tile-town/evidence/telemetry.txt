@@ -1,0 +1,30 @@
+Town    : stage=1 day=1 tax=0 coins=20 homes=0 parks=0 state=0
+Town    : stage=1 day=2 tax=6 coins=22 homes=1 parks=0 state=0
+Arcade  : fps=59.2 frames=297 over34ms=2 maxMs=42 hw=true
+Town    : stage=1 day=3 tax=6 coins=20 homes=1 parks=0 state=0
+Town    : stage=1 day=1 tax=0 coins=34 homes=0 parks=0 state=0
+Town    : stage=1 day=2 tax=0 coins=34 homes=0 parks=0 state=0
+Town    : stage=1 day=3 tax=0 coins=34 homes=0 parks=0 state=0
+Town    : stage=1 day=4 tax=0 coins=34 homes=0 parks=0 state=0
+Town    : stage=1 day=5 tax=0 coins=34 homes=0 parks=0 state=0
+Town    : stage=1 day=6 tax=0 coins=34 homes=0 parks=0 state=0
+Town    : stage=1 day=7 tax=0 coins=34 homes=0 parks=0 state=0
+Town    : stage=1 day=8 tax=0 coins=34 homes=0 parks=0 state=2
+Town    : stage=1 day=1 tax=18 coins=18 homes=3 parks=0 state=0
+Town    : stage=1 day=2 tax=18 coins=30 homes=3 parks=1 state=1
+Town    : stage=2 day=1 tax=12 coins=18 homes=2 parks=0 state=0
+Arcade  : fps=59.8 frames=300 over34ms=0 maxMs=32 hw=true
+Town    : stage=2 day=2 tax=12 coins=12 homes=2 parks=1 state=0
+Town    : stage=2 day=3 tax=18 coins=20 homes=3 parks=1 state=1
+Town    : stage=3 day=1 tax=12 coins=20 homes=2 parks=0 state=0
+Arcade  : fps=60.0 frames=301 over34ms=0 maxMs=32 hw=true
+Town    : stage=3 day=2 tax=24 coins=24 homes=4 parks=0 state=0
+Town    : stage=3 day=3 tax=24 coins=42 homes=4 parks=1 state=1
+Town    : stage=4 day=1 tax=6 coins=26 homes=1 parks=0 state=0
+Arcade  : fps=59.8 frames=300 over34ms=0 maxMs=33 hw=true
+Town    : stage=4 day=2 tax=12 coins=16 homes=2 parks=0 state=0
+Town    : stage=4 day=3 tax=18 coins=18 homes=3 parks=1 state=1
+Town    : stage=5 day=1 tax=12 coins=26 homes=2 parks=0 state=0
+Town    : stage=5 day=2 tax=24 coins=30 homes=4 parks=0 state=0
+Arcade  : fps=59.8 frames=300 over34ms=1 maxMs=34 hw=true
+Town    : stage=5 day=3 tax=24 coins=42 homes=4 parks=2 state=1
