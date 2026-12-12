@@ -2,7 +2,7 @@ S III ARCADE    /    TWO WEEKS OF PLAY    /    BUILD @REV@
 43 games on one Galaxy S III • SPH-L710 • Android 7.1.2
 
 Open Playtest.xlsx first. Your lead assigns a game number and an alias.
-Keep the gallery and Challenges sheet closed until after your first try.
+Keep the gallery and Challenges and Phone sheets closed until after your first try.
 
 DAYS 1–7    Find your way in
 Play for at least five minutes without help. Record what you thought the goal was,
@@ -38,6 +38,7 @@ Minor = distracting defect. Polish = suggestion. Keep a fix open through retest.
 LEAD
 Each day in week one, give six or seven games to two different first-time players.
 In week two, rotate games among players for longer visits. Review Issues daily.
+Use the Phone sheet for automated results. Review means a specific follow-up.
 Check the recorded build, inherited progress and evidence before approving.
 Choose the verdict manually after checking the replay, sound, readability in motion,
 timing, return visits and whether players want another go. A low rating needs

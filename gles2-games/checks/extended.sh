@@ -22,6 +22,20 @@ run_check() {
     fi
 }
 
+# On a long USB session exec-out can truncate a captured PNG. Check its
+# complete chunk sequence, including CRCs, and retry before clearing the cache.
+capture() {
+    local pkg=$1 name=$2 dest=$3
+    for attempt in 1 2 3; do
+        if adb exec-out run-as "$pkg" cat "cache/$name.png" >"$dest" &&
+            PYTHONPATH="$root" python3 -c 'import sys, pathlib, verify_tour; sys.exit(not verify_tour.valid_capture(pathlib.Path(sys.argv[1]).read_bytes()))' "$dest"; then
+            return 0
+        fi
+    done
+    return 1
+}
+
+root=$PWD
 gear() {
     local pkg=com.ksu.phonegames.$1.tour
     adb shell pm clear "$pkg" | grep -q Success || return 1
@@ -30,7 +44,7 @@ gear() {
     adb shell am instrument -w -e class "com.ksu.phonegames.game42.$2" \
         "$pkg.test/android.test.InstrumentationTestRunner" | tee "$out/$1-gear.txt" || return 1
     grep -q 'OK (1 test)' "$out/$1-gear.txt" || return 1
-    adb exec-out run-as "$pkg" cat cache/reverse.png >"$out/$1-reverse.png"
+    capture "$pkg" reverse "$out/$1-reverse.png"
 }
 run_check 42-gear gear game42 RoadTour
 run_check 43-gear gear secondshift ShiftTour
@@ -39,12 +53,17 @@ run_check 43-gear gear secondshift ShiftTour
     for mode in collision interrupt campaign art; do
         run_check "43-$mode" tests/extra.sh "$mode" "$out/43-$mode"
     done
+    for quality in 0 1 2; do
+        run_check "43-quality$quality" capture com.ksu.phonegames.secondshift.tour "quality$quality" "$out/43-art/quality$quality.png"
+    done
 )
 (
     cd 42-game-42
-    for mode in touch campaign; do
-        run_check "42-$mode" tests/device.sh "$mode" "$out/42-$mode"
+    run_check "42-touch" tests/device.sh touch "$out/42-touch"
+    for shot in lesson touch-result; do
+        run_check "42-$shot" capture com.ksu.phonegames.game42.tour "$shot" "$out/42-touch/$shot.png"
     done
+    run_check "42-campaign" tests/device.sh campaign "$out/42-campaign"
 )
 (
     cd 41-the-fourth-keeper

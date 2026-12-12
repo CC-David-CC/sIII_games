@@ -259,7 +259,12 @@ def package(out, logs, rows, revision):
     (dest / "START-HERE.txt").write_text(
         (CHECKS / "START-HERE.txt").read_text().replace("@REV@", revision)
     )
-    shutil.copyfile(logs / "models.txt", dest / "Model-checks.txt")
+    models = logs / "models.txt"
+    require(
+        "43/43 games passed," in models.read_text().splitlines()[-1],
+        "Incomplete JVM results",
+    )
+    shutil.copyfile(models, dest / "Model-checks.txt")
     with (CHECKS / "showcase/phones.csv").open() as f:
         phones = list(csv.DictReader(f))
     shutil.copyfile(CHECKS / "showcase/phones.csv", dest / "Phone-checks.csv")
@@ -292,8 +297,16 @@ def package(out, logs, rows, revision):
             fn = g["folder"] + ".apk"
             shutil.copyfile(out / "apks" / fn, dest / "apks" / fn)
             screen = next((logs / f"{i:02}").glob(phone["Capture"]))
+            require(
+                sha(screen) == phone["Capture SHA-256"],
+                "Capture changed for " + g["folder"],
+            )
             shutil.copyfile(screen, dest / f"screens/{i:02}.png")
-            g.update(prompt=prompt, status=phone["Status"])
+            g.update(
+                prompt=prompt,
+                status=phone["Status"],
+                observation=phone["Restart observation"],
+            )
             writer.writerow(
                 [
                     i,

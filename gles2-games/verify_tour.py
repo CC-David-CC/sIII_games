@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run an isolated touch tour on an unlocked S III and retain a small evidence bundle."""
 import argparse
+import json
 from pathlib import Path
 import os
 import re
@@ -60,7 +61,7 @@ def main():
     files = [apk/"debug/app-debug.apk",apk/"androidTest/debug/app-debug-androidTest.apk"]
     for file, target in zip(files,[app,app+".test"]):
         # Never replace a regular game with a test build.
-        if target not in (file.parent/"output-metadata.json").read_text():
+        if json.loads((file.parent/"output-metadata.json").read_text())["applicationId"] != target:
             raise RuntimeError("Unexpected application ID")
         run(*adb,"install","-r",str(file),capture=False)
 

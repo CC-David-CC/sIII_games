@@ -252,14 +252,24 @@ def workbook(path, rows, revision, prompts):
         )
     for col in "TU":
         sessions.column_dimensions[col].hidden = True
+    handset = page(
+        "Phone",
+        "Automated tests on the S III. Read after the first play. Review flags need a note from the lead.",
+        ["ID", "Game", "Phone checks", "Restore and test notes"],
+        [8, 32, 19, 99],
+        43,
+        43,
+    )
     for i, (row, prompt) in enumerate(zip(rows, prompts), 5):
         game = i - 4
         minutes = 30 if game in LONG else 15
-        for s in dashboard, challenges:
+        for s in dashboard, challenges, handset:
             s.cell(i, 1, game).number_format = "00"
             s.cell(i, 2, row["title"])
         challenges.cell(i, 3, prompt)
         challenges.cell(i, 4, minutes)
+        handset.cell(i, 3, row["status"])
+        handset.cell(i, 4, row["observation"])
         dashboard.cell(i, 3, row["status"])
         dashboard.cell(i, 5, minutes)
         dashboard.cell(i, 16, "Pending")
