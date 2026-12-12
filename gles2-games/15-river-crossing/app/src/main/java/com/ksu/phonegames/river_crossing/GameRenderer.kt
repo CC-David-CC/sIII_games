@@ -270,8 +270,12 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             dot(x,y,6f,dark);dot(x,y+2,5f,amber)
         }
         if(g.row<8 && g.open(0)){
-            val x=g.col()*40+20
-            val y=410-g.row*45
+            // Offset only on objective tiles so both the hint and item stay legible.
+            val goal=g.row==7 && Crossing.FLAG[g.course]==g.col()
+            val fly=!g.collected && Crossing.FIREFLY_ROW[g.course]==g.row+1 &&
+                Crossing.FIREFLY_COL[g.course]==g.col()
+            val x=g.col()*40+20+if(goal || fly)10 else 0
+            val y=410-g.row*45+if(goal || fly)13 else 0
             panel(x-9,y-9,18,18,dark)
             label("↑",x,y+5,15,lime,heavy)
         }

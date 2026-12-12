@@ -1,0 +1,22 @@
+Arcade  : fps=57.1 frames=286 over34ms=1 maxMs=38 hw=true
+River   : stage=0 won=true practice=false hops=8 losses=0 firefly=false
+Arcade  : fps=59.0 frames=296 over34ms=0 maxMs=30 hw=true
+River   : stage=1 won=true practice=false hops=9 losses=0 firefly=false
+Arcade  : fps=58.0 frames=290 over34ms=0 maxMs=33 hw=true
+River   : stage=2 won=true practice=false hops=9 losses=0 firefly=false
+Arcade  : fps=59.0 frames=296 over34ms=0 maxMs=32 hw=true
+River   : stage=3 won=true practice=false hops=9 losses=0 firefly=false
+Arcade  : fps=59.4 frames=298 over34ms=0 maxMs=32 hw=true
+River   : stage=4 won=true practice=false hops=10 losses=0 firefly=true
+Arcade  : fps=58.7 frames=294 over34ms=0 maxMs=29 hw=true
+River   : stage=0 loss=Missed the log lives=2 row=2
+River   : stage=4 loss=Drifted out of bounds lives=2 row=1
+River   : stage=1 loss=Hit by a car lives=2 row=1
+Arcade  : fps=59.5 frames=298 over34ms=0 maxMs=29 hw=true
+River   : stage=1 loss=Hit by a car lives=1 row=1
+Arcade  : fps=59.9 frames=300 over34ms=0 maxMs=25 hw=true
+River   : stage=1 loss=Hit by a car lives=0 row=1
+River   : stage=1 won=false practice=false hops=3 losses=3 firefly=false
+Arcade  : fps=58.0 frames=291 over34ms=1 maxMs=52 hw=true
+Arcade  : fps=58.4 frames=293 over34ms=0 maxMs=27 hw=true
+River   : stage=0 won=true practice=true hops=8 losses=0 firefly=false
