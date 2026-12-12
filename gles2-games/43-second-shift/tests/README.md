@@ -48,3 +48,9 @@ adb shell am start -n com.ksu.phonegames.secondshift/com.ksu.phonegames.game42.M
 ```
 
 Tap Start, hold the top of Move until the compact blocks your path, release and tap Enter. At the green marker brake, then tap Act. Pause and choose Street Replay. Impact jumps to the collision while it remains in the five-minute recording. Pin a participant, then choose a second one to compare memories. The records log shows the shift's intake, corrections and follow-up. Alternate-role previews keep your original shift paused and discard the preview on return.
+
+## Optional checks
+
+On a dedicated test phone with both Wi-Fi and mobile data turned off, run `tests/offline.sh "$(mktemp -d)"` to check the radio settings, both touch runs, force-stop, background death, Android SQL and the 12-shift control stream. This leaves the switches unchanged. Restore the original radio settings afterward.
+
+For the opt-in lesson demonstration first run the trainer. The command `tests/lesson.sh "$(mktemp -d)"` clears only the isolated tour app, exports a short officer history, retrains that subject on the host and compares both bundles. It transfers the update to the isolated app, advances to the next shift, then rolls back at the following boundary. It checks the committed SQLite generation after each cold restart. This exercise never touches the regular app.

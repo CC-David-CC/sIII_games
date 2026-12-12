@@ -1,22 +1,10 @@
 #!/bin/bash
-# On an authorized dedicated test phone only. Temporarily disables Wi-Fi and
-# mobile data. Restores both switches on completion, failure or interruption.
+# Both radios must already be off on the authorized test phone.
+# Read-only radio checks avoid relying on svc, absent on some S III images.
 set -eu
 out=${1:?provide a fresh output directory}
 mkdir -p "$out"
 out=$(realpath "$out")
-wifi=$(adb shell settings get global wifi_on | tr -d '\r')
-data=$(adb shell settings get global mobile_data | tr -d '\r')
-case "$wifi$data" in 00|01|10|11) ;; *) echo "Unknown radio state"; exit 1;; esac
-restore(){
-    if [ "$wifi" = 1 ];then adb shell svc wifi enable;fi
-    if [ "$data" = 1 ];then adb shell svc data enable;fi
-}
-trap restore EXIT
-trap 'exit 1' INT TERM
-if [ "$wifi" = 1 ];then adb shell svc wifi disable;fi
-if [ "$data" = 1 ];then adb shell svc data disable;fi
-sleep 3
 radios(){
     for radio in wifi_on mobile_data;do
         enabled=$(adb shell settings get global "$radio" | tr -d '\r')

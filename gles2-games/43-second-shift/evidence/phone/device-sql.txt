@@ -1,0 +1,4 @@
+--------- beginning of crash
+--------- beginning of system
+--------- beginning of main
+I/CityStoreTest( 8287): SQLite 3.9.2

@@ -1,0 +1,18 @@
+com.ksu.phonegames.game42.ShiftTour:.
+Test results for InstrumentationTestRunner=.
+Time: 56.561
+OK (1 test)
+--------- beginning of system
+--------- beginning of main
+I/ShiftTrip( 8746): tick 470 objectives 1 total 100
+I/ShiftTrip( 8746): tick 1605 objectives 3 total 200
+I/ShiftTrip( 8746): tick 3535 objectives 7 total 285
+I/ShiftTrip( 8746): tick 3595 objectives 15 total 385
+I/ShiftTrip( 8746): tick 5290 objectives 31 total 485
+I/ShiftTrip( 8746): tick 11306 objectives 63 total 575
+I/ShiftTrip( 8746): tick 11586 objectives 127 total 675
+I/ShiftTrip( 8746): tick 14714 objectives 255 total 770
+I/ShiftTrip( 8746): tick 14739 objectives 511 total 850
+I/ShiftTrip( 8746): tick 19083 objectives 1023 total 875
+I/ShiftTrip( 8746): tick 21673 objectives 2047 total 970
+I/ShiftTrip( 8746): tick 21696 objectives 4095 total 1070
