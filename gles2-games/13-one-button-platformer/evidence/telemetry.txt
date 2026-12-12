@@ -1,0 +1,22 @@
+Mail    : course=1 practice=false state=3 jumps=0 flowers=0 suns=0 x=377
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=22 hw=true
+Mail    : course=1 practice=false state=1 jumps=1 flowers=0 suns=1 x=612
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=30 hw=true
+Mail    : course=2 practice=false state=1 jumps=3 flowers=0 suns=3 x=1014
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=28 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=31 hw=true
+Mail    : course=3 practice=false state=1 jumps=4 flowers=0 suns=4 x=1232
+Arcade  : fps=60.0 frames=301 over34ms=0 maxMs=33 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=26 hw=true
+Mail    : course=4 practice=false state=1 jumps=3 flowers=0 suns=3 x=1337
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=30 hw=true
+Arcade  : fps=59.8 frames=299 over34ms=0 maxMs=26 hw=true
+Mail    : course=5 practice=false state=1 jumps=2 flowers=2 suns=4 x=1551
+Arcade  : fps=60.1 frames=301 over34ms=1 maxMs=34 hw=true
+Arcade  : fps=60.4 frames=303 over34ms=1 maxMs=34 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=30 hw=true
+Mail    : course=6 practice=false state=1 jumps=4 flowers=2 suns=6 x=1947
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=24 hw=true
+Mail    : course=2 practice=true state=3 jumps=1 flowers=0 suns=1 x=589
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=25 hw=true
+Mail    : course=2 practice=true state=1 jumps=2 flowers=0 suns=3 x=1014

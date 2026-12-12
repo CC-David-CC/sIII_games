@@ -1,397 +1,397 @@
 package com.ksu.phonegames.one_button_platformer
 
-import com.ksu.phonegames.core.Session
-import android.opengl.GLES20
-import android.opengl.GLSurfaceView
-import android.opengl.Matrix
+import android.content.*
+import android.graphics.*
+import android.os.Bundle
 import android.util.Log
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.nio.FloatBuffer
-import javax.microedition.khronos.egl.EGLConfig
-import javax.microedition.khronos.opengles.GL10
+import android.view.MotionEvent
+import com.ksu.phonegames.core.*
+import kotlin.math.*
 
-/**
- * 13 One-Button Platformer: the runner advances on its own; a tap while grounded
- * jumps. World coordinates with a follow camera, only the visible course drawn.
- * Gravity and forward speed advance on a fixed 1/120 s step; landing happens when
- * the feet cross a platform top while descending. A fall restarts the course.
- */
-class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer, Session {
+internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
+    private val audio:GameAudio<Cue>,saved:Bundle?):ArcadeView(context,audio) {
+    private enum class Page { MENU, PLAY, PAUSE, RESULT }
+    private var level=saved?.getInt("level")?:prefs.getInt("level",0)
+    @Suppress("DEPRECATION")
+    private var r=saved?.getSerializable("runner") as? Run ?: Run(level,false)
+    private var page=when(saved?.getString("page")){
+        "PLAY","PAUSE"->Page.PAUSE
+        "RESULT"->Page.RESULT
+        else->Page.MENU
+    }
+    private val ink=0xff14283b.toInt()
+    private val blue=0xff25465d.toInt()
+    private val berry=0xffff8da8.toInt()
+    private val cream=0xfffff5d7.toInt()
+    private val gold=0xffffc142.toInt()
+    private val mint=0xff81eabc.toInt()
+    private val cyan=0xff8aeaff.toInt()
+    private val tail=0xffac3a27.toInt()
+    private val fur=0xffff7136.toInt()
+    private val tops=intArrayOf(0xff5bc7d7.toInt(),0xff7968bf.toInt(),0xff228dc3.toInt(),
+        0xff5599b5.toInt(),0xffee868d.toInt(),0xff303c81.toInt())
+    private val bases=intArrayOf(0xffffe7ad.toInt(),0xffffb79e.toInt(),0xffb9f5f6.toInt(),
+        0xff9ddcca.toInt(),0xffffdcab.toInt(),0xffdca0be.toInt())
+    private val sky=Array(6){LinearGradient(0f,65f,0f,500f,tops[it],bases[it],Shader.TileMode.CLAMP)}
+    private val shape=Path()
+    private var accumulator=0.0
+    private var countdown=0.0
 
-    private val vertexShaderCode = """
-        uniform mat4 uMvp;
-        attribute vec2 vPosition;
-        attribute vec3 vColor;
-        varying vec3 vColorVar;
-        void main() {
-            vColorVar = vColor;
-            gl_Position = uMvp * vec4(vPosition, 0.0, 1.0);
+    private var pulse=0f
+    private var sunBurst=0f
+    private var puff=0f
+    private var status=""
+    private var cue=""
+    private var hint=""
+    private var goal=""
+    private var checkpoint=false
+    private fun score(i:Int)=prefs.getInt("suns_$i",-1)
+    override val measuring get()=page==Page.PLAY
+    private fun show(p:Page){
+        page=p
+        clearButtons()
+        cue=""
+        contentDescription=when(p){
+            Page.MENU->"Mountain Mail | "+Run.COURSES[level].name
+            Page.PAUSE->"Paused"
+            Page.RESULT->if(r.state==Run.SAFE)"Flag reached | "+r.course().name else "Missed landing"
+            Page.PLAY->"Ready"
         }
-    """.trimIndent()
-
-    private val fragmentShaderCode = """
-        precision mediump float;
-        varying vec3 vColorVar;
-        void main() {
-            gl_FragColor = vec4(vColorVar, 1.0);
+        invalidate()
+    }
+    private fun begin(){
+        accumulator=0.0
+        pulse=0f;sunBurst=0f;puff=0f
+        countdown=1.05
+        refresh()
+        show(Page.PLAY)
+    }
+    private fun start(l:Int,practice:Boolean){
+        level=l
+        checkpoint=false
+        r=Run(l,practice)
+        if(!practice)prefs.edit().putInt("level",l).apply()
+        begin()
+    }
+    private fun refresh(){
+        status=r.course().name+if(r.practice)"   •   Practice" else ""
+        goal="${r.suns} / ${r.course().available}"
+    }
+    private fun finish(){
+        if(r.state==Run.SAFE && !r.practice && r.suns>score(level))
+            prefs.edit().putInt("suns_$level",r.suns).apply()
+        Log.i("Mail","course=${level+1} practice=${r.practice} state=${r.state} jumps=${r.jumps} flowers=${r.bounces} suns=${r.suns} x=${r.x}")
+        audio.play(if(r.state==Run.SAFE)Cue.FLAG else Cue.FALL)
+        show(Page.RESULT)
+    }
+    override fun save(out:Bundle){
+        out.putInt("level",level)
+        out.putString("page",page.name)
+        out.putSerializable("runner",r)
+    }
+    override fun pause(){
+        if(page==Page.PLAY)show(Page.PAUSE)
+    }
+    override fun back():Boolean{
+        when(page){
+            Page.MENU->return false
+            Page.PLAY->pause()
+            Page.PAUSE->begin()
+            Page.RESULT->show(Page.MENU)
         }
-    """.trimIndent()
-
-    private class Plat(val x0: Float, val x1: Float, val top: Float)
-
-    // Course 1 opens with a single readable gap; course 2 climbs through
-    // raised platforms; course 3 alternates low and high landings.
-    private val courses = listOf(
-        listOf(Plat(0f, 10f, 0f), Plat(12.5f, 22f, 0f)),
-        listOf(Plat(0f, 6f, 0f), Plat(8f, 12f, 0.8f),
-            Plat(14f, 18f, 1.6f), Plat(20f, 26f, 1.6f)),
-        listOf(Plat(0f, 5f, 0f), Plat(7f, 10f, 1.5f), Plat(12f, 15f, 0f),
-            Plat(17f, 20f, 1.5f), Plat(22f, 28f, 0f)),
-    )
-    private var course = 0
-    private val plats: List<Plat> get() = courses[course]
-    private var flagX = 22f
-    private val flags = floatArrayOf(20f, 24f, 26f)
-    private val g = 16f
-    private val jumpV = 8f
-    private val runV = 4f
-    private val STEP = 1f / 120f
-
-    private var x = 0f
-    private var y = 0f
-    private var vy = 0f
-    private var grounded = true
-    private var frozen = false
-    // jump input buffer and edge forgiveness window
-    private var bufferT = 0f
-    private var coyoteT = 0f
-    private var done = false
-    private enum class State { MENU, PLAY, FINISH }
-    private var state = State.MENU
-    private var paused = false
-    override var pushEnd: ((String?) -> Unit)? = null
-    override val isPlaying: Boolean get() = state == State.PLAY && !paused
-    override val isPaused: Boolean get() = state == State.PLAY && paused
-    override val inMenu: Boolean get() = state == State.MENU
-    private var acc = 0f
-    private var lastNanos = 0L
-
-    /** On-phone check hook: freeze the runner before the gap so taps are deterministic. */
-    fun startDrill() = debugFreeze(9.5f)
-
-    /** Freeze the runner on the platform under xv so jump timing is testable. */
-    fun debugFreeze(xv: Float) {
-        drillMode = true
-        if (state == State.MENU) {
-            state = State.PLAY
-            pushEnd?.invoke(null)
+        return true
+    }
+    override fun activate(id:Int){
+        when(id){
+            in 0..5->{level=id;audio.play(Cue.STEP);show(Page.MENU)}
+            6,7->start(level,id==7)
+            8->pause()
+            9->begin()
+            10->start(level,r.practice)
+            11->show(Page.MENU)
+            12->start(level+1,false)
+            13->{audio.effects=!audio.effects;audio.play(Cue.SUN)}
+            14->audio.music=!audio.music
+            15->{r.retry();checkpoint=true;begin()}
         }
-        frozen = true
-        x = xv
-        vy = 0f
-        var top = 0f
-        for (p in plats) if (xv >= p.x0 && xv <= p.x1) top = p.top
-        y = top
-        grounded = true
-        done = false
-        Log.i(TAG, "drill: runner frozen at x=%.2f top=%.2f".format(x, top))
-        pushHud()
     }
-
-    var drillMode = false
-
-    /** Deterministic coyote probe: place the runner just past the gap edge,
-     *  airborne with the edge window still open, then tap in the same call.
-     *  No adb tap latency can race the 0.10s window. */
-    fun debugCoyoteTap() {
-        drillMode = true
-        if (state == State.MENU) {
-            state = State.PLAY
-            pushEnd?.invoke(null)
+    override fun playTouch(e:MotionEvent,x:Float,y:Float){
+        if(page!=Page.PLAY)return
+        if(e.actionMasked==MotionEvent.ACTION_CANCEL){r.buffer=0;return}
+        if(e.actionMasked!=MotionEvent.ACTION_DOWN || countdown>0 || y<74f)return
+        r.tap()
+        pulse=.13f
+    }
+    private fun advance(dt:Double){
+        pulse-=dt.toFloat()
+        sunBurst-=dt.toFloat()
+        puff-=dt.toFloat()
+        countdown-=dt
+        if(countdown>0)return
+        accumulator+=dt*if(r.practice)84 else 120
+        while(accumulator>=1 && r.state==Run.RUNNING){
+            r.step()
+            accumulator-=1
         }
-        x = 10.05f; y = 0f; vy = 0f
-        grounded = false; frozen = false; done = false
-        bufferT = 0f; coyoteT = 0.10f
-        Log.i(TAG, "drill: coyote probe at x=%.2f window=%.2fs".format(x, coyoteT))
-        tap()
-    }
-
-    /** Deterministic buffer probe: place the runner airborne just above a
-     *  platform and tap in the same call; the buffered jump must fire on landing. */
-    fun debugBufferTap() {
-        drillMode = true
-        if (state == State.MENU) {
-            state = State.PLAY
-            pushEnd?.invoke(null)
+        val e=r.events
+        if(e!=0){
+            if(e and Run.HOP!=0)audio.play(Cue.HOP)
+            if(e and Run.BOUNCE!=0)audio.play(Cue.SPRING)
+            if(e and Run.SUN!=0){sunBurst=.34f;audio.play(Cue.SUN);refresh()}
+            if(e and Run.LAND!=0){puff=.22f;audio.play(Cue.STEP)}
+            r.events=0
         }
-        x = 12.9f; y = 0.3f; vy = -3f
-        grounded = false; frozen = false; done = false
-        bufferT = 0f; coyoteT = 0f
-        Log.i(TAG, "drill: buffer probe airborne at x=%.2f y=%.2f".format(x, y))
-        tap()
+        if(r.state!=Run.RUNNING)finish()
     }
-
-    fun debugCourse(c: Int) {
-        drillMode = true
-        loadCourse((c - 1).coerceIn(0, courses.size - 1))
-        state = State.PLAY
-        pushEnd?.invoke(null)
+    private fun Canvas.triangle(x:Float,y:Float,w:Float,h:Float,color:Int){
+        shape.reset();shape.moveTo(x,y)
+        shape.lineTo(x-w,y+h);shape.lineTo(x+w,y+h);shape.close()
+        brush.color=color;drawPath(shape,brush)
     }
-
-    private fun loadCourse(c: Int) {
-        course = c
-        flagX = flags[c]
-        resetCourse("course ${c + 1}")
-    }
-
-    private fun startGame() {
-        loadCourse(0)
-        state = State.PLAY
-        pushEnd?.invoke(null)
-        Log.i(TAG, "startGame")
-    }
-
-    private fun nextCourse() {
-        loadCourse(course + 1)
-        state = State.PLAY
-        pushEnd?.invoke(null)
-        Log.i(TAG, "nextCourse ${course + 1}/${courses.size}")
-    }
-
-    override fun togglePause() {
-        if (state != State.PLAY) return
-        paused = !paused
-        pushEnd?.invoke(if (paused) PAUSE_TEXT else null)
-        Log.i(TAG, if (paused) "pause" else "resume")
-    }
-
-    override fun showMenu() {
-        state = State.MENU
-        paused = false
-        loadCourse(0)
-        pushEnd?.invoke(MENU_TEXT)
-        Log.i(TAG, "menu shown")
-    }
-
-    fun tap() {
-        when (state) {
-            State.MENU -> { startGame(); return }
-            State.FINISH -> {
-                if (course < courses.size - 1) nextCourse() else showMenu()
-                return
+    // Rasterize the mountain panorama and foreground once per course. Hardware
+    // Canvas on the S III otherwise re-tessellates dozens of moving paths.
+    private val panorama=Bitmap.createBitmap(650,540,Bitmap.Config.ARGB_8888)
+    private val woodland=Bitmap.createBitmap(920,200,Bitmap.Config.ARGB_8888)
+    private val backdrop=Canvas(panorama)
+    private val trees=Canvas(woodland)
+    private val imagePaint=Paint(Paint.FILTER_BITMAP_FLAG)
+    private var cached=-1
+    private fun prepareSky(){
+        if(cached==level)return
+        cached=level
+        with(backdrop){
+            brush.shader=sky[level]
+            drawRect(0f,0f,650f,540f,brush)
+            brush.shader=null
+            val sun=if(level==5)cream else 0xffffe59b.toInt()
+            dot(275f,176f,50f,0x37fff9ce)
+            dot(275f,176f,38f,sun)
+            if(level==5){
+                for(i in 0..63)dot((i*71%650).toFloat(),(98+i*67%136).toFloat(),1f,cream)
             }
-            State.PLAY -> if (paused) {
-                paused = false
-                pushEnd?.invoke(null)
-                Log.i(TAG, "resume")
-                return
+            for(i in 0..6){
+                val u=(i*137%650).toFloat()
+                val v=(105+i*73%138).toFloat()
+                dot(u,v,17f,0x9cffffff.toInt())
+                dot(u+21,v+5,12f,0x9cffffff.toInt())
+                panel(u.toInt()-29,v.toInt()+3,77,16,0xa2ffffff.toInt())
+            }
+            for(i in 0..4){
+                val u=i*183f
+                val v=236f+44f*(i%2)
+                triangle(u,v,205f,252f,0x580e3a60)
+                triangle(u,v,41f,50f,0xadf3fff7.toInt())
             }
         }
-        if (grounded) {
-            doJump(if (frozen) "drill grounded" else "grounded")
-        } else if (coyoteT > 0f) {
-            coyoteT = 0f
-            doJump("coyote edge window")
-        } else {
-            bufferT = 0.12f
-            Log.i(TAG, "tap buffered for %.2fs (airborne at vy=%.2f)".format(bufferT, vy))
-        }
-    }
-
-    private fun doJump(kind: String) {
-        vy = jumpV
-        grounded = false
-        if (frozen) {
-            frozen = false
-            Log.i(TAG, "drill: jump at x=%.2f (%s)".format(x, kind))
-        } else {
-            Log.i(TAG, "jump at x=%.2f (%s)".format(x, kind))
-        }
-    }
-
-    private fun resetCourse(why: String) {
-        x = 0f; y = 0f; vy = 0f; grounded = true; frozen = false; done = false
-        Log.i(TAG, "course restarted ($why)")
-        pushHud()
-    }
-
-    private fun physics(dt: Float) {
-        if (done) return
-        if (!frozen) x += runV * dt
-        vy -= g * dt
-        val prevY = y
-        y += vy * dt
-        if (vy <= 0f) {
-            for (p in plats) {
-                if (x >= p.x0 && x <= p.x1 && prevY >= p.top && y <= p.top) {
-                    y = p.top; vy = 0f
-                    if (!grounded) {
-                        Log.i(TAG, "landed on top=%.2f at x=%.2f".format(p.top, x))
-                    }
-                    grounded = true
-                    if (bufferT > 0f) {
-                        bufferT = 0f
-                        doJump("buffered on land")
-                    }
-                }
+        woodland.eraseColor(Color.TRANSPARENT)
+        with(trees){
+            for(i in 0..10)triangle(i*100f,25f+24*(i%3),140f,155f,0x62555970)
+            for(i in 0..30){
+                val u=i*32f
+                val v=95f+12*((i+2)%4)
+                triangle(u,v,20f,42f,0x80315d64.toInt())
+                triangle(u,v+17,27f,53f,0x80315d64.toInt())
             }
         }
-        if (bufferT > 0f) bufferT -= dt
-        if (coyoteT > 0f) coyoteT -= dt
-        if (grounded) {
-            var supported = false
-            for (p in plats) {
-                if (x >= p.x0 && x <= p.x1 && Math.abs(y - p.top) < 0.001f) { supported = true; break }
-            }
-            if (!supported) {
-                grounded = false
-                coyoteT = 0.10f
-                Log.i(TAG, "walked off edge at x=%.2f (coyote window open)".format(x))
-            }
+    }
+    private fun Canvas.scenery(x:Int){
+        prepareSky()
+        drawBitmap(panorama,-x/9f,0f,imagePaint)
+        drawBitmap(woodland,-x/4f,340f,imagePaint)
+    }
+    private fun Canvas.panda(x:Float,y:Float,size:Float,running:Boolean){
+        save();translate(x,y);scale(size,size)
+        val stride=if(running)sin(r.x*.19f)*3.1f else 1f
+        val bob=if(running)abs(stride)*.4f else 0f
+        // Ringed tail, boots, backpack and flying scarf.
+        for(i in 0..5)dot(-5f-2.7f*i,-8f-i*.83f+stride*i*.21f,4.5f-i*.34f,if(i%2==0)tail else fur)
+        panel(-7+stride.toInt(),-6,6,6,ink,2f)
+        panel(1-stride.toInt(),-6,6,6,ink,2f)
+        translate(0f,-bob)
+        panel(-10,-15,16,11,ink,5f)
+        panel(-5,-13,11,9,tail,4f)
+        panel(-12,-14,7,9,gold,2f)
+        panel(-17,-18,22,5,0xff008e95.toInt(),2f)
+        dot(-6f,-25f,4f,tail)
+        dot(6f,-25f,4f,tail)
+        dot(-6f,-25f,2f,cream)
+        dot(6f,-25f,2f,cream)
+        panel(-9,-26,19,13,fur,6f)
+        dot(-4f,-17f,3.4f,cream)
+        dot(6f,-17f,3.4f,cream)
+        panel(-2,-21,3,4,ink)
+        panel(6,-21,3,4,ink)
+        dot(3.5f,-15.9f,2.4f,cream)
+        dot(4f,-17f,1.4f,ink)
+        restore()
+    }
+    private fun Canvas.token(x:Float,y:Float){
+        dot(x,y,12f,0x59ffce44)
+        dot(x,y,10f,0xffce6e31.toInt())
+        dot(x,y-1,8f,gold)
+        dot(x-2,y-4,2f,cream)
+        panel(x.toInt()-1,y.toInt()-4,3,8,cream)
+    }
+    private fun Canvas.island(p:Run.Island,i:Int){
+        val x=p.left-r.x+70
+        val end=p.right-r.x+70
+        val w=end-x
+        val y=p.top
+        if(x>365 || end< -80)return
+        panel(x,y,w,31,ink,4f)
+        panel(x+2,y+4,w-4,21,0xff804855.toInt(),4f)
+        for(j in 0 until w/29){
+            val u=x+9+j*29
+            panel(u,y+12,14,9,0xffa95a4d.toInt(),2f)
+            panel(u+5,y+24,11,4,blue,1f)
         }
-        if (y < -4f) { resetCourse("fell below course"); return }
-        if (x >= flagX) {
-            done = true
-            state = State.FINISH
-            pushEnd?.invoke(if (course >= courses.size - 1)
-                "ALL ${courses.size} COURSES CLEAR!\n\nthe runner made it\n\nTAP FOR MENU"
-                else "COURSE ${course + 1} CLEAR!\n\nTAP FOR COURSE ${course + 2}")
-            Log.i(TAG, "FINISH: reached flag at x=%.2f course=$course".format(x))
-            pushHud()
+        panel(x,y,w,8,0xff138275.toInt(),1f)
+        panel(x,y,w,4,mint,1f)
+        if(p.kind==Run.JUMP){
+            panel(end-Run.CUE,y,Run.CUE,10,gold,1f)
+            for(j in 0..3)panel(end-36+j*10,y+1,4,8,ink,1f)
+            if(i==r.platform && r.cue())panel(end-Run.CUE,y,Run.CUE,10,gold,1f)
+        }else if(p.kind==Run.FLOWER){
+            panel(end-27,y,27,10,berry,2f)
+            for(j in 0..4)dot(end-23f+j*5,y-2f-4*abs(2-j),6f,berry)
+            dot(end-13f,y-3f,7f,gold)
+        }else if(p.kind==Run.DROP){
+            panel(end-30,y,30,8,cyan,1f)
+            for(j in 0..1)triangle(end-22f+j*14,y+6f,5f,-5f,blue)
         }
-    }
-
-    fun resetClock() { lastNanos = 0L }
-
-    private fun pushHud() {
-        onHud("Course ${course + 1}/${courses.size}: " +
-            if (done) "FINISH - tap to continue" else "Tap to jump. Reach the flag!")
-    }
-
-    private var program = 0
-    private var uMvp = 0
-    private var aPos = 0
-    private var aCol = 0
-    private val projectionM = FloatArray(16)
-    private val mvpM = FloatArray(16)
-    private val viewM = FloatArray(16)
-    private var posBuffer: FloatBuffer? = null
-    private var colBuffer: FloatBuffer? = null
-    private val posV = ArrayList<Float>(2000)
-    private val colV = ArrayList<Float>(3000)
-
-    override fun onSurfaceCreated(gl: GL10, config: EGLConfig?) {
-        GLES20.glClearColor(0.10f, 0.12f, 0.18f, 1f)
-        program = buildProgram(vertexShaderCode, fragmentShaderCode)
-        uMvp = GLES20.glGetUniformLocation(program, "uMvp")
-        aPos = GLES20.glGetAttribLocation(program, "vPosition")
-        aCol = GLES20.glGetAttribLocation(program, "vColor")
-        GLES20.glEnableVertexAttribArray(aPos)
-        GLES20.glEnableVertexAttribArray(aCol)
-        pushHud()
-    }
-
-    override fun onSurfaceChanged(gl: GL10, width: Int, height: Int) {
-        GLES20.glViewport(0, 0, width, height)
-        val h = height.toFloat() / width.toFloat()
-        // 5 world-units wide (was 2) so the lookahead camera shows the course ahead
-        val span = 2.5f
-        Matrix.orthoM(projectionM, 0, -span, span, -h * span, h * span, -5f, 5f)
-    }
-
-    override fun onDrawFrame(gl: GL10?) {
-        val now = System.nanoTime()
-        val dt = if (lastNanos == 0L) 0f else minOf((now - lastNanos) / 1_000_000_000f, 0.05f)
-        lastNanos = now
-        acc += dt
-        while (acc >= STEP) { physics(STEP); acc -= STEP }
-        draw()
-    }
-
-    private fun quad(cx: Float, cy: Float, hw: Float, hh: Float, r: Float, g: Float, b: Float) {
-        val xs = floatArrayOf(cx - hw, cx + hw, cx + hw, cx - hw, cx + hw, cx - hw)
-        val ys = floatArrayOf(cy - hh, cy - hh, cy + hh, cy - hh, cy + hh, cy + hh)
-        for (i in 0 until 6) {
-            posV.add(xs[i]); posV.add(ys[i])
-            colV.add(r); colV.add(g); colV.add(b)
+        if((p.kind==Run.JUMP || p.kind==Run.FLOWER) && r.mask and (1 shl i)==0)
+            token((p.sunX()-r.x+70).toFloat(),p.sunY().toFloat())
+        if(p.kind==Run.GOAL){
+            val fx=r.course().finish-r.x+70
+            panel(fx-2,y-79,4,79,cream)
+            dot(fx.toFloat(),y-80f,4f,gold)
+            panel(fx,y-76,37,23,0xffef4c42.toInt(),3f)
+            panel(fx+6,y-70,15,10,cream,1f)
         }
     }
-
-    private fun draw() {
-        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
-        posV.clear(); colV.clear()
-        // lookahead camera: the runner sits left of center so the next
-        // hazard is visible well before it is reached
-        val camX = x + 1.6f
-        val left = camX - 3f
-        val right = camX + 3f
-        // only the visible slice of the course is drawn
-        for (p in plats) {
-            if (p.x1 < left || p.x0 > right) continue
-            val w = (p.x1 - p.x0) / 2f
-            val cx = (p.x0 + p.x1) / 2f
-            quad(cx, p.top - 1.31f, w, 1.19f, 0.35f, 0.26f, 0.18f)      // body
-            quad(cx, p.top - 0.06f, w, 0.06f, 0.45f, 0.75f, 0.30f)    // grass top
+    private fun prompts(){
+        val p=r.current()
+        val next=when{
+            countdown>0->"Ready"
+            r.cue()->"Jump!"
+            r.buffer>0->"Queued"
+            !r.grounded->"Airborne"
+            p.kind==Run.GOAL->"To the flag"
+            p.kind==Run.DROP->"Walk off"
+            p.kind==Run.FLOWER->"Auto bounce"
+            r.remaining()<120->"Get ready"
+            else->"Run"
         }
-        if (flagX >= left && flagX <= right) {
-            val finishY = plats.last().top
-            quad(flagX, finishY + 0.6f, 0.03f, 0.6f, 0.8f, 0.8f, 0.85f)         // pole
-            quad(flagX + 0.22f, finishY + 1.0f, 0.2f, 0.16f, 0.9f, 0.2f, 0.2f)  // flag
+        if(next==cue)return
+        cue=next
+        hint=when(next){
+            "Ready"->if(checkpoint)"Restarting at your last landing" else r.course().lesson
+            "Jump!"->"Tap once now"
+            "Queued"->"Jump if you land in time"
+            "Walk off"->"Blue edge   •   No tap needed"
+            "Auto bounce"->"Run onto the flower"
+            "To the flag"->"Stay on the last ledge"
+            "Airborne"->"Wait for the next landing"
+            else->"Tap when the stripes turn gold"
         }
-        quad(x, y + 0.30f, 0.20f, 0.30f, 0.95f, 0.75f, 0.25f)         // runner
-        quad(x + 0.10f, y + 0.44f, 0.06f, 0.06f, 0.12f, 0.15f, 0.22f)
-        quad(x - 0.25f, y + 0.31f, 0.15f, 0.045f, 0.95f, 0.25f, 0.19f)
-        uploadAndDraw()
+        contentDescription=next+" | "+hint
     }
-
-    private fun uploadAndDraw() {
-        val camX = x + 1.6f
-        val pos = FloatArray(posV.size); for (i in pos.indices) pos[i] = posV[i]
-        val col = FloatArray(colV.size); for (i in col.indices) col[i] = colV[i]
-        if (posBuffer == null || posBuffer!!.capacity() < pos.size) {
-            posBuffer = ByteBuffer.allocateDirect(pos.size * 4)
-                .order(ByteOrder.nativeOrder()).asFloatBuffer()
-            colBuffer = ByteBuffer.allocateDirect(col.size * 4)
-                .order(ByteOrder.nativeOrder()).asFloatBuffer()
+    private fun Canvas.field(){
+        scenery(r.x)
+        for(i in r.course().islands.indices)island(r.course().islands[i],i)
+        val y=r.feet.toFloat()
+        if(puff>0)for(i in 1..4)dot(70f-i*5,y-i*(.22f-puff)*12,1f+puff*8,cream)
+        if(sunBurst>0)for(i in 0..7){
+            val rad=55-110*sunBurst
+            dot(70+cos(i*.785f)*rad,y-14+sin(i*.785f)*rad,sunBurst*10,gold)
         }
-        val pb = posBuffer!!; val cb = colBuffer!!
-        pb.clear(); pb.put(pos); pb.position(0)
-        cb.clear(); cb.put(col); cb.position(0)
-        GLES20.glUseProgram(program)
-        Matrix.setLookAtM(viewM, 0, camX, 0.7f, 5f, camX, 0.7f, 0f, 0f, 1f, 0f)
-        Matrix.multiplyMM(mvpM, 0, projectionM, 0, viewM, 0)
-        GLES20.glUniformMatrix4fv(uMvp, 1, false, mvpM, 0)
-        GLES20.glVertexAttribPointer(aPos, 2, GLES20.GL_FLOAT, false, 0, pb)
-        GLES20.glVertexAttribPointer(aCol, 3, GLES20.GL_FLOAT, false, 0, cb)
-        GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, posV.size / 2)
+        panda(70f,y,1f,r.grounded && countdown<=0)
+        panel(0,0,360,74,ink,0f)
+        label(status,104,31,18,cream,heavy,197)
+        panel(14,48,169,7,blue)
+        panel(14,48,min(169,r.x*169/r.course().finish),7,mint)
+        token(207f,39f)
+        label(goal,244,44,15,gold)
+        button(8,"Pause",275,10,77,50,blue,cream)
+        panel(0,520,360,120,ink,0f)
+        prompts()
+        val tint=when(cue){"Jump!"->gold;"Walk off"->cyan;"Auto bounce"->berry;else->mint}
+        panel(20,535,320,51,if(pulse>0)cream else tint)
+        label(cue,180,569,24,ink,heavy)
+        label(hint,180,615,17,cream)
     }
-
-    private fun buildProgram(vs: String, fs: String): Int {
-        val v = loadShader(GLES20.GL_VERTEX_SHADER, vs)
-        val f = loadShader(GLES20.GL_FRAGMENT_SHADER, fs)
-        val p = GLES20.glCreateProgram()
-        GLES20.glAttachShader(p, v); GLES20.glAttachShader(p, f)
-        GLES20.glLinkProgram(p)
-        GLES20.glDeleteShader(v); GLES20.glDeleteShader(f)
-        return p
+    private fun Canvas.settings(){
+        button(13,if(audio.effects)"Sound on" else "Sound off",19,566,156,49,blue,cream)
+        button(14,if(audio.music)"Music on" else "Music off",185,566,156,49,blue,cream)
     }
-
-    private fun loadShader(type: Int, code: String): Int {
-        val s = GLES20.glCreateShader(type)
-        GLES20.glShaderSource(s, code)
-        GLES20.glCompileShader(s)
-        return s
+    private fun Canvas.menu(){
+        scenery(0)
+        label("MOUNTAIN MAIL",180,52,35,ink,slant)
+        label("One-Button Platformer",180,81,17,ink,heavy)
+        panda(165f,191f,3.1f,false)
+        panel(0,191,360,449,ink,0f)
+        panel(0,191,360,6,mint,0f)
+        label("Tap to jump. Reach the flag. Collect suns.",180,227,16,cream)
+        for(i in 0..5){
+            val n=score(i)
+            val text=if(n<0)"${i+1}   •   —" else "${i+1}   ✓   $n/${Run.COURSES[i].available}"
+            button(i,text,17+110*(i%3),246+(i/3)*54,105,47,
+                if(i==level)gold else blue,if(i==level)ink else if(n>=0)mint else cream,17)
+        }
+        label(Run.COURSES[level].name,180,388,23,gold,heavy)
+        label(Run.COURSES[level].lesson,180,413,16,cream)
+        button(6,"Run course ${level+1}",19,433,322,52,mint,ink,19)
+        button(7,"Practice   •   Slower with checkpoints",19,496,322,49,blue,cream,16)
+        settings()
     }
-
-    companion object {
-        const val TAG = "Platformer"
-        val MENU_TEXT = "ONE-BUTTON PLATFORMER\n\n" +
-            "tap to jump while grounded\n" +
-            "clear gaps and ledges\n" +
-            "reach the flag\n" +
-            "3 courses\n\n" +
-            "TAP TO START"
-        val PAUSE_TEXT = "PAUSED\n\ntap or BACK to resume"
+    private fun Canvas.report(){
+        scenery(r.x)
+        val paused=page==Page.PAUSE
+        val success=r.state==Run.SAFE
+        val title=when{
+            paused->"Paused"
+            success->"Flag reached!"
+            r.state==Run.SHORT->"Short landing"
+            else->"Missed the ledge"
+        }
+        panel(22,25,316,58,cream,25f)
+        label(title,180,67,32,ink,heavy)
+        panda(181f,185f,2.9f,false)
+        panel(0,185,360,455,ink,0f)
+        panel(0,185,360,6,mint,0f)
+        label(status,180,230,20,cream,heavy)
+        label("Suns   $goal",180,270,22,gold,heavy)
+        label(when{
+            paused->"Resume after a short countdown."
+            success && r.practice->"Practice runs keep your records intact."
+            success && r.suns==r.course().available->"Perfect delivery!"
+            success->"Aim for the middle of each striped band."
+            r.current().kind==Run.FLOWER->"Skip the tap and let the flower launch you."
+            r.current().kind==Run.DROP->"Keep running over the blue edge."
+            r.current().kind==Run.GOAL->"Run to the flag without jumping."
+            else->"Tap as the stripes turn gold."
+        },180,308,16,mint)
+        when{
+            paused->button(9,"Resume",26,339,308,53,gold,ink,18)
+            !success && r.practice->button(15,"Retry from last ledge",26,339,308,53,gold,ink)
+            !success->button(10,"Try again",26,339,308,53,gold,ink,18)
+            r.practice->button(6,"Play at full speed",26,339,308,53,gold,ink)
+            level<5->button(12,"Next   •   "+Run.COURSES[level+1].name,26,339,308,53,gold,ink)
+            else->label("Last stop   •   Check your course records",180,374,16,cream)
+        }
+        if(!paused && !success && !r.practice)button(7,"Slow practice",26,406,308,53,mint,ink)
+        else button(10,"Restart course",26,406,308,53,mint,ink)
+        button(11,"Course map",26,473,308,53,blue,cream)
+        settings()
+    }
+    init{refresh();show(page)}
+    override fun drawScene(c:Canvas,dt:Double):Boolean=with(c){
+        if(page==Page.PLAY)advance(dt)
+        when(page){
+            Page.MENU->menu()
+            Page.PLAY->field()
+            else->report()
+        }
+        page==Page.PLAY
     }
 }
