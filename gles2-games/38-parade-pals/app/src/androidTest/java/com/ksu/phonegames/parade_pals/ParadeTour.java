@@ -104,6 +104,9 @@ public class ParadeTour extends InstrumentationTestCase {
         key(180,226);
         String[] score={"01100011","02122120","001210120012","0103231032321230","01232101303212313210"};
         String[] shapes={"circle","star","diamond","heart"};
+        // The target lights up 43% of a beat before the note. Leave
+        // room for polling and input delivery and aim for the beat itself.
+        int[] beatMs={920,790,720,640,565};
         for(int i=0;i<5;i++){
             String song=score[i];
             if(i==2||i==4){
@@ -113,6 +116,7 @@ public class ParadeTour extends InstrumentationTestCase {
             for(int n=0;n<song.length();n++){
                 int part=song.charAt(n)-'0';
                 waitFor("Play "+(n+1)+" "+shapes[part],8500);
+                SystemClock.sleep(beatMs[i]*36/100);
                 press(96+176*part,1090,62);
             }
             waitFor("Finish "+(i+1)+"|"+song.length()+"|"+song.length(),3500);
