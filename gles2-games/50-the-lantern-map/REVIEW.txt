@@ -1,0 +1,15 @@
+Game 50 · The Lantern Map
+
+Acorn Hollow ends in a tree or picnic. Pip can find the way home by starlight
+or beside a little boat. On Snowbird Hill, a kite or a snow pal makes the bells
+sing. The three stories have progressively longer picture tunes. The choices
+lead to different songs, three illustrated construction steps and an ending.
+Tap the row of symbols to replay the tune. Choose Other ending to go back to the fork, then select a path. Home on the
+page goes back to the map and keeps earned stamps. Leaving Android at an
+unfinished page keeps its bookmark and opens a pause panel on return.
+
+The game uses hardware Canvas and a single reusable RGB565 landscape. All
+characters, pictures, instruments and sounds are original. A parent can read
+the short captions aloud. There is no recorded narration. The ages are design
+targets. Check with families whether the stars that mark the next construction
+step read as something to tap and whether the branching choices invite a replay.

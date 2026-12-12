@@ -1,0 +1,12 @@
+Shape Harbor • Game 44
+
+An otter captain brings a new tray of wooden pieces to each island. The island
+itself is the puzzle. Six illustrations have three variations each. Pieces
+change order on replay. Touch the captain for a whistle and a trail of dots.
+
+Host checks cover all 18 stages, matching, hit areas, restoring partial boards
+and rewards that cannot be counted twice. The isolated tour uses touchscreen
+events. See tests/README.md for the reproducible steps and evidence boundary.
+Child play, audio balance and presentation timing need hands-on evaluation.
+The chart records completions. Choosing a different stop replaces the current
+partial board. No identifiers, accounts, network calls or external artwork.

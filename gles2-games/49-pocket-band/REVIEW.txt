@@ -1,0 +1,21 @@
+Pocket Band • Game 49
+
+The studio opens ready to record when there is no saved music. Each tap
+plays a note and fills one beat. The eighth beat starts playback. Switching
+friends changes the active part. The three small stripes beneath every
+beat show where the instruments play. The top stripe is Bells, the middle
+one Drums and the bottom one Horns.
+
+Tap a beat to stop and edit there. Rest leaves a space. Turn off Record
+for free play. During playback, Record layers your taps onto the closest
+beat. Undo is available for changes, imported songs and clearing.
+Patterns shows nine short songs. Watch the shapes and follow the ring.
+The player has no time limit and can retry a note or replay a song.
+Finish a song to copy it into one instrument after confirmation.
+
+The studio saves the latest composition, chosen friend, speed, volume
+switches and best song medals locally. The Android task also saves
+lesson progress, undo history and the playback position. It reopens
+paused after recreation. Instruments use the Notes switch. Music toggles
+a separate gentle chord bed. No network, microphone or voice recording
+is used. Human listening, comfort and playtesting remain separate checks.

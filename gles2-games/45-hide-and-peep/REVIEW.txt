@@ -1,0 +1,16 @@
+Hide and Peep • Game 45
+
+Twelve illustrated animals peep, rise, blink and sing in four habitats. The
+picnic mixes friends from the other three. Each habitat has a discovery page,
+four solo prompts and three two-voice phrases. Revisit a page for a new order.
+All sounds are synthesized puppet imitations. They are not wildlife recordings.
+
+A mismatch plays the selected animal's voice and reveals the requested friend.
+The ear-training prompt repeats from the unheard part after resume. Tap the
+eye at any time for matching portraits. Muting effects enables portraits
+automatically. Discovery pages stay playable after all four friends are found.
+
+The host tests cover deterministic generation, sorting of voices and restored
+progress. The instrumented tour plays through the field book with Android
+pointer events. See tests/README.md for steps. Animal recognition, sound mix,
+young children's understanding and presentation timing need human evaluation.

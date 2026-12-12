@@ -1,0 +1,5 @@
+Twenty illustrated picnics move from one guest to comparing baskets, serving different orders and making equal shares. The final outings take place by a moonlit river. All picnics can be revisited via the book. Surprise picnics vary the quantities, fruit and guest order while preserving the same serving rules. Passport stars and surprise counts stay separate.
+
+Each portion adds a count and plays a rising note. Tapping a plate returns one piece. Undo returns the last piece. If a tray empties before the plates match, the larger plates light up and the visual guide reveals the intended portions. The help button reveals counts without taking a turn. Music and effects have separate switches on Pause.
+
+The JVM model and isolated app and test builds passed. Check the collection test results for device coverage. First-time use by young children still needs observation, especially whether they discover the difference between tapping a guest and a plate.

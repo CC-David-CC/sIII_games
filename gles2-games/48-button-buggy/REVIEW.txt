@@ -1,0 +1,16 @@
+Button Buggy • Game 48
+
+Tap the buggy to repaint it. Pick a trail, then try any combination from
+the three shelves. The little pictures above the shelves show the upcoming
+hazards. The question mark reveals a suggested setup. Tap Ride to test it.
+
+Watch the gauge as a part works. A pit stop offers replacements for the
+current shelf and a star marks the helpful one. Swap a part and ride that
+stretch again. An early hop is queued for the first star. Finishing only
+requires reaching home and stars are optional. The garage remembers the
+last build, paint, course and the best single-run star count per trail.
+
+The checks in tests/README.md distinguish host simulation, automated
+touches and human play. A new player should be able to select a part and
+show what changed on the road. Check the three trial types with sound off.
+This directory does not establish physical phone performance.
