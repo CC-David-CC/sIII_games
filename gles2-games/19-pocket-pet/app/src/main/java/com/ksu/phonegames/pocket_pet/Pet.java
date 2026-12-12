@@ -6,7 +6,7 @@ final class Pet {
     static final String[] SNACK={"Fish","Chicken","Treat"};
     // Meal, catch, and head scratch. Each entry consumes one interaction.
     static final String[] TASKS={"0112","002112","111022","22011012","01110112","20110211102"};
-    int day, step, misses, hunger, energy;
+    int day, step, misses, hunger, energy, sightings;
     double clock, animation;
     Pet(int day){
         this.day=day;
@@ -54,19 +54,42 @@ final class Pet {
         if(t==BED){step++;animation=5;}
         return 1;
     }
+    // The window game is optional. It never costs a wish or a ribbon.
+    // Alternating panes keep a double tap from catching two butterflies.
+    int windowX(){
+        return ((sightings+day)&1)==0 ? 86+((day+sightings)%3)*26 : 274-((day+sightings)%3)*26;
+    }
+    boolean spot(double x,double y){
+        if(task()>=SLEEP || animation>0 || sightings>=3 ||
+           !(Math.abs(x-windowX())<=24 && Math.abs(y-109)<=26))return false;
+        sightings++;
+        return true;
+    }
     String pack(){
-        return day+","+step+","+misses+","+hunger+","+energy+","+clock+","+animation;
+        return day+","+step+","+misses+","+hunger+","+energy+","+clock+","+animation+","+sightings;
     }
     static Pet restore(String data){
         if(data==null)return new Pet(0);
-        String[] a=data.split(",");
-        Pet p=new Pet(Integer.parseInt(a[0]));
-        p.step=Integer.parseInt(a[1]);
-        p.misses=Integer.parseInt(a[2]);
-        p.hunger=Integer.parseInt(a[3]);
-        p.energy=Integer.parseInt(a[4]);
-        p.clock=Double.parseDouble(a[5]);
-        p.animation=Double.parseDouble(a[6]);
-        return p;
+        String[] a=data.split(",",-1);
+        try {
+            if(a.length!=7 && a.length!=8)return new Pet(0);
+            int day=Integer.parseInt(a[0]);
+            if(day<0 || day>=TASKS.length)return new Pet(0);
+            Pet p=new Pet(day);
+            p.step=Integer.parseInt(a[1]);
+            p.misses=Integer.parseInt(a[2]);
+            p.hunger=Integer.parseInt(a[3]);
+            p.energy=Integer.parseInt(a[4]);
+            p.clock=Double.parseDouble(a[5]);
+            p.animation=Double.parseDouble(a[6]);
+            if(a.length==8)p.sightings=Integer.parseInt(a[7]);
+            if(p.step<0 || p.step>TASKS[day].length()+2 || p.misses<0 ||
+                p.sightings<0 || p.sightings>3 || p.hunger<0 || p.hunger>120 ||
+                p.energy<0 || p.energy>100 || !Double.isFinite(p.clock) || p.clock<0 ||
+                !(p.animation>=0 && p.animation<=5))return new Pet(0);
+            return p;
+        } catch(NumberFormatException e) {
+            return new Pet(0);
+        }
     }
 }

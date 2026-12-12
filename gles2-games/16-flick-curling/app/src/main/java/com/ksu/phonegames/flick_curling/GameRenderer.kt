@@ -274,6 +274,13 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                 dot(x,y,1.5f,gold)
             }
         }
+        // The line stops at first contact. The lower gauge shows the
+        // full pull, with a notch for the distance to the center line.
+        val reach=(-s.sy/386.0).coerceIn(0.0,1.0)
+        val center=((Sheet.START-Sheet.Y)/386.0*304).roundToInt()
+        panel(28,476,304,6,mist)
+        panel(28,476,(304*reach).roundToInt(),6,if(y+Sheet.R<=Sheet.HOG)blue else red)
+        panel(27+center,472,3,14,navy)
         brush.style=Paint.Style.STROKE
         brush.strokeWidth=2.5f
         dot(x,y,14f,navy)
@@ -300,6 +307,17 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         panel(16,188,328,2,0x703d526e,0f)
         panel(179,80,2,375,0x703d526e,0f)
         dot(180f,189f,3f,navy)
+        val goal=when(s.lesson){0->42f;1->36f;3->35f;4->29f;else->0f}
+        if(goal>0){
+            val at=if(s.lesson==4)124f else 180f
+            for(j in 0..23){
+                val a=j*PI/12
+                val x=at+goal*cos(a).toFloat()
+                val y=189f+goal*sin(a).toFloat()
+                dot(x,y,2.2f,navy)
+                dot(x,y,1.2f,gold)
+            }
+        }
         if(s.lesson==4){
             dot(124f,189f,13f,navy)
             dot(124f,189f,11f,gold)
@@ -308,15 +326,27 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         panel(16,403,328,3,red,0f)
         if(s.state==Sheet.AIM){
             panel(16,407,328,81,0xffc4e8f9.toInt(),0f)
-            label("PULL",92,451,19,steel,heavy)
-            label("DOWN",268,451,19,steel,heavy)
-            if(!s.valid)label("Release to throw",180,428,14,steel)
+            label(if(s.valid)"POWER" else "PULL",92,451,19,steel,heavy)
+            label(if(s.valid)"${(-s.sy*100/386).roundToInt()}%" else "DOWN",268,451,19,steel,heavy)
+            if(!s.valid)label(if(finger<0)"Start here" else "Pull farther",180,428,14,steel)
             if(s.valid)guide()
             stone(180f,456f,s.actor)
         }
-        for(a in s.stones)if(a.active)stone(a.x.toFloat(),a.y.toFloat(),a.team)
+        for(a in s.stones)if(a.active){
+            if(s.state==Sheet.MOVING){
+                // Ice dust follows the moving stone and struck guards.
+                for(i in 1..4)dot((a.x-a.vx*i*.029).toFloat(),(a.y-a.vy*i*.029).toFloat(),
+                    (9-i*1.6f),if(a.team==0)0x42ec3d51 else 0x42196dcd)
+            }
+            stone(a.x.toFloat(),a.y.toFloat(),a.team)
+        }
         label(caption,180,519,17,ice,body,330)
-        label(detail,180,544,16,if(s.state==Sheet.RESULT)gold else mist,body,330)
+        val tip=when{
+            s.state!=Sheet.AIM || !s.valid->detail
+            Sheet.START+s.sy+Sheet.R>Sheet.HOG->"Too short • pull past the red line"
+            else->"Center notch marks a straight draw • lift to throw"
+        }
+        label(tip,180,544,16,if(s.state==Sheet.RESULT)gold else mist,body,330)
         when(s.state){
             Sheet.AIM -> for(i in 0..2){
                 val on=s.curve==1-i

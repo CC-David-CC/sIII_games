@@ -149,8 +149,8 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             Page.RESULT->if(g.state==Crossing.WON)"Clear" else "Lost"
             Page.MENU->"River Crossing"
         }
-        contentDescription="$p  ${names[g.course]}  row ${g.row} tile ${g.col()+1}  ${g.hops} hops  "+
-            (if(practice)"Practice" else "${g.lives} lives")+"  "+cause()
+        contentDescription="$p  ${names[g.course]}  row ${g.row} tile ${g.col()+1}  ${g.hops} ${if(g.hops==1)"hop" else "hops"}  "+
+            (if(practice)"Practice" else if(g.lives==1)"1 life" else "${g.lives} lives")+"  "+cause()
     }
     override fun drawScene(c:Canvas,dt:Double):Boolean=with(c){
         drawColor(dark)
@@ -211,13 +211,20 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         panel(-14,-10,25,20,tile,5f)
         panel(-9,-10,12,20,paint,4f)
         panel(5,-8,4,16,mint,2f)
-        for(y in intArrayOf(-9,5)){
+        for(y in -9..5 step 14){
             panel(20,y,4,5,cream)
             panel(-23,y,3,5,coral)
         }
         restore()
     }
-    private fun Canvas.logBoat(){
+    private fun Canvas.logBoat(speed:Double){
+        val stern=if(speed>0)-1 else 1
+        val phase=(g.t*abs(speed)*40%12).toInt()
+        for(side in -1..1 step 2){
+            // Wake behind the log shows the direction of drift.
+            panel(stern*(66+phase)-6,side*10,12,2,mint)
+            panel(stern*(77+phase)-4,side*14,8,2,0x998de2da.toInt())
+        }
         panel(-64,-13,128,29,0xff663c34.toInt(),8f)
         panel(-62,-12,124,22,0xffb56e42.toInt(),6f)
         panel(-54,-9,108,4,0xffedac62.toInt())
@@ -228,8 +235,8 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     }
     private fun Canvas.field(){
         label(names[g.course],85,29,18,cream,heavy,158)
-        label(if(practice)"Practice" else "${g.lives} lives",216,29,17,lime)
-        label("Row ${g.row}    Tile ${g.col()+1}    •    ${g.hops} hops    •    "+if(g.collected)"Fly caught" else "Find the fly",134,56,14,mint)
+        label(if(practice)"Practice" else if(g.lives==1)"1 life" else "${g.lives} lives",216,29,17,lime)
+        label("Row ${g.row}    Tile ${g.col()+1}    •    ${g.hops} ${if(g.hops==1)"hop" else "hops"}    •    "+if(g.collected)"Fly caught" else "Find the fly",134,56,14,mint)
         for(r in 0..8){
             val y=455-r*45
             val lane=g.lane(r)
@@ -238,6 +245,13 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                 for(i in 0..8){
                     val x=40*i+20
                     panel(x-17,y-18,34,35,0xff45845b.toInt(),12f)
+                    if((r*5+i+g.course)%4==0){
+                        for(j in -1..1 step 2){
+                            dot(x+9f+j*2.6f,y-9f,2.6f,cream)
+                            dot(x+9f,y-9f+j*2.6f,2.6f,cream)
+                        }
+                        dot(x+9f,y-9f,2.4f,amber)
+                    }
                     dot(x-8f,y+7f,3f,0xff65a15c.toInt())
                     dot(x-3f,y+4f,2f,0xff65a15c.toInt())
                 }
@@ -254,7 +268,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                 while(pos<9+lane.half){
                     if(pos>=-lane.half){
                         save();translate(pos.toFloat()*40,y.toFloat())
-                        if(lane.river)logBoat() else vehicle(lane.speed>0,if(lane.speed>0)amber else coral)
+                        if(lane.river)logBoat(lane.speed) else vehicle(lane.speed>0,if(lane.speed>0)amber else coral)
                         restore()
                     }
                     pos+=lane.spacing
@@ -268,7 +282,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         if(!g.collected){
             val x=Crossing.FIREFLY_COL[g.course]*40+20f
             val y=455-Crossing.FIREFLY_ROW[g.course]*45f
-            dot(x,y,15f,0x55fff65b)
+            dot(x,y,15f+3f*sin(5*g.t).toFloat(),0x55fff65b)
             dot(x-5,y-5,4f,cream);dot(x+5,y-5,4f,cream)
             dot(x,y,6f,dark);dot(x,y+2,5f,amber)
         }
@@ -296,17 +310,20 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     }
     private fun Canvas.controls(){
         button(4,"Pause",270,10,81,51,tile,cream)
+        val speed=g.lane(g.row)?.speed ?: 0.0
+        val edge=g.riding() && (if(speed>0)9-g.x else g.x)<abs(speed)*g.scale*1.35
         val tip=when{
             g.recover>0->"${cause()}   •   Back to row ${g.bank}"
             !g.started->"First hop starts the crossing"
-            g.row==8->"Hop sideways to the flag"
+            g.row==8->if(Crossing.FLAG[g.course]>g.col())"Flag on the right  →" else "←  Flag on the left"
+            edge->"Edge ahead! Hop off the log"
             g.riding()->"Ride the log or hop off before the edge"
             g.lane(g.row)!=null->"Keep moving! Cars won't stop"
             g.cause!=0->"${cause()}   •   Safe on the bank"
             else->"Safe bank   •   Checkpoint ${g.bank}"
         }
-        label(tip,180,505,17,if(g.recover>0)coral else cream,heavy)
-        label("Green arrow means room to hop forward",180,530,15,mint)
+        label(tip,180,505,17,if(g.recover>0 || edge)coral else cream,heavy)
+        label(if(g.row==8)"You can move along this bank" else "Green arrow means room to hop forward",180,530,15,mint)
         for(i in 0..3)button(i,arrows[i],11+86*i,546,80,75,if(i==0 && g.open(0))lime else tile,
             if(i==0 && g.open(0))dark else cream,31)
     }
@@ -316,7 +333,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         val paused=page==Page.PAUSE
         val won=g.state==Crossing.WON
         label(if(paused)"Paused" else if(won)"Across!" else "Out of lives",180,158,34,if(paused || won)lime else coral,slant)
-        label(if(!paused && !won)cause() else "${names[g.course]}   •   ${g.hops} hops",180,202,20,cream)
+        label(if(!paused && !won)cause() else "${names[g.course]}   •   ${g.hops} ${if(g.hops==1)"hop" else "hops"}",180,202,20,cream)
         label(when{
             paused->"Hop between banks to set checkpoints."
             !won->"Try slow practice with unlimited lives."
@@ -324,7 +341,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             else->record(g.course)
         },180,237,17,mint)
         label(if(paused)"Green means a gap, not a permanent stop." else
-            "${g.losses} misses   •   "+if(g.collected)"Firefly caught" else "Firefly missed",180,264,15,cream)
+            "${g.losses} ${if(g.losses==1)"miss" else "misses"}   •   "+if(g.collected)"Firefly caught" else "Firefly missed",180,264,15,cream)
         when{
             paused->button(5,"Resume",23,292,314,60,lime,dark)
             won->button(8,if(g.course==4)"Back to Willow Bend" else "Next crossing",23,292,314,60,lime,dark)

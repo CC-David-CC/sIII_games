@@ -64,11 +64,15 @@ public class TownTest{
             for(int x=0;x<60 && y.state==0;x++){
                 String before=snapshot(y);
                 int k=r.nextInt(90),tool=1+r.nextInt(3);
-                int forecast=y.preview(k,tool);
+                boolean[] plan=new boolean[90];
+                int forecast=y.preview(k,tool,plan);
                 check(snapshot(y).equals(before));
                 boolean day=r.nextInt(6)==0;
                 boolean ok=day?y.endDay():y.build(k,tool);
-                if(ok && !day)check((y.linked[k]?y.homes:-1)==forecast);
+                if(ok && !day){
+                    check((y.linked[k]?y.homes:-1)==forecast);
+                    check(java.util.Arrays.equals(plan,y.linked));
+                }
                 if(ok && y.state==0){
                     check(y.undo() && snapshot(y).equals(before));
                     if(day)y.endDay();else y.build(k,tool);

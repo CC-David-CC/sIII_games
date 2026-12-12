@@ -88,7 +88,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         objective=if(g.armed(g.side))"Reach the ${rival.lowercase()} lighthouse" else "Stop on either gold shell first"
         message=when{
             g.bot()->"Blue is choosing a route…"
-            selected>=0->"Tap a numbered tile. The number is its cost."
+            selected>=0->"Hold a cost to see the path. Lift there to move."
             else->"Tap a ${side.lowercase()} scout to see its moves."
         }
         status=if(g.bot())"Blue captain" else "$side to move"
@@ -315,6 +315,35 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             dot(x(g.from).toFloat(),y(g.from).toFloat(),5f,colors[1-g.side])
             if(g.via>=0)dot(x(g.via).toFloat(),y(g.via).toFloat(),3.5f,colors[1-g.side])
         }
+        // Flag the goal for the current side, including both shells before
+        // their first pickup. A row of numbered costs alone can hide it.
+        val armed=g.armed(g.side)
+        for(i in 0..35){
+            if(if(armed)i!=board.home[1-g.side] else !board.shellAt(i))continue
+            val a=x(i)
+            val b=y(i)
+            for(dx in -1..1 step 2)for(dy in -1..1 step 2){
+                val x0=a+dx*23
+                val y0=b+dy*23
+                panel(x0-if(dx>0)10 else 0,y0-1,11,3,ink)
+                panel(x0-1,y0-if(dy>0)10 else 0,3,11,ink)
+            }
+        }
+        if(finger>=0 && selected>=0 && target in 0..35 && reach.cost[target]>0){
+            // Trace the exact bent path while a reachable tile is held.
+            val via=reach.via[target]
+            val start=g.units[selected]
+            fun leg(from:Int,to:Int){
+                for(k in 1..5){
+                    val f=k/6f
+                    val px=x(from)+(x(to)-x(from))*f
+                    val py=y(from)+(y(to)-y(from))*f
+                    dot(px,py,4.5f,ink)
+                    dot(px,py,2.7f,paper)
+                }
+            }
+            if(via<0)leg(start,target) else{leg(start,via);leg(via,target)}
+        }
         if(selected>=0)for(i in 0..35)if(reach.cost[i]>0){
             val a=x(i)+10
             val b=y(i)-10
@@ -381,9 +410,17 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         dot(34f,93f,10f,colors[g.side])
         label(status,187,100,20,paper,heavy)
         chart()
-        label(objective,180,485,19,sand,heavy)
+        label(objective,180,485,19,sand,heavy,235)
         label(message,180,511,16,paper,body,336)
-        label(last,180,537,15,foam)
+        label(last,180,537,15,if(g.turn>=40)sand else foam)
+        if(board.shell>=0){
+            for(i in 0..1){
+                val x=if(i==0)43f else 317f
+                dot(x,483f,12f,ink)
+                dot(x,483f,10f,colors[i])
+                label(if(g.armed(i))"✓" else "·",x.toInt(),488,16,paper,heavy)
+            }
+        }
         button(9,"Rules",16,557,154,53,ocean,paper)
         if(g.mode==Race.PRACTICE)button(7,"Undo",190,557,154,53,sand,ink)
         else button(16,if(selected>=0)"Deselect" else "Move costs",190,557,154,53,ocean,paper)

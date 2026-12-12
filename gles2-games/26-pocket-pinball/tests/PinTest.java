@@ -21,6 +21,24 @@ public class PinTest {
         check(g.launch(),"launch");
         catchBall(g,delay);
         check(g.state==Pin.LOCK,"first catch "+stage);
+        Pin.Preview trace=new Pin.Preview();
+        trace.trace(g,g.x,g.y);
+        check(trace.size==0,"invalid release");
+        for(int target=0;target<4;target++){
+            int tx=g.table().x[target],ty=g.table().y[target];
+            trace.trace(g,tx,ty);
+            Pin fresh=new Pin(stage,false);
+            fresh.launch();catchBall(fresh,delay);
+            check(g.state==Pin.LOCK && g.score==fresh.score && g.shots==0 && g.x==fresh.x && g.y==fresh.y,"preview changed live ball");
+            check(fresh.shoot(tx,ty) && trace.size>0,"missing preview");
+            for(int k=0;k<trace.size;k++){
+                for(int j=0;j<5;j++){
+                    fresh.step();
+                    if(trace.x[k]==fresh.x && trace.y[k]==fresh.y)break;
+                    check(j!=4,"preview failed to match release");
+                }
+            }
+        }
         if(ring){
             check(g.shoot(g.table().x[3],g.table().y[3]),"aim");
             catchBall(g,delay);

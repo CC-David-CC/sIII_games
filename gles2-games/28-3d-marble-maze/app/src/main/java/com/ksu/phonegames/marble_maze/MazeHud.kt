@@ -24,9 +24,9 @@ internal class MazeHud(ctx:Context,private val prefs:SharedPreferences,private v
     private var page=when(saved?.getInt("page")){1,2->2;3->3;else->0}
     private var tilt=sensor!=null && prefs.getBoolean("tilt",true)
     private var finger=-1
-    private var nx=0.0
-    private var ny=0.0
-    private var samples=0
+    private val neutral=Roll.Neutral()
+    private var silence=0.0
+    private var fallback=false
     private var u=0.0
     private var v=0.0
     private var cool=0.0
@@ -38,20 +38,27 @@ internal class MazeHud(ctx:Context,private val prefs:SharedPreferences,private v
         if(page!=1 || !tilt)return
         val x=e.values[0].toDouble()
         val y=e.values[1].toDouble()
-        if(samples<18){
-            samples++
-            nx+=(x-nx)/samples
-            ny+=(y-ny)/samples
-            if(samples==18){audio.play(Cue.NEUTRAL);ready=1.1}
+        val z=e.values[2].toDouble()
+        if(!neutral.valid(x,y,z)){
+            release()
+            if(!neutral.ready())neutral.reset()
+            return
+        }
+        silence=0.0
+        if(!neutral.ready()){
+            neutral.add(x,y,z)
+            if(neutral.ready()){audio.play(Cue.NEUTRAL);ready=1.1}
         }else{
-            u=Roll.right(x,nx)
-            v=Roll.down(y,ny)
+            u=neutral.horizontal(x)
+            v=neutral.vertical(y,z)
         }
     }
     private fun release(){finger=-1;u=0.0;v=0.0}
     private fun calibrate(){
         release()
-        samples=0
+        neutral.reset()
+        silence=0.0
+        ready=0.0
         r.vx=0.0;r.vz=0.0;r.ax=0.0;r.az=0.0
     }
     private fun show(p:Int){
@@ -77,6 +84,7 @@ internal class MazeHud(ctx:Context,private val prefs:SharedPreferences,private v
     override fun save(out:Bundle){out.putInt("page",page);out.putSerializable("board",r)}
     private fun start(i:Int,practice:Boolean){
         r=Roll(i,practice)
+        fallback=false
         ready=0.0
         prefs.edit().putInt("level",i).apply()
         show(1)
@@ -94,6 +102,7 @@ internal class MazeHud(ctx:Context,private val prefs:SharedPreferences,private v
             13->audio.effects=!audio.effects
             14->audio.music=!audio.music
             15,16->{
+                fallback=false
                 tilt=id==15 && sensor!=null
                 prefs.edit().putBoolean("tilt",tilt).apply()
                 if(page==1)show(1)
@@ -140,7 +149,8 @@ internal class MazeHud(ctx:Context,private val prefs:SharedPreferences,private v
         button(8,"Pause",264,12,84,59,slate,milk)
         label(when{
             r.delay>0->"Fell into a pit • return to start"
-            tilt && samples<18->"Hold still • setting neutral"
+            fallback->"No tilt signal • drag the pad"
+            tilt && !neutral.ready()->"Hold still • setting neutral"
             tilt && ready>0->"Neutral set • tilt to roll"
             else->Roll.TIPS[r.level]
         },180,109,17,if(r.delay>0)rose else mint)
@@ -148,8 +158,23 @@ internal class MazeHud(ctx:Context,private val prefs:SharedPreferences,private v
             button(17,"Set neutral",14,496,159,55,gold,ink)
             button(16,"Use stick",185,496,161,55,slate,milk)
             label("Lower the edge you want to roll toward",180,614,16,milk)
-            dot(180f,578f,20f,slate)
-            dot(180f+u.toFloat()*15,578f+v.toFloat()*15,6f,mint)
+            if(!neutral.ready()){
+                for(i in 0 until Roll.Neutral.COUNT)
+                    panel(47+15*i,572,10,12,if(i<neutral.samples)gold else slate,3f)
+            }else{
+                val strength=hypot(u,v)
+                dot(180f,578f,21f,slate)
+                val norm=max(1.0,strength)
+                dot(180f+(u*15/norm).toFloat(),578f+(v*15/norm).toFloat(),6f,mint)
+                val direction=when{
+                    strength<.06->"Level"
+                    abs(u)>abs(v)->if(u<0)"Left" else "Right"
+                    else->if(v<0)"Up" else "Down"
+                }
+                label(direction,98,584,17,mint,heavy)
+                for(i in 0 until 5)
+                    panel(225+13*i,588-4*i,9,6+4*i,if(strength>.06+.2*i)mint else slate,2f)
+            }
         }else{
             dot(180f,556f,72f,slate)
             dot(180f,556f,56f,ink)
@@ -166,6 +191,8 @@ internal class MazeHud(ctx:Context,private val prefs:SharedPreferences,private v
         label(if(paused)"Paused" else if(r.won)"Maze clear" else "Three falls",180,188,30,milk,heavy)
         label(Roll.NAMES[r.level]+"    •    "+r.time.toInt()+" s    •    Falls "+r.falls,180,231,18,gold)
         label(when{
+            paused && tilt->"Hold still when you resume"
+            paused->"Drag the pad • release to slow"
             r.practice->"Practice • no record saved"
             r.won && r.falls==0->"Perfect run • star earned"
             r.won->"Try a clean run for a star"
@@ -176,7 +203,18 @@ internal class MazeHud(ctx:Context,private val prefs:SharedPreferences,private v
         button(11,"Maze menu",28,431,304,54,slate,milk)
     }
     override fun drawScene(c:Canvas,dt:Double):Boolean{
-        if(page==1 && (!tilt || samples>=18)){
+        if(page==1 && tilt){
+            silence+=dt
+            if(silence>.25)release()
+            if(silence>1.5){
+                // Sensor stopped reporting. Keep the same board and offer a
+                // working stick without changing the saved control preference.
+                tilt=false
+                fallback=true
+                show(1)
+            }
+        }
+        if(page==1 && (!tilt || neutral.ready())){
             ready-=dt
             cool-=dt
             val falls=r.falls

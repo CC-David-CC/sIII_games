@@ -36,6 +36,11 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private var record=""
     private val room get()=g.room()
     private val fans=Array(3){Path()}
+    private val alarmRay=Paint(Paint.ANTI_ALIAS_FLAG).apply{
+        strokeWidth=3f
+        strokeCap=Paint.Cap.ROUND
+        color=gold
+    }
     private val sky=LinearGradient(0f,0f,0f,640f,ink,plum,Shader.TileMode.CLAMP)
     private val best=IntArray(6){prefs.getInt("turns$it",0)}
     private val stamps=IntArray(6){prefs.getInt("stamp$it",0)}
@@ -350,7 +355,15 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             }
         }
         for(s in room.guards){
-            val i=s.pos(phase)
+            // Explain a catch by tracing only guards that actually sighted
+            // this square in the phase responsible for the alarm.
+            val owl=s.pos(phase)
+            if(page==Page.ALARM && room.lit(owl,s.face(phase),g.position)){
+                drawLine(x(owl).toFloat(),y(owl).toFloat(),
+                    x(g.position).toFloat(),y(g.position).toFloat(),alarmRay)
+                dot(x(owl).toFloat(),y(owl).toFloat(),21f,0x80ffcb62.toInt())
+            }
+            val i=owl
             save()
             translate(x(i).toFloat(),y(i)+pulse)
             owl(s.face(phase))
@@ -364,8 +377,13 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             dot(0f,0f,18f,coral)
             label("X",0,9,27,ink,heavy)
         }else if(preview) {
+            // A mint underline marks position. Its end caps warn that
+            // staying here will bring down the next patrol.
             panel(-19,16,38,5,mint)
+            if(room.dangerous(pos,phase))for(k in -1..1 step 2)
+                dot(k*16f,18f,4f,coral)
         }else{
+            dot(0f,10f,14f+2f*pulse,0x2973ffe0)
             translate(0f,-5f*sin(progress*3.14159f))
             courier(facing)
         }
@@ -393,7 +411,9 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         }
         if(preview){
             label("Preview   /   Your tile has a mint line",180,485,17,gold)
-            label("Go back to move. No turn spent.",180,516,16,ice)
+            val danger=room.dangerous(g.position,phase)
+            label(if(danger)"Waiting here would trigger the alarm!" else "Safe to wait here for one turn.",
+                180,516,16,if(danger)coral else ice)
             button(7,"Back to this turn",32,551,296,54,gold,ink)
             return
         }
@@ -402,7 +422,8 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         label("Line  ·  Safe",294,479,15,mint)
         label(if(noteTime>0)note else "Tap an adjacent tile or wait one turn.",180,505,17,snow)
         label(if(g.practice)"Practice   /   Undo a turn, even after an alarm." else room.hint,180,529,15,ice)
-        button(6,"Wait",14,552,102,55,mint,ink)
+        val exposed=room.dangerous(g.position,g.turn+1)
+        button(6,if(exposed)"Wait !" else "Wait",14,552,102,55,if(exposed)gold else mint,ink)
         button(7,"Preview",125,552,110,55,gold,ink)
         button(if(g.practice)8 else 5,if(g.practice)"Undo" else "Practice",244,552,102,55,slate,snow)
         label(if(g.practice)"Records off" else "Practice starts a fresh room with undo.",180,629,14,ice)

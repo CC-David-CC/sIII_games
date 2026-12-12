@@ -38,7 +38,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private val scene=Bitmap.createBitmap(720,774,Bitmap.Config.ARGB_8888)
     private val busy=Bitmap.createBitmap(720,774,Bitmap.Config.ARGB_8888)
     private val area=Rect(0,96,360,483)
-    private var cachedSwitches=0
+    private var cachedShift=-1
     private val switchNames=arrayOf("","S1","S2","S3")
     private val captions=arrayOf("","","","")
     private var total=""
@@ -247,7 +247,17 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             val locked=y.locked(n)
             val x=15+(n-1)*w
             button(n,captions[n],x,549,w-6,71,if(locked)paint[0] else gold,ink,18)
-            if(locked)label("LOCKED",x+w/2-3,612,11,ink,heavy)
+            if(locked){
+                label("LOCKED",x+w/2-3,612,11,ink,heavy)
+                var remaining=0.0
+                for(car in y.cars)if(car.active()){
+                    if(car.to==n && car.length()-car.distance<=Yard.LOCK)
+                        remaining=max(remaining,Yard.LOCK+car.length()-car.distance)
+                    if(car.from==n)remaining=max(remaining,Yard.LOCK-car.distance)
+                }
+                // Drain the lock bar as the train's rear clears the junction.
+                panel(x+10,557,((w-26)*remaining/(2*Yard.LOCK)).roundToInt(),4,ink)
+            }
         }
         if(y.state==Yard.READY)button(4,"Dispatch trains",14,488,332,50,sea,ink,18)
         else label(guidance,180,523,17,if(flash==0)paper else paint[0])
@@ -297,6 +307,10 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         panel(-14,-22,28,44,paint[i],6f)
         panel(-11,-20,22,4,ink)
         panel(-6,-23,12,5,paper)
+        if(yard.index==4){
+            dot(0f,-24f,15f,0x35ffcf53)
+            dot(0f,-24f,8f,0x61ffcf53)
+        }
         panel(-9,16,18,4,ink)
         rotate(-angle)
         badge(0,0,i,.91f)
@@ -332,14 +346,20 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         val y=yard
         scale(2f,2f)
         translate(0f,-96f)
-        panel(0,96,360,398,slate,0f)
-        dot(305f,142f,32f,0xfff5c487.toInt())
+        val night=y.index==4
+        panel(0,96,360,398,if(night)0xff17223f.toInt() else slate,0f)
+        if(night){
+            for(i in 0..41)dot((i*149%360).toFloat(),(101+i*43%100).toFloat(),1.2f,paper)
+            dot(305f,142f,39f,0x26fff7dd)
+        }
+        dot(305f,142f,32f,if(night)paper else 0xfff5c487.toInt())
+        if(night)dot(292f,135f,28f,0xff17223f.toInt())
         for(i in 0..4){
             val x=i*105f
             triangle(x,205f,83f,0xff3b586b.toInt())
             triangle(x,141f,19f,rail)
         }
-        panel(0,225,360,270,0xff224747.toInt(),0f)
+        panel(0,225,360,270,if(night)0xff122e3f.toInt() else 0xff224747.toInt(),0f)
         for(i in 0..26){
             val x=(i*71%356).toFloat()
             val v=(i*53%236+244).toFloat()
@@ -362,15 +382,20 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             val x=103+i*36
             val car=y.cars[i]
             if(car.active())dot(x.toFloat(),71f,16f,paper)
+            if(y.state==Yard.RUN && car.to<0){
+                val delay=Yard.GAP[y.index]
+                val progress=(1-(car.spawn-y.t)/delay).coerceIn(0.0,1.0)
+                panel(x-13,88,(progress*26).roundToInt(),4,sea)
+            }
             if(car.to!=0)badge(x,71,car.shape,1f)
             else label("✓",x,77,19,sea,heavy)
         }
         save()
         clipRect(0,96,360,483)
-        if(cachedSwitches!=y.switches){
+        if(cachedShift!=y.index){
             Canvas(scene).renderTerrain(false)
             Canvas(busy).renderTerrain(true)
-            cachedSwitches=y.switches
+            cachedShift=y.index
         }
         drawBitmap(scene,null,area,null)
         for(car in y.cars)if(car.active()){
@@ -392,12 +417,20 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             dot(x.toFloat(),v.toFloat(),19f,bg)
             label(switchNames[n],x,v+5,15,ink,heavy)
         }
-        if(y.state==Yard.READY)train(130f,464f,y.cars[0].shape,0f)
+        if(y.state==Yard.READY){
+            train(130f,464f,y.cars[0].shape,0f)
+            // Follow the live switches before sending the first train.
+            var node=1
+            while(node<=y.switches)node=y.target(node,y.branch[node])
+            panel(151,423,187,36,ink)
+            label("First train goes to",222,446,15,paper)
+            badge(311,441,node-4,.95f)
+        }
         for(car in y.cars)if(car.active()){
             val dx=Yard.X[car.to]-Yard.X[car.from]
             train(car.x().toFloat(),car.y().toFloat(),car.shape,if(dx==0)0f else if(dx>0)90f else -90f)
         }
         restore()
-        label(flipCount,292,466,15,paper)
+        if(y.state!=Yard.READY)label(flipCount,292,466,15,paper)
     }
 }

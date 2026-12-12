@@ -42,6 +42,37 @@ final class Roll implements java.io.Serializable {
     }
     static double right(double rawX,double neutralX){return tilt(neutralX-rawX);}
     static double down(double rawY,double neutralY){return tilt(rawY-neutralY);}
+    // Accelerometer samples in m/s². The resting phone may be angled toward
+    // the player. Project pitch onto the tangent of gravity in the Y/Z plane,
+    // so steering toward the bottom still works with the screen near upright.
+    static final class Neutral {
+        static final int COUNT=18;
+        int samples;
+        private double x,y,z;
+        void reset(){samples=0;x=y=z=0;}
+        boolean ready(){return samples==COUNT;}
+        boolean valid(double a,double b,double c){
+            double length2=a*a+b*b+c*c;
+            return length2>=49 && length2<=169;
+        }
+        void add(double a,double b,double c){
+            if(ready())return;
+            if(!valid(a,b,c)){reset();return;}
+            double dx=a-x,dy=b-y,dz=c-z;
+            if(dx*dx+dy*dy+dz*dz>.48*.48)reset();
+            samples++;
+            x+=(a-x)/samples;
+            y+=(b-y)/samples;
+            z+=(c-z)/samples;
+        }
+        double horizontal(double rawX){return ready()?right(rawX,x):0;}
+        double vertical(double rawY,double rawZ){
+            if(!ready())return 0;
+            double length=Math.sqrt(y*y+z*z);
+            if(length<2)return down(rawY,y);
+            return tilt((rawY*z-rawZ*y)/length);
+        }
+    }
     void contact(double nx,double nz,double depth){
         x+=nx*depth;z+=nz*depth;
         double v=vx*nx+vz*nz;

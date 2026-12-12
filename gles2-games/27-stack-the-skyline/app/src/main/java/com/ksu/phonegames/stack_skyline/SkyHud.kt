@@ -86,12 +86,42 @@ internal class SkyHud(ctx:Context,private val prefs:SharedPreferences,private va
         label((if(t.practice)"Practice" else Tower.NAMES[t.level])+"    "+t.n+" / "+t.goal,132,38,21,milk,heavy,247)
         label("Perfect "+t.perfect+"    •    Streak "+t.streak,132,73,17,gold)
         button(7,"Pause",267,17,81,58,slate,milk)
+        // A lit strip climbs with the tower, a separate group of three
+        // diamonds counts the clean landings towards the next repair.
+        val pitch=240/t.goal
+        for(i in 0 until t.goal){
+            val filled=i<t.n
+            panel(10,382-(i+1)*pitch,8,pitch-4,when{
+                filled && i==t.n-1 && t.flash>0->milk
+                filled->gold
+                else->slate
+            },2f)
+        }
         panel(0,452,360,188,night,0f)
-        label(t.message,180,483,17,gold,heavy)
+        val progress=if(t.flash>0 && t.streak>0 && t.streak%3==0)3 else t.streak%3
+        for(i in 0..2){
+            save()
+            translate(21f+17*i,477f)
+            rotate(45f)
+            panel(-5,-5,10,10,if(i<progress)gold else slate,1f)
+            restore()
+        }
+        val note=if(t.flash==0.0 && progress==2 && (t.w[t.n]<Tower.BASE || t.d[t.n]<Tower.BASE))
+            "One clean drop to repair" else t.message
+        label(note,201,483,17,gold,heavy,263)
         val w=maxOf(1,(t.size()*24).roundToInt())
+        val shift=(t.offset*24).roundToInt()
         panel(16,501,328,47,slate,6f)
         panel(180-w/2,526,w,16,gold,3f)
-        panel(180+(t.offset*24).roundToInt()-w/2,506,w,16,mint,3f)
+        panel(180+shift-w/2,506,w,16,mint,3f)
+        if(w>abs(shift)){
+            val overlap=w-abs(shift)
+            panel(180-w/2+maxOf(0,shift),521,overlap,6,milk,1f)
+        }
+        if(w>=7){
+            panel(179,525,2,18,night,0f)
+            panel(179+shift,505,2,18,night,0f)
+        }
         val ready=abs(t.offset)<=minOf(.65,t.size()*.8)
         panel(16,562,328,61,if(ready)mint else slate,10f)
         label(if(ready)"Drop!" else "Tap to drop",180,600,23,if(ready)night else milk,heavy)
@@ -107,6 +137,13 @@ internal class SkyHud(ctx:Context,private val prefs:SharedPreferences,private va
         label(title,180,56,30,milk,heavy)
         label("Floors "+t.n+" / "+t.goal+"    •    Perfect "+t.perfect,180,105,19,gold)
         panel(0,368,360,272,night,0f)
+        if(t.lost){
+            // Freeze both edges at the actual failed tap, even on a tiny roof.
+            val w=maxOf(1,(t.size()*24).roundToInt())
+            panel(16,306,328,47,night,6f)
+            panel(180-w/2,332,w,16,gold,3f)
+            panel(180+(t.offset*24).roundToInt()-w/2,311,w,16,mint,3f)
+        }
         label(when{
             t.lost->t.message
             paused->"Match the mint and gold bars"

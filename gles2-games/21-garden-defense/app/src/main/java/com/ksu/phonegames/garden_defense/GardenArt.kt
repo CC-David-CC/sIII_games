@@ -176,7 +176,9 @@ internal class GardenArt {
             c.dot(0f,0f,11.5f,ink)
             c.save()
             if(long){
-                c.rotate(-35f)
+                val aimed=plot.cooldown>0
+                val yaw=if(aimed)Math.toDegrees(Math.atan2(plot.ty-plot.y,plot.tx-plot.x)).toFloat() else -35f
+                c.rotate(yaw)
                 c.box(-6,-5,21,10,3f,color)
                 c.box(11,-7,5,14,2f,light)
             }else{
@@ -187,6 +189,10 @@ internal class GardenArt {
             c.restore()
             c.dot(0f,0f,6f,ink)
             c.dot(0f,0f,4f,color)
+            if(plot.cooldown>0){
+                c.box(-12,16,24,5,2f,ink)
+                c.box(-11,17,22-22*plot.cooldown/Garden.COOL[plot.type],3,1f,color)
+            }
             if(plot.boosted){
                 c.dot(12f,-12f,8f,ink)
                 c.line(8f,-11f,12f,-15f,2.5f,brass)

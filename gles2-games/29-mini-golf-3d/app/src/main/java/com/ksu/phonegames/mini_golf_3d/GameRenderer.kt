@@ -49,6 +49,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         finger=-1
         game.valid=false
         frames=0
+        art.clearTrail()
         header=Green.NAMES[game.course]
         hole="Hole ${game.number%3+1}   •   Par ${game.hole().par}"
         tally=when{
@@ -235,16 +236,28 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             label(if(game.valid)power[(game.power*6.25).roundToInt().coerceIn(0,100)] else "PULL",180,501,19,ink,heavy)
             if(game.valid){
                 panel(22,544,316,10,lake,5f)
-                panel(22,544,(game.power*19.75).roundToInt(),10,mint,5f)
-                label("Return to start to cancel",180,586,17,cream)
+                panel(22,544,(game.power*19.75).roundToInt(),10,if(art.previewHot)coral else mint,5f)
+                for(i in 1..3)panel(21+i*79,543,2,12,ink,0f)
+                label(art.previewText,180,584,17,if(art.previewHot)coral else gold,heavy)
+                label("Return to start to cancel",180,615,16,cream)
             }else{
                 label("Drag back from the ball or gold pad.",180,558,17,cream)
                 label(note,180,590,16,gold,body,334)
                 label("Arrows point downhill.",180,618,14,mist)
             }
         }else if(game.state==Green.ROLL){
-            label("Rolling",180,525,24,mint,heavy)
+            val b=game.ball
+            label(when{
+                b.fast->"Too fast at the cup"
+                b.rebounds>0->"Bank shot"
+                else->"Rolling"
+            },180,525,24,if(b.fast)coral else mint,heavy)
             label("Wait for the ball to stop.",180,568,17,cream)
+            panel(53,594,254,8,lake,4f)
+            val speed=hypot(b.vx,b.vz)
+            panel(53,594,(speed*22).roundToInt().coerceIn(1,254),8,if(speed>3.2)gold else mint,4f)
+            panel(122,589,3,18,cream,1f)
+            label("Below the mark to sink",180,626,14,mist)
         }else{
             label(status,180,493,26,if(game.state==Green.OVER)coral else mint,heavy)
             label(note,180,527,17,cream)

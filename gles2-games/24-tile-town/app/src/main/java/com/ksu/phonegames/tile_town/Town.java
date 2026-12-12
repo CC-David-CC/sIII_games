@@ -102,10 +102,12 @@ final class Town implements Serializable {
         return true;
     }
     // The ghost and the final build use exactly the same connectivity.
-    int preview(int k,int tool){
+    int preview(int k,int tool){return preview(k,tool,null);}
+    int preview(int k,int tool,boolean[] connections){
         if(!canBuild(k,tool))return -1;
         grid[k]=tool;recompute();
         int result=linked[k]?homes:-1;
+        if(connections!=null)System.arraycopy(linked,0,connections,0,linked.length);
         grid[k]=0;recompute();
         return result;
     }

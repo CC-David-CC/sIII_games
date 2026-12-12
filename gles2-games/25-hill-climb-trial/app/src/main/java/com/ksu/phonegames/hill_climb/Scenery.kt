@@ -180,14 +180,37 @@ internal class Scenery {
             c.line(flag,y,flag,y-82,4f,ink)
             for(i in 0..4)for(j in 0..2)c.box(flag+i*7,y-82+j*7,7f,7f,0f,if((i+j)%2==0)ink else cream)
         }
-        val road=horizon-t.ground(t.x).toFloat()*scale
-        c.line(72f,road+2,110f,road+2,4f,shadow)
+        // Project each wheel to the same mesh that resolves contact.
+        for(side in -1..1 step 2){
+            val pos=t.wheelX(side)
+            val x=left+pos.toFloat()*scale
+            val road=horizon-t.ground(pos).toFloat()*scale
+            val half=if(t.contact==0)5f else 8f
+            c.line(x-half,road+2,x+half,road+2,4f,shadow)
+        }
         val axle=horizon-t.y.toFloat()*scale
         if(t.vx>3 && t.contact!=0)for(i in 0..4){
             val f=((t.ticks+i*7)%35)/35f
             c.circle(67-46*f,axle+2-17*f,1+4*f,0x88ffdf92.toInt())
         }
         buggy(c,91f,axle,Math.toDegrees(t.angle).toFloat(),Math.toDegrees(t.x/Trial.R).toFloat(),1f,brake)
+        c.restore()
+    }
+    // Horizon and live axle angle. Filled tires show actual ground contact.
+    fun attitude(c:Canvas,t:Trial,correction:Boolean){
+        c.save()
+        c.translate(298f,191f)
+        c.circle(0f,0f,31f,ink)
+        c.line(-25f,0f,25f,0f,2f,0x89fff1d2.toInt())
+        c.rotate(-Math.toDegrees(t.angle).toFloat())
+        val color=if(correction)amber else mint
+        c.line(-17f,0f,17f,0f,3f,color)
+        c.tri(0f,-7f,11f,0f,0f,7f,color)
+        for(i in 0..1){
+            val x=if(i==0)-18f else 18f
+            c.circle(x,0f,5f,cream)
+            c.circle(x,0f,3.5f,if(t.contact and (1 shl i)!=0)mint else ink)
+        }
         c.restore()
     }
     fun profile(c:Canvas,t:Trial,cy:Float,marker:Boolean){

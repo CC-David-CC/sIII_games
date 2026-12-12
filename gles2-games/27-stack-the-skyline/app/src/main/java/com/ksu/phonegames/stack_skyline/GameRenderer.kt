@@ -87,6 +87,16 @@ internal class GameRenderer:GLSurfaceView.Renderer {
             uniform vec3 color;
             void main(){
                 vec3 base=color*abs(face.z);
+                // Rows of office lights on the background silhouettes. Leave
+                // the plinth dark so its windows cannot be counted as floors.
+                if(face.z<-.42 && face.z>-.95 && color.b>.46){
+                    vec2 cell=vec2(face.x*2.85,face.y*21.);
+                    vec2 uv=fract(cell);
+                    if(uv.x>.28 && uv.x<.75 && uv.y>.28 && uv.y<.57){
+                        float bank=fract(dot(floor(cell),vec2(.43,.19)));
+                        if(bank>.42)base=mix(base,vec3(.63,.80,1.),.34);
+                    }
+                }
                 if(face.z>0. && face.z<.95){
                     float row=fract(face.x*1.7);
                     if(abs(face.y)<.23 && row>.16 && row<.77)
@@ -148,7 +158,12 @@ internal class GameRenderer:GLSurfaceView.Renderer {
             val rgb=if(i==n && t.flash>.38)0xffcb72 else palette[(i+t.level)%5]
             box(t.x[i],i*.72,t.z[i],t.w[i],.72,t.d[i],rgb)
         }
-        if(!t.lost && !t.won()){
+        if(t.won()){
+            val roof=n*.72+.36
+            box(t.x[n],roof+.47,t.z[n],.075,.94,.075,0xffcb72)
+            box(t.x[n]+.34,roof+.74,t.z[n],.68,.38,.09,0xff675a)
+            box(t.x[n],roof+1.01,t.z[n],.16,.16,.16,0xffefb6)
+        }else if(!t.lost){
             val dx=if(t.alongX())t.offset else 0.0
             box(t.x[n]+dx,(n+1)*.72,t.z[n]+t.offset-dx,t.w[n],.72,t.d[n],0x8bffe5)
         }

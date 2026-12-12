@@ -186,5 +186,16 @@ public class BeatTour extends InstrumentationTestCase {
         SystemClock.sleep(450);
         tap(360,1180);
         assertTrue(label(),label().startsWith("Timing reset"));
+        // After the lesson has started, restart from Pause. The old playback
+        // head must be discarded so that the full count-in plays again.
+        tap(360,1000);
+        tap(360,302);
+        long lessonBeat=downbeat(800);
+        waitFor(lessonBeat+450);
+        tap(620,46);
+        assertTrue(label(),label().startsWith("Paused"));
+        tap(360,875);
+        downbeat(800);
+        capture("restart");
     }
 }

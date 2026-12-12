@@ -38,6 +38,8 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private var until=0
     private var header=""
     private var status=""
+    private var coach=""
+    private val first=IntArray(4)
     private var lastCount=-1
     private val mode get()=chart.mode
     private val stage get()=chart.stage
@@ -54,6 +56,14 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         }
         status=if(sync)"${chart.sampleCount} taps recorded" else
             "${chart.hits} / ${chart.times.size} hits     ×${chart.combo}     ${chart.points} pts"
+        first.fill(-1)
+        for(i in chart.times.indices){
+            val lane=chart.lanes[i]
+            if(chart.grades[i].toInt()==0 && first[lane]==-1)first[lane]=chart.times[i]
+        }
+        val next=first.filter{it>=0}.minOrNull()
+        val pads=names.indices.filter{first[it]==next}.joinToString(" + "){names[it]}
+        coach=if(next==null)"Finish" else if(pads.length==1)"Next   •   Lane $pads" else "Together   •   $pads"
         lastCount=-1
     }
     private fun show(p:Page){
@@ -63,6 +73,9 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         invalidate()
     }
     private fun start(m:Int,l:Int=selected){
+        // A restart from pause must discard the reserved playback head.
+        // Otherwise the new chart begins halfway through its old song.
+        song.release()
         selected=l
         if(m==Chart.TOUR)prefs.edit().putInt("last",l).apply()
         chart=Chart(l,m,offset)
@@ -251,9 +264,8 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         val message=when{
             pos<until->feedback
             count>0->"Ready   "+count
-            lesson->"Tap as the rings meet"
+            lesson || practice || stage==0->coach
             stage>=4->"Link = two thumbs"
-            practice->"Practice   •   No score saved"
             else->"Tap at the line"
         }
         label(message,180,96,23,colors[2],heavy)
@@ -263,6 +275,18 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         for(i in 0..3){
             val x=i*90+45
             panel(x-43,112,86,505,if(i%2==0)0xff19163a.toInt() else 0xff211c42.toInt())
+            val ahead=first[i]-beatTime
+            if(first[i]>=0 && ahead in -chart.window..fly) {
+                // Matching side rails brighten as the next note approaches.
+                val h=(42+(1-ahead.coerceAtLeast(0).toFloat()/fly)*330).toInt()
+                val glass=(colors[i] and 0x00ffffff) or 0x46000000
+                panel(x-41,495-h,3,h,glass)
+                panel(x+38,495-h,3,h,glass)
+                if(abs(ahead)<=chart.window){
+                    panel(x-40,556,80,57,white)
+                    panel(x-40,542,80,6,colors[i])
+                }
+            }
             panel(x-38,558,76,53,colors[i])
             label(names[i],x,593,23,ink,heavy)
             val age=pos-lit[i]
@@ -287,11 +311,13 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             val x=45+lane*90f
             if(i+1<chart.times.size && chart.times[i+1]==chart.times[i] && chart.grades[i+1].toInt()==0)
                 panel(x.toInt(),y.toInt()-3,180,6,white)
+            val tint=colors[lane] and 0x00ffffff
+            panel(x.toInt()-3,y.toInt()-57,6,40,tint or 0x48000000)
+            panel(x.toInt()-11,y.toInt()-36,22,15,tint or 0x66000000)
             dot(x,y,25f,ink)
             dot(x,y,22f,colors[lane])
             dot(x,y,15f,ink)
-            dot(x,y,10f,colors[lane])
-            dot(x-4,y-4,3f,white)
+            label(names[lane],x.toInt(),y.toInt()+6,17,white,heavy)
         }
         restore()
         panel(0,630,360*pos/chart.end,5,colors[1],1f)
@@ -331,6 +357,9 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         if(!sync)label("Perfect ${chart.perfect}    •    Early ${chart.early}    •    Late ${chart.late}",180,148,16,dim)
         label(when{
             paused->"Resume at the same beat"
+            lesson && chart.hits<4->"Try again • tap the numbered pads on the line"
+            practice && chart.early>chart.late+1->"A little early • let the note reach the line"
+            practice && chart.late>chart.early+1->"A little late • tap as the rings meet"
             lesson || practice->"Scores stay separate from the tour"
             sync->"Notes and scoring shift together."
             chart.passed()->"Personal best ${prefs.getInt("best_$stage",0)}%"

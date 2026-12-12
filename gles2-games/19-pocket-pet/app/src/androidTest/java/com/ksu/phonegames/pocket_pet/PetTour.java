@@ -74,6 +74,12 @@ public class PetTour extends InstrumentationTestCase {
         SystemClock.sleep(240);
         tap(360,410);
         SystemClock.sleep(300);
+        // Optional butterfly hunt. The wish and its scoring are unchanged.
+        for(int x:new int[]{172,496,276})tap(x,218);
+        assertEquals("Fish",label());
+        assertEquals(1,getInstrumentation().getTargetContext()
+            .getSharedPreferences("willow",0).getInt("closet",0));
+        capture("bow");
         tap(360,1220);
         capture("early");
         tap(360,1040);

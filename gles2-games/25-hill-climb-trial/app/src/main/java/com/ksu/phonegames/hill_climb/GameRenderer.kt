@@ -24,6 +24,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private val records=FloatArray(6){prefs.getFloat("best_r${it+1}",999f)}
     private var page=if(saved?.getBoolean("ride")==true)Page.PAUSED else Page.MENU
     private var record=saved?.getBoolean("record")?:false
+    private var landing=0.0
     private var pedalMask=0
     private var gas=false
     private var brake=false
@@ -95,6 +96,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     }
     private fun start(course:Int=t.level,practice:Boolean=t.practice){
         t=Trial(course,practice)
+        landing=0.0
         record=false
         show(Page.RIDE)
     }
@@ -131,8 +133,9 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         if(t.state==Trial.READY && gas && !brake)audio.play(Cue.START)
     }
     private fun tick(dt:Double){
+        landing=maxOf(0.0,landing-dt)
         t.advance(dt,gas,brake)
-        if(t.landed){t.landed=false;audio.play(Cue.LAND)}
+        if(t.landed){t.landed=false;landing=.48;audio.play(Cue.LAND)}
         if(t.state>=Trial.CRASH){
             if(t.state==Trial.WIN && !t.practice && t.seconds()<records[t.level]){
                 record=true
@@ -220,13 +223,21 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             return
         }
         panel(32,84,296,67,ink,13f)
-        label(advice[guide],180,113,22,if(guide>=2)amber else mint,heavy)
+        val correction=t.contact==0 && (t.angle>.56 || t.angle<-.52)
+        val heading=when{
+            correction->if(t.angle>0)"Nose high" else "Nose low"
+            landing>0 && t.contact==3 && guide==1->"Landed!"
+            else->advice[guide]
+        }
+        label(heading,180,113,22,when{correction->coral;guide>=2->amber;else->mint},heavy)
+        if(t.flightTicks>=8 || landing>0)art.attitude(this,t,correction)
         label(when{
             guide==0 -> "Let go to coast. Brake slows you down."
             t.contact==0 && t.angle>.56 -> "Tap Brake to lower the nose"
             t.contact==0 && t.angle<-.52 -> "Tap Drive to raise the nose"
             guide==2 -> "Prepare to release at the gold sign"
             guide==3 -> "Lift your thumb until the green sign"
+            landing>0 && t.contact==3 -> "Hold Drive to pick up speed"
             else -> "Keep both tires down for the finish"
         },180,137,15,cream,body,280)
         panel(10,521,166,101,if(brake)coral else steel,15f)

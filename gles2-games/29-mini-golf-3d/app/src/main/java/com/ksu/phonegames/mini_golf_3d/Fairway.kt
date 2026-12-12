@@ -21,6 +21,18 @@ internal class Fairway {
     private val turf=intArrayOf(0xff45ae76.toInt(),0xff269565.toInt(),0xff80aa4e.toInt())
     private val high=intArrayOf(0xff59c584.toInt(),0xff39ad69.toInt(),0xff95be5c.toInt())
     private val preview=Green.Ball()
+    val previewText get()=when{
+        preview.cupped->"Cup in reach • release gently"
+        preview.fast->"Too fast at the cup • ease back"
+        preview.rolling->"Two banks • preview ends here"
+        preview.rebounds>0->"Gold diamonds mark the banks"
+        else->"The circle marks your stop"
+    }
+    val previewHot get()=preview.fast && !preview.cupped
+    private val trailX=FloatArray(9)
+    private val trailY=FloatArray(9)
+    private var trail=0
+    fun clearTrail(){trail=0}
     private val shade=RadialGradient(-.32f,-.38f,1.36f,intArrayOf(Color.WHITE,
         0xfff6fbff.toInt(),0xffb4d7da.toInt(),0xff608096.toInt()),floatArrayOf(0f,.32f,.73f,1f),Shader.TileMode.CLAMP)
     private fun Canvas.dot(x:Float,y:Float,r:Float,c:Int){p.color=c;drawCircle(x,y,r,p)}
@@ -151,12 +163,33 @@ internal class Fairway {
         p.alpha=255
         c.drawBitmap(layer,null,dest,p)
         val b=g.ball
-        if(b.cupped)return
+        if(b.cupped){
+            val y=h.height(h.cupX,h.cupZ)
+            val x=Green.px(h.cupX,y,h.cupZ).toFloat()
+            val cy=Green.py(y,h.cupZ).toFloat()
+            c.save()
+            c.translate(x,cy)
+            for(i in 0..11){
+                c.rotate(30f)
+                c.line(0f,16f,0f,if(i%2==0)27f else 22f,2.5f,if(i%2==0)gold else cream)
+            }
+            c.restore()
+            return
+        }
         if(g.valid)guide(c,g)
         val y=h.height(b.x,b.z)
         val x=Green.px(b.x,y+Green.R,b.z).toFloat()
         val cy=Green.py(y+Green.R,b.z).toFloat()
         val r=(Green.scale(y+Green.R,b.z)*Green.R).toFloat()
+        if(g.state==Green.ROLL){
+            for(i in 1..min(trail,trailX.size)){
+                val j=(trail-i)%trailX.size
+                c.dot(trailX[j],trailY[j],3.2f-.22f*i,0x63fff8d5)
+            }
+            val j=trail++%trailX.size
+            trailX[j]=x
+            trailY[j]=cy
+        }
         if(g.state==Green.AIM && !g.valid){
             c.dot(x,cy,r+6,0x75fff493)
             p.style=Paint.Style.STROKE;p.strokeWidth=1.6f
@@ -172,15 +205,28 @@ internal class Fairway {
         var x=0f;var y=0f
         while(preview.rolling){
             val ox=preview.x;val oz=preview.z
+            val before=preview.rebounds
             preview.tick(h)
+            val bank=preview.rebounds!=before
             distance+=hypot(preview.x-ox,preview.z-oz)
-            if(distance<.34 && preview.rolling)continue
+            if(distance<.34 && preview.rolling && !bank)continue
             distance=0.0
             val ht=h.height(preview.x,preview.z)+.04
             x=Green.px(preview.x,ht,preview.z).toFloat()
             y=Green.py(ht,preview.z).toFloat()
-            c.dot(x,y,2.6f,ink)
-            c.dot(x,y,1.5f,if(preview.rebounds==0)cream else gold)
+            if(bank){
+                c.save()
+                c.translate(x,y)
+                c.rotate(45f)
+                p.color=ink
+                c.drawRect(-5f,-5f,5f,5f,p)
+                p.color=gold
+                c.drawRect(-3f,-3f,3f,3f,p)
+                c.restore()
+            }else{
+                c.dot(x,y,2.6f,ink)
+                c.dot(x,y,1.5f,if(preview.rebounds==0)cream else gold)
+            }
             if(!g.practice && preview.rebounds>=2)break
         }
         if(!preview.rolling){

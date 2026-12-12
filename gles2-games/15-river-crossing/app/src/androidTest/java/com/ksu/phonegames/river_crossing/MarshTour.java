@@ -159,7 +159,7 @@ public class MarshTour extends InstrumentationTestCase {
             step('U',false);
             SystemClock.sleep(5460);
             see("Hit by a car");
-            see((2-i)+" lives");
+            see(2-i==1 ? "1 life" : (2-i)+" lives");
         }
         see("Lost");
         capture("traffic");

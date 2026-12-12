@@ -20,6 +20,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private val gold=0xffffca57.toInt()
     private val coral=0xffff8869.toInt()
     private val art=GardenArt()
+    private val sample=Garden.Bug()
     @Suppress("DEPRECATION")
     private var g=saved?.getSerializable("garden") as? Garden ?: Garden(0)
     private var page=if(saved?.getBoolean("game")==true)Page.PAUSE else Page.MENU
@@ -250,11 +251,31 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             brush.strokeWidth=2.2f
             dot(p.x.toFloat(),p.y.toFloat(),range,cream)
             brush.style=Paint.Style.FILL
+            if(g.state==Garden.BUILD){
+                // The spacing is measured along the actual path, including
+                // bends. More dots within reach means longer spray coverage.
+                val path=g.path()
+                sample.segment=0
+                for(d in 24 until path.total-20 step 13){
+                    sample.d=d.toDouble()
+                    path.position(sample)
+                    val dx=sample.x-p.x
+                    val dy=sample.y-p.y
+                    if(dx*dx+dy*dy<=range*range){
+                        dot(sample.x.toFloat(),sample.y.toFloat(),4.3f,ink)
+                        dot(sample.x.toFloat(),sample.y.toFloat(),2.9f,blue)
+                    }
+                }
+            }
             restore()
         }
         for(i in g.plots.indices)art.sprinkler(this,g.plots[i],i==plot)
         art.fight(this,g)
-        label(if(g.state==Garden.RUN)progress else mixture,180,458,16,cream,heavy)
+        label(when{
+            g.state==Garden.RUN->progress
+            plot>=0 && g.state==Garden.BUILD->"Blue dots show trail within range"
+            else->mixture
+        },180,458,16,cream,heavy)
         label(notice,180,482,16,if(g.state==Garden.LOST)coral else gold,body,334)
         if(g.state>=Garden.LOST){
             if(g.state==Garden.LOST)button(18,"Rebuild wave",14,504,332,53,lime,ink,18)
@@ -275,6 +296,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         }else{
             button(17,if(g.rainReady)"Rain   •   Slow swarm" else if(g.slow>0)"Raining" else "Rain used",87,565,261,58,
                 if(g.rainReady)blue else teal,if(g.rainReady)ink else mist,17)
+            if(g.slow>0)panel(99,611,237*g.slow/180,4,blue)
         }
     }
 }

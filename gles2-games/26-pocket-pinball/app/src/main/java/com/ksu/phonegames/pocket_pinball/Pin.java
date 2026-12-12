@@ -75,6 +75,39 @@ final class Pin implements Serializable {
         shots++;
         return true;
     }
+    // Sample the release through the first contact with neither flipper held.
+    // The scratch pin never contributes scores, sounds or saves.
+    static final class Preview {
+        final double[] x=new double[32],y=new double[32];
+        int size;
+        boolean bounced;
+        private Pin probe;
+        void trace(Pin source,double tx,double ty){
+            size=0;
+            bounced=false;
+            if(source.state!=LOCK)return;
+            if(probe==null || probe.stage!=source.stage)probe=new Pin(source.stage,true);
+            Pin p=probe;
+            p.state=LOCK;
+            p.x=source.x;p.y=source.y;
+            p.lit=source.lit;p.gold=source.gold;p.contacts=source.contacts;
+            p.score=p.events=p.shots=0;
+            p.clear();
+            System.arraycopy(source.flash,0,p.flash,0,3);
+            System.arraycopy(source.tilt,0,p.tilt,0,2);
+            if(!p.shoot(tx,ty))return;
+            int stop=(int)Math.ceil(source.aimTime(tx,ty)/DT);
+            for(int tick=1;tick<=stop && size<x.length;tick++){
+                double u=p.vx,v=p.vy+GRAVITY*DT;
+                p.step();
+                bounced=p.vx!=u || p.vy!=v;
+                if(tick%5==0 || bounced || tick==stop || p.state!=LIVE){
+                    x[size]=p.x;y[size]=p.y;size++;
+                }
+                if(bounced || p.state!=LIVE)break;
+            }
+        }
+    }
     private void rail(double ax,double ay,double bx,double by,int bat,double omega){
         double dx=bx-ax,dy=by-ay;
         double u=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));

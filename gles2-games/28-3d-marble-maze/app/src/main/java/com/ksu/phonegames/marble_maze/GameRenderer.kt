@@ -33,7 +33,15 @@ internal class GameRenderer:GLSurfaceView.Renderer{
         for(j in listOf(-4.75,4.75)){
             rail(j,0.0,.25,4.5)
             rail(0.0,j,5.0,.25)
-            for(k in listOf(-4.75,4.75))m.taper(j,k,.43,.02,.11,.11,.9,0xffda88)
+            for(k in listOf(-4.75,4.75)){
+                m.taper(j,k,.43,.02,.13,.13,.92,0xffda88)
+                m.box(j,.455,k,.078,.01,.019,0x824648)
+            }
+            for(k in -4..4){
+                val size=if(k%2==0).075 else .042
+                m.box(j,.425,k.toDouble(),size,.01,.021,0xffd585)
+                m.box(k.toDouble(),.425,j,.021,.01,size,0xffd585)
+            }
         }
         for(a in Roll.WALLS[i])rail(a[0],a[1],a[2],a[3])
         fun disc(x:Double,z:Double,r:Double,y:Double,c:Int){
@@ -42,6 +50,13 @@ internal class GameRenderer:GLSurfaceView.Renderer{
         for(a in Roll.PITS[i]){
             disc(a[0],a[1],.59,.012,0xdf4051)
             disc(a[0],a[1],.49,.025,0x1c142c)
+            // Brass hazard stripes distinguish the pits from the goal by shape.
+            for(k in 0..7){
+                val yaw=k*PI/4
+                fun rim(angle:Double,r:Double)=V(a[0]+cos(angle)*r,.026,a[1]+sin(angle)*r)
+                m.quad(rim(yaw,.49),rim(yaw+.24,.49),
+                    rim(yaw+.39,.584),rim(yaw+.14,.584),0xffcb70)
+            }
         }
         val goal=Roll.POINTS[i]
         disc(goal[2],goal[3],.67,.01,0x156552)

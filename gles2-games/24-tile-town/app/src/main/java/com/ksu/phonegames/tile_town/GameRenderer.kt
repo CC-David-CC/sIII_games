@@ -17,7 +17,9 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
     private var practice=saved?.getBoolean("practice") ?: false
     private var tool=saved?.getInt("tool") ?: 1
     private var cursor=saved?.getInt("cursor") ?: -1
-    private var preview=town.preview(cursor,tool)
+    private val connects=BooleanArray(90)
+    private val planLinks=BooleanArray(90)
+    private var preview=town.preview(cursor,tool,planLinks)
     private var message=""
     private var dirty=true
     private var clock=0.0
@@ -108,7 +110,7 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
             }
             !practice && y.used>=4->reject("No permits left   •   End day or undo")
             !practice && y.coins<Town.PRICE[tool]->reject("Not enough coins   •   End day or undo")
-            else->{cursor=k;preview=y.preview(k,tool);dirty=true}
+            else->{cursor=k;preview=y.preview(k,tool,planLinks);dirty=true}
         }
     }
     private fun build(){
@@ -145,7 +147,7 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
     }
     override fun activate(id:Int){
         when(id){
-            in 1..3->{tool=id;reset("Tap a lot to preview a "+tools[id].lowercase())}
+            in 1..3->{tool=id;reset(tools[id]+" • Dotted lots connect immediately")}
             4->if(town.undo()){reset("Last action undone");audio.play(Cue.UNDO)}else reject("Nothing to undo")
             5->build()
             6->day()
@@ -181,6 +183,13 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
         dirty=false
         val y=town
         val price=Town.PRICE[tool]
+        if(cursor<0)for(k in connects.indices)connects[k]=town.canBuild(k,tool) && Town.NB[k].any{n->
+            town.linked[n] && when(tool){
+                Town.ROAD->town.grid[n]==Town.ROAD || n==town.hall
+                Town.HOME->town.grid[n]==Town.ROAD
+                else->town.grid[n]==Town.HOME
+            }
+        }
         budget=if(practice)"Free build" else "${y.coins} coins   •   ${4-y.used} permits"
         due=if(practice)"Sandbox" else "Day ${minOf(y.cap,y.days+1)}/${y.cap}"
         hud="${y.homes}/${y.need} homes    ${minOf(y.parks,if(y.site==4)2 else 1)}/${if(y.site==4)2 else 1} parks    Tax +${y.income()}"
@@ -301,6 +310,12 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
             }
             panel(x-19,y-19,38,38,if(k%2==1)turf else turf2,4f)
             if(item==0 && k!=cursor){
+                // Four corner dots mark valid lots that connect immediately.
+                // Leave remote lots buildable for advance planning.
+                if(cursor<0 && connects[k]){
+                    for(i in -1..1 step 2)for(j in -1..1 step 2)
+                        dot(x+13f*i,y+13f*j,2.5f,paper)
+                }
                 if(k%4==0){
                     dot(x-8f,y+8f,2f,shade)
                     dot(x-4f,y+5f,1.5f,shade)
@@ -311,7 +326,9 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
             save()
             translate(x.toFloat(),y.toFloat())
             val ghost=k==cursor
-            val link=if(ghost)preview>=0 else town.linked[k]
+            val planned=cursor>=0 && planLinks[k] && !town.linked[k] && !ghost
+            val link=if(ghost)preview>=0 else town.linked[k] || planned
+            if(planned)panel(-19,-19,38,38,mint,4f)
             if(ghost)panel(-19,-19,38,38,if(link)yellow else red,4f)
             if(k==pop && clock-popTime<.28){
                 val s=1f+.13f*kotlin.math.sin((clock-popTime)*Math.PI/.28).toFloat()
@@ -329,6 +346,10 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
                     panel(1,1,15,12,0xff76858c.toInt(),4f)
                     panel(3,1,11,5,0xffbdcac3.toInt(),3f)
                 }
+            }
+            if(planned){
+                dot(12f,-12f,8f,base)
+                label("+",12,-7,14,mint,heavy)
             }
             if(ghost){
                 dot(12f,-12f,8f,base)

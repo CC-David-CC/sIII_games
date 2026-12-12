@@ -19,6 +19,8 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private val names=arrayOf("Ember gate","Quiet bell","Salt cellar","Glass garden","Cinder hall","Last light")
     private var level=saved?.getInt("level")?:prefs.getInt("level",0)
     private var g=saved?.getSerializable("crypt") as? Crypt?:Crypt(level,false)
+    private val trail=saved?.getBooleanArray("trail")?.takeIf{it.size==121} ?: BooleanArray(121)
+    private val steps=arrayOf("↑","→","↓","←","Wait")
     private var page=when(saved?.getInt("page")){1,2->2;3->3;else->0}
     private var time=0.0
     private var flash=0.0
@@ -43,12 +45,15 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     init {show(page)}
     private fun start(practice:Boolean){
         g=Crypt(level,practice)
+        trail.fill(false)
         flash=0.0
         prefs.edit().putInt("level",level).apply()
         show(1)
     }
     private fun move(d:Int){
+        val old=g.player
         result=g.move(d)
+        if(g.player!=old)trail[old]=true
         flash=.3
         audio.play(when(result){0->Cue.BUMP;2->Cue.GLOW;3->Cue.STING;4->Cue.GATE;else->Cue.FOOT})
         if(g.won || g.lives==0){
@@ -91,6 +96,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     }
     override fun save(out:Bundle){
         out.putSerializable("crypt",g)
+        out.putBooleanArray("trail",trail.clone())
         out.putInt("page",page)
         out.putInt("level",level)
     }
@@ -125,6 +131,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     }
     private fun Canvas.ghost(x:Int,y:Int){
         val h=y+(sin(time*5)*1.8).toInt()
+        dot(x.toFloat(),h.toFloat(),15f,0x4483f4ea)
         panel(x-10,h-10,20,18,ice)
         for(j in -1..1)dot(x+6f*j,h+6f,4f,ice)
         for(j in -1..1 step 2)panel(x+j*4-2,h-4,4,7,ink)
@@ -138,6 +145,15 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             if(g.floor[i]){
                 panel(x-15,y-15,30,30,if(lit)0xff705044.toInt() else 0xff56434a.toInt(),4f)
                 panel(x-12,y-12,13,2,0x17ffffff)
+                // Keep a visible breadcrumb after the lamp has moved on.
+                if(trail[i] && i!=g.player){
+                    dot(x-9f,y+10f,2.5f,if(lit)gold else 0xffb28a62.toInt())
+                    dot(x-5f,y+7f,1.6f,if(lit)gold else 0xffb28a62.toInt())
+                }
+                if(lit){
+                    val d=abs(i%11-g.player%11)+abs(i/11-g.player/11)
+                    if(d<=2)panel(x-15,y-15,30,30,((3-d)*14 shl 24) or 0xffc353,4f)
+                }
                 when(i){
                     g.exit->{
                         for(j in 0..2)panel(x-11,y+6-j*8,22-j*4,6,milk,1f)
@@ -201,11 +217,16 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         board()
         label(g.hint,180,459,17,if(flash>0 && result==3)rose else gold)
         label("!  Ghost lands here next turn",180,485,16,rose)
-        button(0,"↑",137,501,86,55,wall,milk,28)
-        button(1,"→",230,566,86,55,wall,milk,28)
-        button(2,"↓",137,566,86,55,wall,milk,28)
-        button(3,"←",44,566,86,55,wall,milk,28)
-        button(4,"Wait",230,501,86,55,night,ice)
+        for(i in steps.indices){
+            val x=when(i){0,2->137;3->44;else->230}
+            val y=if(i==0 || i==4)501 else 566
+            val next=g.next(g.player,i)
+            val danger=next>=0 && g.danger(next,g.turns+1)
+            val bg=when{danger->rose;next<0 || i==4->night;else->wall}
+            val fg=when{danger->ink;next<0->0xff9092ae.toInt();i==4->ice;else->milk}
+            button(i,steps[i],x,y,86,55,bg,fg,if(i==4)17 else 28)
+            if(danger)label("!",x+74,y+18,15,ink,heavy)
+        }
     }
     private fun Canvas.report(){
         board()

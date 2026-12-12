@@ -30,7 +30,12 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private val accent=intArrayOf(mint,pink,0xffae92ff.toInt(),0xff72beff.toInt(),0xffff9369.toInt())
     private val names=arrayOf("1","2","3")
     private val pointers=IntArray(32){-1}
+    private val preview=Pin.Preview()
     private var aim=-1
+    private var bonus=0f
+    private var bonusLabel=""
+    private var bonusX=0
+    private var bonusY=0
     private var ax=0f
     private var ay=0f
     private var clock=0f
@@ -99,6 +104,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     }
     private fun start(stage:Int){
         g=Pin(stage,practice)
+        bonus=0f
         show(Page.TABLE)
     }
     override fun activate(id:Int){
@@ -130,6 +136,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                 break
             }
         }
+        preview.trace(g,ax.toDouble(),ay.toDouble())
     }
     override fun playTouch(e:MotionEvent,x:Float,y:Float){
         if(page!=Page.TABLE)return
@@ -167,6 +174,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         }
     }
     private fun advance(dt:Double){
+        val oldScore=g.score
         debt+=dt*(if(g.practice).65 else 1.0)
         while(debt>=Pin.DT && g.state==Pin.LIVE){
             val rate=if(g.shots>0&&g.age<108).68 else 1.0
@@ -176,6 +184,12 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         }
         if(g.events!=0||g.state!=Pin.LIVE){
             val flags=g.events
+            if(g.score>oldScore){
+                bonus=.6f
+                bonusLabel="+"+(g.score-oldScore)
+                bonusX=g.x.toInt().coerceIn(55,272)
+                bonusY=g.y.toInt().coerceIn(143,417)
+            }
             g.events=0
             val end=g.state==Pin.LOST||g.state==Pin.WON
             if(!g.practice&&g.score>best[g.stage]){
@@ -270,6 +284,13 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             }else{
                 val lit=(g.lit and (1 shl i))!=0
                 val c=if(lit)gold else tint
+                if(!lit && g.state==Pin.LOCK){
+                    val r=24+2*sin(clock*5+i)
+                    for(k in -1..1 step 2){
+                        line(x+k*r,y-4f,x+k*r,y+4f,2f,c)
+                        line(x-4f,y+k*r,x+4f,y+k*r,2f,c)
+                    }
+                }
                 if(g.flash[i]>0)dot(x,y,18f+g.flash[i]*.37f,0x55fff3ba)
                 dot(x,y,18f,c)
                 dot(x,y,15f,night)
@@ -306,15 +327,20 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         }
         if(g.state==Pin.LOCK){
             dot(g.x.toFloat(),g.y.toFloat(),14f+2*sin(clock*6),0x9963fffa.toInt())
-            if(aim>=0&&ay>=80&&ay<g.y-32&&ax>=20&&ax<=307){
-                val t=g.aimTime(ax.toDouble(),ay.toDouble())
-                for(i in 1..22){
-                    val p=i/22.0
-                    val x=g.x+(ax-g.x)*p
-                    val y=g.y+(ay-g.y)*p-.5*Pin.GRAVITY*t*t*p*(1-p)
-                    dot(x.toFloat(),y.toFloat(),2f,mint)
-                }
+            if(aim>=0 && preview.size>0){
+                for(i in 0 until preview.size)
+                    dot(preview.x[i].toFloat(),preview.y[i].toFloat(),2f,mint)
+                val i=preview.size-1
+                val x=preview.x[i].toFloat()
+                val y=preview.y[i].toFloat()
+                dot(x,y,7f,if(preview.bounced)gold else mint)
+                dot(x,y,4f,night)
             }
+        }
+        if(bonus>0){
+            val y=bonusY-21-((.6f-bonus)*33).toInt()
+            label(bonusLabel,bonusX+1,y+2,17,night,heavy)
+            label(bonusLabel,bonusX,y,17,gold,heavy)
         }
         marble(g.x.toFloat(),g.y.toFloat(),7f)
         label(table.name,82,29,19,tint,heavy,145)
@@ -326,8 +352,13 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             Pin.READY->button(6,"Launch",14,558,332,65,tint,night,24)
             Pin.LOCK->{
                 panel(14,558,332,65,indigo)
-                label("Lift your thumbs. Aim on the table.",180,587,17,mint)
-                label("Rails and bumpers block the shot.",180,609,15,white)
+                label(when{
+                    aim<0->"Lift your thumbs. Aim on the table."
+                    preview.size==0->"Drag higher to aim"
+                    preview.bounced->"Gold dot marks the first bounce"
+                    else->"Release to shoot"
+                },180,587,17,mint)
+                label("Slide down to the flippers to cancel.",180,609,15,white)
             }
             else->for(i in 0..1){
                 val held=g.held[i]
@@ -358,6 +389,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     }
     override fun drawScene(c:Canvas,dt:Double):Boolean{
         clock=(clock+dt.toFloat())%210
+        if(page==Page.TABLE)bonus=maxOf(0f,bonus-dt.toFloat())
         if(page==Page.TABLE&&g.state==Pin.LIVE)advance(dt)
         c.space()
         when(page){
