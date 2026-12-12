@@ -30,8 +30,8 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [19-pocket-pet](19-pocket-pet/GOALS.txt) | Device tested | See audit below | New kitten sprite sheet, snack and yarn games, room palettes and purr cues | See results below | 60.0–60.5 FPS | Soak and human testing | [5acf6a6](https://github.com/CC-David-CC/sIII_games/commit/5acf6a6) |
 | [20-switchyard](20-switchyard/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [21-garden-defense](21-garden-defense/GOALS.txt) | Device tested | [Audit and plan](21-garden-defense/tests/AUDIT.md) | Three gardens, range preview, rain, beetle art and spray effects | See results below | 60.0–60.4 FPS | Soak and human testing | [a873833](https://github.com/CC-David-CC/sIII_games/commit/a873833) |
-| [22-island-tactics](22-island-tactics/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
-| [23-lantern-dungeon](23-lantern-dungeon/GOALS.txt) | Device tested | See audit below | Six seeds, ghost previews, treasure, torchlight and chamber music | See results below | 57.3–60.2 FPS | Soak and human testing | Rebuild pending |
+| [22-island-tactics](22-island-tactics/GOALS.txt) | Device tested | [Audit and plan](22-island-tactics/tests/AUDIT.md) | Six maps, terrain art, local cup and sound cues | See results below | 59.8–60.4 FPS | Soak and human testing | Rebuild pending |
+| [23-lantern-dungeon](23-lantern-dungeon/GOALS.txt) | Device tested | See audit below | Six seeds, ghost previews, treasure, torchlight and chamber music | See results below | 57.3–60.2 FPS | Soak and human testing | [e278115](https://github.com/CC-David-CC/sIII_games/commit/e278115) |
 | [24-tile-town](24-tile-town/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [25-hill-climb-trial](25-hill-climb-trial/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [26-pocket-pinball](26-pocket-pinball/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
@@ -341,3 +341,13 @@ Use a real orthographic view and indexed building mesh with windows, lighting an
 ## 23 · Lantern Dungeon
 
 [Checks](23-lantern-dungeon/tests/README.md). Automated swipes checked wall turns. After a deliberate loss and retry, ordinary movement buttons collected the crystal and escaped with four hearts on each floor. The scripted paths know the layout. Increased contrast of explored corridors after inspecting the captured map. [Device telemetry](23-lantern-dungeon/evidence/telemetry.txt). 57.3–60.2 FPS during active gameplay. Longest sampled frame 54 ms. PSS samples 30,993–31,255 KiB. Extended soak and human playtesting remain open.
+
+## 28 · Marble Maze audit and plan
+
+On the S III the close edge is cropped, the HUD wraps after reset and the hole with negative world X appears on the right. The player reported inverted tilt. With a camera at negative Z, screen right is negative X, while the sensor path assumed positive X. Variable damping, expanded square corners, unconstrained speeds and duplicate sphere geometry on GL recreation add more risks.
+
+Put the camera at positive Z with positive X to screen right and positive Z down. Map the gravity component to negative accelerometer X and positive accelerometer Y after neutral, show a live direction indicator and offer a dedicated reset plus an optional touch stick. Keep the 3D board, use fixed physics steps, cap speed and resolve circle contacts. Build six routes with different choices, safe practice, medals, distinct materials and audio. Verify realistic sensor signs on both axes, dead zone, imperfect inputs, GL restoration, and ordinary touchscreen routes. A person holding the device still needs to confirm tilt feel.
+
+## 22 · Island Tactics
+
+[Audit, plan and changes](22-island-tactics/tests/AUDIT.md) and [checks](22-island-tactics/tests/README.md). Automated touch covered six solo wins, defeat, practice and a three-round local cup. Fixed solo score retention on retry and cached the terrain after initial 49–51 FPS readings. The repeat passed and the evidence was recovered directly from the runner cache and logcat after the host process stopped. [Device telemetry](22-island-tactics/evidence/telemetry.txt). 59.8–60.4 FPS during active gameplay. Longest sampled frame 41 ms. PSS samples 31,205–31,609 KiB. Extended soak and human playtesting remain open.

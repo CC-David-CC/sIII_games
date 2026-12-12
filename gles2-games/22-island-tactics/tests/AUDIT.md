@@ -1,0 +1,15 @@
+# 22 · Island Tactics
+
+## Baseline and design plan
+
+Read the goals, review, source and FIXLOG history. The S III practice run showed a legal red move followed by the blue bot's response. An over-budget hill and opponent selection gave no clear feedback. Rectangular scouts resemble the lighthouses. The board is stretched vertically. The prototype can accept player taps for the bot during its delay, the bot optimizes straight-line distance, and two defenders can camp without a draw condition. The saved score is discarded on start. The prior balance check tests travel costs but does not settle opener advantage.
+
+1. Keep grass, hills, two scouts, the original three six-by-six routes, rotating first-to-two hot-seat games and alternating openers. Add three islands with water channels and a shared checkpoint race. Let players pick a starting island. Keep a separate bot practice with undo, a scored solo mode and records. Make towers unavailable as home camping squares and add repetition and turn limits.
+2. Give move costs and last-move traces the same terrain search as tap validation. Mark only the active side, reject bot-turn input, report blocked taps and clearly show which tower and checkpoint to aim for. Save matches and restore in pause. Create a coastal chart, striped beacons, team animal scouts, surf and a marimba soundtrack.
+3. Check reachability against an independent search across all boards, verify travel costs in both directions, opening order, draws, bot legality, undo, serialization and winning routes. Use real touch controls on S III for six solo wins, a full local match, a loss, a retry and practice.
+
+## Changes and verification
+
+The three classic boards retain their terrain, starts and towers. Shell Cove, Tide Pools and Narrows add water detours and require either scout to stop on a shell before reaching the rival tower. Occupied tiles and home towers block movement. Intermediate waypoints follow actual legal steps. Opponent taps during a solo response cannot commit a move. Repetition, a trapped side and a 48-turn limit trigger draws. Solo records and the last cup score persist. Practice undo reverses the whole response. Animal scouts, striped towers, rolling hills, waves and numbered targets are accompanied by five short mallet cues and optional music.
+
+Normal and instrumented builds passed. The independent cost verifier agreed across 480 seeded games. Solo victories required 4, 5, 4, 5, 7 and 7 moves along the shortest winning routes found. The two sides' minimum unopposed travel costs match on each map at 8, 9, 8, 9, 11 and 11 points, respectively. JVM tests covered all six wins, an opposing win, a 2–1 rotating cup, blocked destinations, bent paths, bot moves, undo, restore and a threefold draw. The first mover still has a tempo advantage in an open race. Equal costs alone cannot establish competitive balance. The captain uses a terrain heuristic and can be outplayed. Device results belong in the collection tracker. Human enjoyment and long thermal runs remain open.
