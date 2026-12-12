@@ -1,76 +1,78 @@
 package com.ksu.phonegames.thermal_glider
 
 import android.app.Activity
+import com.ksu.phonegames.core.GameAudio
 import android.opengl.GLSurfaceView
 import android.os.Bundle
-import android.view.MotionEvent
+import android.view.View
 import android.view.WindowManager
-import android.widget.FrameLayout
-import android.widget.TextView
-import com.ksu.phonegames.core.UiShell
+
+internal enum class Cue(val resource: Int) {
+    LAUNCH(R.raw.launch), LIFT(R.raw.lift), FINISH(R.raw.chime),
+    GATE(R.raw.hoop), DOWN(R.raw.down), TAP(R.raw.tap)
+}
 
 class MainActivity : Activity() {
     private lateinit var gl: GLSurfaceView
-    private lateinit var hud: TextView
-    private val renderer = GameRenderer()
-    private val shell = UiShell(this)
+    private lateinit var game: GameRenderer
+    private lateinit var sound: GameAudio<Cue>
+    private lateinit var hud: Cockpit
 
-    override fun onCreate(b: Bundle?) {
-        super.onCreate(b)
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        gl = GLSurfaceView(this)
-        gl.setEGLContextClientVersion(2)
-        gl.setRenderer(renderer)
-        gl.renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
-        hud = TextView(this)
-        hud.setTextColor(0xFFFFFFFF.toInt())
-        hud.textSize = 18f
-        hud.setPadding(16, 12, 16, 0)
-        val root = FrameLayout(this)
-        shell.attach(renderer)
-        root.addView(gl, FrameLayout.LayoutParams(-1, -1))
-        root.addView(hud, FrameLayout.LayoutParams(-1, -2))
-        shell.addTo(root, hud)
-        setContentView(root)
-        renderer.showMenu()
-        renderer.pushHud = shell.hudUpdates(hud)
-        intent.extras?.let { ex ->
-            renderer.seed = ex.getInt("seed", 1)
-            renderer.drill = ex.getBoolean("drill", false)
-            renderer.drillMode = ex.getString("drillMode", "credit") ?: "credit"
-            renderer.forceLevel = ex.getInt("level", 0)
+        volumeControlStream = android.media.AudioManager.STREAM_MUSIC
+        val prefs = getSharedPreferences("flights", MODE_PRIVATE)
+        sound = GameAudio(this,prefs,Cue.values(),R.raw.breeze) { it.resource }
+        game = GameRenderer({ index, score ->
+            prefs.edit().putInt("best$index", maxOf(score,prefs.getInt("best$index",0)))
+                .putInt("open",maxOf(prefs.getInt("open",0),minOf(index+1,Route.ALL.lastIndex))).apply()
+        }, sound::play)
+        game.select(prefs.getInt("selected",0).coerceIn(0,Route.ALL.lastIndex))
+        (state?.getSerializable("flight") as? Flight)?.let { game.restore(it) }
+        gl = GLSurfaceView(this).apply {
+            setEGLContextClientVersion(2)
+            setRenderer(game)
         }
+        hud = Cockpit(this, game, sound, prefs)
+        setContentView(gl)
+        addContentView(hud, WindowManager.LayoutParams(-1, -1))
     }
 
-    @Deprecated("override in later APIs")
-    override fun onBackPressed() {
-        if (!shell.onBackPressed()) finish()
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or
+                View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+        } else hud.suspendFlight()
     }
 
-    override fun onTouchEvent(e: MotionEvent): Boolean {
-        when (e.actionMasked) {
-            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
-                val i = e.actionIndex
-                renderer.thumbDown(e.getPointerId(i), e.getX(i), e.getY(i))
-            }
-            MotionEvent.ACTION_MOVE -> {
-                for (i in 0 until e.pointerCount) {
-                    renderer.thumbMove(e.getPointerId(i), e.getX(i), e.getY(i))
-                }
-            }
-            MotionEvent.ACTION_CANCEL -> renderer.clearInput()
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
-                val i = e.actionIndex
-                renderer.thumbUp(e.getPointerId(i))
-            }
-        }
-        return true
+    override fun onResume() {
+        super.onResume()
+        gl.onResume()
+        sound.active = true
     }
 
     override fun onPause() {
-        if (renderer.isPlaying) renderer.togglePause()
-        renderer.clearInput(); super.onPause()
+        hud.suspendFlight()
+        sound.active = false
         gl.onPause()
+        super.onPause()
     }
-    override fun onResume() { super.onResume(); gl.onResume() }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        synchronized(game) {
+            if (game.screen != Screen.HANGAR) outState.putSerializable("flight", game.flight)
+        }
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onDestroy() {
+        sound.release()
+        super.onDestroy()
+    }
+
+    override fun onBackPressed() {
+        if (!hud.back()) super.onBackPressed()
+    }
 }

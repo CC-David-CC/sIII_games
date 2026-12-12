@@ -1,0 +1,32 @@
+flight=0 fps=60.5 frames=303 over34ms=0 maxMs=25
+flight=0 fps=60.4 frames=302 over34ms=0 maxMs=25
+flight=0 fps=60.5 frames=303 over34ms=0 maxMs=24
+flight=0 rings=1 won=false score=0 seconds=16.583333333333673
+flight=0 fps=60.3 frames=302 over34ms=0 maxMs=33
+flight=0 rings=2 won=true score=987 seconds=9.133333333333367
+flight=0 samples=43 final=Success
+flight=1 fps=60.1 frames=301 over34ms=0 maxMs=33
+flight=1 rings=0 won=true score=1000 seconds=6.333333333333316
+flight=1 samples=31 final=Success
+flight=2 fps=60.3 frames=302 over34ms=1 maxMs=36
+flight=2 rings=1 won=true score=995 seconds=8.283333333333324
+flight=2 samples=38 final=Success
+flight=3 fps=58.2 frames=291 over34ms=1 maxMs=48
+flight=3 fps=60.2 frames=302 over34ms=2 maxMs=37
+flight=3 fps=60.1 frames=301 over34ms=1 maxMs=41
+flight=3 fps=60.2 frames=302 over34ms=1 maxMs=44
+flight=3 rings=5 won=true score=979 seconds=23.33333333333329
+flight=3 samples=108 final=Success
+flight=4 fps=60.3 frames=302 over34ms=0 maxMs=31
+flight=4 fps=60.3 frames=303 over34ms=0 maxMs=28
+flight=4 fps=60.1 frames=301 over34ms=1 maxMs=45
+flight=4 fps=60.3 frames=302 over34ms=0 maxMs=28
+flight=4 rings=5 won=true score=953 seconds=23.933333333333255
+flight=4 samples=111 final=Success
+flight=5 fps=60.4 frames=303 over34ms=0 maxMs=25
+flight=5 fps=59.9 frames=300 over34ms=3 maxMs=36
+flight=5 fps=60.1 frames=301 over34ms=0 maxMs=32
+flight=5 fps=60.4 frames=303 over34ms=0 maxMs=28
+flight=5 fps=60.4 frames=303 over34ms=0 maxMs=24
+flight=5 rings=5 won=true score=943 seconds=26.766666666666428
+flight=5 samples=120 final=Success
