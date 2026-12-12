@@ -1,0 +1,6 @@
+
+com.ksu.phonegames.whistle_woods.ForestTour:.
+Test results for InstrumentationTestRunner=.
+Time: 74.822
+
+OK (1 test)

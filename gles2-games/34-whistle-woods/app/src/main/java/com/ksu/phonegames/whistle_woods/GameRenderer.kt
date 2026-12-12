@@ -347,8 +347,12 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         label(if(paused)"Move the track into the gap." else stars[score()],180,245,if(paused)17 else 32,red,heavy)
         label(if(paused)"Bolted tracks stay put." else "Best ${best[game.level]} moves   •   Goal ${spec.par}",180,274,16,wood)
         button(if(paused)3 else 8,if(paused)"▶   Resume" else if(game.level==11)"Back to the woods" else "Next train   ▶",28,300,304,68,gold,wood,21)
-        button(4,"Restart",28,385,146,58,dark,cream)
-        button(5,"Routes",186,385,146,58,dark,cream)
+        if(!paused && game.level==11){
+            button(4,"Restart",28,385,304,58,dark,cream)
+        }else{
+            button(4,"Restart",28,385,146,58,dark,cream)
+            button(5,"Routes",186,385,146,58,dark,cream)
+        }
         sounds(472)
     }
 }
