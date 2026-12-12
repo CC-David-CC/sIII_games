@@ -1,0 +1,13 @@
+Stitch  : stage=1 strokes=6 ms=1770 assisted=false
+Stitch  : stage=2 strokes=5 ms=1307 assisted=false
+Stitch  : stage=3 strokes=10 ms=2070 assisted=false
+Stitch  : stage=4 strokes=10 ms=1706 assisted=false
+Stitch  : stage=5 strokes=9 ms=2200 assisted=false
+Stitch  : stage=6 strokes=8 ms=2581 assisted=false
+Stitch  : stage=7 strokes=7 ms=2250 assisted=false
+Stitch  : stage=8 strokes=8 ms=2283 assisted=false
+Stitch  : stage=9 strokes=10 ms=2961 assisted=false
+Stitch  : stage=10 strokes=11 ms=3259 assisted=false
+Stitch  : stage=11 strokes=10 ms=2597 assisted=false
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=29 hw=true
+Stitch  : stage=12 strokes=15 ms=6833 assisted=false

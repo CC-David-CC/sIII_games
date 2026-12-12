@@ -1,20 +1,38 @@
-# OpenGL ES 2.0 game series
+# Galaxy S III arcade
 
-Start with **01 Tap-to-Dodge** to turn the existing triangle into a playable round. The numbers give a suggested learning order. Each game stands on its own, so you can also pick one by its controls or technical focus.
+Each numbered directory is an Android project. Keep the sibling `core` library in place when building. The [qualification tracker](PROGRESS.md) lists the current status, known issues, device measurements and evidence for each game. The game links below open the original design briefs.
 
-The target phone is the Samsung Galaxy S III (SPH-L710) running Android 7.1.2 (API 25), with 32-bit ARM and Adreno 225 graphics. The [gles2-test project](../gles2-test/) provides a Kotlin `GLSurfaceView`, an ES 2.0 context, and a color shader to build on. The [click-counter project](../click-counter/) provides a touch-input example for Clockwork Workshop.
+The target is a Galaxy S III SPH-L710 running Android 7.1.2, API 25, at 720 × 1280. Renderers use OpenGL ES 2.0 or Android's hardware-accelerated Canvas. Builds use JDK 17 and Android SDK 36.
 
-Each game link opens its `GOALS.txt` with the rules for a first playable version, the technical goals, and a specific check to try on the phone.
+## Build one game
+
+From this directory, with the SDK configured and an authorized phone connected
+
+```sh
+cd 17-beat-lanes
+./gradlew :app:assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+## Reproduce a device test
+
+For games with a tour, see the game's `tests/README.md`. For example, from the Beat Lanes directory
+
+```sh
+python3 ../verify_tour.py 17 --output /tmp/beat-check
+```
+
+Use an unlocked, idle phone in portrait and a fresh output directory. The test installs separate app and runner packages, drives ordinary touchscreen events and saves screenshots and telemetry. Rebuild without `-PtourTest` before installing the regular APK again. Automated play verifies specific routes and input behavior. Comfort, enjoyment and sound quality still need human feedback.
 
 ## 01–06 · First games
 
 | Game | What you do | Technical focus |
 | --- | --- | --- |
-| [01. Tap-to-Dodge](01-tap-to-dodge/GOALS.txt) | Switch lanes to avoid a falling block. | Touch events, elapsed time, and collision |
+| [01. Tap-to-Dodge](01-tap-to-dodge/GOALS.txt) | Dodge hazards on three courier routes. | Touch events, elapsed time, and collision |
 | [02. Clockwork Workshop](02-clockwork-workshop/GOALS.txt) | Tap out gears and buy an automatic press. | Timed production and saved progress |
 | [03. Paddle Duel](03-paddle-duel/GOALS.txt) | Drag a paddle and beat a computer opponent. | Touch coordinates and rebounds |
-| [04. Orchard Snake](04-orchard-snake/GOALS.txt) | Steer through a grid to eat eight apples. | Fixed movement ticks and grid occupancy |
-| [05. Memory Pairs](05-memory-pairs/GOALS.txt) | Turn over cards and find six matching pairs. | Sprite sheets and reveal timing |
+| [04. Orchard Snake](04-orchard-snake/GOALS.txt) | Collect apples across three orchards. | Fixed movement ticks and grid occupancy |
+| [05. Memory Pairs](05-memory-pairs/GOALS.txt) | Match four, six or eight pairs of sea creatures. | Sprite sheets and reveal timing |
 | [06. Brick Breaker](06-brick-breaker/GOALS.txt) | Clear a wall of bricks with three balls. | Ball collision and brick drawing |
 
 ## 07–12 · Boards, cards, and words
@@ -22,8 +40,8 @@ Each game link opens its `GOALS.txt` with the rules for a first playable version
 | Game | What you do | Technical focus |
 | --- | --- | --- |
 | [07. Sliding Picture](07-sliding-picture/GOALS.txt) | Reassemble a picture by sliding its tiles. | Texture coordinates and solvable shuffles |
-| [08. Crate Keeper](08-crate-keeper/GOALS.txt) | Push crates onto targets in a tiny warehouse. | Layered tile maps and undo |
-| [09. Pocket Nonogram](09-pocket-nonogram/GOALS.txt) | Reveal a concealed five-by-five pixel picture. | Clue layout and precise grid input |
+| [08. Crate Keeper](08-crate-keeper/GOALS.txt) | Deliver two crates in each of nine rooms. | Layered tile maps and undo |
+| [09. Pocket Nonogram](09-pocket-nonogram/GOALS.txt) | Solve twelve stitched pictures up to seven by seven. | Clue layout and precise grid input |
 | [10. Word Trail](10-word-trail/GOALS.txt) | Trace the hidden words through adjacent letters. | Drag paths and word lookup |
 | [11. Golf Solitaire](11-golf-solitaire/GOALS.txt) | Clear seven columns onto a single discard pile. | Card piles, draw order, and move rules |
 | [12. Gem Swap](12-gem-swap/GOALS.txt) | Clear twenty gems within ten swaps. | Match detection and cascades |
@@ -36,7 +54,7 @@ Each game link opens its `GOALS.txt` with the rules for a first playable version
 | [14. Top-Down Space Shooter](14-top-down-space-shooter/GOALS.txt) | Steer a ship through three waves of drones. | Sprite batching and bullet reuse |
 | [15. River Crossing](15-river-crossing/GOALS.txt) | Hop across traffic and ride logs to the far bank. | Moving platforms and relative motion |
 | [16. Flick Curling](16-flick-curling/GOALS.txt) | Take turns sliding stones toward the center of a target. | Touch aiming, friction, and circle contact |
-| [17. Beat Lanes](17-beat-lanes/GOALS.txt) | Tap three lanes in time with a short drum track. | Audio timing and touch timestamps |
+| [17. Beat Lanes](17-beat-lanes/GOALS.txt) | Learn four lanes, rehearse slowly and play eight songs. | Audio timing and touch timestamps |
 | [18. Shadow Patrol](18-shadow-patrol/GOALS.txt) | Slip past two guards and reach the exit. | Line of sight and translucent geometry |
 
 ## 19–24 · Strategy, exploration, and simulation

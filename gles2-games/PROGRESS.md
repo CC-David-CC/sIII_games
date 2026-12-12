@@ -15,8 +15,8 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [05-memory-pairs](05-memory-pairs/GOALS.txt) | Device tested | Stretched symbols, no progression feedback | Sea creature atlas, flips, sound, preview and air | All sizes, challenge loss | 59.6–60.4 FPS | Challenge win, longer soak, human feedback | [f21ccbd](https://github.com/CC-David-CC/sIII_games/commit/f21ccbd) |
 | [06-brick-breaker](06-brick-breaker/GOALS.txt) | Device tested | Seam ties, straight shots, score exploit | Sweep, landing cue, blast, five glass walls, music | 5 clears plus loss and practice | 59.6–60.4 FPS | Soak, human feedback | [c2726ee](https://github.com/CC-David-CC/sIII_games/commit/c2726ee) |
 | [07-sliding-picture](07-sliding-picture/GOALS.txt) | Device tested | Identical tiles, missing final piece | Illustration gallery, optimal hints, sound and practice | Lesson, three optimal solves, preview | 60.2–60.5 FPS | Longer soak and human feedback | [63decab](https://github.com/CC-David-CC/sIII_games/commit/63decab) |
-| [08-crate-keeper](08-crate-keeper/GOALS.txt) | Device tested | Hidden deliveries, no deadlock warning | Nine rooms, artwork, solver, undo and redo, audio | Nine optimal solves, stuck recovery | 60.0–60.2 FPS | Soak, human feedback | Rebuild pending |
-| [09-pocket-nonogram](09-pocket-nonogram/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [08-crate-keeper](08-crate-keeper/GOALS.txt) | Device tested | Hidden deliveries, no deadlock warning | Nine rooms, artwork, solver, undo and redo, audio | Nine optimal solves, stuck recovery | 60.0–60.2 FPS | Soak, human feedback | [6fea4a6](https://github.com/CC-David-CC/sIII_games/commit/6fea4a6) |
+| [09-pocket-nonogram](09-pocket-nonogram/GOALS.txt) | Device tested | No introduction or undo | Twelve patterns, strokes, hints, album and music | All boards twice, cancel, continue | 60.2–60.4 FPS | Soak, human feedback | Rebuild pending |
 | [10-word-trail](10-word-trail/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [11-golf-solitaire](11-golf-solitaire/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [12-gem-swap](12-gem-swap/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
@@ -238,3 +238,19 @@ Nine hand-built rooms, with the three originals in slots 1, 3 and 5. The illumin
 [Room compiler and tests](08-crate-keeper/tests/README.md) derive reverse distances from every legal solved configuration. Hints choose a shortest next step. A warning appears if the current state has no path to a solution. The JVM verified optimal play, undo, redo, divergence, deadlock recovery, blocked pushes and the history bound.
 
 [67-second S III tour](08-crate-keeper/evidence/telemetry.txt) verified delivery and undo, blocked pushes, deadlock recovery, hints, restart, nine unassisted optimal routes (5 / 6 / 9 / 15 / 17 / 18 / 23 / 24 / 38 steps) and records. Five-second windows averaged 60.0–60.2 FPS, worst frame 46 ms. Active PSS samples 29,717–30,102 KiB. Extended soak and human difficulty feedback remain open.
+
+## 09 · Pocket Nonogram
+
+### Audit and plan
+
+The top left and bottom right selections registered accurately on the S III. The orange mode bar is detached from the grid. There is no undo, drag input, worked example, saved gallery or named picture reveal. The original three puzzles have different clue patterns but identical dimensions. Rendering also recalculates clues and builds boxed geometry every frame.
+
+1. Retain the original trio and expand to twelve pictures up to 7 × 7. Check each has exactly one solution using clue-only deduction. Add a worked full-run example, a hint showing a forced cell and its source clue, and visible contradiction and completion feedback.
+2. Separate fill and cross, support straight-line strokes, erase, cancellation, undo and optional marks. Add a stitched fabric theme, colorful picture reveals, music and soft stitching sounds. Save puzzle progress and personal bests.
+3. Check every solution, corner hit tests, marks, undo, hint, interrupted strokes and replay. Use ordinary taps and drags on the S III. Measure frame pacing and see whether small clues and mode indicators stay legible.
+
+### Stitched album
+
+Twelve pictures including the original three, worked first row, clue completion and contradiction colors, straight-line drag with cancellation and whole-stroke undo. Crosses are optional. A saved tray per picture retains time and assisted status across visits. A stitched picture appears on completion and in the album. Original stitch tones and optional music. [Deduction checks](09-pocket-nonogram/tests/README.md) forced all 440 cells from clues without guessing. Revised the sailboat design after an initial version required guesses.
+
+Both S III campaigns solved twelve pictures. The tests also exercised corner cells, a cancelled stroke, undo, hints, restarting, continuing a saved grid and leaving blank cells unmarked. Replaced X-shaped highlights inside filled squares after inspection. The [repeat run](09-pocket-nonogram/evidence/telemetry.txt) measured 60.2 FPS on the final pattern, worst frame 29 ms, with active PSS samples of 28,549 and 29,449 KiB. A [separate drag check](09-pocket-nonogram/evidence/drag-samples.txt) before that adjustment sampled 60.3–60.4 FPS. Longer soak and human testing remain open.

@@ -1,0 +1,4 @@
+fps=60.3 frames=302 over34ms=0 maxMs=24 hw=true
+fps=60.4 frames=303 over34ms=0 maxMs=20 hw=true
+fps=60.4 frames=303 over34ms=0 maxMs=20 hw=true
+fps=60.4 frames=303 over34ms=0 maxMs=18 hw=true
