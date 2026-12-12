@@ -109,7 +109,18 @@ internal class RaceHud(
         label("KART",18,56,48,yellow,true,true)
         label("TIME TRIAL",162,54,28,white,true,true)
         label("CIRCUIT   0${game.level+1}   /   03",20,87,14,mint,true)
-        for (i in 0..7) box(198+i*18,75,12,12,if (i<=game.level*3) yellow else 0xff304566.toInt(),1f)
+        for (i in game.circuits.indices) {
+            val time = prefs.getFloat("tour2_best_$i",0f)
+            val gold = game.circuits[i].goldSeconds
+            val badge = when {
+                time<=0f -> 0xff304566.toInt()
+                time<=gold -> yellow
+                time<=gold*1.18 -> 0xffcedef2.toInt()
+                else -> 0xffdf906a.toInt()
+            }
+            box(202+i*48,75,41,10,badge,2f)
+            if (game.level == i) box(202+i*48,89,41,3,mint,1f)
+        }
         button(Action.PREV,"‹",12,142,52,62,panel,34)
         button(Action.NEXT,"›",296,142,52,62,panel,34)
         val track = game.race.track

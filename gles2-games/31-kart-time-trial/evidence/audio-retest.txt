@@ -1,0 +1,34 @@
+course=2 fps=59.7 frames=299 over34ms=2 maxMs=36
+course=2 fps=60.4 frames=303 over34ms=0 maxMs=33
+course=2 fps=60.4 frames=303 over34ms=0 maxMs=26
+course=2 school=false lap=1 seconds=15.627154972522941 hits=0
+course=2 fps=60.3 frames=302 over34ms=1 maxMs=39
+course=2 fps=60.3 frames=302 over34ms=0 maxMs=33
+course=2 fps=60.2 frames=301 over34ms=0 maxMs=30
+course=2 school=false lap=2 seconds=14.919429083545111 hits=0
+course=2 fps=60.3 frames=302 over34ms=1 maxMs=37
+course=2 fps=60.4 frames=303 over34ms=0 maxMs=27
+course=2 school=false lap=3 seconds=14.33929618671132 hits=0
+samples=278 simultaneous=19 final=RESULTS
+course=0 fps=60.5 frames=303 over34ms=0 maxMs=30
+course=0 fps=60.4 frames=302 over34ms=0 maxMs=28
+course=0 school=false lap=1 seconds=13.257414755811846 hits=0
+course=0 fps=60.4 frames=302 over34ms=0 maxMs=28
+course=0 fps=60.2 frames=302 over34ms=1 maxMs=34
+course=0 fps=60.4 frames=303 over34ms=0 maxMs=26
+course=0 school=false lap=2 seconds=12.516534090071533 hits=0
+course=0 fps=60.5 frames=303 over34ms=0 maxMs=25
+course=0 fps=59.8 frames=300 over34ms=1 maxMs=35
+course=0 school=false lap=3 seconds=12.549986954136891 hits=0
+samples=240 simultaneous=20 final=RESULTS
+course=1 fps=60.6 frames=303 over34ms=0 maxMs=27
+course=1 fps=60.4 frames=303 over34ms=1 maxMs=37
+course=1 school=false lap=1 seconds=13.324860633587047 hits=0
+course=1 fps=60.2 frames=302 over34ms=2 maxMs=36
+course=1 fps=60.4 frames=302 over34ms=1 maxMs=35
+course=1 fps=60.5 frames=303 over34ms=0 maxMs=27
+course=1 school=false lap=2 seconds=12.262291147679706 hits=0
+course=1 fps=60.4 frames=303 over34ms=0 maxMs=32
+course=1 fps=60.5 frames=303 over34ms=0 maxMs=28
+course=1 school=false lap=3 seconds=12.336757330659735 hits=0
+samples=242 simultaneous=22 final=RESULTS

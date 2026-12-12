@@ -81,12 +81,24 @@ public class TouchTour extends InstrumentationTestCase {
         return "";
     }
 
-    public void testTour() {
+    private void capture(String name) throws java.io.IOException {
+        Instrumentation inst = getInstrumentation();
+        android.graphics.Bitmap screen = inst.getUiAutomation().takeScreenshot();
+        java.io.File target = new java.io.File(inst.getTargetContext().getCacheDir(), name + ".png");
+        try (java.io.FileOutputStream out = new java.io.FileOutputStream(target)) {
+            assertTrue(screen.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out));
+        } finally {
+            screen.recycle();
+        }
+    }
+
+    public void testTour() throws java.io.IOException {
         Instrumentation inst = getInstrumentation();
         Intent intent = inst.getTargetContext().getPackageManager()
             .getLaunchIntentForPackage(inst.getTargetContext().getPackageName());
         inst.startActivitySync(intent);
         SystemClock.sleep(1500);
+        capture("garage");
         for (int course = 0; course < 3; course++) {
             tap(360,980);
             SystemClock.sleep(2800);
@@ -110,6 +122,7 @@ public class TouchTour extends InstrumentationTestCase {
             Log.i("TourInput","samples="+samples+" simultaneous="+combined+" final="+label);
             assertEquals("RESULTS", label);
             SystemClock.sleep(1800);
+            capture("finish"+course);
             if (course != 2) tap(360,1100);
             SystemClock.sleep(800);
         }

@@ -88,11 +88,24 @@ public final class KartRaceTest {
         require(r.finished() && r.best==0,"practice record");
     }
 
+    private static void response(Circuit c) {
+        KartRace r = new KartRace(c,false,1,0);
+        for (int i=0; i<120; i++) r.step(0,false);
+        require(r.speed>6.2 && r.speed<6.5, "throttle");
+        r.speed = KartRace.LIMIT;
+        double start = r.z;
+        for (int i=0; i<45; i++) r.step(1,true);
+        require(r.speed<7.51 && r.speed>7.49 && start-r.z<3.7 && r.yaw>0.4, "braking turn");
+        for (int i=0;i<240;i++) r.step(1,false);
+        require(r.hits>0, "barrier bypass");
+    }
+
     public static void main(String[] args) {
         for (int i=0;i<3;i++) {
             Circuit c = Circuit.create(i);
             tour(c,18,0);
             for (int seed=1;seed<=5;seed++) tour(c,25,seed);
+            response(c);
             impact(c);
             gates(c);
         }

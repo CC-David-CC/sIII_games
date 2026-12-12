@@ -17,7 +17,7 @@ class MainActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         volumeControlStream = android.media.AudioManager.STREAM_MUSIC
         val prefs = getSharedPreferences("kt", MODE_PRIVATE)
-        sound = Soundtrack(this, prefs)
+        sound = soundtrack(this, prefs)
         game = GameRenderer({ course, best, _ ->
             prefs.edit().putFloat("tour2_best_$course", best.toFloat()).apply()
         }, sound::play)

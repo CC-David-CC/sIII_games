@@ -6,7 +6,7 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 
 | Game | Stage | Problems and scope | Gameplay, art and audio | Device and levels | Performance | Remaining work | Commit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [31-kart-time-trial](31-kart-time-trial/GOALS.txt) | In progress | See audit below | Rebuilt tracks, physics, UI, sound | Three laps per circuit via touchscreen | 56.7–60.5 FPS averages | Audio retest, soak, lifecycle, human feedback | Rebuild pending |
+| [31-kart-time-trial](31-kart-time-trial/GOALS.txt) | In progress | See audit below | Rebuilt tracks, physics, UI, sound | Three laps per circuit via touchscreen | 59.7–60.6 FPS retest | Long soak and human feedback | [ee03a72](https://github.com/CC-David-CC/sIII_games/commit/ee03a72) |
 | [32-thermal-glider](32-thermal-glider/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [01-tap-to-dodge](01-tap-to-dodge/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [02-clockwork-workshop](02-clockwork-workshop/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
@@ -58,3 +58,9 @@ On the S III the original oval loop repeatedly put the kart back at gates after 
 - [Test procedures](31-kart-time-trial/tests/README.md) include 54 manual-physics laps with 150–242 ms control sampling, 180,000 random driving ticks, idle stalls, clearance, reverse and skipped crossings, recovery and practice. All passed. Three consecutive laps per course without contact in the fixed 150 ms case. Variable intervals sometimes produced contact, with every run finishing.
 - [First device tour](31-kart-time-trial/evidence/tour.txt) used the visible steering hints and touchscreen events. Canyon 13.90 / 12.85 / 12.48 s, two contacts total. Forest 15.87 / 14.65 / 14.43 s, Harbor 13.40 / 12.52 / 12.59 s, neither with contact. 55 samples with simultaneous steering and braking. Five-second averages 56.7–60.5 FPS. Process PSS samples 42,775 / 44,420 / 44,038 KiB. Guided Canyon finished in 14.30 s. The test records were moved out of player preferences. Subsequent instrumentation uses an isolated install.
 - Another run reproduced a 234 ms frame with a 203 ms render lock wait coinciding with audio device startup. Moved playback to a sound thread. Follow-up timing, extended soak, interruption and human comfort testing remain open. All results so far are automated.
+
+### Kart follow-up
+
+The audio thread in [ee03a72](https://github.com/CC-David-CC/sIII_games/commit/ee03a72) brought the [repeat tour](31-kart-time-trial/evidence/audio-retest.txt) to 59.7–60.6 FPS in 22 five-second windows. Ten of 6,649 measured frames exceeded 34 ms, maximum 39 ms. No rail contacts across nine laps. All three tours together covered 27 laps in about seven minutes of instrumented play, with a fresh process for each tour. This is a short stability check. A long thermal soak and hands-on player feedback remain open.
+
+Extracted the same audio playback and mesh code into core for subsequent games. On the normal install, verified automatic pause, persisted music switch, gate recovery, restart, garage navigation and the unattended rail stop. Background process termination changed PID from 17123 to 17627. Relaunch restored the paused race, then resume showed the previous timer, position and rejoin prompt. [Screenshots](31-kart-time-trial/evidence/) include each finish, the hairpin, a stop, recovery and restoration.

@@ -1,6 +1,7 @@
 package com.ksu.phonegames.kart_time
 
 import android.opengl.GLES20.*
+import com.ksu.phonegames.core.mesh.Mesh
 import android.opengl.GLSurfaceView
 import android.opengl.Matrix
 import android.util.Log
