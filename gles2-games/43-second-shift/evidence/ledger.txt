@@ -1,0 +1,15 @@
+Host SQLite 3.46.1
+test_callbacks (__main__.Ledger.test_callbacks) ... ok
+test_campaign (__main__.Ledger.test_campaign) ... ok
+test_contention (__main__.Ledger.test_contention) ... ok
+test_process_death (__main__.Ledger.test_process_death) ... ok
+test_records (__main__.Ledger.test_records) ... ok
+test_service (__main__.Ledger.test_service) ... ok
+test_simulator (__main__.Ledger.test_simulator) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 6.093s
+
+OK
+94 events from all twelve shifts accepted
+Simulator commitments [(40, 'SOURCE'), (40, 'RECEIPT'), (42, 'CALLER'), (42, 'RECEIPT'), (47, 'ASSIGN'), (47, 'RECEIPT'), (48, 'CALLER'), (48, 'RECEIPT'), (49, 'ACK'), (197, 'CORRECT'), (252, 'RECEIPT'), (1139, 'ARRIVE'), (1439, 'CLEAR'), (1439, 'CLOSE'), (1559, 'DRAFT'), (1559, 'PARTY'), (1559, 'PROPERTY'), (1559, 'SUBMIT'), (1739, 'RETURN'), (1859, 'SUBMIT'), (1859, 'APPROVE'), (1859, 'PUBLISH'), (1859, 'BULLETIN')]

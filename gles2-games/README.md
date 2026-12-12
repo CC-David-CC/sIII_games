@@ -113,9 +113,10 @@ See the [family guide](FAMILY.md) for ideas for playing together, from copying a
 | [39. Tinker Treehouse](39-tinker-treehouse/GOALS.txt) | Trigger a chain reaction or build a machine of your own. | Arrange gadgets, run the machine and adjust. |
 | [40. Firefly Choir](40-firefly-choir/GOALS.txt) | Compose a tune, copy a duet or finish a pattern. | Tap a singer and watch for its light. |
 
-## 41–42 · The lighthouse and the waterfront
+## 41–43 · The lighthouse and the waterfront
 
 | Game | What you do | Controls |
 | --- | --- | --- |
 | [41. The Fourth Keeper](41-the-fourth-keeper/GOALS.txt) | Work with up to three echoes of your past decisions to light a lighthouse across twelve floors. | Tap a destination or winch, keep a recording and drag the clock in Review. |
 | [Game 42](42-game-42/GOALS.txt) | Choose your own streets in Free Drive or race the clock in six city driving events. | Drag to steer with one thumb and slide between accelerator, brake and handbrake with the other. |
+| [43. Second Shift](43-second-shift/GOALS.txt) | Deliver parts, ride through the harbor and see who remembers the breakdown under Sail Bridge. | Walk with the circle, drag to look, tap Enter, steer and use the pedals. [Field guide](43-second-shift/tests/CITY.md). |

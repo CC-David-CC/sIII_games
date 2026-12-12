@@ -1,0 +1,228 @@
+# Game 43 — Second Shift
+
+## Codex goal
+
+Take **Game 42** to the next level. Build a persistent, playable city where the player can walk, get into a car, drive, step out and discover that the people who watched an incident remember different things about it. The driver behind you has a destination. The pedestrian on the quay has a shift to finish. The officer who gets a call is an actual resident with a vehicle, a schedule and a limited understanding of what happened.
+
+Train small neural networks from **each person's and each vehicle's own perspective** on the host or the available LAN machines. Run the active networks locally on the Samsung Galaxy S III. Adapt the real WebOS Police Dispatch and Police Records PostgreSQL workflows to a local SQLite game database. Make the paperwork a consequence of play that can change the next shift.
+
+Deliver a working independent Android game, reproducible trainer, versioned policy bundle, tested SQLite migrations, installable APK and qualification evidence. A traffic animation, an interactive database viewer or a training notebook alone cannot complete this assignment.
+
+**Target hardware** is the Samsung Galaxy S III SPH-L710 running Android 7.1.2, portrait 720 × 1280, GLES 2.0. Sustain a well-paced 30 FPS in the finished game with local neural decisions and normal persistence active. No server is required to play a complete campaign.
+
+## 1. The first ten minutes
+
+Open at the waterfront garage from Game 42. You have a coat, a set of keys, a shift delivering replacement parts, and a compact parked across the street. Walk to the car. Before getting in, look at the people leaving the early ferry. One is headed for work at the garage. Another will be driving the van you see later. They exist before you interact with them.
+
+On the first job, a delivery van stalls under the same bridge you once raced over. A driver brakes. A second arrives too quickly and nudges the van. You can pull over to help or continue your job. The following outcomes should be possible through ordinary game mechanics.
+
+1. A person near the quay sees the collision and calls it in. A startled pedestrian runs away. Another person keeps walking because nothing in their own experience warrants a change.
+2. The first statement describes the bridge. A later caller gives the lower quay entrance. Dispatch corrects the location without erasing the first statement. A cruiser already committed to a different call stays committed.
+3. An available officer acknowledges, travels through actual traffic and arrives downstairs. Watch from the upper road, then walk down to the scene. It is the same van, people, call and officer throughout.
+4. A driver who stayed can give a statement. Another involved driver can be followed by an officer. Turn an otherwise routine shift into an arcade pursuit through your own driving. Nearby people can run, stop, return or look for help. Some drivers yield and others get in the way.
+5. Later you encounter the garage worker again. They remember what they personally experienced. Read a short city bulletin. Compare it with the raw account in the post-shift replay. A correction may have changed the official record without instantly changing another person's memory.
+6. Save, close the app, restart offline and take the next shift. The unresolved call, modified schedule, car condition, approved report and individual's experience survive. The whole city should feel continuous.
+
+Now replay the same seeded shift as the assigned officer. Let a learned civilian policy drive the delivery car that was previously yours. Then try the dispatcher desk and issue a correction yourself. A change in who you control must never require a second version of the city.
+
+**The signature moment** is standing on the upper bridge looking down at a traffic jam, opening the post-shift timeline, selecting any participant and seeing exactly why that person went where they did. A person who got the location wrong should be able to act plausibly on that mistaken belief.
+
+## 2. Reuse the actual projects
+
+Read the live checkout and its instructions before choosing the implementation. Record source revisions and local changes. Inspect these sources in particular.
+
+| Source | Reuse |
+| --- | --- |
+| [sIII_games](https://github.com/CC-David-CC/sIII_games) | Android packaging, core, model checks, device tours, restoration checks and existing 42 implementation if present |
+| Game-42-Codex-Goal.md | The quay, freight yard, heights, stacked crossing, vehicle physics, touch controls, camera, diagnostic modes and benchmark route |
+| [police-dispatch](https://github.com/CC-David-CC/police-dispatch) | README, schema.sql, dispatch.py, training.py and rehearsal/qualify.py for call, unit and source semantics |
+| [police-records](https://github.com/CC-David-CC/police-records) | README, schema.sql and records.py for linked cases, parties, property, review, approval and publication |
+| Optional Second-Shift starter | Runnable SQLite subset, synthetic training fixture, example tiny models and Java inference checks. Use it to establish a baseline. Replace its toy observations and labels with real simulator experience. |
+
+At brief preparation the inspected public sIII_games tree ended at 40. The operator's local branch may already contain 42. Look there first. If 42 exists, preserve its standalone game, progression and performance. Extract only the stable driving pieces that both games really share. Let 43 own population, character control, dispatch and story. Prove both still build. Do not maintain divergent copies of the driving physics.
+
+If 42 is missing, proceed from the supplied goal. First build its reusable minimum of the compact, van, police vehicle, dual-level bridge loop, supporting streets, contacts, pursuit-capable chase camera and matching debug geometry. Then complete the connected neighborhoods needed for this campaign. Report what had to be built and which original Game 42 requirements remain outside 43. The six original time trials are not prerequisites for the new game.
+
+Suggested directory is gles2-games/43-second-shift/. Use Game 43 as the launcher name and Second Shift on the title screen. Supply a unique normal package, original icon and isolated .tour package. Follow the current JVM, Gradle and verification conventions. Keep trainer dependencies off the phone. No changes to deployed WebOS services, real accounts, police data or production databases. All inputs, people and places in the game are fictional.
+
+## 3. One person, one vehicle, one seat
+
+Keep separate stable IDs for people, vehicles, units, cases and places. A named person has a home, workplace or destination, current commitments, preferred travel style, a small history of meaningful encounters, an active role and learned parameters. A vehicle has its own model, dimensions, condition, seat map and dynamics. A police unit is a duty assignment that can outlive its current car.
+
+- A person is on foot, transitioning through a particular door or occupying exactly one seat. A seat has at most one occupant. Joining, leaving or switching seats changes ownership once. A failed exit leaves the occupant in the original seat. Check actual adjacent ground, deck and clearance. No duplicate pedestrian tucked inside a car.
+- A driver supplies intent such as yielding, pulling over, following, choosing a route or carrying on. A separate vehicle network supplies local motion requests conditioned on that intent, its own dynamics and road observations. Existing Game 42 physics moves the car. A passenger keeps their own perspective without steering authority. A parked empty car has no independent travel agenda.
+- When the player takes over, route their controls into the same motion interface. Suspend only the replaced decisions. Preserve the actor, inventory, commitments, notices and vehicle. When control is returned, pass the current state back without a teleport or an instantaneous steering reversal.
+- Preserve character knowledge when changing cars. Preserve vehicle wear and physical state when changing drivers. Associate a case with a person, a car or an unresolved description as supported by the fictional facts of that case. Never treat the three as interchangeable.
+- Give a player on foot responsive walking, running, camera orbit, interact, enter/exit, optional passenger rides and short conversations. In a vehicle preserve 42's two-thumb steering, analog pedals, reverse, handbrake, look-back and chase camera. Restore the correct controls across interruptions. Keep street names and silhouettes legible behind the UI.
+
+### An arcade city, with stakes
+
+Make full free roam available. Offer civilian work, police patrol and a playable dispatch desk. The player can make mistakes, leave a scene, stop when asked, give a statement, change cars lawfully, finish a job late or abandon a shift. Driving should remain enjoyable without opening a case screen.
+
+Include officer follow behavior on foot and in cars, a request to stop, a pursuit that can end, peaceful resolution, bystanders fleeing and non-graphic arcade confrontations. In an appropriate fictional encounter an NPC officer can fire a stylized shot, with a brief audiovisual cue and abstract game impact. Keep combat at the level of a fictional arcade event. Provide a reduced-intensity presentation. A routine fender bender should lead to people exchanging information, moving traffic and dealing with the inconvenience. Include calm shifts and successful de-escalation. The campaign must be finishable without a violent outcome.
+
+Give every interruption a conclusion. A witness can finish a call and resume a trip. A frightened pedestrian can settle down. A blocked driver can wait or reroute. A cleared officer can take a new call. Time, missed commitments, repairs, public corrections and changed interactions should matter more than an endlessly increasing global alert meter.
+
+## 4. Perspective is the training boundary
+
+Build a single observation interface used by the running game, data recorder, host rollouts, replay inspector and model evaluation. Feed it the observer, the current simulation tick and the observer's legitimate experience. Its output is exactly what the model may consume. Keep internal truth available to physics, adjudication and evaluation only.
+
+**First-person does not require a separate framebuffer per resident.** Generate small numeric observations in the actor's local coordinates. Use a selected-character camera in the inspector so a human can check their perspective. More expensive image-based teachers can run on the workstation if they improve results. They must obey the same information boundary.
+
+| Observer | Useful inputs | Learned outputs |
+| --- | --- | --- |
+| Walker | Personal motion, immediate walking space, approach of traffic, nearby activity, stress, intended stop, time pressure, recent interactions | Continue, wait, move away, run, help, report, resume, enter |
+| Driver | Passenger request, local traffic motion, route cue, lateness, previous encounter, own vehicle state | Proceed, yield, stop, turn, pull over, reroute, follow an assigned task |
+| Vehicle controller | Local lane geometry and curvature, current speed and yaw, own footprint and grip, local spacing, driver request | Bounded steering rate, throttle and braking requests |
+| Officer | Personal observations, assigned duty, reports actually received, current task, known location and age of information | Continue duty, acknowledge, travel, assist, follow, request clarification, finish task |
+| Dispatcher | Statements received so far, corrections, known unit status, queue age and priority | Propose a valid assignment, request clarification, update, hand off or hold |
+| Passenger | Own trip, ride state, events personally experienced, shared conversations | React, give information, request a stop, wait, leave |
+
+Represent unknown explicitly. An observed zero and a missing measurement are different. Use stable local ordering, bounded inputs and time since observation. Never put a privileged player flag, true case verdict, future event, absolute current player coordinates, hidden route or another person's private memory into the policy. A target is a local subject of attention. Binding that local choice to an entity is the simulator's job.
+
+Keep a small personal memory of significant experiences. Separate “I saw,” “I was told,” “I inferred,” and “the public bulletin says.” Store when the claim was made, when it reached this person and whether it was subsequently corrected. Let an old impression fade. Preserve the original statement in the case. A correction never edits the past.
+
+A person's trained weights express habits. A new phone call changes their memory immediately without retraining. A person can remember meeting the player even after a policy update. Keep this separation visible in tests.
+
+### Two decisive experiments
+
+**Same experience, different hidden world.** Construct two saves in which the unseen end of town differs. Hold one person's complete local observation history, memory, policy and sampled random stream fixed. Their outputs must agree up to the first locally meaningful difference. Compare input bytes and raw outputs, not just the final animation.
+
+**Same world, different information.** Reuse the identical scene but delay a location correction for one unit. One officer is still heading for the bridge while another has received the lower-quay correction. Display both information histories side by side. After delivery, each may reconsider. Each must physically travel the resulting route. Repeat with the policy IDs swapped to distinguish information from temperament.
+
+## 5. Truly train the individuals
+
+Deliver a learned policy for each persistent named character and each driven vehicle in the qualification population. Design for at least 64 residents and 24 vehicles across the three districts, with at least two duty units. A resident remains themselves even if their role changes. Include several workers, a courier, taxi driver, shift supervisor, officers and a dispatcher with recognizable routines. Populate schedules so the city has quiet periods and meaningful rushes.
+
+Start with individually trained tiny networks. A small shared role network with separately learned personal layers is acceptable after comparing it with independent networks. In that case export the effective policy identity as the common weights plus each individual's actual learned parameters. Distinct filenames, random noise, hand-set personality numbers or a single shared network with only a name tag do not demonstrate individual learning.
+
+1. **Record experience.** Use the real Game 42/43 simulator on the host. Drive representative routes, record human controls where available and run synthetic teachers for civilians, vehicle control and duties. Save per-observer transitions with inputs, actions, elapsed time, consequences and termination reason. Record training provenance. Keep identifiers for grouping and audit out of feature vectors.
+2. **Bootstrap.** Establish a scripted or planner baseline. Teach lane keeping, turns, yielding, crossing, travel to work, handling a routine call, carrying a passenger and returning to a schedule. Train from the same perspective the deployed model receives. Global metrics may evaluate a rollout afterward. Explain any privileged teacher and show that deployable actions can be inferred from local information.
+3. **Personalize.** Give each person and car a distinct experience set. Run interactive rollouts from their own mistakes. Examples include a cautious driver's repeated trips with a passenger, a heavy van's downhill braking history and a hurried courier's difficult stops. Keep separate seeds and held-out trips. Demonstrate a measurable learned difference under matched circumstances. Do not encode demographics as a shortcut.
+4. **Separate intentions from control.** Train human decision policies at their decision rate. Train vehicle feedback at its higher control rate with experience from that car's actual physics. Test swapping drivers in a compact and a van. Trip preferences should move with the driver while the low-level response stays calibrated to the car. A learned policy must change the played trajectory.
+5. **Test in traffic.** Roll out mixtures of previously trained agents, first sparsely and then in the busy scene. Include new road layouts, opposing traffic, changed schedules and agents behaving imperfectly. Report oscillation, collisions per kilometer, stuck time, missed destinations, successful duties and unnecessary interruptions. No score for doing nothing indefinitely.
+6. **Deploy.** Version observation order, units, masks, output vocabulary, normalization, recurrent state layout where applicable, learned parameters, simulator revision, seeds, hashes and evaluation results. Verify host versus Java outputs on shared vectors. Reject incompatible bundles cleanly. Install at a safe shift boundary and keep the previous working generation.
+7. **Learn between shifts.** Offer one opt-in host lesson from the local fictional play log. Retrain a selected individual, compare it on identical held-out scenes, transfer a small update, preserve its personal memories and let the user roll back. The normal game remains fully playable without that step.
+
+The starter pack contains independent 12 → 16 → 5 examples. That shape has 293 parameters and takes 1,172 bytes in FP32 plus a four-byte header. It demonstrates feasibility of moving tiny numeric policies. The starter's scripted feature rows are deliberately insufficient for the final game. Select sizes from observed quality, missed deadlines and real device measurements. More inputs, a small recurrent state or separate motor heads may be justified. Prefer the simplest design that handles the tests.
+
+### Practical use of the host and LAN
+
+Use the computer running this goal for the trainer, evaluation, packaging and a small live inspection dashboard if helpful. Check only explicitly configured, authorized workers such as llm-49 or llm-60. Treat available models, GPU capacity and parallel slots as measured facts. Split seeded population rollouts or model fits into bounded jobs. Use CPU workers if tiny networks train faster there. Use a local language model only where it improves fictional variations, dialogue or reporting. It must not invent database facts.
+
+If two hosts are available, train different cohorts concurrently, combine a single verified bundle and compare completion time with the same workload on one host. Demonstrate a disconnected worker and a safely retried job. Keep model services and PostgreSQL credentials off the APK. No per-frame network dependency. Supply one reproducible single-host command that works without any named server.
+
+## 6. Spend neural inference where it changes play
+
+Start with three simulation rates. Tune by behavior and measured cost. Never tie policy frequency to frame count or allow a low update rate to erase a participant.
+
+| Population | Starting plan |
+| --- | --- |
+| Near and interacting | Full physical state. Run vehicle feedback around 15–30 Hz, active person decisions around 4–8 Hz, staggered across ticks. Interpolate visuals. Hold bounded controls between decisions. |
+| Approaching or connected to an active event | Use cheaper route progress and slower intent updates, preserve task, memory, vehicle occupancy and timing. Promote early enough to enter the busy area plausibly. |
+| Distant | Advance schedules through meaningful events such as arriving at work, reaching a road junction or receiving a message. Retain people and cars as persistent entities. Avoid drawing or stepping a whole city at 60 Hz. |
+
+When the player is driving, center the budget on the moving vehicle and upcoming streets. On foot, center it on the player. Use the real road connections and deck identities. An approaching vehicle can matter more than a closer parked one. Keep actors involved in physical contact active. A distant officer assigned a call needs continued travel and message updates, even while its expensive motor policy sleeps.
+
+Use different enter and exit thresholds to prevent repeated switches. Keep a fixed-step clock, pooled numerical buffers, stable job order and a per-tick workload budget. Count actual forward passes per entity. Do not load weights from SQLite every frame. Profile a single batched loop before adding threads. No per-NPC rendering pass for perception, no one-thread-per-character implementation, no waiting for a server.
+
+Test at least eight moving civilian vehicles with drivers, two occupied duty vehicles and twelve pedestrians close to the player in one busy scene. That is 32 nearby person and vehicle identities before counting the player. Measure how many ran a policy in each one-second interval. Explain parked, paused or player-controlled exclusions. Show p95 and maximum action age by role. Compare a small district with every policy active against the scheduled version. Measure behavior lost at the boundary, including missed messages and discontinuous trajectories.
+
+## 7. Port the meaning of WebOS to SQLite
+
+Run an embedded SQLite database per installation with save-scoped relationships. Keep the transactional rules in one game domain layer. Port only the parts needed to play and review the fictional city. Write a short source-to-target mapping noting changes, omitted desktop features and the test that covers each guarantee.
+
+| WebOS concept | Game adaptation |
+| --- | --- |
+| exercise | Independent city save. A save contains multiple shifts. Starting the next shift does not reset the city. |
+| seat and unit | Persistent person, duty role and unit roster. Keep vehicle occupancy separate from the duty roster. Do not copy authentication tokens. |
+| source and source_detail | A submitted fictional observation or incident with author, in-game time and location. An unreported physics event never opens a call by itself. |
+| call, event and caller | One source-linked intake on retry, independent statements, handoffs, location corrections and one final disposition in stable order. Keep the actual speaker distinct from the desk that logged it. |
+| assignment | Unit on a call, with Assigned → Acknowledged → Arrived → Cleared. Permit early clearing from Assigned or Acknowledged as in dispatch.py. One open assignment per unit. Multiple units may assist one call. |
+| report and revision | One linked report per call, plus independent walk-ins. Draft, Submitted, Returned, Approved and Supplement preserve authorship and version checks. |
+| party and property | Independent involvements and items. The game adds persistent identity beyond the original fictional text labels. Unknown parties may remain descriptions. |
+| release | Bulletin containing only a reviewed public extract pinned to its exact approved or supplemental revision. A later supplement leaves yesterday's bulletin intact. |
+| receipt and personal experience | Game additions documenting who received a message and when. Personal history remains separate from the official record. |
+
+Keep both the unit state transition and its attributed timeline event in the same transaction. Reject invalid transitions, double assignments, early closure, stale revisions, duplicate linked reports, wrong authors and premature publication. Keep legitimate callbacks, source retries and save restoration idempotent. Two distinct callers about one incident must not collapse into one statement. Two events in the same simulation tick need stable ordering.
+
+Use portable SQL tested against the actual device SQLite engine. Enable foreign keys on every connection before transactions. Replace PostgreSQL schemas, generated identities, wall-clock ordering, server functions and database roles deliberately. Scoped keys, prepared statements, application-generated stable IDs, bounded writer transactions and explicit role checks should preserve the game invariants. Verify partial unique indexes on target. Do not assume new SQLite extensions are present. Keep the original WebOS apps operational and separate.
+
+**Storage boundary.** Live motion belongs in memory. Persist the meaningful changes, a consistent resumable snapshot, current tick, random state, active controller state and pending messages. Keep diagnostic frame history bounded. Use one ordered background writer. Publish durable save progress only after a successful commit. A crash must restore a coherent tick with no split occupant transfer, reassigned unit, duplicated statement or lost approved report. Bound write growth over a long drive and disclose the recovery window. Separate restart-safe game records from transient training traces.
+
+Add the smallest useful second integration. The garage receives a fictional service job after an involved vehicle is collected. Track vehicle, destination, appointment, cost and completion. That vehicle is physically unavailable while under repair. A worker travels to the garage. Closing the case does not magically fix the vehicle. Return the same vehicle ID after repair. Build this from gameplay events without installing a business suite on the phone.
+
+## 8. Play twelve shifts in one city
+
+Build two authored situations per chapter. Define starting commitments, street conditions, scoring, an ordinary completion and at least one alternate outcome. Allow unscripted free roam between them. Use the same neural policies, database operations and physics as free roam. Scenarios may set starting conditions and legitimate job offers. Never force a specific NPC output to make the story work.
+
+| Chapter | First shift | Second shift |
+| --- | --- | --- |
+| Waterfront | Walk to work, find your car, deliver a part and learn the ferry timetable | Carry a passenger whose memory of the morning affects a later interaction |
+| Two Roads | A stalled van and competing upper/lower bridge statements | Play the desk, correct the location and handle a second unrelated call with limited units |
+| Rush Hour | Deliver through live traffic while pedestrians cross and a lane is blocked | Ride as a passenger, then drive a different car with a new load |
+| Second Shift | Play the officer, acknowledge, respond, help, clear and submit a report | Handle a follow request that can end voluntarily or become a pursuit, then return to duty |
+| Yesterday's News | Review a returned statement, correct it and see the bulletin appear | Collect the same repaired vehicle and encounter a witness with an older recollection |
+| The Long Way Home | A mixed night shift links a delivery, a missed appointment and a traffic disruption | Play a different role from the same starting save. Compare two possible outcomes and the next morning |
+
+Score by role. Reward deliveries, passenger comfort, resolved calls, accurate statements, timely assistance, orderly recovery and low disruption. Show consequences of bad driving, interruption and needless escalation. Failure should open another playable choice. Make one clean shift, one chaotic shift and one quiet free-roam drive equally worth showing.
+
+Use original stylized harbor art with visible shop entrances, ferry queues, passersby carrying work bags, brake lights, readable vehicle silhouettes, dawn and evening palettes and changing shop activity. Give individuals recognizable clothing and gait. Animate steering, doors, seat transitions, stopping, turning, running and returning to work. Give sirens, footsteps, radios, traffic and ambient sound useful distance and direction. Add subtitles and mute. Compare two visual upgrades against a fixed busy scene. Preserve simulation quality when tuning graphics.
+
+## 9. Build the feature that makes the game explainable
+
+After the shift, open **Street Replay**. Stop at the collision, tap any person or car, then switch between a local camera and an overhead diagram. Show what they personally experienced, received messages, current goal, model version, last observation tick, top proposed actions, actual chosen action and any reason a requested action was unavailable. Show explicit support for statements. A high model score does not establish a factual explanation.
+
+Select the two people involved in one decision. Show what the driver requested and what the vehicle actually did. Switch to the other side of the intersection and see a different account. Follow an individual from walking to a seat to another district. Follow a statement into its call, unit history, report revision and bulletin. The replay must reflect recorded facts. No post-hoc generated narrative may replace the underlying trace.
+
+Preserve Game 42 road-test, wireframe, collision and finished views. Add an optional selected-agent overlay for local geometry, route, ground level, control output and update cadence. Keep debugging separate from scored play. Surface a small performance panel for active networks, decisions per second by type, SQLite queue depth, frame-time percentiles, resident model bytes and remote connectivity. The phone must show active inference with no remote connection.
+
+## 10. Acceptance tests
+
+Use production code. Keep tests for the SQLite kernel, observation builder, policy evaluator, physics, integration and real device separately identifiable. A scripted fixture is a useful regression and cannot establish that an unassisted learned run works.
+
+| Test | Required observation |
+| --- | --- |
+| Crossing the boundary | Move back and forth between foot and car, below and above the bridge, across simulation ranges, then save and reload. Same IDs, commitments, decks, model versions and unique seat occupancy. |
+| Delayed correction | Show different next actions caused by different message arrival times. No change before the information arrives. |
+| Unrelated world | Change a distant unrelated event. Identical local information with matching hidden state and random stream produces identical outputs. |
+| Two callers | Preserve both statements, the original location and a later correction. One source retry creates one call. A report links back to the entire call. |
+| Unit contention | Race two assignments against one free unit. Exactly one succeeds. Early closure fails. Clearing permits reuse. Invalid operations leave no orphan event. |
+| Reviewed record | Reject a stale edit and wrong author. Return, resubmit, approve, publish and supplement. Earlier extract still references its original revision. |
+| Same driver, different car | Demonstrate distinct closed-loop motion in a compact and a van. Swap drivers back. Show which differences track learned policies versus vehicle physics. |
+| Offscreen continuity | Leave a jam, spend a shift elsewhere and return. Work, repair, travel and pending messages advance consistently. No new car replaces a lost identity. |
+| Neural contribution | Freeze or replace one actor's network in a matched run. Measure changed action and trajectory. Compare learned individuals against shared-only and scripted baselines on unseen trips. |
+| Controller quality | Record task completion, collision and intervention rates, stuck duration, driving smoothness and failed responses across at least 30 held-out seeds. Report by role. Keep the worst replay. |
+| One bad bundle | Invalid length, digest, output order or nonfinite values prevent adoption. The old model still plays. A rollback preserves case and person history. |
+| Crash and resume | Interrupt a seat change, assignment, correction, publication and policy installation at controlled points. Recover either complete prior or complete new state. Run foreign key and integrity checks. |
+| No LAN | Cold-start with Wi-Fi and data disabled. Play a full shift, run a follow scene, file a report, quit, restart and encounter the same resident. Verify forward-pass counters change. |
+
+### Phone qualification
+
+From gles2-games run the supported equivalents of the following. Inspect verify_restore.py before using its current arguments. Preserve ordinary saves. Run the full suite and the 42 drive if shared code changes.
+
+~~~sh
+python3 check_models.py 43
+python3 verify_tour.py 43 --fresh --runs 2 --output "$(mktemp -d)"
+cd 43-second-shift
+./gradlew :app:assembleDebug
+~~~
+
+Check the ordinary APK after rebuilding without -PtourTest. Record revision, APK hash, model bundle hash, SQLite version, OS, ABI, GL renderer, actual dimensions and quality profile. Verify genuine touches, two-thumb driving, focus changes, audio interruption, background recovery, force-stop, fresh install, upgrade and cold restart. Separate automated control traces, actual touchscreen runs and human play.
+
+After a two-minute warmup run 15 continuous minutes with the default finished graphics, SQLite and local policies active. Repeat a five-minute route three times. Include a crowded ferry arrival on foot, entering a car, driving both decks, the 32-nearby-identity scene, reporting, a responding unit, a follow sequence, clearing and returning on foot. Keep gameplay hitches. Measure menus, intentional pauses and replay separately. Repeat representative sections with a smaller crowd and with neural computation disabled solely for attribution. These controls cannot qualify the full version.
+
+Target at least 29.5 unique presented gameplay FPS overall and 29.0 per rolling ten seconds, p95 frame interval at most 35 ms, p99 at most 51 ms and no active-play gap above 100 ms. Report worst segment, first versus last loop, missed physics and inference deadlines, active counts, actual decisions per second, memory, database growth, commit times and longest frame. Log unique presentations where available. If only submission time is available, mark presentation unverified. Do not infer S III performance from desktop benchmarks or neural parameter counts.
+
+### Order of execution
+
+1. Walk to a car, enter, drive the stacked crossing, exit and resume the same actor. Preserve 42's baseline.
+2. Prove one local chain from witnessed breakdown to caller, corrected location, assignment, arrival, closure, reviewed report and next shift. Build real SQLite tests before adding city scale.
+3. Run one trained pedestrian, driver, officer and vehicle through the same chain. Interrupt a message and prove perspective isolation. Test on the phone early.
+4. Grow the persistent population and train the individual policies from simulator traces. Establish the on-device budget. Add the other playable roles, service job, pursuit, ambient lives and Street Replay.
+5. Complete twelve shifts, art, sound, local trainer workflow and repeatable host distribution. Render and time the actual busy city. Fix the highest-impact failures and rerun the affected tests.
+6. Deliver the code, APK hash and location, trainer and model manifests, migrations, offline startup instructions, comparison data, evidence, GOALS.txt, REVIEW.txt and test guide. Label every major claim passed, failed or unverified. State what ran on the phone, the host and any additional physical machines.
+
+If a phone, repository revision or server is unavailable, continue the independent parts and supply the exact missing qualification step. Keep the distinction between the desktop starter, the implemented city and measured physical performance explicit.
+
+**Final handoff.** Ask a visitor to choose an ordinary stranger at the ferry. Find out where they work. Watch them walk to their car. Get involved in a minor traffic incident near them. Finish your own shift. Restart the phone offline and find them the next morning. Their memory, their car, their statement and the city's official version of yesterday should each make sense, even where they disagree.

@@ -1,6 +1,6 @@
 # Galaxy S III game qualification
 
-The original 40-game qualification run has S III device results for games 01–40. Games 41 and 42 have separate entries below. See the table for individual rebuild commits and the follow-up entries for later corrections. The phone is a Samsung SPH-L710 running Android 7.1.2, API 25, at 720 × 1280. Games use hardware-accelerated Canvas or OpenGL ES 2.0.
+The original 40-game qualification run has S III device results for games 01–40. Games 41–43 have separate entries below. See the table for individual rebuild commits and the follow-up entries for later corrections. The phone is a Samsung SPH-L710 running Android 7.1.2, API 25, at 720 × 1280. Games use hardware-accelerated Canvas or OpenGL ES 2.0.
 
 The [baseline](https://github.com/CC-David-CC/sIII_games/commit/881f807) covered basic launch and input for the original 32. The original run covered later rebuilds and eight additions. GOALS.txt, REVIEW.txt and older FIXLOG.md files preserve earlier designs. The [catalog](README.md) and [family guide](FAMILY.md) cover the current collection.
 
@@ -52,6 +52,7 @@ The original device runs use scripted Android touch events. Some read on-screen 
 | [40-firefly-choir](40-firefly-choir/GOALS.txt) | Device tested | [Audit and plan](40-firefly-choir/tests/AUDIT.md) | Four animated singers, free recording, duet, two speeds and untimed pattern play | See results below | 60.2–60.5 FPS | Soak and human testing | [2ebb2e4](https://github.com/CC-David-CC/sIII_games/commit/2ebb2e4) |
 | [41-the-fourth-keeper](41-the-fourth-keeper/GOALS.txt) | [Host checks](41-the-fourth-keeper/evidence/models.txt) and [touch tour](41-the-fourth-keeper/tests/README.md) | [Room plans and replays](41-the-fourth-keeper/tests/ROOMS.md) | Order recordings, review and assisted edits | All 12 floors on JVM. Injected touches on floors 2 and 12. | — | First-time player test | — |
 | [42-game-42](42-game-42/GOALS.txt) | [Driving tests](42-game-42/tests/README.md) | [Road layout](42-game-42/tests/WORLD.md) | Free Drive, timed events and ghosts | [Six recorded routes](42-game-42/evidence/medals.csv). The phone campaign uses menu taps and recorded analog commands. | — | Human driving feedback | — |
+| [43-second-shift](43-second-shift/GOALS.txt) | [Host and phone tests](43-second-shift/tests/README.md) | [Street Replay and local records](43-second-shift/STORAGE.md) | [12 harbor shifts](43-second-shift/tests/CITY.md), independent policies and two bridge levels | [Campaign trace](43-second-shift/evidence/models.txt) | [Phone evidence](43-second-shift/REVIEW.txt) | Pedestrian routing and frame pacing | See game history |
 
 ## 31 · Kart Time Trial
 

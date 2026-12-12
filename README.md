@@ -1,6 +1,6 @@
 # Galaxy S III arcade
 
-Forty-two independent portrait Android games for a Samsung Galaxy S III SPH-L710 running Android 7.1.2. Pick a game from the [catalog](gles2-games/README.md), see [what was tested on the phone](gles2-games/PROGRESS.md) or try [playing together](gles2-games/FAMILY.md).
+Forty-three independent portrait Android games for a Samsung Galaxy S III SPH-L710 running Android 7.1.2. Pick a game from the [catalog](gles2-games/README.md), see [what was tested on the phone](gles2-games/PROGRESS.md) or try [playing together](gles2-games/FAMILY.md).
 
 <p>
 <img width="23%" src="gles2-games/31-kart-time-trial/evidence/kart2hairpin.png" alt="Kart Time Trial hairpin">
@@ -9,9 +9,11 @@ Forty-two independent portrait Android games for a Samsung Galaxy S III SPH-L710
 <img width="23%" src="gles2-games/33-last-train-home/evidence/menu.png" alt="Last Train Home mysteries">
 </p>
 
-## Games 41 and 42
+## Games 41–43
 
 In [Game 41 · The Fourth Keeper](gles2-games/41-the-fourth-keeper/tests/ROOMS.md), record a walk to a locked shutter, rewind and open it for your earlier self. In [Game 42](gles2-games/42-game-42/tests/DRIVER.md), take the bridge or the service lane to the water tower, explore the waterfront or try six driving events.
+
+In [Game 43 · Second Shift](gles2-games/43-second-shift/tests/CITY.md), take the ferry shift as a courier, officer or dispatcher. Follow the same van from an eyewitness account to a corrected bulletin. The game shares driving code with Game 42 and installs independently.
 
 ## Games for playing together
 

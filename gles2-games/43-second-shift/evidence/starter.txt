@@ -1,0 +1,19 @@
+Rejected two cars at once - UNIQUE constraint failed: occupancy.exercise, occupancy.occupant
+Rejected actor used as car - seat types
+Three local views: report run walk
+Rejected foreign save source - FOREIGN KEY constraint failed
+Rejected retroactive message - premature receipt
+Decision before / after assignment delivery / uninformed peer: patrol respond patrol
+Officer at ticks 39 and 40: ['Upper bridge', 'U1'] ['Upper bridge', 'U1', 'Lower quay']
+Separate scripted observations -> officer / cruiser / civilian driver: follow slow yield
+Rejected busy unit - UNIQUE constraint failed: assignment.exercise, assignment.unit
+Rejected jumped status - invalid unit transition
+Rejected early close - clear assigned units first
+Rejected second close - call is closed
+Rejected duplicate report - UNIQUE constraint failed: report.exercise, report.call
+Rejected early release - current reviewed extract required
+Rejected stale edit - stale revision
+Rejected self approval - invalid review state or role
+Rejected rewrite history - append only
+Reopened SQLite 3.46.1 - release still points to v5 after supplement v6. PASS
+1920 Java decisions agree. Max abs logit error 7.6293945E-6

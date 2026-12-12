@@ -17,3 +17,7 @@ Run `python3 check_models.py 41 42 -v` for both projects.
 
 - [The Fourth Keeper](41-the-fourth-keeper/tests/README.md) checks the same recording with three different shutter outcomes, all twelve floors, seek and branch equivalence, saves and randomized attempts. The [replay guide](41-the-fourth-keeper/tests/ROOMS.md) explains how to trace a new room.
 - [Game 42](42-game-42/tests/README.md) checks driving physics, road and bridge support, collisions, traffic, camera, scoring and ghosts. [Recorded controls](42-game-42/tests/DRIVER.md) exercise timed routes. The Android campaign uses those commands alongside menu taps.
+
+## Game 43
+
+Run `python3 check_models.py 43 -v`. The [campaign controller](43-second-shift/tests/Trip.java) drives the 12 shifts and checks collisions throughout. [StreetChecks](43-second-shift/tests/StreetChecks.java) isolates walker, car and deck boundaries. See the [test guide](43-second-shift/tests/README.md) for SQLite migrations, individual policy training, physical input and display pacing.

@@ -1,0 +1,15 @@
+Game 43 • Second Shift
+
+Start at the ferry, walk to the compact, enter and drive north to the green ring.
+Brake and tap Act. Pause for Street Replay. Tap Impact, pin Ro's view and choose
+the officer or dispatcher to compare what each person has learned.
+
+Source and test guide in tests/README.md. See tests/CITY.md for all 12 shifts,
+STORAGE.md for SQLite, and trainer/README.md for local models and lessons.
+
+Host checks passed all twelve jobs with ordinary control inputs and no position
+fixtures in Trip.java, including 21,696 ticks of occupancy checks. The seven
+SQLite tests include replaying all 94 events from the same campaign.
+The 30 autonomous evaluation seeds generated 28 publications. Two cases stayed
+open and 341 of 1,140 pedestrian trips missed a destination within the 70 s test.
+See evidence/models.txt, evidence/ledger.txt and trainer/evidence.txt.

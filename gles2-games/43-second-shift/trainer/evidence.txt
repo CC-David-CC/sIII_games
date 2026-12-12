@@ -1,0 +1,64 @@
+single-host seconds 2.988
+two-host seconds 1.825
+llm-49 simulated transport loss retrying cohort locally
+retry seconds 1.974
+bundle 2e489781e48bdc87f670a110f6d375a12661a2d82e6c06fac7a4ee3f25c36f56
+lesson actor 49 samples 32 new generation 2 sha256 15be0cdc87e27c3fb05f6bff566a7b5b53964e90c2a6de6b56bd2bbbac15f827
+Unrelated distant schedule, destination and memory differ. 600 ticks, 3 observers byte identical
+Zeroed vehicle 5 network only. 5s max trajectory separation 28.05 m
+Matched gap sweep, divergent choices 36/101 among 60 resident policies
+Unseen coast road. Same obstacle clearance. Contrasting learned decisions at 4.5 m.
+driver=25 car=0 gap=4.50 initial=Proceed speed1s=2.468 distance3s=3.219
+driver=25 car=3 gap=4.50 initial=Proceed speed1s=2.329 distance3s=3.212
+driver=36 car=0 gap=4.50 initial=Yield speed1s=1.781 distance3s=3.203
+driver=36 car=3 gap=4.50 initial=Yield speed1s=1.816 distance3s=3.182
+Swap driver models only, then car models only, then restore
+driver=25 car=0 gap=4.50 initial=Yield speed1s=1.781 distance3s=3.203
+driver=25 car=0 gap=4.50 initial=Proceed speed1s=2.466 distance3s=3.221
+driver=25 car=0 gap=4.50 initial=Proceed speed1s=2.468 distance3s=3.219
+Delayed correction offset=900 ticks, 4s RECEIPT / Lower Quay | 0s RECEIPT / Unit 1 to Sail Bridge, later 19s RECEIPT / Lower Quay, max distance (deck weighted)=49.96 m
+Delayed correction offset=900 ticks, 4s RECEIPT / Lower Quay | 0s RECEIPT / Unit 1 to Sail Bridge, later 19s RECEIPT / Lower Quay, max distance (deck weighted)=49.96 m
+Python vs Java vectors=1408 max raw difference=7.6293945E-6
+Bad length/digest/schema/output count/NaN rejected. Commit, interrupted install, restart and rollback OK
+Seed 73001 scheduled range switches=39 max boundary car movement/tick=0.149m common receipts=7/7 missing=[]
+Peak nearby moving civilian vehicles alongside 2 moving units and >=12 walkers=19
+city n=30 duration=70s reported=30 assigned=30 acknowledged=30 corrected=28 arrived=28 published=28 missedFoot=341/1140 worst=73021
+km=244.57 impacts=158 impacts/km=0.65 stuckSec=69.92 reversals=6 intervention=73/830091 meanAbsAccel=0.517 motorMAE=0.00106
+  Walker calls=369506 disagree=5191 extraInterruptions=3027 ageTicks(p95,max)=34,39
+  Driver calls=199835 disagree=780 extraInterruptions=62 ageTicks(p95,max)=30,39
+  Vehicle calls=830091 disagree=0 extraInterruptions=0 ageTicks(p95,max)=3,11
+  Officer calls=25260 disagree=14 extraInterruptions=0 ageTicks(p95,max)=9,9
+  Desk calls=12630 disagree=0 extraInterruptions=0 ageTicks(p95,max)=9,9
+  Passenger calls=9811 disagree=0 extraInterruptions=0 ageTicks(p95,max)=32,39
+all n=30 duration=70s reported=30 assigned=30 acknowledged=30 corrected=28 arrived=28 published=28 missedFoot=345/1140 worst=73021
+km=245.36 impacts=152 impacts/km=0.62 stuckSec=70.08 reversals=6 intervention=104/877615 meanAbsAccel=0.513 motorMAE=0.00103
+  Walker calls=518913 disagree=7191 extraInterruptions=4068 ageTicks(p95,max)=9,19
+  Driver calls=238377 disagree=1065 extraInterruptions=60 ageTicks(p95,max)=9,9
+  Vehicle calls=877615 disagree=0 extraInterruptions=0 ageTicks(p95,max)=2,2
+  Officer calls=25260 disagree=14 extraInterruptions=0 ageTicks(p95,max)=9,9
+  Desk calls=12630 disagree=0 extraInterruptions=0 ageTicks(p95,max)=9,9
+  Passenger calls=12630 disagree=0 extraInterruptions=0 ageTicks(p95,max)=9,9
+pooled n=30 duration=70s reported=30 assigned=30 acknowledged=30 corrected=30 arrived=30 published=30 missedFoot=340/1140 worst=73011
+km=246.32 impacts=140 impacts/km=0.57 stuckSec=71.30 reversals=7 intervention=0/834206 meanAbsAccel=0.524 motorMAE=0.00076
+  Walker calls=368088 disagree=2293 extraInterruptions=813 ageTicks(p95,max)=34,49
+  Driver calls=201191 disagree=1064 extraInterruptions=142 ageTicks(p95,max)=30,39
+  Vehicle calls=834206 disagree=0 extraInterruptions=0 ageTicks(p95,max)=3,11
+  Officer calls=25260 disagree=69 extraInterruptions=0 ageTicks(p95,max)=9,9
+  Desk calls=12630 disagree=0 extraInterruptions=0 ageTicks(p95,max)=9,9
+  Passenger calls=9771 disagree=0 extraInterruptions=0 ageTicks(p95,max)=33,39
+teacher n=30 duration=70s reported=30 assigned=30 acknowledged=30 corrected=25 arrived=25 published=25 missedFoot=340/1140 worst=73009
+km=245.70 impacts=175 impacts/km=0.71 stuckSec=68.43 reversals=1 intervention=0/832231 meanAbsAccel=0.546 motorMAE=0.00000
+  Walker calls=368284 disagree=0 extraInterruptions=0 ageTicks(p95,max)=34,49
+  Driver calls=200599 disagree=0 extraInterruptions=0 ageTicks(p95,max)=30,39
+  Vehicle calls=832231 disagree=0 extraInterruptions=0 ageTicks(p95,max)=3,11
+  Officer calls=25260 disagree=0 extraInterruptions=0 ageTicks(p95,max)=9,9
+  Desk calls=12630 disagree=0 extraInterruptions=0 ageTicks(p95,max)=9,9
+  Passenger calls=9779 disagree=0 extraInterruptions=0 ageTicks(p95,max)=33,39
+update n=30 duration=70s reported=30 assigned=30 acknowledged=30 corrected=29 arrived=29 published=29 missedFoot=340/1140 worst=73021
+km=244.56 impacts=158 impacts/km=0.65 stuckSec=69.95 reversals=6 intervention=73/830091 meanAbsAccel=0.517 motorMAE=0.00106
+  Walker calls=369506 disagree=5209 extraInterruptions=3015 ageTicks(p95,max)=34,39
+  Driver calls=199835 disagree=780 extraInterruptions=62 ageTicks(p95,max)=30,39
+  Vehicle calls=830091 disagree=0 extraInterruptions=0 ageTicks(p95,max)=3,11
+  Officer calls=25260 disagree=14 extraInterruptions=0 ageTicks(p95,max)=9,9
+  Desk calls=12630 disagree=0 extraInterruptions=0 ageTicks(p95,max)=9,9
+  Passenger calls=9811 disagree=0 extraInterruptions=0 ageTicks(p95,max)=32,39

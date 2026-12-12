@@ -1,0 +1,66 @@
+Checking 43-second-shift
+Opening: delivered and exited at (-1.56,-35.94). Alternate role tick 389
+Stacked decks: upper y=7.00; lower y=0.00; blocked exit retained seat
+Officer receipts 252 vs 852; resulting decks y=-0.00 vs 6.69
+Live call SOURCE > ASSIGN > ACK > CORRECT > ARRIVE > CLEAR > CLOSE > DRAFT > SUBMIT > RETURN > SUBMIT > APPROVE > PUBLISH; 3 speakers; resume byte-identical
+Twelve objective fixtures fff, score 1110, callback case 2
+Compact/van metres for drivers 30,31 [3.275706446051821, 2.932641451939652, 3.275706446051821, 2.932641451939652]
+Interrupted install, interrupted rollback and legacy generation recovery passed
+Solid walkers, car noses and tails, angled high-speed approaches, separate decks and 5,400 busy ticks passed
+    70  S01 Kit (  0.0   0.0    0.0) door car 0 case 3 Keys in • drive
+   470  S01 Kit (  0.0   0.0  -42.8) park car 0 case 3 Correction • Lower Quay
+   470  S01 Kit (  0.0   0.0  -42.8) finish car 0 case 3 Shift complete • +100
+  1025  S02 Kit ( -4.1   0.0   -0.3) park car 0 case 3 An old friend
+  1025  S02 Kit ( -4.1   0.0   -0.3) pickup car 0 case 3 An old friend
+  1580  S02 Kit ( 42.7   0.0    0.0) park car 0 case 6 Call cleared • filing
+  1605  S02 Kit ( 42.7  -0.0    0.0) finish car 0 case 6 Shift complete • +100
+  3535  S03 Kit (  9.5  -0.0 -150.3) park car 0 case 7 Body damage • 4%
+  3535  S03 Kit (  9.5  -0.0 -150.3) finish car 0 case 7 Shift complete • +90
+  3595  S04 Mina (-12.0   0.0    9.0) finish car -1 case 3 Shift complete • +100
+  3595  S05 Kit (  9.5  -0.0 -150.3) back car 0 case 3 Port rush
+  5290  S05 Kit ( 78.7   0.0  -50.0) park car 0 case 7 Bulletin • Lower Quay open • van safe
+  5290  S05 Kit ( 78.7   0.0  -50.0) finish car 0 case 7 Shift complete • +100
+  5315  S06 Kit ( 78.4   0.0  -48.4) door car -1 case 7 On foot
+  5455  S06 Kit ( 78.4   0.0  -48.4) hail car -1 case 7 Lia is pulling over
+  5546  S06 Kit ( 81.9   0.0  -42.3) walk car -1 case 7 Lia is pulling over
+  6989  S06 Kit ( 75.5   0.0  -29.6) walk car -1 case 7 Lia is pulling over
+  7014  S06 Kit ( 74.2   0.0  -26.9) door car 14 case 7 Riding along
+  7192  S06 Kit ( 73.0  -0.0  -12.0) door car 14 case 7 Stop requested
+  7377  S06 Kit ( 70.6   0.0  -10.6) door car -1 case 7 On foot
+  8340  S06 Kit ( 25.2   0.0  -58.9) walk car -1 case 7 On foot
+  8947  S06 Kit ( 78.5   0.0  -59.0) walk car -1 case 7 On foot
+  9026  S06 Kit ( 78.7   0.0  -52.3) walk car -1 case 7 On foot
+  9051  S06 Kit ( 78.7   0.0  -50.0) door car 0 case 7 Keys in • drive
+ 11306  S06 Kit (-42.7   0.0   -4.0) park car 0 case 7 Body damage • 19%
+ 11306  S06 Kit (-42.7   0.0   -4.0) finish car 0 case 7 Shift complete • +100
+ 11306  S07 Nia (  8.4   0.0 -152.4) officer car 1 case 1 On duty
+ 11341  S07 Nia (  8.4   0.0 -152.4) assigned car 1 case 2 Unit 1 assigned
+ 11586  S07 Nia (  8.4   0.0 -152.4) finish car 1 case 6 Shift complete • +100
+ 11586  S08 Nia (  8.4   0.0 -152.4) follow car 1 case 6 A quiet stop
+ 11611  S08 Nia (  8.1   0.0 -150.8) door car -1 case 6 On foot
+ 11682  S08 Nia (  6.0   0.0 -145.1) walk car -1 case 6 On foot
+ 12113  S08 Nia (-31.8   0.0 -145.0) walk car -1 case 7 Bulletin • Lower Quay open • van safe
+ 13268  S08 Nia (-32.0  12.0 -246.8) walk car -1 case 7 Bulletin • Lower Quay open • van safe
+ 14711  S08 Nia ( -5.8  12.0 -247.9) walk car -1 case 7 Bulletin • Lower Quay open • van safe
+ 14711  S08 Nia ( -5.8  12.0 -247.9) high car -1 case 7 Bulletin • Lower Quay open • van safe
+ 14714  S08 Nia ( -5.8  12.0 -247.9) walk car -1 case 7 Stop requested
+ 14714  S08 Nia ( -5.8  12.0 -247.9) finish car -1 case 7 Shift complete • +95
+ 14739  S09 Mina (-12.0   0.0    9.0) finish car -1 case 7 Shift complete • +80
+ 14739  S10 Kit (-17.7  -0.0   -4.1) service car 0 case 7 Out of service
+ 15159  S10 Kit ( -8.7  -0.0   -1.1) park car 0 case 7 Out of service
+ 18769  S10 Kit ( -9.7   0.0   -2.3) service complete car -1 case 7 Repair complete • car 0
+ 18808  S10 Kit (-12.0   0.0   -0.0) walk car -1 case 7 Repair complete • car 0
+ 18959  S10 Kit ( -0.8   0.0    5.5) walk car -1 case 7 Repair complete • car 0
+ 18959  S10 Kit ( -0.8   0.0    5.5) talk car -1 case 7 Dev remembers • 17s SAW / Rode with Kit
+ 19058  S10 Kit ( -7.4   0.0    0.2) walk car -1 case 7 Dev remembers • 17s SAW / Rode with Kit
+ 19083  S10 Kit ( -8.9   0.0   -1.0) door car 0 case 7 Shift complete • +100
+ 19083  S10 Kit ( -8.9   0.0   -1.0) finish car 0 case 7 Shift complete • +100
+ 19828  S11 Kit (  5.6  -0.0    0.4) park car 0 case 7 Crossing • Ellis
+ 21673  S11 Kit (  0.0  12.0 -250.8) park car 0 case 7 Crossing • Ellis
+ 21673  S11 Kit (  0.0  12.0 -250.8) finish car 0 case 7 Shift complete • +100
+ 21673  S12 Sid ( -3.5   0.0    9.8) return car -1 case 7 Sid • Supervisor
+ 21696  S12 Sid ( -1.7   0.0    9.4) walk car -1 case 7 Sid • Supervisor
+ 21696  S12 Sid ( -1.7   0.0    9.4) final car -1 case 7 Shift complete • +100
+All twelve complete • score 1070 • late mask 0
+  PASS  6.4s
+1/1 games passed, 4 checks passed

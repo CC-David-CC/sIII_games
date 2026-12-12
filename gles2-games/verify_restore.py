@@ -13,6 +13,7 @@ START = {
     30: [(360, 960), (182, 382)],
     31: [(360, 980)],
     32: [(360, 1065)],
+    43: [(360, 820)],
 }
 
 
@@ -27,9 +28,10 @@ def exercise(number, out, adb):
         return run(*adb, "shell", *args).strip()
 
     def launch():
+        activity = "com.ksu.phonegames.game42" if number == 43 else package
         info = shell("am", "start", "-W", "-a", "android.intent.action.MAIN",
                      "-c", "android.intent.category.LAUNCHER", "-f", "0x10200000",
-                     "-n", f"{app}/{package}.MainActivity")
+                     "-n", f"{app}/{activity}.MainActivity")
         if "Status: ok" not in info:
             raise RuntimeError(info)
         time.sleep(1.6)
