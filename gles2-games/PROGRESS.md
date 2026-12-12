@@ -41,10 +41,10 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [30-first-person-key-hunt](30-first-person-key-hunt/GOALS.txt) | Device tested | [Audit and plan](30-first-person-key-hunt/tests/AUDIT.md) | Six stone courtyards, auto-facing movement, manual look, map and key chimes | See results below | 59.3–60.6 FPS | Soak and human testing | [00bac80](https://github.com/CC-David-CC/sIII_games/commit/00bac80) |
 | [34-whistle-woods](34-whistle-woods/GOALS.txt) | Device tested | [Audit and plan](34-whistle-woods/tests/AUDIT.md) | Sliding tracks, animal passengers, animated train rides, illustrated forest and whistle cues | See results below | 60.0–60.2 FPS | Soak and human testing | [5929e6f](https://github.com/CC-David-CC/sIII_games/commit/5929e6f) |
 | [35-otter-rapids](35-otter-rapids/GOALS.txt) | Device tested | [Audit and plan](35-otter-rapids/tests/AUDIT.md) | Six illustrated rivers, duckling rescues, forgiving Gentle mode, drag or tilt and river music | See results below | 60.0–60.6 FPS | Soak and human testing | [e78e5d3](https://github.com/CC-David-CC/sIII_games/commit/e78e5d3) |
-| [36-parking-picnic](36-parking-picnic/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
+| [36-parking-picnic](36-parking-picnic/GOALS.txt) | Device tested | [Audit and plan](36-parking-picnic/tests/AUDIT.md) | Sixteen picnic lots, illustrated vehicles, tap or drag, hints, undo and audio | See results below | 60.3–60.4 FPS | Soak and human testing | Rebuild pending |
 | [37-moon-bounce](37-moon-bounce/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
 | [38-parade-pals](38-parade-pals/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
-| [39-tinker-treehouse](39-tinker-treehouse/GOALS.txt) | Device tested | [Audit and plan](39-tinker-treehouse/tests/AUDIT.md) | Ten chain reaction machines, creative workshop, illustrated squirrel, acorn trails and music | See results below | 48.3–60.0 FPS | Soak and human testing | Rebuild pending |
+| [39-tinker-treehouse](39-tinker-treehouse/GOALS.txt) | Device tested | [Audit and plan](39-tinker-treehouse/tests/AUDIT.md) | Ten chain reaction machines, creative workshop, illustrated squirrel, acorn trails and music | See results below | 48.3–60.0 FPS | Soak and human testing | [864a96f](https://github.com/CC-David-CC/sIII_games/commit/864a96f) |
 | [40-firefly-choir](40-firefly-choir/GOALS.txt) | Device tested | [Audit and plan](40-firefly-choir/tests/AUDIT.md) | Four animated singers, free recording, duet, two speeds and untimed pattern play | See results below | 60.2–60.5 FPS | Soak and human testing | [2ebb2e4](https://github.com/CC-David-CC/sIII_games/commit/2ebb2e4) |
 
 ## 31 · Kart Time Trial
@@ -442,3 +442,7 @@ Frog turns with accepted hops and faces upstream on recovery. Five crossings, mo
 ## 39 · Tinker Treehouse
 
 [Audit, plan and changes](39-tinker-treehouse/tests/AUDIT.md) and [checks](39-tinker-treehouse/tests/README.md). Corrected the expected workshop piece count in the test and enlarged the source star artwork for API 25. All ten star layouts lit their cottages. Also verified a failed build, repair, alternate solution, pause and the same eight-piece custom machine before and after relaunch. [Device telemetry](39-tinker-treehouse/evidence/telemetry.txt). 48.3–60.0 FPS during active gameplay. Longest sampled frame 62 ms. PSS samples 35,455–37,896 KiB. Extended soak and human playtesting remain open.
+
+## 36 · Parking Picnic
+
+[Audit, plan and changes](36-parking-picnic/tests/AUDIT.md) and [checks](36-parking-picnic/tests/README.md). The retest cleared all sixteen lots and checked both controls, a collision clamp, hint, undo, departure, pause, updated final menu and star records. Shortest solutions range from one move to twenty. [Device telemetry](36-parking-picnic/evidence/telemetry.txt). 60.3–60.4 FPS during active gameplay. Longest sampled frame 26 ms. PSS samples 42,920–43,408 KiB. Extended soak and human playtesting remain open.

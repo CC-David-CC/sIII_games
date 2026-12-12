@@ -1,0 +1,5 @@
+New game without a previous build. Axis selection, long drags and accidental
+cancellation must be predictable. Empty parking bays must read differently
+from a lane outside the lot. Never move through another vehicle, even when
+the finger skips across several cells. Use short first puzzles and deeper
+logic later on. Keep progress separate from optional hint use.

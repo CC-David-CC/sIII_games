@@ -1,0 +1,5 @@
+1797066764 temperature: 364
+1797066784 temperature: 365
+1797066805 temperature: 365
+1797066826 temperature: 365
+1797066846 temperature: 365
