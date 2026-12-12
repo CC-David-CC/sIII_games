@@ -65,8 +65,8 @@ internal class Crowd {
             if(d.reviewing&&d.selected==i)b.box(0.0,2.16,0.0,.31,.31,.31,0xffce59)
         }
         if(!d.reviewing&&!city.completed){
-            val x=city.goalX;val z=city.goalZ
-            val y=if(z< -236)12.0 else 0.0
+            val x=d.goalX;val z=d.goalZ
+            val y=d.goalY
             val r=if(city.shift==0&&city.mission==0)2.6 else 5.0
             for(j in 0..19){
                 val t=j*Math.PI/10

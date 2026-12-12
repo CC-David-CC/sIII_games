@@ -167,7 +167,9 @@ class CityStoreTest : InstrumentationTestCase() {
                 assertEquals(old + 1, policies.current().generation())
                 val city = City.restore(policies.current(), snapshot)
                 assertEquals(1, city.shift)
-                assertTrue(city.people[25].memory().contains("Van"))
+                assertEquals(2, city.people[25].count)
+                assertTrue(city.people[25].memories[0].contains("Van"))
+                assertTrue(city.people[25].memory().contains("Parts overdue"))
                 assertEquals(old, policies.rollback().generation())
             }
         } finally {

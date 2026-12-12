@@ -191,7 +191,7 @@ internal class Dash(val host:MainActivity,val gl:GLSurfaceView,val d:Shift,val s
         label("SECOND SHIFT",180,90,40)
         label("SHIFT ${c.shift+1}    •    ${City.TITLES[c.shift]}    /    ${d.person.name}",180,117,16,orange)
         slab(12,323,336,302)
-        label(c.task(),180,350,16,mint,310)
+        label(d.task(),180,350,16,mint,310)
         label(if(d.original!=null)"Alternate shift • unsaved" else if(d.recovery)"Previous save unreadable • recovery slot" else c.bulletin,180,373,14,cream,310)
         btn(1,if(c.tick==0)"Start at the quay" else "Resume",24,388,312,50,mint)
         btn(2,"Street Replay",24,447,152)
@@ -209,9 +209,9 @@ internal class Dash(val host:MainActivity,val gl:GLSurfaceView,val d:Shift,val s
         val v=p.car
         slab(7,8,289,65)
         label("${p.name}    /    ${p.job}     •     ${City.TITLES[c.shift]}    +${c.score}",151,29,14,mint,270)
-        label(c.task(),151,55,17,cream,273)
+        label(d.task(),151,55,17,cream,273)
         btn(9,"II",302,8,51,65)
-        val x=c.goalX-p.x; val z=c.goalZ-p.z
+        val x=d.goalX-p.x; val z=d.goalZ-p.z
         val bearing=Chase.wrap(atan2(x,-z)-if(v>=0)d.cam.heading+d.cam.orbit+d.cam.back else d.heading)
         val arrow=when{abs(bearing)>2.55->"↓";bearing<-.24->"←";bearing>.24->"→";else->"↑"}
         btn(4,"$arrow  ${hypot(x,z).roundToInt()} m",7,80,86,42)
@@ -242,7 +242,7 @@ internal class Dash(val host:MainActivity,val gl:GLSurfaceView,val d:Shift,val s
             label("SQL ${d.store.queueDepth} queued • ${d.store.lastMillis} ms   /   ${c.policies.modelBytes()/1024} KiB • deck ${p.deck}",180,167,13)
             label("v${c.policies.generation()}  #${d.selected}   ${c.policies.passes(d.selected)} decisions   last tick ${c.policies.lastTick(d.selected)}",180,186,13)
         }
-        val close=hypot(x,z)<12.95 && (c.shift!=0||c.mission>0)
+        val close=abs(d.goalY-p.y)<2.0 && hypot(x,z)<12.95 && (c.shift!=0||c.mission>0)
         if(close&&!c.completed){
             slab(65,339,230,35,navy)
             label(if(p.pace<3)"At destination  •  tap Act" else "Brake here",180,362,17,mint)
@@ -313,7 +313,7 @@ internal class Dash(val host:MainActivity,val gl:GLSurfaceView,val d:Shift,val s
         }
         ink.color=0xffd0b57d.toInt()
         for(m in c.world.marks)g.drawLine(x(m.x0),z(m.z0),x(m.x1),z(m.z1),ink)
-        ink.color=orange;g.drawCircle(x(c.goalX),z(c.goalZ),7f,ink)
+        ink.color=orange;g.drawCircle(x(d.goalX),z(d.goalZ),7f,ink)
         ink.color=mint;g.drawCircle(x(d.person.x),z(d.person.z),5f,ink)
         label("Ferry quay     •     orange destination",180,464,15,orange)
         label("Use the outer roads to reach Lower Quay.",180,491,14)
@@ -334,7 +334,7 @@ internal class Dash(val host:MainActivity,val gl:GLSurfaceView,val d:Shift,val s
         val i=d.selected
         val f=d.frame
         slab(6,6,348,86)
-        label("STREET REPLAY   /   ${if(f>=0)h.tick(f)/60 else 0}s",180,29,17,mint)
+        label("STREET REPLAY   /   ${if(f>=0)h.tick(f)/6/10.0 else 0}s",180,29,17,mint)
         btn(40,"‹",15,40,46)
         btn(41,"›",299,40,46)
         label(if(i<64)"${c.people[i].name}   •   ${c.people[i].job}" else "Vehicle ${i-64}",180,67,18,cream,223)

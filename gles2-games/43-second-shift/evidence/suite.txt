@@ -1,0 +1,87 @@
+Checking 01-tap-to-dodge
+  PASS  0.6s
+Checking 02-clockwork-workshop
+  PASS  0.6s
+Checking 03-paddle-duel
+  PASS  0.9s
+Checking 04-orchard-snake
+  PASS  0.6s
+Checking 05-memory-pairs
+  PASS  0.8s
+Checking 06-brick-breaker
+  PASS  1.1s
+Checking 07-sliding-picture
+  PASS  0.9s
+Checking 08-crate-keeper
+  PASS  0.6s
+Checking 09-pocket-nonogram
+  PASS  0.7s
+Checking 10-word-trail
+  PASS  0.7s
+Checking 11-golf-solitaire
+  PASS  1.3s
+Checking 12-gem-swap
+  PASS  1.2s
+Checking 13-one-button-platformer
+  PASS  0.8s
+Checking 14-top-down-space-shooter
+  PASS  0.8s
+Checking 15-river-crossing
+  PASS  1.2s
+Checking 16-flick-curling
+  PASS  1.1s
+Checking 17-beat-lanes
+  PASS  0.7s
+Checking 18-shadow-patrol
+  PASS  0.8s
+Checking 19-pocket-pet
+  PASS  0.8s
+Checking 20-switchyard
+  PASS  0.8s
+Checking 21-garden-defense
+  PASS  1.0s
+Checking 22-island-tactics
+  PASS  1.1s
+Checking 23-lantern-dungeon
+  PASS  0.9s
+Checking 24-tile-town
+  PASS  1.2s
+Checking 25-hill-climb-trial
+  PASS  1.7s
+Checking 26-pocket-pinball
+  PASS  3.1s
+Checking 27-stack-the-skyline
+  PASS  0.6s
+Checking 28-3d-marble-maze
+  PASS  0.8s
+Checking 29-mini-golf-3d
+  PASS  1.1s
+Checking 30-first-person-key-hunt
+  PASS  1.2s
+Checking 31-kart-time-trial
+  PASS  1.9s
+Checking 32-thermal-glider
+  PASS  0.9s
+Checking 33-last-train-home
+  PASS  0.6s
+Checking 34-whistle-woods
+  PASS  1.0s
+Checking 35-otter-rapids
+  PASS  0.8s
+Checking 36-parking-picnic
+  PASS  1.2s
+Checking 37-moon-bounce
+  PASS  0.7s
+Checking 38-parade-pals
+  PASS  0.7s
+Checking 39-tinker-treehouse
+  PASS  0.9s
+Checking 40-firefly-choir
+  PASS  0.6s
+Checking 41-the-fourth-keeper
+  PASS  4.9s
+Checking 42-game-42
+  PASS  13.7s
+Checking 43-second-shift
+  PASS  8.7s
+43/43 games passed, 64 checks passed

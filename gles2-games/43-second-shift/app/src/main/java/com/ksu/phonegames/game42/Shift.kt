@@ -35,6 +35,27 @@ internal class Shift(context:Context): FixedClock.Step {
     var overhead=false
     val reviewing get()=screen==2 && frame>=0
     val person get()=city.people[city.player]
+    // The patrol HUD follows only messages this officer has received.
+    val responding get()=city.player==1&&person.told>=0&&city.stage in 2..4
+    val goalX get()=if(responding)0.0 else city.goalX
+    val goalZ get()=if(responding)-150.0 else city.goalZ
+    val goalY get()=when{
+        responding&&person.informed<0->7.0
+        city.shift==7&&!responding->city.people[5].y
+        goalZ< -236->12.0
+        else->0.0
+    }
+    fun task():String{
+        if(city.player==1&&!city.completed){
+            if(responding)return when(city.stage){
+                2->"Acknowledge • Act"
+                4->"Clear scene • Act"
+                else->if(person.informed<0)"Respond • Sail Bridge" else "Lower Quay • take east road"
+            }
+            if(city.stage==5)return "File report • Act"
+        }
+        return city.task()
+    }
     val driving get()=person.car>=0 && person.seat==0
     val focus get()=if(reviewing) selected else city.player
     val follow get()=if(reviewing) vehicle(selected) else person.car
