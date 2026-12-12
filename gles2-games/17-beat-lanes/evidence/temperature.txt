@@ -1,0 +1,10 @@
+1797058759 temperature: 327
+1797058779 temperature: 327
+1797058799 temperature: 328
+1797058820 temperature: 328
+1797058840 temperature: 328
+1797058860 temperature: 330
+1797058880 temperature: 330
+1797058900 temperature: 330
+1797058921 temperature: 330
+1797058941 temperature: 331

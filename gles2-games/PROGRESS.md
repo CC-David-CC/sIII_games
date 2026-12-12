@@ -12,7 +12,7 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [02-clockwork-workshop](02-clockwork-workshop/GOALS.txt) | Device tested | See audit below | Assembly, timed crafting, brass workshop, audio | 5 shifts and time trial | 59.8–60.5 FPS production | Soak and human feedback | [a5fb59d](https://github.com/CC-David-CC/sIII_games/commit/a5fb59d) |
 | [03-paddle-duel](03-paddle-duel/GOALS.txt) | Device tested | See audit below | Serve and rebound physics, opponents, Cup, audio | Three opponents, Cup and practice loss | 59.6–60.5 FPS | Soak and human feedback | [350d081](https://github.com/CC-David-CC/sIII_games/commit/350d081) |
 | [04-orchard-snake](04-orchard-snake/GOALS.txt) | Device tested | See audit below | Swipe, keys, routes, shuffle, new art and audio | Three rounds plus loss | 60.2–60.4 FPS | Soak, randomized mode, human feedback | [bc300a9](https://github.com/CC-David-CC/sIII_games/commit/bc300a9) |
-| [05-memory-pairs](05-memory-pairs/GOALS.txt) | Device tested | Stretched symbols, no progression feedback | Sea creature atlas, flips, sound, preview and air | All sizes, challenge loss | 59.6–60.4 FPS | Challenge win, longer soak, human feedback | Rebuild pending |
+| [05-memory-pairs](05-memory-pairs/GOALS.txt) | Device tested | Stretched symbols, no progression feedback | Sea creature atlas, flips, sound, preview and air | All sizes, challenge loss | 59.6–60.4 FPS | Challenge win, longer soak, human feedback | [f21ccbd](https://github.com/CC-David-CC/sIII_games/commit/f21ccbd) |
 | [06-brick-breaker](06-brick-breaker/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [07-sliding-picture](07-sliding-picture/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [08-crate-keeper](08-crate-keeper/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
@@ -24,7 +24,7 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [14-top-down-space-shooter](14-top-down-space-shooter/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [15-river-crossing](15-river-crossing/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [16-flick-curling](16-flick-curling/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
-| [17-beat-lanes](17-beat-lanes/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [17-beat-lanes](17-beat-lanes/GOALS.txt) | Device tested | Rushed opener, conflicting clocks, false finale | Count-in, rehearsal, lesson, linked notes, backing and timing | All eight tracks plus failure, calibration and practice | 60.0–60.5 FPS | Listening, soak and human comfort | Rebuild pending |
 | [18-shadow-patrol](18-shadow-patrol/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [19-pocket-pet](19-pocket-pet/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [20-switchyard](20-switchyard/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
@@ -164,3 +164,25 @@ The S III first board is clustered near the top with an empty lower half. The re
 ### Reef tour
 
 Single-threaded card input, atlas animation and timers. Optional study peek, four-second air challenge preview and limited misses, mode-specific records, original chimes and underwater theme. Preserved the existing five-turn best on the phone. [JVM suite](05-memory-pairs/tests/README.md) passed 9,000 deals including serialization during a mismatch. [S III touch tour](05-memory-pairs/evidence/telemetry.txt) solved all sizes using visible picks in 5 / 9 / 12 turns, including pause, rapid third picks, matched taps and air loss then retry. PSS sample 29,627 KiB. Two sampled frames exceeded 34 ms, worst 39 ms. Also tested eight-pair practice preview separately. Shortened music to 16 seconds after the tour to fit SoundPool. Challenge victory on hardware, extended soak, listening and human feedback remain open.
+
+## 17 · Beat Lanes
+
+### Audit and plan
+
+Moved forward after the player's feedback about the start and missing practice. The S III showed WRONG LANE over incoming notes and an overlapping music label. Taps outside a timing window also report the wrong lane. A two-second lead goes straight to 550 ms beats and 275 ms pairs on the first song. Drums pulse every second on every track. The last song bypasses the pass check, retrying a passed song adds the score twice, stray taps can still earn a full combo, music toggle restarts play, calibration and drills require extras.
+
+1. Make the first four notes a slow, repeatable lesson from the front screen. Offer a slow rehearsal of each song with no progression or high scores. Count in each run, introduce single taps before alternating rhythms and chords, and warn players what is coming.
+2. Use one chart clock for percussion, note positions and event timestamps. Preserve chords, expose calibration, give lane-specific visual feedback and a clear timing hint. Ensure pause stops audio, restored runs resume at the right beat, and practice cannot overwrite records.
+3. Test early, late, wrong, double and missed inputs, every pass gate, and pause on the fourth lesson note. Exercise all eight tracks with ordinary touchscreen instrumentation including actual two-pointer gestures. Check frame pacing, screenshots and audio-clock behavior on the S III.
+
+### Beat Lanes rebuild
+
+The opening menu now offers a four-note lesson at 1.6-second intervals, a four-beat count-in, a one-note-per-second first track and a two-thirds-speed rehearsal for each of eight songs. Linked rings teach the two-thumb patterns. Music and hit sounds are independent. Drum, bass and melody timing comes from the same chart as the notes. A playback head clock and event timestamps drive grading. Timing calibration uses the median of at least four taps, capped at ±180 ms. Song records use accuracy and extra taps cost points. No rehearsal or lesson can change a personal best.
+
+[Timing checks](17-beat-lanes/tests/README.md) cover timing tolerance, scoring, missed notes, split chords, empty runs, calibration and 12,000 runs with jitter. The S III campaign used a memorized score timed to the visible count-in. All 154 notes registered across eight tracks including two-pointer chords. PSS samples ranged from 28,827 to 29,680 KiB during that run.
+
+A replay of the finale recorded 0/34 hits and correctly offered another attempt. Although the script sent no lane presses on that replay, telemetry recorded six extra taps of unknown origin. The lesson registered the first and fourth taps, including a pause before the last note, and reported two misses and one extra tap.
+
+The slow rehearsal of Two thumbs recorded 18/18 hits at 98% without a campaign pass. The calibration screen registered all ten taps. The [195-second tour](17-beat-lanes/evidence/telemetry.txt) sampled 60.0–60.5 FPS with one 36 ms frame. Battery temperature started at 32.7 °C. Longer soak, actual speaker latency and human learning curve remain open.
+
+[Separate repeat of Night train](17-beat-lanes/evidence/empty.png) recorded 34 misses and zero extra taps. It offered slow practice, replay and track selection. The six stray taps did not recur.

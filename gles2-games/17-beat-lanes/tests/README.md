@@ -1,0 +1,16 @@
+# Beat Lanes checks
+
+With JDK 17, run in the game directory.
+
+```sh
+out=$(mktemp -d)
+javac -d "$out" app/src/main/java/com/ksu/phonegames/beat_lanes/Chart.java tests/ChartTest.java
+java -cp "$out" com.ksu.phonegames.beat_lanes.ChartTest
+python3 ../verify_tour.py 17 --output /tmp/beat-run
+```
+
+The Java suite probes the boundaries of the lesson window, queued input, wrong lanes, extra taps, an empty run in every stage, signed timing offsets and 12,000 runs with up to 120 ms of jitter. It checks note registration separately from the 70% grade requirement.
+
+The touch tour uses a memorized score, like playing sheet music. It synchronizes to the visible count-in via accessibility. It sends DOWN and UP at the bottom pads and uses two simultaneous pointers for the linked notes. It has no access to the live playback head, scoring or future notes. The tests include all eight normal tracks, a silent player on the finale, a lesson with two intentional misses and pause before the final note, a slow two-thumb rehearsal, and a timing check. Practice results do not advance the tour.
+
+Listening with the actual speaker and testing comfort with different thumb reaches still require a person. Touch automation can check recognition of chords and timing drift, but cannot measure how the drums sound or how comfortable the patterns feel.

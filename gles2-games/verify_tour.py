@@ -6,6 +6,7 @@ import os
 import re
 import subprocess
 import time
+import zlib
 
 ROOT = Path(__file__).resolve().parent
 
@@ -13,6 +14,20 @@ ROOT = Path(__file__).resolve().parent
 def run(*args, capture=True, **kwargs):
     return subprocess.run(args, check=True, stdout=subprocess.PIPE if capture else None,
                           text=True, **kwargs).stdout
+
+
+def valid_capture(raw):
+    if not raw.startswith(b"\x89PNG\r\n\x1a\n"):
+        return False
+    i = 8
+    while i+12 <= len(raw):
+        end = i + 8 + int.from_bytes(raw[i:i+4],"big")
+        if end+4 > len(raw) or zlib.crc32(raw[i+4:end]) != int.from_bytes(raw[end:end+4],"big"):
+            return False
+        if raw[i+4:i+8] == b"IEND":
+            return end+4 == len(raw)
+        i=end+4
+    return False
 
 
 def main():
@@ -50,6 +65,10 @@ def main():
     for n in range(args.runs):
         out = args.output/f"{folder.name}-{n+1}"
         out.mkdir(parents=True,exist_ok=False)
+        # Remove previous test images so evidence belongs to this run.
+        for name in run(*adb,"shell","run-as",app,"ls","cache").split():
+            if re.fullmatch(r"[a-zA-Z0-9_-]+\.png",name):
+                run(*adb,"shell","run-as",app,"rm","cache/"+name)
         tests = [None]
         if package.endswith("clockwork_workshop"):
             # Resets only the dedicated instrumentation sandbox.
@@ -68,6 +87,12 @@ def main():
                     except subprocess.TimeoutExpired:
                         ids = subprocess.run([*adb,"shell","pidof",app],stdout=subprocess.PIPE,text=True).stdout
                         seen.update(pid for pid in ids.split() if pid.isdigit())
+                        if ids.strip():
+                            mem = run(*adb,"shell","dumpsys","meminfo",app)
+                            match = re.search(r"TOTAL:\s+(\d+)",mem)
+                            if match:
+                                with (out/"pss-kib.txt").open("a") as data:
+                                    print(int(time.time()),match[1],file=data)
                         temp = run(*adb,"shell","dumpsys","battery")
                         with (out/"temperature.txt").open("a") as data:
                             for line in temp.splitlines():
@@ -86,9 +111,13 @@ def main():
         for name in run(*adb,"shell","run-as",app,"ls","cache").split():
             if not re.fullmatch(r"[a-zA-Z0-9_-]+\.png",name):
                 continue
-            raw = subprocess.check_output([*adb,"exec-out","run-as",app,"cat","cache/"+name])
-            if raw.startswith(b"\x89PNG") and raw.endswith(b"IEND\xaeB\x60\x82"):
-                (out/name).write_bytes(raw)
+            for attempt in range(3):
+                raw = subprocess.check_output([*adb,"exec-out","run-as",app,"cat","cache/"+name])
+                if valid_capture(raw):
+                    (out/name).write_bytes(raw)
+                    break
+            else:
+                raise RuntimeError("Invalid screen capture "+name)
 
 
 if __name__=="__main__":
