@@ -1,0 +1,94 @@
+package com.ksu.phonegames.game42;
+
+import static java.lang.Math.*;
+
+/** Indexed geometry. Vertex colors are packed RGBA little endian. Same indices feed depth and edge passes. */
+final class Batch {
+    final java.nio.ByteBuffer vertices;
+    final java.nio.ShortBuffer faces,lines;
+    int nv,nf,nl,objects;
+    double x0,y0,z0,cs=1,sn,cp=1,sp,cr=1,sr;
+    final double[] X=new double[8],Y=new double[8],Z=new double[8];
+    Batch(int maxVertices){
+        vertices=buffer(maxVertices*16);
+        faces=buffer(maxVertices*4).asShortBuffer();
+        lines=buffer(maxVertices*8).asShortBuffer();
+    }
+    static java.nio.ByteBuffer buffer(int n){
+        return java.nio.ByteBuffer.allocateDirect(n).order(java.nio.ByteOrder.nativeOrder());
+    }
+    void clear(){nv=nf=nl=objects=0;vertices.clear();faces.clear();lines.clear();}
+    void frame(double x,double y,double z,double yaw,double pitch,double roll){
+        x0=x;y0=y;z0=z;cs=cos(yaw);sn=sin(yaw);cp=cos(pitch);sp=sin(pitch);cr=cos(roll);sr=sin(roll);
+    }
+    void corner(int i,double r,double y,double f){
+        double u=r*cr+y*sr, v=y*cr-r*sr, w=f*cp-v*sp;
+        X[i]=x0+u*cs+w*sn;Y[i]=y0+v*cp+f*sp;Z[i]=z0+u*sn-w*cs;
+    }
+    void vertex(double x,double y,double z,int color){
+        vertices.putFloat((float)x).putFloat((float)y).putFloat((float)z);
+        vertices.putInt(0xff000000|((color&255)<<16)|(color&65280)|((color>>16)&255));
+        nv++;
+    }
+    void put(int i,int color){vertex(X[i],Y[i],Z[i],color);}
+    void tri(int a,int b,int c){
+        faces.put((short)a).put((short)b).put((short)c);nf+=3;
+    }
+    void edge(int a,int b){lines.put((short)a).put((short)b);nl+=2;}
+    void line(double x,double y,double z,double a,double b,double c,int rgb){
+        vertex(x,y,z,rgb);vertex(a,b,c,rgb);edge(nv-2,nv-1);
+    }
+    void endQuad(){
+        int n=nv-4;
+        tri(n,n+1,n+2);tri(n,n+2,n+3);
+        edge(n,n+1);edge(n+1,n+2);edge(n+2,n+3);edge(n+3,n);
+    }
+    void quad(int a,int b,int c,int d,int rgb){put(a,rgb);put(b,rgb);put(c,rgb);put(d,rgb);endQuad();}
+    static int shade(int c,int k){
+        return (((c&0xff00ff)*k>>>8)&0xff00ff)|(((c&0xff00)*k>>8)&0xff00);
+    }
+    void box(double x,double y,double f,double w,double h,double l,int c){
+        for(int i=0;i<8;i++)corner(i,x+((i&1)-.5)*w,y+(((i>>1)&1)-.5)*h,f+((i>>2)-.5)*l);
+        block(c);
+    }
+    void block(int c){
+        quad(2,3,7,6,c);
+        quad(0,1,3,2,shade(c,202));quad(4,5,7,6,shade(c,182));
+        quad(1,5,7,3,shade(c,158));quad(0,4,6,2,shade(c,226));
+        quad(0,1,5,4,shade(c,106));objects++;
+    }
+    void wheel(double r,double spin,int steps){
+        for(int i=0;i<steps;i++){
+            for(int j=0;j<2;j++){
+                double a=(i+j)*2*PI/steps+spin;
+                for(int k=0;k<2;k++){
+                    corner(2*j+k,(k-.5)*.22,sin(a)*r,cos(a)*r);
+                    corner(4+2*j+k,(k-.5)*.22,0,0);
+                }
+            }
+            quad(0,1,3,2,0x172330);
+            quad(4,0,2,6,i==0?0xc1d0cc:0x293746);
+            quad(5,1,3,7,i==0?0xc1d0cc:0x293746);
+        }
+    }
+    void stripe(double x,double y,double z,double u,double v,double w,double width,int color){
+        double scale=.5*width/max(.001,hypot(u-x,w-z)),rx=(w-z)*scale,rz=(x-u)*scale;
+        vertex(x+rx,y,z+rz,color);vertex(x-rx,y,z-rz,color);vertex(u-rx,v,w-rz,color);vertex(u+rx,v,w+rz,color);
+        endQuad();
+    }
+    void road(World.Road r){
+        int n=nv;
+        int c=r.material==World.LOOSE?0xb09b7f:r.material==World.DAMP?0x536f82:r.material==World.CURB?0xe2c6a3:0x62707c;
+        for(int i=0;i<r.x.length;i++){
+            vertex(r.x[i],r.y[i],r.z[i],c);
+            if(i>1)tri(n,n+i-1,n+i);
+            if(i>0)edge(n+i-1,n+i);
+        }
+        edge(nv-1,n);objects++;
+    }
+    void solid(World.Solid s){
+        frame(s.x,s.bottom,s.z,s.yaw,0,0);
+        int c=s.kind==World.PILLAR?0xe88958:s.kind==World.RAIL?0xf3cc84:s.kind==World.DECK?0xaf5548:s.kind==World.BUILDING?0x94a2a9:0x8896a3;
+        box(0,.5*(s.top-s.bottom),0,s.width,s.top-s.bottom,s.length,c);
+    }
+}

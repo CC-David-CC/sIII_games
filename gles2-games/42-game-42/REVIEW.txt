@@ -1,0 +1,7 @@
+Game 42 · Quay / Freight / Heights
+Starting revision a07c70339656f8c4dda08d7c54c326c9e1ca49f3259ed72f15fcb4c6a027606c.
+New project. Game 31 provides a local GLES integration precedent. Game 36
+uses the shared Canvas view. This project keeps the GL scene, physics,
+instrumentation and frame pacing local and leaves both games untouched.
+First gate is the untextured proving ground, then a stacked route, then a
+connected city. Keep presentation measurements separate from simulation.

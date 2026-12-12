@@ -1,0 +1,152 @@
+Game 42
+Codex goal
+Build, play, measure, and refine Game 42, an original third-person 3D city driving game for the Samsung Galaxy S III SPH-L710 running Android 7.1.2, portrait 720 × 1280, OpenGL ES 2.0. Deliver it as an independent installable Android game in CC-David-CC/sIII_games. Target a steady, well-paced 30 FPS on that phone during real gameplay.
+
+Take inspiration from the freedom of choosing a street, making a bad turn, and improvising your way across town in early 3D open-world driving games. Give it responsive modern touch controls, a readable camera, believable traction, and instant retries. Invent every street, car, landmark, interface, sound and challenge. Stay in the car. Spend the entire budget on making driving interesting.
+
+The governing test is whether you want another run while the city is still wireframe. Get the driving, contact geometry and camera right first. Then make the best-looking game the actual phone can sustain. You own the implementation, tuning, art direction, profiling and iteration. Continue through working code, tests, APK and evidence. A design document or a scripted demonstration alone does not complete this goal.
+1. The drive to build around
+Start with the car idling at a waterfront garage. Ahead, a bright ribbed bridge frames a hilltop water tower. Put the first fork close enough to reach within ten seconds. The wide ramp takes you over the freight yard. The service lane ducks under that same bridge, threads between a loading dock and its pillars, then climbs through a pair of switchbacks. You can see cars traveling on the other level. Both routes lead to the tower.
+
+On the descent you carry too much speed, clip a curb, catch the slide, skim a wall, miss the turn and take an alley. The camera pulls in for the alley and opens out at the quay. A van rolls through the next junction. You brake, turn behind it and slide to a stop inside the garage box. Immediately try again because you think the lower road saves four seconds.
+
+Make this entire drive possible in either direction, in a single uninterrupted world, with ordinary controls. Nothing should force those events. The driver creates the story. Keep all streets usable outside missions. Make the tower and bridge recognizable from their silhouettes alone.
+2. Integrate with the arcade
+- Inspect the current checkout, local instructions, project numbering, root README, gles2-games/{README,MODELS,PROGRESS}.md, game 31, game 36, core, check_models.py and verify_tour.py. Record the starting revision. Preserve unrelated work. If 42 already exists, inspect and extend the intended project without overwriting an unrelated game.
+- Use gles2-games/42-game-42/ if available. Keep the launcher title Game 42, a unique application ID, an original icon, a normal independent APK and the isolated .tour build. Follow the existing Gradle wrapper and SDK conventions. Include GOALS.txt, REVIEW.txt, tests/README.md and concise catalog and progress entries.
+- Keep the simulation directly executable by the existing JVM model runner. Prefer plain Java for simulation and Kotlin for Android integration where consistent with the checkout. Share the same production simulation between phone and tests.
+- Inspect how core draws. Its Canvas-based view may be useful for menus or existing conventions. Give the driving scene a real depth-tested GLES 2.0 surface if the shared view cannot provide one. Keep that adaptation local. Avoid a framework rewrite, heavyweight engine, mandatory network access, runtime asset downloads or dependence on GLES 3 features.
+- Make the game playable offline from a fresh launch. Keep all normal driving features available in the regular build. Test automation and privileged instrumentation belong only in the isolated build. Preserve existing saves and other installed games.
+3. Playable scope
+Free Drive is one tap away. The first launch offers a skippable, hands-on introduction in the garage yard. Teach accelerating, steering, stopping, reversing, camera look and recovery with actions. Afterward, drop the player into the city without a menu interruption. Provide pause, continue, restart event, return to garage, sound settings and a way to revisit the lesson.
+
+One compact city. Build three connected neighborhoods with distinct driving problems. Aim for 4–6 km of unique road centerline, at least 12 real junctions offering route choice, three independent loops and two meaningful shortcuts. Count a two-way road once. Prefer a smaller, carefully tuned network over empty mileage. Report the measured network and any scope changes. The following features are required.
+Area	Driving problem	Recognizable geometry
+Quay	Momentum, braking distance and fast sweepers	Waterfront boulevard, cranes, open apron, protected water edge
+Freight yard	Precision, occlusion and route choice	Pillars, offset gates, narrow cut-through, tunnel and bridge approach
+Heights	Grip and sight distance	Switchbacks, banked bend, climb, crest, downhill braking zone and tower
+
+
+Connect the neighborhoods so each can be entered and exited by multiple routes. Include a genuinely stacked crossing, a transition between decks via a ramp, a short safe jump with a driveable landing and bypass, a graded curb, loose shoulder, dead end with reversing room, and a practice apron with marked distances, slalom and parking bays. Give every outer boundary a visible explanation. No invisible track corridor, automatic turn selection, loading screen between streets or reset for leaving a planned route.
+
+Three vehicles, all available in practice. Start with a forgiving compact. Add a short rear-drive coupe that can hold a controllable slide and a longer, heavier delivery van with a wider turning circle. Give each distinct dimensions, wheelbase, steering response, torque delivery, grip balance, damping and braking behavior. Make their differences obvious on the same slalom even with identical paint. All must fit compulsory routes. Clearly mark any optional tight cut the van cannot use. Save the last vehicle and separate bests by vehicle and event.
+
+Six scored drives plus free exploration. Build these from the same streets, cars and event rules. Let players retry in one tap, practice without a clock and see why time or a medal was lost.
+Drive	Objective	What it reveals
+Stop Line	Accelerate down the apron, then stop fully in a marked box for one second	Brake modulation, full vehicle containment
+Thread the Yard	Clear alternating gates, turn around and reverse into a bay	Low-speed precision, steering lock, reverse camera
+High Road	Climb by the bridge, pass the tower and descend through the bends	Grades, weight transfer, crest visibility
+Low Road	Pass under the bridge and negotiate the service lane cleanly	Deck identity, side clearance, glancing impacts
+Cross Town	Reach the tower by any route and return via a different branch	Navigation, rerouting, traffic and shortcuts
+The 42 Run	Complete a continuous city circuit linking all three areas, both levels and a final garage stop	Combined endurance and consistency
+
+
+Define ordered, directional gates across the intended road volume. Test swept passage so fast crossings count. Reject wrong level, wrong order, backwards crossing, spawn inside, oscillation for double credit and recovery through a gate. For Cross Town record the actual outbound and return branch choices. Allow missed turns and legal backtracking. Use clear directional signs and a small next-turn or bearing cue. Never let navigation steer the car.
+
+Award bronze, silver and gold using documented clean runs. Bronze should tolerate a mistake, silver should reward a good line, and gold should require commitment. Demonstrate that every gold target is achievable with the appropriate car and ordinary inputs before calling it balanced. Record splits and best valid results locally. Offer a translucent, non-colliding personal-best ghost for timed events, with an off switch. Keep its playback independent of traffic physics. Invalidate incompatible recordings when world or physics revisions change.
+4. Driving model
+Use meters, seconds and radians internally. Document axes, scale, center of mass, axle locations and the sign of steering. Start near a 4 m compact on 3.3 m lanes. Give the player room to learn. Tune against measurable results, then refine by driving.
+- Advance the simulation on a fixed clock, initially 60 Hz, with timestamped input and interpolated rendering. A 30 FPS render normally spans two physics ticks. Bound catch-up after stalls, report discarded time, keep event timing fair and clear the accumulator on resume. No speed, grip, camera or scoring behavior tied to rendered frame count.
+- Preserve velocity independently of facing. Model longitudinal speed, lateral slip, yaw and rotational inertia. Use steering geometry at parking speeds and finite grip at speed. Blend continuously through zero speed and reverse. Wheels steer the moving car. Turning the wheel at rest cannot spin the body.
+- Represent front and rear tire behavior separately. Acceleration and braking consume available cornering grip. Account for load transfer or a measured approximation, rolling resistance, drag and gravity on slopes. Let excess entry speed produce understeer. Rear grip loss should allow oversteer that can be caught with countersteering. Handbrake acts at the rear. Avoid a scripted drift angle or a yaw animation.
+- Track support at all four wheel locations or an equivalently expressive contact model. Resolve suspension travel, terrain normals, pitch, roll, compression, droop and loss of contact. A wheel over an edge cannot provide full traction. When airborne, preserve momentum and gravity, remove unsupported drive and steering forces, and damp the landing. Ground adhesion must never pull the car through a deck or glue it to a crest.
+- Asphalt, loose shoulder and painted or damp low-grip pavement must produce repeatably different behavior. Blend mixed wheel contacts. No abrupt speed assignment when a tire crosses a material boundary.
+- Make normal lift-off useful for tightening a line. Allow simultaneous steering and braking. Separate full stop from reverse engagement with an intentional hold or explicit reverse control. Prevent instant direction flips. Use a gentle assist if needed for thumb play, document it and prove it cannot follow a route on its own.
+- First compact tuning targets on flat dry pavement are 0–60 km/h in 4–6 s, 60–0 km/h in 15–22 m from brake application, a 10–12 m curb-to-curb turning diameter and 115–135 km/h top speed. Treat these as starting values. Report actual results for all three cars, including reverse speed, coast-down and loose-surface stopping distance. Explain revisions using measured handling and city scale.
+- Connect feedback to the simulation. Front wheels steer, wheel rotation follows travel, body motion reflects loading, brake and reverse lights follow actual state. Tie engine pitch to drivetrain speed, tire sound to slip, impact sound to impulse and surface sound to contact. Avoid repeating the crash sound every tick while scraping.
+5. Geometry and collision contract
+One authored world supplies the visible surfaces, physical contacts, navigation and diagnostics. Separate optimized meshes and colliders are fine when derived from common dimensions and transforms. Every collision feature needs a stable ID and a way to trace it to its source. Every driveable surface needs elevation, extent, normal and material. Preserve vertical separation in road queries, camera tests, gate tests, traffic and recovery.
+1. Use a bounded local broad phase and a narrow phase appropriate to oriented moving bodies. Give cars meaningful corners, sides, height and overhang. A center point, single sphere or centerline distance cannot represent a car negotiating a narrow gap.
+2. Resolve the earliest relevant impacts using sweeps, conservative advancement or validated bounded substeps. Account for relative motion and rotation. Consume remaining time safely, resolve simultaneous contacts consistently, cap iterations and expose exhaustion. Test thin objects at maximum achievable closing speed, including downhill travel.
+3. Respond at contact points. Remove inward velocity, preserve plausible tangential motion, apply friction, limited restitution and off-center yaw. Separate overlap without injecting launch energy. Support sustained sliding along walls, corner pinches, rear impacts, sideswipes and stationary queues. A rub should cost less than a direct hit.
+4. Distinguish driveable road, mountable curb, rigid wall, guardrail, bridge underside, pillar, decorative detail and trigger. A shallow curb should lift a tire. A tall barrier should stop the body. Give visible solid boundaries collision coverage. Keep tiny cosmetic details out of the driving line.
+5. At stacked roads choose support by reachable wheel travel and continuous physical motion. Check the underside and edges. The highest surface at a horizontal position is an invalid general rule. Never transfer levels without driving a connection or physically landing.
+6. Store recent stable, legal poses with deck identity. Recovery checks clearance against nearby traffic, returns to the last safe location and clears residual motion. Require a deliberate recovery action except for genuine out-of-world failure. Mark recovered timed runs as practice, keep prior records intact and explain the result. Never use automatic teleportation to conceal ordinary solver failures.
+Required inspection views
+Make inspection available from pause in the normal game without a developer workstation. Switching views must preserve the live session, vehicle pose, traffic, clock state and input rules.
+View	Draw from
+Road test	Flat shaded, depth-tested surfaces with clear silhouettes, lane edges and contact shadows
+Wireframe	Actual indexed geometry edges, including wheels, barriers, ramps and structures. Provide hidden-line depth rejection and an optional see-through view
+Collision	Actual active collision shapes, wheel probes, support points, normals, swept volumes, gate volumes, deck IDs and camera obstruction probe
+Finished	Best measured visual treatment, with optional collision overlay on top
+
+
+Generate GLES 2.0 line geometry explicitly. Avoid assuming desktop polygon mode. Distinguish contact types with labels or line patterns in addition to color. Allow freeze, single physics tick, orbit and return to chase. Display speed, lateral speed, yaw rate, steering, throttle, brake, wheel support, slip, material, nearby candidate count, active contacts and timing in readable pages. Inspecting a scored run with time manipulation makes it practice. Capture matched views from identical frozen poses over and under the bridge, during a wall scrape and at a landing.
+6. Controls, camera and traffic
+Two thumbs in portrait. Start with a floating horizontal analog steering zone on the lower left and a right-thumb pedal area with proportional throttle and brake. Provide a handbrake gesture or reachable button that still permits full steering with two thumbs. Make it possible to brake into a corner, initiate a slide and feed throttle back in without lifting the steering thumb. Show current inputs subtly. Allow mirrored layout, steering sensitivity and sound mute. Keep the road visible above the hands.
+
+Track touch ownership by pointer ID. Handle crossed fingers, lifting in either order, dragging beyond bounds, cancellation, interrupted gestures, system Back, focus loss and resume. Release all held inputs on interruption. Prevent a pause touch from becoming acceleration. Drive the full campaign without tilt, keyboard, controller, network or three-finger chords.
+
+Chase camera. Use a damped target with modest speed-dependent distance and forward look. Blend body heading and travel direction so the camera lets the driver see through a slide. Keep a stable horizon over curbs. Avoid rapid flips near zero speed. Provide a purposeful reverse view and a manual look-back, with smooth return. Keep the nearest part of the car visible enough to place its wheels.
+
+Sweep a volume accounting for the near plane between target and desired camera. Pull in promptly near walls, bridge beams and tunnel mouths, ease out when clear. Test backing toward a wall, driving beneath a low beam, cresting, reversing after a spin and exiting a tight alley. A camera debug ray alone is insufficient if the screen corners clip. Keep the next useful turn visible. Avoid screen shake that conceals steering cues.
+
+Traffic. Add ordinary cars and vans using the same street geometry and collidable dimensions as the player. Start with eight active nearby vehicles in the busy qualification scene. Maintain believable spacing, lane following, yielding, turning, braking for obstructions and recovery from a blocked junction. Give each a seeded route. Let the driver cause a queue, then watch it clear. No invisible pushing, visible spawn, despawn on contact, or teleport of an involved vehicle. Simpler distant simulation is acceptable outside interaction range. Keep traffic density and behavior identical across quality levels for a given seed. Include a quiet practice option.
+7. Earn the graphics budget
+Begin with one car, the practice apron, a wall and the stacked crossing. Build the complete reference drive in road-test and wireframe views. Validate control, collision, camera and performance before investing in decorative art. Save a baseline capture and timings. Carry the same playable geometry into the final renderer.
+
+Choose a coherent original visual identity. A suggested direction is late-afternoon harbor light, muted blue shadows, warm concrete, red steel trusses, a bright ivory tower and a saturated player car. Preserve the city’s identity if textures are removed. Give the three neighborhoods different silhouettes, palettes, pavement and signs. Use lane paint, curb rhythm, near-field posts and distant landmarks to communicate speed, curvature and route choice. Keep the van distinguishable from the coupe at a glance.
+
+Prioritize in this order and measure each addition on the reference route.
+1. Clear road edges, readable depth, aligned tires and contact shadows, visible openings and unambiguous barriers.
+2. Distinct car bodies, windows, wheels, steering, lights and suspension. Legible street signs and original landmarks.
+3. Baked directional shading, vertex color, inexpensive ambient occlusion, sky gradient, distance haze, texture atlases and controlled material highlights.
+4. Nearby architectural variation, road wear, skid marks, dust, restrained impact effects and other details only where they improve motion or place.
+Profile CPU submission, GPU fill, geometry, memory and allocation pressure before choosing optimizations. Consider static spatial batches, indexed buffers, frustum culling, distance detail, pooled effects, front-to-back opaque drawing and tight transparency bounds. Keep HUD at native resolution. If 3D resolution must change, disclose actual dimensions, filtering and time spent at each level. Preserve obstacle visibility at least through stopping distance plus reaction margin. Never cull a collision hazard just because its decorative detail is expensive.
+
+Experiment with at least two meaningful improvements beyond the first passing shaded build. For each, compare matching frames in motion and at rest, frame-time tails and memory. Retain the best combination that passes. State why a rejected improvement was too costly or visually worse. Do not stop at plain boxes just because they run fast. Do not spend frame time on detail the phone cannot resolve.
+8. Performance contract
+A passing result belongs to a named APK, device and quality configuration. Target one new gameplay frame every 33.33 ms. Pace rendering against the display. Keep physics and input responsive between frames. Aim for headroom on both CPU and GPU. Avoid busy waiting and per-frame garbage.
+
+Qualification run. On the physical SPH-L710 verify model, OS, surface dimensions, refresh behavior, GL vendor, renderer and version. Record build revision, APK SHA-256, selected quality, power/charging state, initial temperature if available and active traffic. Warm up with two minutes of driving. Then measure 15 uninterrupted minutes of the default finished view, repeating a documented five-minute workload three times.
+Time in each loop	Required work
+0–60 s	Full-speed waterfront run, long sight lines and hard stop
+60–120 s	Dense junction, eight active traffic vehicles, turns and a queue
+120–180 s	Upper bridge, switchbacks, crest, jump and landing
+180–240 s	Lower road, pillars, tunnel, alley and reverse maneuver
+240–300 s	Controlled sideswipe, wall scrape, handbrake turn and return to start area
+
+
+Use normal control inputs or a recorded input stream through the production input path. Document coverage from positions, speeds and events. Repeat a missed workload segment in a new qualifying run. Do not count menus, parked idle time, frozen diagnostics, loading screens or duplicated frames as driving throughput. Keep continuous in-drive hitches, garbage collections and chunk transitions in the data. Capture screenshots and video separately from timed runs.
+
+Pass criteria for the paced 30 FPS profile
+- At least 29.5 unique displayed gameplay frames per second over the run and at least 29.0 in every rolling 10-second window, evaluated every second.
+- 95th percentile displayed frame interval at most 35 ms, 99th at most 51 ms, no interval above 100 ms. Report longest hitch, counts above 40/51/100 ms, and first versus last five minutes.
+- No sustained simulation slowdown, unreported time drops, input lock, crash, ANR, memory exhaustion or increasing retained resources on repeated loops. Report memory samples by minute, simulation ticks versus elapsed time and peak active object counts.
+- Measure the road-test and wireframe views separately for at least one busy minute each against the same pacing targets. Report collision overlay overhead separately. Dense interactive diagnostics may run slower, but toggling them off must fully restore normal performance.
+Use actual presentation timestamps for the game surface where accessible. Validate timestamp units, monotonicity, missing samples and ring-buffer coverage. A 60 Hz panel can display the same frame twice. Count distinct presented buffers. Record simulation, render submission and presentation separately. A draw callback counter, swap return time, emulator number or unrelated UI layer alone cannot certify displayed FPS. If device tools only expose submission timing, publish that result explicitly and mark display pacing unverified. Include the raw samples, analysis command and summary. Verify that the regular APK behaves like the instrumented workload. Never claim sustained phone performance from a host test.
+
+If the target fails, reproduce the worst segment, identify the bottleneck, change one meaningful variable and retest. Trim optional effects, overdraw, distant detail or 3D resolution before compromising readability. Keep route, collision, traffic, controls and scoring invariant. Report the highest passing profile and retain the failed comparison. If none pass, state the measured shortfall.
+9. Evidence that the game works
+Build a small replay format with world revision, tuning version, seed, initial state and tick-indexed control changes. Record periodic state checksums and enough state to diagnose the first divergence. Never replay by assigning the player's transform. Ghost display may sample recorded poses but cannot drive validation. Use the production simulation in all tests. Keep race time tied to active elapsed time and invalidate a scored attempt if simulation time must be discarded. Supply reproducible commands and machine-readable results.
+JVM checks
+Test	Required observation
+Clock independence	Same seed and controls under 20, 30, 60 and irregular render schedules reach the same simulation state on matching ticks within declared tolerances. Separately test a long stall and resume.
+Handling	Measure each car on the apron. Check stop, reverse, symmetric circles, slalom, mixed grip, handbrake and countersteer. Demonstrate lower grip increases stopping distance and van needs more turning room.
+Thin barriers	Sweep into a 10 cm barrier at maximum reachable speed, frontal and shallow, forward and reverse, with varied tick phase. Zero pass-throughs. Test a rotating corner and two approaching cars too.
+Clearance	At straight alignment a corridor 20 cm wider than the body admits it. One 10 cm narrower blocks it. Vary yaw. Check visible corner and collider alignment against source dimensions.
+Contact stability	Scrape a long segmented wall, rest against a slope barrier, pinch between vehicles, collide off-center and settle after landing. Measure penetration, jitter and energy. Fail on explosive response, nonfinite state or persistent overlap beyond documented tolerance.
+Stacked crossing	Traverse both decks in both directions. Stop one car above another. No false contact, gate, support, traffic yield or recovery across levels. Verify ramp transition, underside clearance, edge departure and landing.
+World audit	Check road connectivity, seams, grade transitions, spawn clearance, gate direction, mandatory van clearance, reachable parking bays and matching render/collision transforms. Report offending IDs and coordinates.
+Scoring	Prove valid completions and reject skipped gates, wrong level, backwards crossing, recovery shortcuts, partial parking, replay mismatch and a repeated branch on Cross Town. Prior bests survive failure and restart.
+Robustness	Run at least 100 seeded one-minute drives mixing extreme inputs, traffic and contact-rich starts. Report coverage, first failing seed and replay. Assert bounded state, progress of time and solver health. Random drives supplement targeted tests.
+
+
+Add a regression case for every material bug fixed. Use independent expected measurements or geometric checks wherever possible. Include at least one negative control showing that the test suite actually catches a broken invariant, for example a synthetic pair of coincident decks with a deliberately wrong gate assignment.
+Phone checks
+- Run the repo model and tour commands from gles2-games. Start with python3 check_models.py 42 and python3 verify_tour.py 42 --fresh --runs 2 --output <new-directory>. Adapt to the current harness if necessary and document exact commands. Run related and full model checks if shared code changes.
+- In the isolated tour use genuine touch sequences, including concurrent pointers. Launch fresh, finish the lesson, choose a car, complete a scored drive, retry, switch cameras and views, pause with pedals held, resume, background, reopen and verify saved records. Include one intentional unsuccessful attempt and prove the best remains unchanged. Keep tests independent of live save data.
+- Complete all six events through the ordinary control path. Label each result as human touch, automated touch, recorded controls or host simulation. Include at least one continuous device run of The 42 Run from start to result without checkpoints injected, invulnerability, pose edits or special test physics.
+- Check surface recreation, audio interruption, repeated restarts and process restoration. Restore to safe pause or the garage after interrupted play. Never award elapsed background time as a record. Rebuild without -PtourTest and check the regular APK independently.
+- Inspect matched screenshots for floating wheels, hidden barriers, deck clipping, text size, thumb occlusion, missing road, pop-in and camera failures. Keep a short real-time driving clip if capture is available. Do not claim human driving feel from automated input. Provide a short human playtest route and leave subjective judgments open when untested.
+10. Execution order and handoff
+1. Proving ground. Install a controllable compact with correct scale, reverse, analog steering, chase camera, wireframe and live colliders. Measure braking, turning and wall contact.
+2. Stacked crossing. Prove upper and lower paths, camera clearance, ramps, wheel support, recovery and repeatable input. Fix geometry assumptions here before building the city.
+3. Complete graybox. Drive the opening route both ways. Finish all streets, traffic, vehicles and events in simple shading. Run the full model checks and capture a baseline. Tune the fun before decoration.
+4. Finished game. Add art, sound, records, ghost, onboarding and polish. Measure visual upgrades against identical drives. Iterate on the phone.
+5. Qualification. Build clean, run tours, soak, inspect results, fix failures, rerun affected tests and update the tracker honestly.
+If the phone is unavailable, continue all host, build, replay, asset and test work that can be done. Supply a single documented command or script for collecting the missing on-device evidence when connected. Keep physical qualification explicitly pending. Never substitute a weaker test without labeling what remains unknown.
+
+Deliver source, reproducible build and installation commands, normal APK location and hash, test suite, input recordings, compact evidence bundle, performance analysis and a short REVIEW.txt. Keep large generated artifacts out of version control according to repository practice. Include a table of requirements marked passed, failed or unverified, each linked to its evidence. Report the most consequential remaining defect first.
+
+Final acceptance drive: Hand someone the phone. Let them choose the van, descend from the tower, miss the service turn, improvise a route under the bridge, reverse out of a bad angle and park at the quay. Then let them choose the coupe, enter Low Road and try to beat their first clean run. Freeze anywhere and show exactly what the tires, body and camera are touching. Resume into the same city. The geometry must explain the result, the controls must let the driver improve it, and the frame-time trace must show what the phone actually delivered.

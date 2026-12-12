@@ -1,0 +1,8 @@
+12-12 04:53:29.374 31329 31346 I RoadTest: event=6 gate=5 tick=4390
+12-12 04:53:37.274 31329 31346 I RoadTest: event=6 gate=6 tick=4864
+12-12 04:53:51.955 31329 31346 I RoadTest: event=6 ticks=5742 penalty=0 gate=6 practice=false mismatch=-1 xyz=0.021929057906483997,-5.667115056740447E-19,0.015730958071797294
+Success
+com.ksu.phonegames.game42.RoadTour:.
+Test results for InstrumentationTestRunner=.
+Time: 330.295
+OK (1 test)

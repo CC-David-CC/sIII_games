@@ -1,0 +1,21 @@
+Checking 42-game-42
+audio,idle_hz=32.0,drive_hz=104.0,idle_rms=605,drive_rms=2036,hit_rms=10856
+camera,frames=33228,near_samples=299052,min_solid_margin_m=0.1682004782909651
+clock,schedules=4,ticks_each=1200,hash_mismatches=0,stall_dropped_ticks=112
+test,model,to60s,stop_m,diam_m,max_kmh,reverse_kmh,coast60to40_m,loose_m,damp_m,mixed_m,slalom_error_m,side_no_hand,side_hand,side_caught
+handling,0,4.133,16.531,11.337,122.662,24.181,168.608,23.602,18.069,18.449,0.387,-0.004,-4.524,-0.252
+handling,1,3.200,13.723,10.426,142.833,27.803,168.608,22.268,16.946,18.645,0.399,-0.008,-4.304,-0.253
+handling,2,5.367,17.826,14.671,109.523,20.578,168.608,25.593,19.570,20.379,0.405,-0.003,-0.175,0.006
+impact,thin_trials=2460,max_overlap_m=0.0003885,peak_gain_J=0.00000,slope_jitter_m=0.0000000
+18 clean event runs and input replays passed (host)
+scoring,sweep=pass,parking=pass,branches=pass,recovery=pass,mismatch_tick=60
+stress,seeds=0..99,ticks=360000,traffic=8,metres=22260.4,early_contact_drives=20,contact_ticks=48550,car_ticks=1985,queue_ticks=6997,reverse_ticks=105037,hand_ticks=40634,air_ticks=205,upper_ticks=100397,dry=342785,loose=2927,damp=11705,curb=2583,max_speed_m_s=29.585,peak_candidates=7,peak_contacts=4,max_overlap_m=0.000224,first_failure=none
+jump,0,seconds=0.6833,peak_m=1.6432,exit_m_s=17.0137
+jump,1,seconds=0.7000,peak_m=1.6416,exit_m_s=17.0057
+jump,2,seconds=0.6500,peak_m=1.6314,exit_m_s=17.0229
+support,bridge_traversals=12,vertical_drops=24,max_compression_m=0.115008,max_settled_y_plus_vy=0.00000707
+queue,ticks_two_or_more=979,ticks_clear_after_release=504
+traffic,seed=42,s=180,contacts=0,shortest_m=1411,queue_ticks=90
+traffic,seed=64,s=180,contacts=0,shortest_m=1319,queue_ticks=452
+  PASS  20.3s
+1/1 games passed, 10 checks passed
