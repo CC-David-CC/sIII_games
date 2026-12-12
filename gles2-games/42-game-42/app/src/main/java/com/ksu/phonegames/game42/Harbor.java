@@ -67,8 +67,20 @@ final class Harbor {
             b.box(w*.18,.79,0,min(9,w*.43),1.1,min(6,l*.48),0x759495);
             for(int i=-1;i<=1;i+=2){
                 for(int j=0;j<h-2;j+=3){
-                    b.panel(0,-1.55-j,i*(l*.5+.035),w*.93,1.38,0x31526a);
+                    int glass=(s.id+j)%3==0?0x27546d:0x31526a;
+                    b.panel(0,-1.55-j,i*(l*.5+.035),w*.93,1.38,glass);
+                    // Offsets keep the panes clear of the facade in a 16-bit depth buffer.
+                    for(int k=0;k<3;k++){
+                        double u=((s.id*29+j*7+k*31)%89/100.-.44)*w;
+                        b.panel(u,-1.55-j,i*(l*.5+.073),1.65,1.2,k==0?0xffcc7a:0x80b0bb);
+                    }
                     b.box(i*(w*.5+.032),-1.55-j,0,.05,1.38,l*.93,0x406578);
+                }
+                // Painted ground-floor lintels and a different canopy per district.
+                if(h>4){
+                    int stripe=s.z<-236?0x2a777d:s.z<-46?STEEL:0x187580;
+                    b.box(0,-h+2.75,i*(l*.5+.16),w*.96,.44,.46,stripe);
+                    b.panel(0,-h+2.93,i*(l*.5+.41),w*.93,.09,IVORY);
                 }
                 for(double x=4;x<w-1;x+=5)b.panel(x-w/2,-h*.5,i*(l*.5+.089),.32,h,IVORY);
                 for(double z=4;z<l-1;z+=5)b.box(i*(w*.5+.098),-h*.5,z-l/2,.11,h,.27,IVORY);
@@ -77,6 +89,11 @@ final class Harbor {
             double rise=3+10*sin(PI*(-s.z-60)/176);
             b.box(0,rise*.5,0,.34,rise,.38,STEEL);
             b.box(0,rise,0,.44,.56,4.03,STEEL);
+            if((((int)-s.z)/4)%3==0){
+                b.box(0,.52,0,.42,.31,.43,IVORY);
+                b.panel(0,.52,.23,.29,.18,0xffac36);
+                b.panel(0,.52,-.23,.29,.18,0xffac36);
+            }
             if(s.z==-126||s.z==-174||s.z==-150){
                 if(s.x>0)b.box(-s.x,rise,0,s.x*2,.6,.6,STEEL);
                 b.box(0,rise+.65,0,.53,.8,.53,IVORY);
@@ -104,19 +121,56 @@ final class Harbor {
             }
         }
     }
-    static void sky(Batch b,Chase cam){
+    /** Beyond the promenade railing. Kept in a static map chunk with the water. */
+    static void harbor(Batch b){
+        for(int i=-1;i<=1;i++){
+            b.frame(i*81+12,-1.26,148+7*i,.6+i,0,0);
+            b.taper(-.65,1.25,4,13,0,7.8,26,0,0x183247);
+            b.box(0,1.33,0,7.9,.24,26.1,STEEL);
+            b.box(0,2.56,0,6.4,2.3,19,IVORY);
+            b.box(0,2.85,0,6.53,1.01,19.18,0x224e65);
+            b.box(0,4.46,-4,5.8,1.63,7,IVORY);
+            b.box(0,4.7,-4,5.95,.68,7.1,0x224e65);
+            b.box(0,5.35,-4,6.22,.2,7.42,STEEL);
+            b.box(0,5.1,3,2.38,3,2.55,0x246b78);
+            b.box(0,6.45,3,2.47,.4,2.68,IVORY);
+            b.box(0,7,-4,.21,3.38,.21,IVORY);
+            b.box(0,8.6,-4,.35,.36,.35,0xffcf45);
+        }
+        // Broken streaks of skylight on the water.
+        for(int k=0;k<120;k++){
+            double x=k*71%418-209,z=126+k*37%78;
+            b.stripe(x,-1.40,z,x+2+k%8,-1.40,z,.24,k%3==0?0x84caca:0x46a2ac);
+        }
+    }
+    static void sky(Batch b,Chase cam,boolean dusk){
         // Curved horizon around the eye. The sea and all solid geometry render in front.
         for(int j=0;j<12;j++){
             double a=j*PI/6,beta=(j+1)*PI/6;
             double ax=cam.x+cos(a)*432,az=cam.z+sin(a)*432;
             double bx=cam.x+cos(beta)*432,bz=cam.z+sin(beta)*432;
-            int bright=0xffd9aa;
+            int bright=dusk?0xf69c7e:0xffd8a1;
             for(int k=0;k<2;k++){
                 double y0=cam.y+(k==0?-60:0),y1=cam.y+(k==0?0:282);
-                int lower=k==0?0xd1bca8:bright, upper=k==0?bright:0x4c91bd;
+                int lower=k==0?0xd1bca8:bright, upper=k==0?bright:dusk?0x20244b:0x2682b6;
                 b.vertex(ax,y0,az,lower);b.vertex(bx,y0,bz,lower);
                 b.vertex(bx,y1,bz,upper);b.vertex(ax,y1,az,upper);b.endQuad();
             }
+        }
+        // Warm disc and wispy banks drawn in a single depth-tested sky batch.
+        double u=cam.x-74,y=cam.y+49,z=cam.z-355;
+        int sun=dusk?0xffab66:0xfff9cd;
+        for(int i=0;i<22;i++){
+            double a=i*PI/11,c=(i+1)*PI/11;
+            b.vertex(u,y,z,sun);b.vertex(u+21*cos(a),y+21*sin(a),z,sun);
+            b.vertex(u+21*cos(c),y+21*sin(c),z,sun);b.vertex(u,y,z,sun);b.endQuad();
+        }
+        for(int i=0;i<19;i++){
+            double a=2*PI*i/19,c=cos(a),s=sin(a),h=cam.y+23+i*37%67;
+            double x=cam.x+310*s,v=cam.z-310*c,len=11+7*(i%5);
+            int bottom=dusk?0xba707b:0xffdfbd,top=dusk?0xf2a381:0xffeed6;
+            b.vertex(x-c*len,h,v-s*len,bottom);b.vertex(x+c*len,h,v+s*len,bottom);
+            b.vertex(x+c*len*.42,h+3,v+s*len*.42,top);b.vertex(x-c*len*.55,h+6,v-s*len*.55,top);b.endQuad();
         }
     }
     static int paint(World.Solid s){

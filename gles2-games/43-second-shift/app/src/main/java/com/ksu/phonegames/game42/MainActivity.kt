@@ -246,10 +246,16 @@ internal class Dash(val host:MainActivity,val gl:GLSurfaceView,val d:Shift,val s
             label("SQL ${d.store.queueDepth} queued • ${d.store.lastMillis} ms   /   ${c.policies.modelBytes()/1024} KiB • deck ${p.deck}",180,167,13)
             label("v${c.policies.generation()}  #${d.selected}   ${c.policies.passes(d.selected)} decisions   last tick ${c.policies.lastTick(d.selected)}",180,186,13)
         }
-        val close=abs(d.goalY-p.y)<2.0 && hypot(x,z)<12.95 && (c.shift!=0||c.mission>0)
-        if(close&&!c.completed){
-            slab(65,339,230,35,navy)
-            label(if(p.pace<3)"At destination  •  tap Act" else "Brake here",180,362,17,mint)
+        val hint=c.approach(hypot(x,z),d.goalY-p.y)
+        if(hint.isNotEmpty()){
+            slab(52,339,256,35,navy)
+            label(hint,180,362,17,mint,244)
+        }else if(v<0&&p.pace<.1&&p.door==0&&c.player!=3&&!c.completed){
+            val q=c.neighbor(p)
+            if(q!=null){
+                slab(52,339,256,35,navy)
+                label("Nearby  •  ${q.name}   /   ${q.job}",180,362,15,mint,244)
+            }
         }
         slab(14,390,332,33)
         if(d.driving&&c.tick<blockedUntil)label("Stop to shift",180,412,16,orange)
@@ -267,6 +273,8 @@ internal class Dash(val host:MainActivity,val gl:GLSurfaceView,val d:Shift,val s
             label(if(d.player.reverse)"GAS • R" else "GAS  ↑",293,524,18,navy)
             slab(236,560,115,70,orange)
             label("BRAKE  ↓",293,601,18,navy)
+            if(d.input.gas>0)slab(245,541,(97*d.input.gas).roundToInt(),5,navy)
+            if(d.input.brake>0)slab(245,617,(97*d.input.brake).roundToInt(),5,navy)
         }else{
             ink.color=dark;g.drawCircle(86f,552f,69f,ink)
             ink.color=mint;g.drawCircle(86f+48*d.footX.toFloat(),552f-48*d.footY.toFloat(),20f,ink)

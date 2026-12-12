@@ -31,14 +31,18 @@ internal class Crowd {
             val depth=m[3]*x+m[7]*y+m[11]*z+m[15]
             if(depth>105||depth<-.6||abs(m[0]*x+m[4]*y+m[8]*z+m[12])>depth+2)continue
             val yaw=if(d.reviewing)hist.yaw(frame,i).toDouble() else p.yaw
-            val motion=if(d.reviewing||d.quiet)0.0 else min(1.0,abs(p.pace)) * sin(city.tick*(.17+i%4*.016)+i)
+            val running=!d.reviewing&&!d.quiet&&p.pace>3.2
+            val stride=if(running)1.48 else 1.0
+            val motion=if(d.reviewing||d.quiet)0.0 else min(1.0,abs(p.pace))*stride*sin(city.tick*(.17+i%4*.016)*stride+i)
             b.frame(x,y,z,yaw,0.0,0.0)
             val cloth=coats[i%coats.size]
             val h=.72+.022*(i%5)
             val head=h+.77
             b.taper(h,h+.55,.39,.31,0.0,.47,.29,.02,cloth)
             b.box(0.0,head,.035,.325,.36,.32,skin[i%4])
-            if(depth>32){
+            // Even when many people converge, reserve enough vertices for
+            // the remaining figures, opening doors and the destination.
+            if(depth>32||b.nv>50000){
                 b.box(0.0,h*.5,0.0,.29,h,.22,0x28354d)
                 continue
             }
@@ -48,6 +52,14 @@ internal class Crowd {
             if(i%2==0||i<3){
                 b.box(0.0,head+.226,.035,.371,.121,.39,cloth)
                 b.box(0.0,head+.16,.225,.379,.044,.18,cloth)
+            }
+            if(i==1||i==2){
+                b.box(.118,h+.383,.188,.105,.13,.034,0xffd879)
+                b.box(0.0,head+.223,.238,.089,.085,.028,0xffd879)
+            }else{
+                val scarf=coats[(i+4)%coats.size]
+                b.box(0.0,h+.54,.018,.43,.087,.33,scarf)
+                b.box(-.108,h+.424,.181,.10,.23,.045,scarf)
             }
             for(s in -1..1 step 2){
                 val swing=motion*s
@@ -79,6 +91,7 @@ internal class Crowd {
         }
         if(d.quality==0)return
         for(s in city.world.solids){
+            if(b.nv>59600)break
             if(s.kind!=World.BUILDING||s.width<10||abs(s.x-eye.x)+abs(s.z-eye.z)>90)continue
             b.frame(s.x,s.bottom+.12,s.z,0.0,0.0,0.0)
             val f=-s.length*.5-.22

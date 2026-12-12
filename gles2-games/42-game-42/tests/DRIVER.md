@@ -2,7 +2,7 @@
 
 The first launch starts in the garage. Follow the five prompts or tap Skip. Revisit the lesson from Pause → First drive. Free Drive has no timer.
 
-- Start steering anywhere in the steering area. The horizontal distance from the first touch sets the angle. Lift to center. The pedal thumb can slide between acceleration, braking and H for the handbrake. Tap D → R to request reverse. The drivetrain brakes first if the car is still moving.
+- Start steering anywhere in the steering area. The horizontal distance from the first touch sets the angle. Lift to center. The pedal thumb can slide between acceleration, braking and H for the handbrake. Brake to a stop and tap the gear selector to switch between D and R. At speeds above about 1 km/h a tap is rejected. Brake always slows the car.
 - Hold Look back for a rear view. Reverse also brings the camera around. Pause → Settings changes steering side and sensitivity, sound and ghost visibility. The app remembers those choices and the selected vehicle.
 - Tap Map for an overview with north up. The mint pointer is your car. Elevated roads are orange, the tower is white and the current objective is yellow. A bearing hint suggests a route. Only driving through the correct gate and level advances a timed event. Other legal roads remain open.
 - Recover returns to a recent clear position. Recovery, a clock stall that discards simulation time during a run, and entering inspection turn a timed attempt into practice. Select Restart to try again. In Freeze & inspect, drag to orbit, tap Tick +1 to step, and cycle Data for motion, wheel support, contacts and timing.

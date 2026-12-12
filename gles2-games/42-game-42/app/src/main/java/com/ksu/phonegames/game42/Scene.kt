@@ -40,7 +40,7 @@ internal class Scene(private val d:Drive):GLSurfaceView.Renderer{
     private val moving=Batch(14000,true)
     private val colors=intArrayOf(0xff6234,0x31b2a2,0xd14937,0xf7bc53,0x779ed5,0xe8dbbe,0x7babc2,0x29b4ae,0x9a655c)
     private val halo=Halo()
-    private val sky=Batch(128)
+    private val sky=Batch(320,true)
     private var program=0
     private var fog=0
     private var opacity=0
@@ -94,7 +94,7 @@ internal class Scene(private val d:Drive):GLSurfaceView.Renderer{
                 gl_Position=pv*vec4(pos,1.);
                 stone=vec3(pos.xz*.125,(1.-color.a)*fog);
                 vec3 lit=mix(color.rgb,tint.rgb,tint.a);
-                v=vec4(mix(lit,vec3(.99,.84,.67),fog*smoothstep(35.,320.,gl_Position.w)),opacity);
+                v=vec4(mix(lit,mix(vec3(.99,.84,.67),vec3(.43,.40,.56),tint.a),fog*smoothstep(50.,335.,gl_Position.w)),opacity);
             }
         """))
         glAttachShader(id,shader(GL_FRAGMENT_SHADER,"""
@@ -138,6 +138,7 @@ internal class Scene(private val d:Drive):GLSurfaceView.Renderer{
             }
             for(sign in d.world.signs)Harbor.sign(chunk(sign.x,sign.z,true),sign)
             val sea=chunk(0.0,120.0,true)
+            Harbor.harbor(sea)
             sea.frame(0.0,-1.6,0.0,0.0,0.0,0.0)
             sea.box(0.0,0.0,0.0,1200.0,.1,1400.0,0x26839c)
         }
@@ -256,7 +257,7 @@ internal class Scene(private val d:Drive):GLSurfaceView.Renderer{
             glUniform1f(fog,0f)
             if(d.mode==Drive.FINISHED){
                 sky.clear()
-                Harbor.sky(sky,a)
+                Harbor.sky(sky,a,false)
                 send(sky,false)
                 val triangles=halo.draw(d,pv,program)
                 if(triangles>0){calls++;faces+=triangles;objects+=triangles/2}

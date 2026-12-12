@@ -109,7 +109,11 @@ public class Trip {
         for(int j=0;j<6&&!c.completed;j++){c.act();run(25);}
         next();state("service");
 
-        drive(false,5,-9,-1);c.act();run(3610);state("service complete");
+        // Kit can be across town after working independently during patrol.
+        // Follow the east road back to the garage instead of cutting a block.
+        if(p().x>58&&p().z< -20)drive(false,6,78,-37,78,-9,68,-2,-9,-1);
+        else drive(false,5,-9,-1);
+        c.act();run(3610);state("service complete");
 
         go(-12,0,.3);go(c.goalX,c.goalZ,4.9);
         c.act();state("talk");

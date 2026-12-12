@@ -118,7 +118,22 @@ internal class Dash(val host:MainActivity,val gl:GLSurfaceView,val d:Drive,val s
                 lastStatus=ns
                 val p=d.player
                 val r=d.race
-                if(r.id!=0){
+                if(r.id==0){
+                    val wheel=p.supported.indexOfFirst { it }
+                    nav=if(wheel<0)"Airborne" else {
+                        val road=d.world.roads[p.hits[wheel].id]
+                        when{
+                            p.deck==0&&abs(p.x)<9&&abs(p.z+150)<24->"Lower Quay"
+                            else->road.name
+                        }
+                    }
+                    timer=when(p.material){
+                        World.LOOSE->"Loose"
+                        World.DAMP->"Wet"
+                        World.CURB->"Kerb"
+                        else->if(wheel<0)"–" else "Dry"
+                    }
+                }else{
                     timer=if(r.practice)"Practice" else time(r.total())
                     guide.update(p,r)
                     val u=guide.x-p.x;val v=guide.z-p.z
@@ -423,6 +438,11 @@ internal class Dash(val host:MainActivity,val gl:GLSurfaceView,val d:Drive,val s
             else if(d.race.id!=0){
                 rect(24,71,312,39,navy)
                 txt(nav,134,96,16,mint);txt(timer,285,96,15)
+            }
+            if(lesson<0&&d.mode!=2&&d.race.id==0&&d.ticks>=until&&!mapOpen&&nav.isNotEmpty()){
+                rect(68,71,224,31,navy)
+                txt(nav,151,92,15,cream)
+                txt(timer,255,92,14,if(p.material==World.ASPHALT)mint else orange)
             }
             if(d.ticks<until&&lesson<0&&d.mode!=2){
                 val y=if(d.race.id==0)71 else 115

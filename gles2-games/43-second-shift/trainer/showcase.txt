@@ -1,0 +1,32 @@
+city n=30 duration=70s reported=30 assigned=30 acknowledged=30 corrected=30 arrived=30 published=30 missedFoot=2/1140 worst=73030
+km=263.38 impacts=169 impacts/km=0.64 stuckSec=71.38 reversals=5 intervention=122/827120 meanAbsAccel=0.562 motorMAE=0.00112
+  Walker calls=371472 disagree=6130 extraInterruptions=3356 ageTicks(p95,max)=34,39
+  Driver calls=200630 disagree=886 extraInterruptions=68 ageTicks(p95,max)=30,39
+  Vehicle calls=827120 disagree=0 extraInterruptions=0 ageTicks(p95,max)=3,11
+  Officer calls=25260 disagree=12 extraInterruptions=0 ageTicks(p95,max)=9,9
+  Desk calls=12630 disagree=0 extraInterruptions=0 ageTicks(p95,max)=9,9
+  Passenger calls=9778 disagree=0 extraInterruptions=0 ageTicks(p95,max)=33,39
+all n=30 duration=70s reported=30 assigned=30 acknowledged=30 corrected=30 arrived=30 published=30 missedFoot=2/1140 worst=73030
+km=263.96 impacts=177 impacts/km=0.67 stuckSec=68.62 reversals=4 intervention=140/876065 meanAbsAccel=0.557 motorMAE=0.00108
+  Walker calls=519379 disagree=8427 extraInterruptions=3954 ageTicks(p95,max)=9,19
+  Driver calls=237911 disagree=1327 extraInterruptions=73 ageTicks(p95,max)=9,9
+  Vehicle calls=876065 disagree=0 extraInterruptions=0 ageTicks(p95,max)=2,2
+  Officer calls=25260 disagree=12 extraInterruptions=0 ageTicks(p95,max)=9,9
+  Desk calls=12630 disagree=0 extraInterruptions=0 ageTicks(p95,max)=9,9
+  Passenger calls=12630 disagree=0 extraInterruptions=0 ageTicks(p95,max)=9,9
+pooled n=30 duration=70s reported=30 assigned=30 acknowledged=30 corrected=30 arrived=30 published=30 missedFoot=0/1140 worst=73005
+km=265.43 impacts=149 impacts/km=0.56 stuckSec=63.08 reversals=2 intervention=0/831926 meanAbsAccel=0.562 motorMAE=0.00083
+  Walker calls=370124 disagree=2902 extraInterruptions=1168 ageTicks(p95,max)=34,49
+  Driver calls=202726 disagree=1066 extraInterruptions=77 ageTicks(p95,max)=29,39
+  Vehicle calls=831926 disagree=0 extraInterruptions=0 ageTicks(p95,max)=3,11
+  Officer calls=25260 disagree=76 extraInterruptions=0 ageTicks(p95,max)=9,9
+  Desk calls=12630 disagree=0 extraInterruptions=0 ageTicks(p95,max)=9,9
+  Passenger calls=9775 disagree=0 extraInterruptions=0 ageTicks(p95,max)=33,39
+teacher n=30 duration=70s reported=30 assigned=30 acknowledged=30 corrected=30 arrived=30 published=30 missedFoot=4/1140 worst=73005
+km=264.62 impacts=168 impacts/km=0.63 stuckSec=63.97 reversals=2 intervention=0/830503 meanAbsAccel=0.579 motorMAE=0.00000
+  Walker calls=370601 disagree=0 extraInterruptions=0 ageTicks(p95,max)=34,49
+  Driver calls=201928 disagree=0 extraInterruptions=0 ageTicks(p95,max)=29,39
+  Vehicle calls=830503 disagree=0 extraInterruptions=0 ageTicks(p95,max)=3,11
+  Officer calls=25260 disagree=0 extraInterruptions=0 ageTicks(p95,max)=9,9
+  Desk calls=12630 disagree=0 extraInterruptions=0 ageTicks(p95,max)=9,9
+  Passenger calls=9769 disagree=0 extraInterruptions=0 ageTicks(p95,max)=33,39

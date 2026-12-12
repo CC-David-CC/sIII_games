@@ -37,9 +37,57 @@ final class Pose {
             b.panel(0,.47,back-.031,.47,.145,0xffecc3);
             b.panel(0,.47,back-.033,.325,.056,0x204458);
             b.panel(0,belt-.146,back-.012,.125,.067,0xf8dec1);
-            b.panel(0,.347,-back+.01,w*.58,.154,0x132330);
+            // Recessed grille, two chrome bars, bumper and fog lamps. Mount
+            // all panels in the body frame before switching to the wheels.
+            b.panel(0,.311,-back+.018,w*.91,.147,0x233644);
+            b.panel(0,belt-.17,-back+.021,w*.365,.21,0x132330);
+            b.panel(0,belt-.147,-back+.027,w*.336,.024,0x86a3a9);
+            b.panel(0,belt-.205,-back+.027,w*.336,.021,0x86a3a9);
+            b.panel(0,belt-.178,-back+.032,.086,.08,0xffda92);
+            b.panel(0,.365,-back+.029,w*.88,.032,0xc8d4cc);
+            for(int j=-1;j<=1;j+=2){
+                b.panel(j*w*.321,belt-.16,-back+.012,w*.275,.179,0x243448);
+                b.panel(j*w*.438,belt-.158,-back+.023,.055,.113,0xff982e);
+                b.panel(j*w*.351,.299,-back+.023,.14,.051,0xfff4d3);
+                b.panel(j*w*.406,belt-.135,back-.032,.053,.104,0xffac44);
+                b.panel(j*w*.349,belt-.124,back-.031,w*.119,.023,0xff8b6e);
+                // Glass catches a band of skylight along the upper windshield.
+                if(!van){
+                    double lf=.26;
+                    double edge=rear+roofLength/(2*l);
+                    double q=roofWidth*.47;
+                    b.corner(0,j*.018,glassTop-.026,l*edge+.025);
+                    b.corner(1,j*q,glassTop-.026,l*edge+.025);
+                    b.corner(2,j*(q+.036),glassTop-.134,l*mix(edge,lf,.27)+.026);
+                    b.corner(3,j*.018,glassTop-.134,l*mix(edge,lf,.27)+.026);
+                    b.quad(0,1,2,3,0x658798);
+                }
+            }
+            if(c.model==0){
+                // Offset racing stripes. They stop at the windshield and stay
+                // above the actual roof even when the suspension is loaded.
+                for(int j=0;j<2;j++){
+                    double x=j==0?-.33:-.175, width=j==0?.214:.043;
+                    int paint=j==0?0xffe9ac:0x192e40;
+                    b.corner(0,x-width/2,h+.008,l*rear-roofLength/2);
+                    b.corner(1,x+width/2,h+.008,l*rear-roofLength/2);
+                    b.corner(2,x+width/2,h+.008,l*rear+roofLength/2);
+                    b.corner(3,x-width/2,h+.008,l*rear+roofLength/2);
+                    b.quad(0,1,2,3,paint);
+                    b.corner(0,x-width/2,belt+.011,l*.26);
+                    b.corner(1,x+width/2,belt+.011,l*.26);
+                    b.corner(2,x+width/2,belt+.011,l*.47);
+                    b.corner(3,x-width/2,belt+.011,l*.47);
+                    b.quad(0,1,2,3,paint);
+                }
+            }
             if(van){
-                b.panel(0,h*.69,back,.024,h*.49,0x363e4b);
+                b.panel(0,h*.69,back-.013,.024,h*.49,0x363e4b);
+                b.panel(0,h*.895,back-.016,.42,.082,c.brake>.05?0xff7360:0x792531);
+                for(int j=-1;j<=1;j+=2){
+                    b.panel(j*w*.09,h*.59,back-.016,.157,.058,0x253746);
+                    b.box(j*w*.487,h*.59,l*-.214,.024,.103,l*.53,0xffe2ab);
+                }
                 for(int j=-1;j<=1;j+=2)b.panel(j*w*.215,h*.73,back-.005,w*.393,h*.273,0x203747);
             }else{
                 for(int j=-1;j<=1;j+=2){

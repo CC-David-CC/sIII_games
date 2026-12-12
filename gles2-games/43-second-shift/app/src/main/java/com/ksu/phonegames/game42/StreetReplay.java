@@ -9,6 +9,7 @@ final class StreetReplay {
     private static final class Sample {
         int tick,stage,version;
         final float[] pose=new float[88*4],request=new float[88*3];
+        final byte[] lamps=new byte[24];
         final int[] observed=new int[88];
         final byte[] vehicle=new byte[88],chosen=new byte[88],proposal=new byte[88],second=new byte[88];
         final String[] goal=new String[88],memory=new String[88],reason=new String[88];
@@ -23,6 +24,17 @@ final class StreetReplay {
     float z(int f,int i){return sample(f).pose[i*4+2];}
     float yaw(int f,int i){return sample(f).pose[i*4+3];}
     int car(int f,int i){return sample(f).vehicle[i];}
+    boolean responding(int f,int v){return (sample(f).lamps[v]&4)!=0;}
+    void place(int f,int v,Car a){
+        Sample s=sample(f);
+        int i=64+v,j=i*4;
+        a.place(s.pose[j],s.pose[j+1],s.pose[j+2],s.pose[j+3]);
+        a.reverse=(s.lamps[v]&1)!=0;
+        a.hand=(s.lamps[v]&2)!=0?1:0;
+        a.brake=s.request[3*i+2];
+        a.gas=s.request[3*i+1];
+        a.steering=s.request[3*i];
+    }
     void record(City c){
         int slot=(first+size)%LIMIT;
         if(size<LIMIT)size++;else first=(first+1)%LIMIT;
@@ -37,6 +49,7 @@ final class StreetReplay {
             s.vehicle[i]=(byte)v;s.observed[i]=c.policies.lastTick(i);
             if(p==null){
                 s.chosen[i]=(byte)c.driver[v];
+                s.lamps[v]=(byte)((a.reverse?1:0)|(a.hand>.2?2:0)|(c.responding(v)?4:0));
                 s.request[3*i]=(float)a.steering;s.request[3*i+1]=(float)a.gas;s.request[3*i+2]=(float)a.brake;
             }else{
                 s.goal[i]=p.goal;s.memory[i]=p.memory();s.reason[i]=p.reason;s.chosen[i]=(byte)(i==c.player?-1:p.action);
@@ -54,7 +67,8 @@ final class StreetReplay {
         if(i>=64){
             int d=s.chosen[i];
             return (d<0?"Parked":"Driver "+d+" / "+(s.chosen[d]<0?"Human":action(s.chosen[d])))+
-                "\nTurn "+shortValue(s.request[i*3])+" Gas "+shortValue(s.request[i*3+1])+" Brake "+shortValue(s.request[i*3+2])+"\n"+tag;
+                "\nTurn "+shortValue(s.request[i*3])+" Gas "+shortValue(s.request[i*3+1])+" Brake "+shortValue(s.request[i*3+2])+"\n"+
+                ((s.lamps[i-64]&1)!=0?"Reverse":"Drive")+(responding(f,i-64)?" • Lights":"")+" • "+tag;
         }
         String decision=s.chosen[i]<0?"Human":action(s.chosen[i])+" / "+action(s.proposal[i])+" "+shortValue(s.request[i*3])+
             " > "+action(s.second[i])+" "+shortValue(s.request[i*3+1]);

@@ -227,8 +227,48 @@ public final class CityChecks {
         assert travelled[0]==travelled[2]&&travelled[1]==travelled[3];
         System.out.println("Compact/van metres for drivers 30,31 "+Arrays.toString(travelled));
     }
+    static void streetDetails(){
+        City c=fresh();
+        Car a=c.cars[1],copy=new Car(a.model);
+        a.reverse=true;a.hand=1;a.brake=.75;c.stage=3;
+        c.history.record(c);
+        a.reverse=false;a.hand=a.brake=0;c.stage=5;
+        c.history.record(c);
+        c.history.place(0,1,copy);
+        assert copy.reverse&&copy.hand==1&&copy.brake==.75&&c.history.responding(0,1);
+        assert c.history.detail(0,65).contains("Reverse");
+        c.history.place(1,1,copy);
+        assert !copy.reverse&&copy.hand==0&&copy.brake==0&&!c.history.responding(1,1);
+        c.shift=1;
+        assert c.approach(2,0).contains("car");
+        c.board(0,0,0);
+        assert c.approach(4,0).contains("Park");
+        assert c.approach(3,0).contains("Pick up");
+        assert c.approach(2,-7).contains("below");
+        c=fresh();
+        park(c,0,0,0,70);
+        assert c.clearBehind(c.cars[0]);
+        Car compact=c.cars[0];
+        compact.place(0,0,119,0);
+        assert !c.clearBehind(compact);
+        for(int side:new int[]{-1,1}){
+            c=fresh();
+            park(c,0,0,0,70);
+            Person p=c.people[31];
+            p.x=4*side;p.y=0;p.z=70;p.workX=-p.x;p.workZ=70;p.leg=p.rest=0;
+            boolean passed=false;
+            for(int i=0;i<840&&p.leg==0;i++){
+                c.pedestrian(p);
+                assert !StreetSpace.touches(c.cars[0],p.x,p.z-70,0,-1,StreetSpace.R);
+                passed|=Math.abs(p.z-70)>2;
+            }
+            assert passed&&p.leg==1:"Walker stuck at parked car";
+            p.x=0;p.z=73;
+            assert !c.clearBehind(c.cars[0]);
+        }
+    }
     public static void main(String[] args)throws Exception{
         weights=Files.readAllBytes(Paths.get("app/src/main/assets/city.nn"));
-        delivery();crossing();roleIsolation();intake();campaign();swaps();
+        delivery();crossing();roleIsolation();intake();campaign();swaps();streetDetails();
     }
 }

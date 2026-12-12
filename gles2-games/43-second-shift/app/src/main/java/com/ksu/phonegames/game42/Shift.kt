@@ -66,7 +66,7 @@ internal class Shift(context:Context): FixedClock.Step {
     val count get()=cars.size
     val last=Array(24){Pose()}
     val player get()=if(follow>=0) cars[follow] else stand
-    val ticks get()=city.tick.toLong()
+    val ticks get()=if(reviewing)city.history.tick(frame).toLong() else city.tick.toLong()
     val blend get()=if(reviewing)1.0 else clock.alpha()
     val modes=arrayOf("road","wire","collision","finished")
     private var previous=-2
@@ -90,9 +90,7 @@ internal class Shift(context:Context): FixedClock.Step {
         heading=0.0
         previous=-2
         if(reviewing)for(i in replay.indices){
-            val h=city.history
-            replay[i].place(h.x(frame,i+64).toDouble(),h.y(frame,i+64).toDouble(),
-                h.z(frame,i+64).toDouble(),h.yaw(frame,i+64).toDouble())
+            city.history.place(frame,i,replay[i])
         }
         for(i in cars.indices)last[i].capture(cars[i])
         camera()

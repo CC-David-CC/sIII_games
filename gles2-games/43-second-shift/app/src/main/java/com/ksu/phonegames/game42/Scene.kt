@@ -40,7 +40,7 @@ internal class Scene(private val d:Shift):GLSurfaceView.Renderer{
     private val moving=Batch(60000,true)
     private val colors=intArrayOf(0xff6234,0x31b2a2,0xd14937,0xf7bc53,0x779ed5,0xe8dbbe,0x7babc2,0x29b4ae,0x9a655c)
     private val halo=Halo()
-    private val sky=Batch(128)
+    private val sky=Batch(320,true)
     private var program=0
     private var fog=0
     private var opacity=0
@@ -94,7 +94,7 @@ internal class Scene(private val d:Shift):GLSurfaceView.Renderer{
                 gl_Position=pv*vec4(pos,1.);
                 stone=vec3(pos.xz*.125,(1.-color.a)*fog);
                 vec3 lit=mix(color.rgb,tint.rgb,tint.a);
-                v=vec4(mix(lit,vec3(.99,.84,.67),fog*smoothstep(35.,320.,gl_Position.w)),opacity);
+                v=vec4(mix(lit,mix(vec3(.99,.84,.67),vec3(.43,.40,.56),tint.a),fog*smoothstep(50.,335.,gl_Position.w)),opacity);
             }
         """))
         glAttachShader(id,shader(GL_FRAGMENT_SHADER,"""
@@ -138,6 +138,7 @@ internal class Scene(private val d:Shift):GLSurfaceView.Renderer{
             }
             for(sign in d.world.signs)Harbor.sign(chunk(sign.x,sign.z,true),sign)
             val sea=chunk(0.0,120.0,true)
+            Harbor.harbor(sea)
             sea.frame(0.0,-1.6,0.0,0.0,0.0,0.0)
             sea.box(0.0,0.0,0.0,1200.0,.1,1400.0,0x26839c)
         }
@@ -231,7 +232,7 @@ internal class Scene(private val d:Shift):GLSurfaceView.Renderer{
                 if(i!=d.follow&&abs(pv[0]*c.x+pv[4]*c.y+pv[8]*c.z+pv[12])>w+11)continue
                 if(dist>33000)continue
                 if(i==1||i==2){
-                    val responding=if(i==1)d.city.stage in 2..4||d.city.pursuit else d.city.secondary&&!d.city.secondDone
+                    val responding=if(d.reviewing)d.city.history.responding(d.frame,i) else d.city.responding(i)
                     Patrol.draw(moving,d.last[i],c,d.blend,dist<1350,!d.quiet&&responding,d.ticks)
                 }else d.last[i].draw(moving,c,d.blend,colors[i%colors.size],dist<1350)
             }
@@ -249,7 +250,7 @@ internal class Scene(private val d:Shift):GLSurfaceView.Renderer{
             glUniform1f(fog,0f)
             if(d.mode==3){
                 sky.clear()
-                Harbor.sky(sky,a)
+                Harbor.sky(sky,a,d.city.shift in 8..10)
                 send(sky,false)
                 val triangles=if(d.quality<2||d.reviewing)0 else halo.draw(d,pv,program)
                 if(triangles>0){calls++;faces+=triangles;objects+=triangles/2}

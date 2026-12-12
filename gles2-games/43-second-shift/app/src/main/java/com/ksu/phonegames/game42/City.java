@@ -102,7 +102,6 @@ final class City {
     void walk(Person p,double ux,double uz,double speed){
         p.pace=0;
         if(speed<.01)return;
-        p.yaw=atan2(ux,-uz);
         double dx=ux*speed/60,dz=uz*speed/60;
         if(!clear(p,p.x+dx,p.y,p.z+dz)){
             if(p.id==player){
@@ -121,6 +120,7 @@ final class City {
                 if(!found)return;
             }
         }
+        p.yaw=atan2(dx,-dz);
         p.x+=dx;p.z+=dz;p.y=ground.y;p.deck=ground.deck;p.pace=60*hypot(dx,dz);
     }
     void door(Person p,int v,int seat){p.door=18;p.doorCar=v;p.doorSeat=seat;}
@@ -251,7 +251,10 @@ final class City {
             o.set(DUTY,stage==1?1:0).set(CORRECTION,stage>1&&correctAt>=0&&tick>=correctAt&&!corrected?1:0).set(BUSY,stage>=2&&stage<5?1:0);
             if(reported>=0)o.set(AGE,(tick-reported)/60.);
         }else{
-            o.set(SPEED,p.pace).set(STRESS,p.stress).set(LATE,(tick-p.due)/60.).set(HAZARD,p.seen>=0&&tick-p.seen<360?1:0)
+            // After an initial fright a witness can settle and choose to call.
+            // Only the observer's own elapsed time and disposition are used.
+            double calm=p.seen<0?0:min(1,max(0,(tick-p.seen-42)/72.));
+            o.set(SPEED,p.pace).set(STRESS,p.stress*(1-.55*calm)).set(LATE,(tick-p.due)/60.).set(HAZARD,p.seen>=0&&tick-p.seen<360?1:0)
                 .set(DISTANCE,destination(p)).set(TASK,p.assigned>=0&&v<0?1:0);
             if(v>=0)o.set(GAP,gap[v]).set(TURN,turn[v]).set(PASSENGERS,passenger[v]<0?0:1)
                 .set(REQUEST,passenger[v]>=0&&people[passenger[v]].rest>tick?1:0);
@@ -271,6 +274,26 @@ final class City {
         if(id==1&&stage==2&&p.action==ACK)acknowledge();
         if(id==1&&stage==3&&p.action==HELP&&destination(p)<12&&p.y<2)arrive();
     }
+    // Reverse only into visible empty space. A pedestrian,
+    // parked vehicle or a deliberate stop does not count as a stuck motor.
+    boolean clearBehind(Car c){
+        double dx=-c.fx*(c.length*.5+1.25),dz=-c.fz*(c.length*.5+1.25);
+        double x=c.x+dx,z=c.z+dz;
+        if(!world.sample(x,z,c.y+1,ground)||abs(ground.y-c.y)>1)return false;
+        double margin=.5*c.width+.25;
+        int count=world.query(x,z,margin,local);
+        for(int i=0;i<count;i++){
+            World.Solid s=local[i];
+            if(s.bottom>ground.y+c.height||s.top<ground.y+.08)continue;
+            double u=x-s.x,v=z-s.z,co=cos(s.yaw),si=sin(s.yaw);
+            if(abs(u*co+v*si)<s.width*.5+margin&&abs(v*co-u*si)<s.length*.5+margin)return false;
+        }
+        for(Person p:people)if(p.car<0&&abs(p.y-c.y)<2&&
+            hypot(p.x-c.x-dx,p.z-c.z-dz)<3.4)return false;
+        for(Car b:cars)if(b!=c&&abs(b.y-c.y)<2&&
+            hypot(b.x-c.x-dx,b.z-c.z-dz)<b.reach+2.3)return false;
+        return true;
+    }
     void motor(int v){
         Car c=cars[v];Person p=people[driver[v]];
         double wanted=min(cruise[v],10-5*min(1,abs(turn[v])*1.9));
@@ -287,8 +310,49 @@ final class City {
             .set(DISTANCE,look[v]).set(GRIP,c.material==World.LOOSE?.55:c.material==World.DAMP?.73:1);
         Controls m=motors[v];policies.motion(64+v,m);
         if(wanted==0&&m.brake<.4){m.set(0,0,.9,0,false,false);p.reason="Stopped by traffic";}
-        if(backup[v]>tick){m.set(-m.steer,c.speed()>-2?.5:0,0,0,true,false);p.reason="Backing clear";}
+        if(wanted<2||gap[v]<4||abs(c.speed())>.3||backup[v]>tick)jam[v]=0;
+        else if(++jam[v]>=(near[v]?45:14)){
+            jam[v]=0;
+            if(clearBehind(c))backup[v]=tick+58;
+        }
+        if(backup[v]>tick){
+            if(wanted<2||!clearBehind(c)){
+                backup[v]=0;
+                m.set(0,0,1,0,c.reverse,false);
+            }else{
+                m.set(-m.steer,c.speed()>-1.65?.46:0,0,0,true,false);
+                p.reason="Backing clear";
+            }
+        }
         m.apply(c);
+    }
+    // If the walking line crosses the long side of a stopped vehicle, head
+    // for its nearer end until the walker can turn behind the corner.
+    // Work in car space so this applies to both sides and all orientations.
+    private boolean bypass(Person p,double dx,double dz,double speed){
+        for(Car car:cars){
+            double x=p.x-car.x,z=p.z-car.z;
+            if(abs(x)>5||abs(z)>5||abs(car.y-p.y)>1.9||abs(car.speed())>.35)continue;
+            double u=x*car.fx+z*car.fz,v=z*car.fx-x*car.fz;
+            double du=dx*car.fx+dz*car.fz,dv=dz*car.fx-dx*car.fz;
+            double end=.5*car.length+.6,side=.5*car.width+.6;
+            if(abs(u)>end+1||abs(v)>side+1.7||dv*v>=0||abs(dv)<.01)continue;
+            // Project through the near and far edges, including foot clearance.
+            double in=(copySign(side,v)-v)/dv,out=(-copySign(side,v)-v)/dv;
+            if(in>1||out<0)continue;
+            double a=u+max(0,in)*du,b=u+min(1,out)*du;
+            if(min(a,b)>end-.1||max(a,b)<.1-end)continue;
+            double direction=copySign(1,u+.18*du);
+            double su=direction*(end+.12)-u;
+            double sv=copySign(side,v)-v;
+            if(abs(u)>=end-.05){su=direction*.22;sv=copySign(side,-v)-v;}
+            double len=hypot(su,sv);
+            if(len<.01)continue;
+            walk(p,(su*car.fx-sv*car.fz)/len,(su*car.fz+sv*car.fx)/len,speed);
+            p.reason="Passing stopped vehicle";
+            return true;
+        }
+        return false;
     }
     void pedestrian(Person p){
         if(p.id==player){double speed=hypot(walkX,walkZ);if(speed>0)walk(p,walkX/speed,walkZ/speed,min(1,speed)*5.3);else p.pace=0;return;}
@@ -307,7 +371,16 @@ final class City {
             p.rest=tick+180+(p.id%7)*65;p.leg=1-p.leg;p.pace=0;
             p.goal=p.leg==0?"Return to work":"Catch ferry";p.due=p.rest+1200;return;
         }
-        walk(p,dx/d,dz/d,p.action==RUN?4.2:1.1+p.stress*.6);
+        double speed=1.1+p.stress*.6;
+        // Long commutes under time pressure use a steady jog, slower than
+        // running from a hazard. Keep the original destinations and deadlines.
+        if(abs(p.homeX-p.workX)+abs(p.homeZ-p.workZ)>90 && d>(p.due-tick)/60.*speed){
+            speed=3.4+.32*p.stress;
+            p.reason="Jogging to appointment";
+        }
+        if(p.action==RUN)speed=4.2;
+        else if(bypass(p,dx,dz,speed))return;
+        walk(p,dx/d,dz/d,speed);
     }
     void step(){
         Person eye=people[player<0?0:player];
@@ -517,16 +590,61 @@ final class City {
         if(tick-shiftStart>60*180){lateMask|=1<<shift;points/=2;}
         score+=points;notice="Shift complete • +"+points;
     }
-    void talk(Person p){
+    boolean responding(int v){
+        return v==1?(stage>=2&&stage<=4||pursuit):v==2&&secondary&&!secondDone;
+    }
+    Person neighbor(Person p){
         Person q=null;double best=7;
         for(Person b:people)if(b!=p&&abs(p.y-b.y)<2){
             double d=hypot(p.x-b.x,p.z-b.z);
             if(d<best){q=b;best=d;}
         }
+        return q;
+    }
+    void talk(Person p){
+        Person q=neighbor(p);
         if(q==null){notice="Move closer to meet someone";return;}
         String heard=q.count==0?q.job:q.memory();
         notice=q.name+" • "+heard;
         if(tick-contactTick>120){memory(p,"TOLD",q.id,q.name+" • "+q.job);memory(q,"SAW",p.id,"Met "+p.name);contactTick=tick;}
+    }
+    // Use the same interaction thresholds as act(). In particular, arriving
+    // above the quay and bringing a passenger to the wrong car are not stops.
+    String approach(double distance,double dy){
+        Person p=people[player];
+        if(completed||player==3||p.door>0||distance>32)return "";
+        if(player==1){
+            if(stage==2||stage==4||stage==5)return "";
+            if(stage==3){
+                if(p.informed<0)return "Awaiting location update";
+                if(p.y>=2)return "Lower Quay • below you";
+                if(destination(p)>=12)return "";
+                return p.pace<3?"Arrive • tap Act":"Brake here";
+            }
+        }
+        if(shift==7&&player==1&&distance<32){
+            if(abs(dy)>=2)return dy<0?"Florist below you":"Florist above you";
+            return follow<0?"Request stop • tap Act":distance<12?"Resolve • tap Act":"Stay within 12 m";
+        }
+        if(shift==0&&mission==0||shift==3||shift==5&&
+                (ride<0||p.car<0||p.car==ride||p.seat!=0)||shift==8)return "";
+        if(abs(dy)>=2)return dy<0?"Destination below you":"Destination above you";
+        if(shift==1&&mission==0){
+            if(p.car<0||p.seat!=0)return "Bring an empty car";
+            if(distance>=3.6)return "Park within 3 m of Dev";
+            if(passenger[p.car]>=0)return "Passenger seat occupied";
+            return p.pace<.5?"Pick up Dev • tap Act":"Stop beside Dev";
+        }
+        if(shift==9){
+            if(mission==1)return distance<6&&service[previous]==0&&p.pace<3?"Talk to Dev • tap Act":"";
+            if(mission!=0||distance>=12||p.car<0||p.seat!=0)return "";
+            if(passenger[p.car]>=0)return "Drop off passenger first";
+            return abs(cars[p.car].speed())<.5?"Book repair • tap Act":"Park for service";
+        }
+        if(distance>=13||shift==11&&player==0||shift==4&&p.car<0||
+            shift==1&&(p.car<0||passenger[p.car]!=25)||shift==6&&(stage<6||player!=1))return "";
+        if(p.pace>=3||shift==1&&p.pace>.5)return p.car<0?"Slow to a walk":"Brake here";
+        return "At destination • tap Act";
     }
     void act(){
         if(player<0)return;

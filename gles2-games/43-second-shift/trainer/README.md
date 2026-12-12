@@ -4,11 +4,20 @@ Run from `gles2-games/43-second-shift` with JDK 17, Python 3.10+ and a C++17 com
 
 ```sh
 python3 -u trainer/train.py --evaluate
-cmp build/policies/city.nn app/src/main/assets/city.nn
+sha256sum build/policies/city.nn
 sha256sum app/src/main/assets/city.nn
 ```
 
-The first command trains twice, exports, tests the production Java reader, exercises a local lesson, then runs five matched 30-seed evaluations. Omit `--evaluate` for the faster build and proof. The script writes under ignored `build/policies/` and leaves the packaged model alone. A compiler, CPU or floating-point library change can alter the trained bytes. Compare behavior as well as digests if the build differs. `--reuse` skips fitting and reuses existing intermediate files for the same revision.
+To recreate the installed generation 1 training set, run these commands in a separate checkout of revision `85ce7a6`. That source predates the new walking, stress and traffic rules. A fresh fit here is a candidate, and the existing game keeps its deployed weights. [Showcase evaluation](showcase.txt) compares those deployed weights with all-active, pooled and teacher runs on the current simulator. Use the generation 1 pooled image from the earlier checkout when reproducing its pooled baseline.
+
+```sh
+mkdir -p build/recheck
+javac -d build/recheck app/src/main/java/com/ksu/phonegames/game42/*.java trainer/*.java
+cp app/src/main/assets/city.nn build/recheck/
+java -ea -cp build/recheck com.ksu.phonegames.game42.Evaluate build/recheck 30 4200 city all teacher
+```
+
+The first command in the training section trains twice, exports, tests the production Java reader, exercises a local lesson, then runs five matched 30-seed evaluations. Omit `--evaluate` for the faster build and proof. The script writes under ignored `build/policies/` and leaves the packaged model alone. A compiler, CPU or floating-point library change can alter the trained bytes. Compare behavior as well as digests if the build differs. `--reuse` skips fitting and reuses existing intermediate files for the same revision.
 
 [Manifest](manifest.json) records hashes of the sources, teacher and student traces, each personal training set and its weights. Generation 1 has 88 independently fitted models, 448,800 bytes of FP32 parameters plus a 32-byte header and SHA-256 trailer. The manifest also documents scales, role and output order. The app never invokes the trainer. The desktop starter ran separately and its 1,920 Java vector decisions agreed. None of its fitted models or scripted rows enter this bundle.
 

@@ -94,3 +94,8 @@ peer and wall contacts. The [host telemetry](../evidence/workload-host.csv)
 also records contact orientation to distinguish sideswipes. A coverage result
 does not imply that presentation pacing passed. The raw timestamps and flags
 are preserved in the compressed log and ring files.
+
+
+## Collection pass
+
+Both harbor games use the same static ferries and water glints, facade windows and awnings, bridge marker lamps, sky and car bodies. The compact's two roof stripes follow the tilted body frame. Driving in free mode reads the road name and material from a supported wheel. The bridge and quay beneath it use different labels. The host ShowcaseTest builds each detail and sign inside the spare chunk capacity, validates finite vertex positions and index ranges and measures both sky palettes. Old profile tables describe the earlier scene. See the collection run for the new artwork.
