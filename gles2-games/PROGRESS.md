@@ -7,8 +7,8 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | Game | Stage | Problems and scope | Gameplay, art and audio | Device and levels | Performance | Remaining work | Commit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [31-kart-time-trial](31-kart-time-trial/GOALS.txt) | In progress | See audit below | Rebuilt tracks, physics, UI, sound | Three laps per circuit via touchscreen | 59.7–60.6 FPS retest | Long soak and human feedback | [ee03a72](https://github.com/CC-David-CC/sIII_games/commit/ee03a72) |
-| [32-thermal-glider](32-thermal-glider/GOALS.txt) | In progress | See audit below | New routes, stick, sailplane, sound | Six flights twice via touch | 58.2–60.5 FPS | Soak, process death, human feedback | Rebuild pending |
-| [01-tap-to-dodge](01-tap-to-dodge/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [32-thermal-glider](32-thermal-glider/GOALS.txt) | In progress | See audit below | New routes, stick, sailplane, sound | Six flights twice via touch | 58.2–60.5 FPS | Soak, process death, human feedback | [e5ddf01](https://github.com/CC-David-CC/sIII_games/commit/e5ddf01) |
+| [01-tap-to-dodge](01-tap-to-dodge/GOALS.txt) | Device tested | See audit below | Courier runs, trains, drones, practice, audio | 3 routes plus endless sample | 59.6–60.5 FPS | Soak, restoration, human feedback | Rebuild pending |
 | [02-clockwork-workshop](02-clockwork-workshop/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [03-paddle-duel](03-paddle-duel/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [04-orchard-snake](04-orchard-snake/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
@@ -82,3 +82,19 @@ The earlier rebuild introduced five flights and oriented crossings. On the S III
 - Shaped glider, banking and pitch, daylight and sunset, layered island coastlines, runway markings and upward chevrons. Static GLES meshes are culled by view. Original launch, lift, hoop, landing and failure cues and optional music use the shared playback thread. Early S III screenshots showed striped water and beaches. Separating ground layers fixed the flicker. Increased first-turn spacing and moved the auxiliary stick indicator after reviewing phone screenshots.
 - [Flight tests](32-thermal-glider/tests/README.md) passed 246 simulated flights, including noisy delayed input, plus landing, sink and clearance checks. The [initial phone run](32-thermal-glider/evidence/first-tour.txt) used ordinary Android drag events with visible stick prompts and cleared every flight. PSS at the landing lesson was 43,372 KiB. Scores made on the regular install are preserved separately from trials. Follow-up added oblique wing projection, improved camera framing, pause, resume and failure coverage. One test run tapped above Resume and stayed paused. Corrected the test coordinate.
 - [Repeat touchscreen campaign](32-thermal-glider/evidence/campaign.txt) passed pause, resume, an intentional miss and all six flights. Scores 987, 1000, 995, 979, 953 and 943. Five-second averages 58.2–60.5 FPS, maximum 48 ms frame. Process PSS 43,968 KiB on Coral Coast and 45,063 KiB on Twin Capes. [Screen captures](32-thermal-glider/evidence/) include lift, landing, missed gate, pause, progress and the final result. A longer soak, process death test and human handling feedback remain open.
+
+## 01 · Tap-to-Dodge
+
+### Audit and plan
+
+Baseline on S III. A held press switched once, one block scored, the second killed the player and retry reset the counter. The warning sits above the top edge under the HUD, the game-over message appears twice, and the lanes are invisible. Collision uses 0.6 units on both sides while the art extends 0.67 ahead and 0.57 behind including the block. No movement feedback, authored rhythm beyond repeats, level selection, persistent unlocks or sound. The renderer constructs boxed arrays and float buffers every frame.
+
+1. Turn the triangle into a striped courier ship racing down two illuminated rails. Distinguish cargo, paired hazards, long hazards and lane-changing drones. Animate engine trails and impacts. Put warnings below the score. Use original music and effects with saved toggles.
+2. Keep one tap per press and immediate lane changes. Use timed approach windows with the same obstacle sizes for drawing and collision. Score on trailing-edge clearance. Offer a practice pace, three progressively harder authored routes and an endless remix with permanent records and unlocks. Preserve the old best.
+3. Test every transition with reaction delay, repeated holds, near misses, collision boundaries, failure, quick retry and pause. Play all routes on the S III through the touchscreen interface. Save captures and measure frame pacing.
+
+### Courier rebuild
+
+The 2D game uses a shared hardware-accelerated Android Canvas view instead of rebuilding GLES vertex arrays. The S III verified hardware acceleration. New continuous collision intervals, trains, crossing drones, immediate steering trails, visible rails, ship art, music, sound effects and persistent unlocks. Three routes, practice and endless mode. Fixed a misleading prompt during countdown and removed a repeated score after review.
+
+[Regression tests](01-tap-to-dodge/tests/README.md) passed delayed switches for every route and 40,000 endless obstacles. The [touchscreen run](01-tap-to-dodge/evidence/tour.txt) held for 800 ms, switched once, scored one, crashed, retried, paused, resumed and cleared 8, 12 and 16 hazards. Endless was still running after 26 seconds. [Captures](01-tap-to-dodge/evidence/) include paired cargo, drone crossover, completion and failure. The normal install also ran practice through an impact. Draw callback averages 59.6–60.5 FPS, PSS 29,585 KiB during endless play. Longer endurance, human feedback and process restoration testing remain open.

@@ -1,0 +1,20 @@
+route=0 practice=false score=1 won=false switches=1
+fps=60.4 frames=303 over34ms=0 maxMs=21 hw=true
+fps=60.5 frames=303 over34ms=0 maxMs=25 hw=true
+route=0 practice=false score=8 won=true switches=6
+stage=0 presses=6 end=Delivered
+fps=60.0 frames=300 over34ms=1 maxMs=34 hw=true
+fps=59.6 frames=299 over34ms=0 maxMs=31 hw=true
+route=1 practice=false score=12 won=true switches=8
+stage=1 presses=8 end=Delivered
+fps=60.1 frames=301 over34ms=0 maxMs=30 hw=true
+fps=59.8 frames=300 over34ms=0 maxMs=31 hw=true
+fps=59.8 frames=300 over34ms=0 maxMs=33 hw=true
+route=2 practice=false score=16 won=true switches=11
+stage=2 presses=11 end=Delivered
+fps=60.2 frames=302 over34ms=0 maxMs=32 hw=true
+fps=60.4 frames=303 over34ms=0 maxMs=27 hw=true
+fps=60.2 frames=302 over34ms=0 maxMs=28 hw=true
+fps=59.8 frames=300 over34ms=0 maxMs=31 hw=true
+stage=3 presses=9 end=Hold
+fps=59.8 frames=300 over34ms=1 maxMs=34 hw=true
