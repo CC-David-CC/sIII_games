@@ -1,0 +1,50 @@
+S III ARCADE    /    TWO WEEKS OF PLAY    /    BUILD @REV@
+43 games on one Galaxy S III • SPH-L710 • Android 7.1.2
+
+Open Playtest.xlsx first. Your lead assigns a game number and an alias.
+Keep the gallery and Challenges sheet closed until after your first try.
+
+DAYS 1–7    Find your way in
+Play for at least five minutes without help. Record what you thought the goal was,
+where you hesitated, one memorable moment and whether you would play again.
+Try a loss, a retry and a pause. Send the app Home and return. What survived?
+The phone is shared. Log progress that you inherited. Never clear data or uninstall.
+If a game opens halfway through, use its replay or level picker when available.
+Do not erase someone else's work to get a blank start.
+
+DAYS 8–12    Go further
+Read the challenge for your game. Try a later level or another strategy.
+Spend at least 15 minutes in one session per game, 30 for the highlighted games.
+Switch apps, lock the phone and come back. Check sound on and off. Try both
+thumbs, the edges of buttons and gentle tilts in games that use them.
+If the phone gets uncomfortable to hold, stop and tell the lead.
+
+DAYS 13–14    Retest and choose
+Return on a different day. Replay the weakest moment and verify any fixes.
+Keep one Sessions row per visit, even a short failure. Rate each item from 1 to 5.
+Higher difficulty means harder. Higher enjoyment, clarity, controls and desire to
+return mean better. Use a short consistent tester alias. Leave unknowns blank.
+A clean first impression requires a newcomer to that game. Never count a retest
+as a first play. Keep all results, including abandoned sessions.
+
+ISSUES
+Use the game number from Coverage. Record the build, the starting level or saved
+state, steps, expected result, what actually happened and repeat count. Include
+a screenshot or short clip if appropriate. Flag crashes, lost progress, broken
+controls and blocked routes immediately. Stop testing affected saves after data loss.
+Blocker = can't continue, crash or data loss. Major = serious, but avoidable.
+Minor = distracting defect. Polish = suggestion. Keep a fix open through retest.
+
+LEAD
+Each day in week one, give six or seven games to two different first-time players.
+In week two, rotate games among players for longer visits. Review Issues daily.
+Check the recorded build, inherited progress and evidence before approving.
+Choose the verdict manually after checking the replay, sound, readability in motion,
+timing, return visits and whether players want another go. A low rating needs
+a written decision. An automated pass alone never earns a showcase slot.
+On a later build, start a new workbook and keep this one's results for comparison.
+
+The games run offline. The APKs are internal debug builds for this test phone.
+Use the installed apps. Keep the archive intact as the build reference. Each APK
+has its own package and SHA-256 entry in Build-manifest.csv. Keep aliases,
+reports, footage and play logs private. Return this workbook to the lead.

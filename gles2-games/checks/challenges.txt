@@ -1,0 +1,43 @@
+Switch rails at the last moment. Check whether a close miss looks fair and the retry responds.
+Fill an order, buy an upgrade and reopen. Check that the reward and cost were applied once.
+Serve, lose a round, then play the Cup decider. Try dragging through a wall rebound.
+Make two quick turns near a corner. Watch whether the snake follows the intended order.
+Tap a third card while a pair flips back. Check that all remaining pairs are reachable.
+Catch a rebound at the paddle edge. Watch for a ball stuck in a wall or a missed brick.
+Shuffle, follow a hint and then finish without hints. Check the last tile and win screen.
+Push a crate into a dead end, undo and restart. Alternate buttons and swipes across rooms.
+Correct a wrong cell on the largest board. Try the corners and check the clue feedback.
+Trace a word, backtrack one letter and lift near an edge. Check which letters count.
+Try adjacent ranks, then draw through the stock. Can you tell when a deal is lost?
+Reverse a bad swap and trigger a cascade. Check the move counter and the goal total.
+Try early and late jumps on the same ledge. Note whether the landing matches the picture.
+Dodge near a sprite edge in a busy wave. Watch for unfair hits or obscured hazards.
+Ride a log to its edge and hop off. Check drift, water contact and restart.
+Try a very short flick and a fast one. Check release direction and scoring at the rim.
+Try Learn, slow rehearsal and normal play. Are notes in time with the beat after a pause?
+Step into and out of a patrol’s view at a corner. Can you explain why you were caught?
+Return on another day. Does Willow keep her progress and give you a reason to play again?
+Change a switch as a train approaches. Is it obvious when the route is locked?
+Try building and upgrading during a wave. Lose, retry and check the starting budget.
+Try an illegal move, then a legal one. Check that turns, costs and the winner make sense.
+Collect a key and crystal. Reopen before leaving and check inventory and dungeon position.
+Undo a connecting tile. Check the effect on income and whether the deadline is clear.
+Brake on a slope and land a jump. Watch for wheel contact and an understandable reset.
+Hold both flippers, release one, then switch apps. Check for stuck controls and lost balls.
+Drop at the edge of a moving floor. Compare the overlap you see with what stays stacked.
+Hold the phone naturally, calibrate, then tilt each way. Compare with the touch stick.
+Put gently along a bank and around the cup. Compare the preview with the actual roll.
+Turn in a narrow passage. Check facing, automatic turning, wall contact and manual look.
+Drive the tightest hairpin slowly, then at speed. Try the outside wall and a missed gate.
+Bank after a ring and lose sight of the next one. Can you recover and find the landing?
+Leave midway through a case. Check the notes on return and try a different conclusion.
+Slide a track, undo and ask for a hint. Check passenger pickup before the exit.
+Play the same section using drag and tilt. Miss a duckling and try to recover.
+Slide a long vehicle against a blocker. Undo, ask for a hint and check the exit lane.
+Move the seesaw late. Check whether the landing point and next launch make sense.
+Compare shape pads with letters. Try a missed beat and restart rehearsal.
+Change one gadget after a failed run. Run twice and compare the chain reaction.
+Record a short tune, replay it, then try a pattern with sound off. Can you follow the lights?
+Try the shutter room unaided. Later, explain a missed latch from Review and repair the timing.
+Park on a slope, select reverse and try to shift while moving. Brake, pause and resume. Try both decks.
+Follow a ferry worker, enter a car and test close contact. Compare two accounts of an incident, then reopen next shift.

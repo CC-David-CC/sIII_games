@@ -1,0 +1,592 @@
+Checking 01-tap-to-dodge
+All routes, practice, 40000 endless obstacles and edge tests passed
+  PASS  1.4s
+Checking 02-clockwork-workshop
+All five commissions by hand, timing and purchases passed
+  PASS  1.1s
+Checking 03-paddle-duel
+Nico 500 matches, alternate=true longest 109 seconds
+Rio 500 matches, alternate=false longest 27 seconds
+Nico 500 matches, alternate=false longest 25 seconds
+Cleo 500 matches, alternate=false longest 74 seconds
+0 wins=40 average=37.257222222222886 hits=12 longest=15
+1 wins=40 average=45.80749999999839 hits=18 longest=43
+2 wins=40 average=48.64611111110791 hits=21 longest=31
+  PASS  1.9s
+Checking 04-orchard-snake
+0 apples 8 moves 34 reason
+1 apples 10 moves 34 reason
+2 apples 12 moves 36 reason
+  PASS  1.8s
+Checking 05-memory-pairs
+9000 deals passed
+  PASS  1.4s
+Checking 06-brick-breaker
+1 500/500 wins 6919 returns
+2 500/500 wins 7851 returns
+3 500/500 wins 6591 returns
+4 500/500 wins 5488 returns
+5 500/500 wins 5841 returns
+Wall 1 longest 53 s
+Wall 2 longest 53 s
+Wall 3 longest 46 s
+Wall 4 longest 40 s
+Wall 5 longest 31 s
+  PASS  1.9s
+Checking 07-sliding-picture
+10 moves 5214301478
+18 moves 547852103674103458
+26 moves 12543012547854367410341258
+181440 states verified
+  PASS  1.3s
+Checking 08-crate-keeper
+Rooms, optimal routes, push, blocked move, deadlock, undo and redo passed
+  PASS  0.8s
+Checking 09-pocket-nonogram
+Heart 25 cells deduced
+Little fir 25 cells deduced
+Butterfly 25 cells deduced
+Dancer 25 cells deduced
+Tulip 36 cells deduced
+Sailboat 36 cells deduced
+Mug 36 cells deduced
+Whale 36 cells deduced
+Cabin 49 cells deduced
+Kitten 49 cells deduced
+Umbrella 49 cells deduced
+Space visitor 49 cells deduced
+  PASS  1.0s
+Checking 10-word-trail
+All 36 words with 29 finger offsets and invalid moves passed
+  PASS  0.8s
+Checking 11-golf-solitaire
+Hole 1   3 draws   10000111d2222d333354444555d6666
+Hole 2   5 draws   051522d333336d6dd44444d656565
+Hole 3   5 draws   200264444666d11dd3333dd5555
+Hole 4   10 draws   32553d6d66dd305216445d13134dd00101262d5d24d04
+Hole 5   12 draws   30d352013362240010d4d5d1d35d25d64d5d6dd26414d16
+Hole 6   13 draws   5340103042d034131dd662d2d465d05d2d35dd1d2665dd41
+5,000 random decks, reset and undo checks passed.
+  PASS  1.1s
+Checking 12-gem-swap
+0 W 13-14 26-27   100%
+1 W 14-15 26-27 24-25 12-13 13-19 3-9 29-35   81%   L 25-26 28-34 16-22 13-14 25-26 6-7 0-1 22-28 2-3 15-21 26-32 13-19
+2 W 14-15 16-22 26-32 26-32 6-7 19-20   87%   L 13-14 0-6 12-18 27-28 25-26 14-20 1-7 3-9 20-21 15-21 13-19 12-18 0-1 21-22 15-16
+3 W 28-29 8-14 8-14 2-3 2-3 16-17 21-22 9-15   87%   L 7-13 28-34 10-11 4-5 15-21 15-16 5-11 14-20 19-20 22-23 25-31
+4 W 3-4 2-8 14-15 29-35 1-7 1-7 9-10 3-4 2-3 17-23   74%   L 26-32 22-23 14-15 28-34 27-28 10-16 28-34 26-27 20-21 27-33 12-18 25-26 20-26 18-19
+5 W 7-8 9-10 9-15 1-2 2-8 13-14 1-7 20-26 26-32   63%   L 6-7 2-8 29-35 10-11 26-27 4-5 7-13 12-13 13-19 14-20 20-26 21-27 7-8 9-10 33-34 15-21
+6 W 27-33 7-13 7-8 3-9 2-8 20-21 13-14 15-16 23-29 22-28 12-13   86%   L 0-6 6-12 22-23 20-21 14-15 7-8 16-17 18-24 27-33 21-27 4-10 9-10 4-10 15-21 8-9 15-16
+7 W 14-20 14-20 9-15 21-27 16-17 15-16 24-30 8-9 15-16 15-21 20-21   82%   L 7-8 22-28 14-15 33-34 21-27 18-24 0-1 22-23 19-25 14-15 20-21 7-8 32-33 28-29 16-22 22-23 25-26 4-10
+  PASS  1.5s
+Checking 13-one-button-platformer
+Copper Pass / 1 jumps / 0 flowers / 1 suns
+Cloud Steps / 3 jumps / 0 flowers / 3 suns
+Larch Ridge / 4 jumps / 0 flowers / 4 suns
+Blue Hollow / 3 jumps / 0 flowers / 3 suns
+Bloom Bay / 2 jumps / 2 flowers / 4 suns
+Lantern Peak / 4 jumps / 2 flowers / 6 suns
+5,142 normal timing runs, medals, landing buffer, edge grace, falls, retry, practice and restoration passed
+  PASS  1.3s
+Checking 14-top-down-space-shooter
+100 cleared=5 lives=3 t=39.61666666666693
+110 cleared=5 lives=1 t=43.27500000000021
+120 cleared=5 lives=2 t=39.95833333333356
+130 cleared=5 lives=2 t=35.61666666666696
+140 cleared=5 lives=3 t=32.48333333333367
+150 cleared=5 lives=3 t=30.308333333333657
+160 cleared=5 lives=3 t=29.500000000000355
+170 cleared=5 lives=3 t=26.90833333333363
+180 cleared=5 lives=2 t=31.500000000000234
+190 cleared=5 lives=1 t=32.375000000000256
+200 cleared=5 lives=1 t=30.766666666666957
+210 cleared=5 lives=1 t=27.083333333333528
+220 cleared=5 lives=1 t=26.141666666666843
+230 cleared=4 lives=0 t=28.325000000000173
+240 cleared=5 lives=1 t=29.775000000000077
+250 cleared=5 lives=1 t=26.00833333333363
+260 cleared=5 lives=2 t=28.56666666666687
+  PASS  0.8s
+Checking 15-river-crossing
+Course 1 +/- 100 ms  1000/1000
+Course 1 +/- 150 ms  1000/1000
+Course 1 +/- 200 ms  999/1000
+Course 2 +/- 100 ms  1000/1000
+Course 2 +/- 150 ms  980/1000
+Course 2 +/- 200 ms  880/1000
+Course 3 +/- 100 ms  1000/1000
+Course 3 +/- 150 ms  984/1000
+Course 3 +/- 200 ms  829/1000
+Course 4 +/- 100 ms  1000/1000
+Course 4 +/- 150 ms  996/1000
+Course 4 +/- 200 ms  872/1000
+Course 5 +/- 100 ms  1000/1000
+Course 5 +/- 150 ms  1000/1000
+Course 5 +/- 200 ms  908/1000
+Bonus routes, moving geometry, drift, bank transfer and losses passed.
+  PASS  1.3s
+Checking 16-flick-curling
+Lesson 1: 289 / 289
+Lesson 2: 289 / 289
+Lesson 3: 232 / 289
+Lesson 4: 281 / 289
+Lesson 5: 289 / 289
+Lesson 6: 191 / 289
+300 matches and 5400 stones passed
+  PASS  1.5s
+Checking 17-beat-lanes
+Track 1 notes 8 min spacing 1000 ms
+Track 2 notes 14 min spacing 840 ms
+Track 3 notes 16 min spacing 375 ms
+Track 4 notes 16 min spacing 350 ms
+Track 5 notes 18 min spacing 750 ms
+Track 6 notes 24 min spacing 330 ms
+Track 7 notes 24 min spacing 305 ms
+Track 8 notes 34 min spacing 280 ms
+  PASS  0.8s
+Checking 18-shadow-patrol
+Pillar Hall Exit RRRUUUUUULLL 12
+Pillar Hall Seal LLRRURUURURUULLL 16
+Pillar Hall Alarm 1 UL
+Pillar Hall Alarm 2 UUR
+Side Passage Exit RUUWLUUUURRWRR 14
+Side Passage Seal RUUWDDRUDRRRUUUUUUL 19
+Side Passage Alarm 1 RUUWR
+Side Passage Alarm 2 RUUR
+Central Court Exit RUUUUUULLLLL 12
+Central Court Seal LLLLLURRRRUUURRUUWLLLLL 23
+Central Court Alarm 1 U
+Central Court Alarm 2 RUUW
+Lantern Walk Exit UWWUUUUURR 10
+Lantern Walk Seal RRRRUUUUUULL 12
+Lantern Walk Alarm 1 UU
+Lantern Walk Alarm 2 UWWUR
+Twin Wings Exit UUULUURU 8
+Twin Wings Seal UUURWLLLURURU 13
+Twin Wings Alarm 1 RRR
+Twin Wings Alarm 2 UUUWLL
+Moon Vault Exit WRUUUUUUWWWDLLDLLUUL 20
+Moon Vault Seal WRUUUUUUWWDLLDLLUURLL 21
+Moon Vault Alarm 1 U
+Moon Vault Alarm 2 LU
+All rooms, seals, turn phases, contacts, cover, wait, alarms, undo and restore passed
+  PASS  1.0s
+Checking 19-pocket-pet
+126 days passed, including mid-action restoration
+  PASS  0.8s
+Checking 20-switchyard
+Shift 1 passed 1101 routes
+Shift 2 passed 1101 routes
+Shift 3 passed 1101 routes
+Shift 4 passed 1101 routes
+Shift 5 passed 1101 routes
+Turnout lock, wrong depot, branch and entry conflicts passed
+  PASS  1.1s
+Checking 21-garden-defense
+Clover Bend perfect with 0F6F 7L 0F 3F
+Clover Bend perfect with 1L6F 3F 5F 2F
+Pepper Patch perfect with 6L3F 4F 4F 1F
+Pepper Patch perfect with 7F3F 0F 2F 1F
+Moon Orchards perfect with 3F1L 0F 3F 1L
+Moon Orchards perfect with 1L2F 1L 6F 5F
+300 randomized defenses finished
+  PASS  1.1s
+Checking 22-island-tactics
+0 distance 8 win 7-19 19-31 31-33 33-35
+7-19 28-21 19-31 21-14 31-33 14-2 33-35
+1 distance 9 win 1-3 3-4 4-11 11-23 23-35
+1-3 29-17 3-4 17-10 4-11 10-8 11-23 8-1 23-35
+2 distance 8 win 25-13 13-1 1-3 3-5
+25-13 10-22 13-1 22-20 1-3 20-25 3-5
+3 distance 9 win 6-18 18-25 25-31 31-33 33-35
+6-18 34-32 18-25 32-26 25-31 26-25 31-33 25-18 33-35
+4 distance 11 win 24-25 25-26 26-20 20-22 22-23 23-11 11-5
+24-25 11-10 25-26 10-9 26-20 9-14 20-22 14-13 22-23 13-12 23-11 12-24 11-5
+5 distance 11 win 1-2 2-9 9-15 15-21 21-27 27-28 28-35
+1-2 34-32 2-9 32-26 9-15 26-20 15-21 20-14 21-27 14-8 27-28 8-1 28-35
+loss 7-1 1-2 2-1 1-6
+All maps, bot, practice, independent movement, restoration and draw tests passed
+  PASS  1.4s
+Checking 23-lantern-dungeon
+17 22212111111010002222222200003330300022223333
+34 11112222224220000111122422
+51 2222111111101000222222220000
+68 1111111122422222200000000333311112222222233333333
+85 22222222000000001111333232212111111133333333
+102 22212111111133323222333300000000111111114222233323222
+loss 22212110100014444
+  PASS  1.0s
+Checking 24-tile-town
+Town 1 day 2 balance 30
+Town 2 day 3 balance 20
+Town 3 day 3 balance 42
+Town 4 day 3 balance 18
+Town 5 day 3 balance 42
+Deadlines, previews, tax, terrain, practice and refunds passed.
+  PASS  1.6s
+Checking 25-hill-climb-trial
+Rolling practice passed 25 / 25 response delays (0–400 ms)
+Crest school passed 25 / 25 response delays (0–400 ms)
+Sprint landing passed 25 / 25 response delays (0–400 ms)
+Double step passed 25 / 25 response delays (0–400 ms)
+High pass passed 25 / 25 response delays (0–400 ms)
+Sunset ridge passed 25 / 25 response delays (0–400 ms)
+150 mixed throttle and brake runs finished
+  PASS  1.9s
+Checking 26-pocket-pinball
+Mechanical tap 1 L/R lifting onsets 98/0 longest ms 363/0
+Table 1 cleared over 57 hold delays, gold and drains verified
+Mechanical tap 2 L/R lifting onsets 0/44 longest ms 0/183
+Table 2 cleared over 57 hold delays, gold and drains verified
+Mechanical tap 3 L/R lifting onsets 175/0 longest ms 729/0
+Table 3 cleared over 57 hold delays, gold and drains verified
+Mechanical tap 4 L/R lifting onsets 36/0 longest ms 150/0
+Table 4 cleared over 57 hold delays, gold and drains verified
+Mechanical tap 5 L/R lifting onsets 38/185 longest ms 154/567
+Table 5 cleared over 57 hold delays, gold and drains verified
+Independent flippers, restore, practice, 800 random runs, rail and cooldown passed
+  PASS  4.9s
+Checking 27-stack-the-skyline
+0 wins at ±120ms 1000
+1 wins at ±120ms 1000
+2 wins at ±120ms 999
+3 wins at ±120ms 1000
+4 wins at ±120ms 972
+  PASS  1.1s
+Checking 28-3d-marble-maze
+R 4.20 4.20 falls=0
+U 4.20 -3.54 falls=0
+0 wins 200
+R 4.20 4.20 falls=0
+u 4.20 -0.01 falls=0
+L -4.20 -0.02 falls=0
+U -4.20 -4.20 falls=0
+R 3.54 -4.20 falls=0
+1 wins 200
+U -4.20 -4.20 falls=0
+r 0.01 -4.20 falls=0
+D 0.02 4.20 falls=0
+R 4.20 4.20 falls=0
+U 4.20 -3.54 falls=0
+2 wins 200
+R 4.20 4.20 falls=0
+U 4.20 -4.20 falls=0
+L 0.63 -4.20 falls=0
+3 wins 200
+R 4.20 4.20 falls=0
+u 4.20 -0.01 falls=0
+l 0.65 -0.02 falls=0
+4 wins 200
+R 4.20 4.20 falls=0
+U 4.20 -4.20 falls=0
+L -4.20 -4.20 falls=0
+d -4.20 0.01 falls=0
+r -0.65 0.02 falls=0
+5 wins 200
+  PASS  1.1s
+Checking 29-mini-golf-3d
+0 strokes 1 margin 118/121 center true
+0 strokes 2 margin 60/121 center true
+1 strokes 1 margin 121/121 center true
+1 strokes 2 margin 68/121 center true
+2 strokes 1 margin 118/121 center true
+2 strokes 2 margin 57/121 center true
+3 strokes 1 margin 109/121 center true
+3 strokes 2 margin 68/121 center true
+4 strokes 1 margin 119/121 center true
+4 strokes 2 margin 68/121 center true
+5 strokes 1 margin 121/121 center true
+5 strokes 2 margin 58/121 center true
+6 strokes 2 margin 67/121 center true
+6 strokes 3 margin 34/121 center true
+7 strokes 2 margin 79/121 center true
+7 strokes 3 margin 45/121 center true
+8 strokes 1 margin 113/121 center true
+8 strokes 3 margin 24/121 center true
+Scorecards, failure, retry, projection, restoration and random shots passed
+  PASS  1.6s
+Checking 30-first-person-key-hunt
+Courtyard Hut door ULUUUURUUUUUUU true
+Crystal URUULUUUUUUU key DUUUUUUURUUURUU exit DUURUUURUUUUUUU
+Twin Rooms door LUURUUULUURUUU true
+Crystal UUUUUUUUURU key RRLURLUUUUURUURUUL exit RLURUUU
+Tower Ring door URUUUULUUUU true
+Crystal ULURUUUUL key DRUUUULUUUURUU exit DUURULUUUU
+Glass Garden door RLRUUULUUURLURUR true
+Crystal RLRUUURLUULUU key DUURUURUULURULRUUULU exit DURULULURUUURUU
+Amber Arch door RULUUURULULUUURULULUUULURUR true
+Crystal RULUUURURLUULUU key DUURUURUUUURUU exit DUULURUUURULULUUULURUR
+Moon Keep door LRURUULUUURULURUU true
+Crystal LRURUULUUUUULUULULRUR key DLULRURUURULULURURUUULU exit DURUUUR
+300 auto + 300 free look noisy analog routes, key, guide, crystals, locked doors, restore and 360,000 walk/turn ticks passed
+  PASS  1.7s
+Checking 31-kart-time-trial
+Harbor Oval interval 18 seed 0 laps 3 contacts 0 combined 26 best 12.37
+Harbor Oval interval 25 seed 1 laps 3 contacts 0 combined 18 best 12.67
+Harbor Oval interval 25 seed 2 laps 3 contacts 0 combined 19 best 12.53
+Harbor Oval interval 25 seed 3 laps 3 contacts 0 combined 23 best 12.42
+Harbor Oval interval 25 seed 4 laps 3 contacts 0 combined 20 best 12.85
+Harbor Oval interval 25 seed 5 laps 3 contacts 0 combined 21 best 12.43
+Harbor Oval delay 0 ms contacts 0
+Harbor Oval delay 100 ms contacts 0
+Harbor Oval delay 150 ms contacts 0
+Harbor Oval delay 200 ms contacts 1
+Harbor Oval delay 250 ms contacts 1
+Canyon Hairpin interval 18 seed 0 laps 3 contacts 0 combined 32 best 11.90
+Canyon Hairpin interval 25 seed 1 laps 3 contacts 0 combined 20 best 12.27
+Canyon Hairpin interval 25 seed 2 laps 3 contacts 0 combined 21 best 12.28
+Canyon Hairpin interval 25 seed 3 laps 3 contacts 0 combined 24 best 12.55
+Canyon Hairpin interval 25 seed 4 laps 3 contacts 0 combined 18 best 12.49
+Canyon Hairpin interval 25 seed 5 laps 3 contacts 0 combined 19 best 12.26
+Canyon Hairpin delay 0 ms contacts 0
+Canyon Hairpin delay 100 ms contacts 0
+Canyon Hairpin delay 150 ms contacts 0
+Canyon Hairpin delay 200 ms contacts 10
+Canyon Hairpin delay 250 ms contacts 8
+Forest Sweep interval 18 seed 0 laps 3 contacts 0 combined 33 best 14.54
+Forest Sweep interval 25 seed 1 laps 3 contacts 0 combined 26 best 14.60
+Forest Sweep interval 25 seed 2 laps 3 contacts 0 combined 24 best 14.65
+Forest Sweep interval 25 seed 3 laps 3 contacts 0 combined 23 best 14.92
+Forest Sweep interval 25 seed 4 laps 3 contacts 0 combined 24 best 14.89
+Forest Sweep interval 25 seed 5 laps 3 contacts 0 combined 23 best 14.65
+Forest Sweep delay 0 ms contacts 0
+Forest Sweep delay 100 ms contacts 0
+Forest Sweep delay 150 ms contacts 0
+Forest Sweep delay 200 ms contacts 3
+Forest Sweep delay 250 ms contacts 10
+  PASS  2.4s
+Checking 32-thermal-glider
+flight 0 seed 0 9.1s gates 2 position -11.1 9.0 -60.0 score 988
+flight 1 seed 0 6.3s gates 0 position 16.0 16.0 -21.0 score 1000
+flight 2 seed 0 8.2s gates 1 position 0.0 0.3 -56.8 score 996
+flight 3 seed 0 23.4s gates 5 position -3.1 0.3 -153.7 score 985
+flight 4 seed 0 23.8s gates 5 position 3.6 0.3 -157.0 score 941
+flight 5 seed 0 26.0s gates 5 position -8.8 0.3 -166.4 score 947
+  PASS  1.1s
+Checking 33-last-train-home
+Case 1 passed 264 evidence and suspect combinations and both endings.
+Case 2 passed 264 evidence and suspect combinations and both endings.
+Case 3 passed 264 evidence and suspect combinations and both endings.
+  PASS  1.0s
+Checking 34-whistle-woods
+Route 1  minimum 1  reachable 2  bypasses rejected 0
+Route 2  minimum 2  reachable 12  bypasses rejected 0
+Route 3  minimum 3  reachable 360  bypasses rejected 0
+Route 4  minimum 4  reachable 15120  bypasses rejected 728
+Route 5  minimum 5  reachable 15120  bypasses rejected 0
+Route 6  minimum 6  reachable 15120  bypasses rejected 20
+Route 7  minimum 7  reachable 15120  bypasses rejected 2
+Route 8  minimum 8  reachable 1680  bypasses rejected 0
+Route 9  minimum 10  reachable 15120  bypasses rejected 0
+Route 10  minimum 12  reachable 10080  bypasses rejected 0
+Route 11  minimum 14  reachable 15120  bypasses rejected 2
+Route 12  minimum 16  reachable 7560  bypasses rejected 105
+  PASS  1.6s
+Checking 35-otter-rapids
+0 home 101/101 perfect 101
+1 home 101/101 perfect 101
+2 home 101/101 perfect 101
+3 home 101/101 perfect 101
+4 home 101/101 perfect 101
+5 home 101/101 perfect 100
+  PASS  1.2s
+Checking 36-parking-picnic
+Picnic 1  optimal moves 1  reachable 500
+Picnic 2  optimal moves 2  reachable 22
+Picnic 3  optimal moves 3  reachable 295
+Picnic 4  optimal moves 4  reachable 120
+Picnic 5  optimal moves 5  reachable 4932
+Picnic 6  optimal moves 6  reachable 4159
+Picnic 7  optimal moves 7  reachable 1459
+Picnic 8  optimal moves 8  reachable 491
+Picnic 9  optimal moves 9  reachable 7688
+Picnic 10  optimal moves 10  reachable 2283
+Picnic 11  optimal moves 11  reachable 980
+Picnic 12  optimal moves 12  reachable 418
+Picnic 13  optimal moves 14  reachable 1842
+Picnic 14  optimal moves 16  reachable 1636
+Picnic 15  optimal moves 18  reachable 2797
+Picnic 16  optimal moves 20  reachable 2008
+  PASS  1.7s
+Checking 37-moon-bounce
+0 clean finishes 102 / 102
+1 clean finishes 102 / 102
+2 clean finishes 102 / 102
+3 clean finishes 102 / 102
+4 clean finishes 102 / 102
+5 clean finishes 102 / 102
+  PASS  0.9s
+Checking 38-parade-pals
+Duckling Day echoes 8 length 18750 ms
+Apple Picnic echoes 8 length 16150 ms
+Puddle Polka echoes 12 length 20510 ms
+Cloud Carnival echoes 16 length 23390 ms
+Firefly Fair echoes 20 length 25210 ms
+7,500 jittered runs, phrase cues, timing limits, silence, practice recovery and restore passed
+  PASS  1.0s
+Checking 39-tinker-treehouse
+First light parts 1 beats 3 houses 1
+Up the oak parts 2 beats 4 houses 1
+Boing! parts 1 beats 3 houses 1
+Brook bend parts 3 beats 4 houses 1
+Twin lamps parts 3 beats 4 houses 2
+Berry bridge parts 3 beats 3 houses 2
+Apple row parts 6 beats 5 houses 3
+Windmill parts 7 beats 5 houses 3
+Owl hollow parts 5 beats 6 houses 3
+Festival parts 9 beats 8 houses 4
+My workshop parts 11 beats 6 houses 3
+Alternate machines, loop, restoration and 2200 randomized builds passed
+  PASS  1.2s
+Checking 40-firefly-choir
+30 challenges, duet, replay, missed notes and both tempos passed
+  PASS  0.8s
+Checking 41-the-fourth-keeper
+01   win=168   echoes=0   minimum= 40   single= 815   combined=200
+02   win=210   echoes=1   minimum= 59   single=1016   combined=200
+03   win=180   echoes=1   minimum=720   single=1514   combined=200
+04   win=252   echoes=1   minimum= 61   single= 835   combined=200
+05   win=312   echoes=1   minimum=509   single=1363   combined=200
+06   win=270   echoes=1   minimum= 34   single=1566   combined=200
+07   win=228   echoes=1   minimum= 55   single=1112   combined=200
+07   win=168   echoes=2   minimum=107   single=2607   combined=200
+08   win=420   echoes=1   minimum=115   single=1766   combined=200
+09   win=522   echoes=0   minimum= 46   single= 573   combined=200
+10   win=270   echoes=2   minimum= 49   single= 879   combined=200
+11   win=264   echoes=3   minimum=131   single=2680   combined=200
+12   win=612   echoes=3   minimum= 73   single=1900   combined=200
+Canonical states including alternate stair, 24 keeper permutations, 4 absences and final latch passed
+W at tick 0, cut at tick 90, SHA-256 12177c8e8b5c45c9fa40be815231a3b2bb9d61a11ec521a077f56242ce63e7ef
+Plate order 0, blocked ticks 0, winch first worked 72, live win true at 144
+Plate order 90, blocked ticks 66, winch first worked 138, live win true at 210
+Plate order -1, blocked ticks 864, winch first worked -1, live win false at 900
+Cut, cancel, gates, shared work, relay, last tick, restore, slots, clock and branch passed
+
+1200 seeded attempts, 3600 rewinds, 1200 branches, 65749 rejected rock/outside sets, 14280 same-tick conflicts, 716374 blocked keeper ticks
+  PASS  7.5s
+Checking 42-game-42
+audio,idle_hz=32.0,drive_hz=104.0,idle_rms=605,drive_rms=2036,hit_rms=10856
+camera,frames=33228,near_samples=299052,min_solid_margin_m=0.1682004782909651
+clock,schedules=4,ticks_each=1200,hash_mismatches=0,stall_dropped_ticks=112
+event,car,clean_ticks,bronze_s,silver_s,gold_s,ghost_bytes
+1,0,601,17,13,11,1248
+2,0,1936,54,41,35,3912
+3,0,3891,108,83,71,7824
+4,0,3482,96,74,63,7008
+5,0,3768,104,80,68,7584
+6,0,5742,158,122,104,11532
+1,1,558,16,12,11,1164
+2,1,1893,53,41,35,3828
+3,1,3763,104,80,68,7572
+4,1,3359,93,72,61,6756
+5,1,3737,103,80,68,7512
+6,1,5627,155,120,102,11292
+1,2,658,19,14,12,1356
+2,2,2071,57,44,38,4188
+3,2,4237,117,90,77,8520
+4,2,3799,105,81,69,7644
+5,2,3986,110,85,72,8016
+6,2,6142,169,131,111,12324
+test,model,to60s,stop_m,diam_m,max_kmh,reverse_kmh,coast60to40_m,loose_m,damp_m,mixed_m,slalom_error_m,side_no_hand,side_hand,side_caught,lift_curvature,medium_curvature,power_curvature
+handling,0,4.133,16.531,11.337,122.662,24.181,168.608,23.602,18.069,18.449,0.387,-0.004,-4.524,-0.252,0.0968,0.0284,0.0151
+handling,1,3.200,13.723,10.426,142.833,27.803,168.608,22.268,16.946,18.645,0.399,-0.008,-4.304,-0.253,0.1160,0.0348,0.0350
+handling,2,5.367,17.826,14.671,109.523,20.578,168.608,25.593,19.570,20.379,0.405,-0.003,-0.175,0.006,0.0653,0.0325,0.0219
+impact,thin_trials=2460,max_overlap_m=0.0003885,peak_gain_J=0.00000,slope_jitter_m=0.0000000
+18 clean event runs and input replays passed (host)
+scoring,sweep=pass,parking=pass,branches=pass,recovery=pass,mismatch_tick=60
+Vertices: backdrop 260, largest landmark 1520, sea 1296, nine close cars 7332
+stress,seeds=0..99,ticks=360000,traffic=8,metres=22260.4,early_contact_drives=20,contact_ticks=48550,car_ticks=1985,queue_ticks=6997,reverse_ticks=105037,hand_ticks=40634,air_ticks=205,upper_ticks=100397,dry=342785,loose=2927,damp=11705,curb=2583,max_speed_m_s=29.585,peak_candidates=7,peak_contacts=4,max_overlap_m=0.000224,first_failure=none
+jump,0,seconds=0.6833,peak_m=1.6432,exit_m_s=17.0137
+jump,1,seconds=0.7000,peak_m=1.6416,exit_m_s=17.0057
+jump,2,seconds=0.6500,peak_m=1.6314,exit_m_s=17.0229
+support,bridge_traversals=12,vertical_drops=24,max_compression_m=0.115008,max_settled_y_plus_vy=0.00000707
+queue,ticks_two_or_more=979,ticks_clear_after_release=504
+traffic,seed=42,s=180,contacts=0,shortest_m=1411,queue_ticks=90
+traffic,seed=64,s=180,contacts=0,shortest_m=1319,queue_ticks=452
+lap,minute,startX,startZ,endX,endZ,peakMps,leastMps,maxBrake,queueTicks,airTicks,sideTicks,scrapeTicks,handTicks,absYawRad
+1,1,-157.68,107.39,0.01,25.27,31.53,-0.00,0.84,90,0,0,0,0,5.31
+1,2,0.01,25.27,4.99,-72.53,12.97,1.02,1.00,45,0,0,0,0,9.76
+1,3,4.99,-72.53,149.60,-60.27,31.54,6.59,0.96,292,38,0,0,0,13.82
+1,4,149.60,-60.27,41.27,-10.88,19.74,-4.82,0.64,39,0,0,0,0,11.96
+1,5,41.27,-10.88,-145.86,105.01,12.10,2.54,0.00,227,0,10,425,20,7.50
+2,1,-145.86,105.01,2.15,14.86,31.54,-0.00,0.84,0,0,0,0,0,5.19
+2,2,2.15,14.86,4.97,-80.09,13.89,1.01,1.00,605,0,25,0,0,9.45
+2,3,4.97,-80.09,151.50,-58.13,31.54,6.34,0.96,187,39,0,0,0,14.17
+2,4,151.50,-58.13,42.01,-22.36,19.76,-4.82,0.68,326,0,0,0,0,11.70
+2,5,42.01,-22.36,-148.78,105.02,10.93,2.43,0.72,86,0,20,392,18,7.48
+3,1,-148.78,105.02,1.13,17.25,31.53,-0.00,0.88,0,0,0,0,0,5.02
+3,2,1.13,17.25,4.98,-84.30,14.56,1.02,1.00,578,0,0,0,0,9.52
+3,3,4.98,-84.30,153.09,-57.17,31.55,6.31,0.92,0,40,0,0,0,14.30
+3,4,153.09,-57.17,40.20,-8.03,19.76,-4.82,0.64,299,0,0,0,0,11.57
+3,5,40.20,-8.03,-147.06,105.20,8.62,2.34,0.00,331,0,29,437,22,7.97
+centerline_km=5.1158 links=55 nodes=36 junctions=32 cycle_rank=20
+garage_to_beacon_m high=250.7 express=340.8 low=902.8 scenic=864.2
+solids=570 surfaces=766 stripes=1360 placements=117339 max_height_error_m=0.1210 max_grade=0.2600
+  PASS  17.7s
+Checking 43-second-shift
+Opening: delivered and exited at (-1.56,-35.94). Alternate role tick 389
+Stacked decks: upper y=7.00; lower y=0.00; blocked exit retained seat
+Officer policy 1 receipts 252 vs 852; resulting decks y=-0.00 vs 6.69
+Officer policy 2 receipts 252 vs 852; resulting decks y=-0.00 vs 6.69
+Live call SOURCE > ASSIGN > ACK > CORRECT > ARRIVE > CLEAR > CLOSE > DRAFT > SUBMIT > RETURN > SUBMIT > APPROVE > PUBLISH; 5 speakers; resume byte-identical
+Twelve objective fixtures fff, score 1110, callback case 2
+Compact/van metres for drivers 30,31 [3.275706446051821, 2.932641451939652, 3.275706446051821, 2.932641451939652]
+264 roof checks passed for tilted, steering and interpolated near and far patrol cars
+Interrupted install, interrupted rollback and legacy generation recovery passed
+Solid walkers, car noses and tails, angled high-speed approaches, separate decks and 5,400 busy ticks passed
+    70  S01 Kit (  0.0   0.0    0.0) door car 0 case 3 Stop and tap D or R to shift
+   470  S01 Kit (  0.0   0.0  -42.8) park car 0 case 3 Correction • Lower Quay
+   470  S01 Kit (  0.0   0.0  -42.8) finish car 0 case 3 Shift complete • +100
+  1025  S02 Kit ( -4.1   0.0   -0.3) park car 0 case 3 An old friend
+  1025  S02 Kit ( -4.1   0.0   -0.3) pickup car 0 case 3 An old friend
+  1580  S02 Kit ( 42.7   0.0    0.0) park car 0 case 6 Call cleared • filing
+  1605  S02 Kit ( 42.7  -0.0    0.0) finish car 0 case 6 Shift complete • +100
+  3535  S03 Kit (  9.5   0.0 -150.3) park car 0 case 7 Body damage • 4%
+  3535  S03 Kit (  9.5   0.0 -150.3) finish car 0 case 7 Shift complete • +90
+  3595  S04 Mina (-12.0   0.0    9.0) finish car -1 case 3 Shift complete • +100
+  3595  S05 Kit (  9.5  -0.0 -150.3) back car 0 case 3 Port rush
+  5325  S05 Kit ( 78.8   0.0  -50.0) park car 0 case 7 Body damage • 14%
+  5325  S05 Kit ( 78.8   0.0  -50.0) finish car 0 case 7 Shift complete • +100
+  5350  S06 Kit ( 78.4   0.0  -48.4) door car -1 case 7 On foot
+  5490  S06 Kit ( 78.4   0.0  -48.4) hail car -1 case 7 Lia is pulling over
+  6933  S06 Kit ( 80.0   0.0  -45.8) walk car -1 case 7 Lia is pulling over
+  7092  S06 Kit ( 74.8   0.0  -36.4) walk car -1 case 7 Lia is pulling over
+  7117  S06 Kit ( 73.9   0.0  -34.0) door car 14 case 7 Riding along
+  7295  S06 Kit ( 74.0  -0.0  -19.1) door car 14 case 7 Stop requested
+  7480  S06 Kit ( 72.2   0.0  -16.9) door car -1 case 7 On foot
+  8359  S06 Kit ( 25.4   0.0  -58.8) walk car -1 case 7 On foot
+  8966  S06 Kit ( 78.8   0.0  -59.0) walk car -1 case 7 On foot
+  9045  S06 Kit ( 78.8   0.0  -52.3) walk car -1 case 7 On foot
+  9070  S06 Kit ( 78.8   0.0  -50.0) door car 0 case 7 Stop and tap D or R to shift
+ 11625  S06 Kit (-42.7   0.0   -4.0) park car 0 case 7 Body damage • 27%
+ 11625  S06 Kit (-42.7   0.0   -4.0) finish car 0 case 7 Shift complete • +100
+ 11625  S07 Nia (  8.4   0.0 -152.4) officer car 1 case 1 On duty
+ 11660  S07 Nia (  8.4   0.0 -152.4) assigned car 1 case 2 Unit 1 assigned
+ 11905  S07 Nia (  8.4   0.0 -152.4) finish car 1 case 6 Shift complete • +100
+ 11905  S08 Nia (  8.4   0.0 -152.4) follow car 1 case 6 A quiet stop
+ 11930  S08 Nia (  8.1   0.0 -150.8) door car -1 case 6 On foot
+ 12001  S08 Nia (  6.0   0.0 -145.1) walk car -1 case 6 On foot
+ 12432  S08 Nia (-31.8   0.0 -145.0) walk car -1 case 7 Bulletin • Lower Quay open • van safe
+ 13587  S08 Nia (-32.0  12.0 -246.8) walk car -1 case 7 Bulletin • Lower Quay open • van safe
+ 13926  S08 Nia ( -2.3  12.0 -248.0) walk car -1 case 7 Bulletin • Lower Quay open • van safe
+ 14546  S08 Nia ( -2.3  12.0 -248.0) high car -1 case 7 Bulletin • Lower Quay open • van safe
+ 15989  S08 Nia ( -1.6  12.0 -246.1) walk car -1 case 7 Shift complete • +55
+ 15989  S08 Nia ( -1.6  12.0 -246.1) finish car -1 case 7 Shift complete • +55
+ 16014  S09 Mina (-12.0   0.0    9.0) finish car -1 case 7 Shift complete • +80
+ 16014  S10 Kit ( 69.2  -0.0  -43.5) service car 0 case 7 Out of service
+ 17384  S10 Kit ( -9.5   0.0   -1.0) park car 0 case 7 Out of service
+ 20994  S10 Kit ( -9.8   0.0    0.6) service complete car -1 case 7 Repair complete • car 0
+ 21021  S10 Kit (-11.8   0.0    0.2) walk car -1 case 7 Repair complete • car 0
+ 21076  S10 Kit ( -7.6   0.0    1.3) walk car -1 case 7 Repair complete • car 0
+ 21076  S10 Kit ( -7.6   0.0    1.3) talk car -1 case 7 Dev remembers • 17s SAW / Rode with Kit
+ 21091  S10 Kit ( -8.3   0.0    0.4) walk car -1 case 7 Dev remembers • 17s SAW / Rode with Kit
+ 21116  S10 Kit ( -9.5   0.0   -1.0) door car 0 case 7 Shift complete • +100
+ 21116  S10 Kit ( -9.5   0.0   -1.0) finish car 0 case 7 Shift complete • +100
+ 22931  S11 Kit (  4.2   0.0   -0.2) park car 0 case 7 Crossing • Kai
+ 25166  S11 Kit (  0.0  12.0 -250.8) park car 0 case 7 Crossing • Elio
+ 25166  S11 Kit (  0.0  12.0 -250.8) finish car 0 case 7 Shift complete • +100
+ 25166  S12 Sid ( -2.4   0.0   11.1) return car -1 case 7 Sid • Supervisor
+ 26609  S12 Sid ( -2.4   0.0   11.1) walk car -1 case 7 Sid • Supervisor
+ 26609  S12 Sid ( -2.4   0.0   11.1) final car -1 case 7 Shift complete • +100
+All twelve complete • score 1030 • late mask 0
+  PASS  13.1s
+43/43 games passed, 65 checks passed
