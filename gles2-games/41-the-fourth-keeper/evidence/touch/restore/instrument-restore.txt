@@ -1,0 +1,4 @@
+com.ksu.phonegames.keeper41.KeeperTour:.
+Test results for InstrumentationTestRunner=.
+Time: 16.04
+OK (1 test)

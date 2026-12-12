@@ -1,0 +1,808 @@
+{
+  "gestures": [
+    {
+      "gesture": 0,
+      "draws": 17,
+      "target": 214,
+      "actual": 214,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 14.497177
+    },
+    {
+      "gesture": 1,
+      "draws": 16,
+      "target": 879,
+      "actual": 879,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 25.026705
+    },
+    {
+      "gesture": 2,
+      "draws": 16,
+      "target": 646,
+      "actual": 646,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 12.696475
+    },
+    {
+      "gesture": 3,
+      "draws": 16,
+      "target": 413,
+      "actual": 413,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 11.658782
+    },
+    {
+      "gesture": 4,
+      "draws": 17,
+      "target": 180,
+      "actual": 180,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 13.82573
+    },
+    {
+      "gesture": 5,
+      "draws": 17,
+      "target": 846,
+      "actual": 846,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 13.551046
+    },
+    {
+      "gesture": 6,
+      "draws": 16,
+      "target": 613,
+      "actual": 613,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 15.687471
+    },
+    {
+      "gesture": 7,
+      "draws": 17,
+      "target": 380,
+      "actual": 380,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 15.748511
+    },
+    {
+      "gesture": 8,
+      "draws": 17,
+      "target": 147,
+      "actual": 147,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 23.927972
+    },
+    {
+      "gesture": 9,
+      "draws": 17,
+      "target": 812,
+      "actual": 812,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 27.407294
+    },
+    {
+      "gesture": 10,
+      "draws": 16,
+      "target": 579,
+      "actual": 579,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 27.224171
+    },
+    {
+      "gesture": 11,
+      "draws": 17,
+      "target": 346,
+      "actual": 346,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 26.552723
+    },
+    {
+      "gesture": 12,
+      "draws": 16,
+      "target": 113,
+      "actual": 113,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 22.432473
+    },
+    {
+      "gesture": 13,
+      "draws": 16,
+      "target": 779,
+      "actual": 779,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 15.687471
+    },
+    {
+      "gesture": 14,
+      "draws": 16,
+      "target": 546,
+      "actual": 546,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 26.125438
+    },
+    {
+      "gesture": 15,
+      "draws": 17,
+      "target": 313,
+      "actual": 313,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 26.24752
+    },
+    {
+      "gesture": 16,
+      "draws": 16,
+      "target": 80,
+      "actual": 80,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 12.726995
+    },
+    {
+      "gesture": 17,
+      "draws": 17,
+      "target": 745,
+      "actual": 745,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 12.665956
+    },
+    {
+      "gesture": 18,
+      "draws": 16,
+      "target": 512,
+      "actual": 512,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 23.134442
+    },
+    {
+      "gesture": 19,
+      "draws": 16,
+      "target": 279,
+      "actual": 279,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 12.238669
+    },
+    {
+      "gesture": 20,
+      "draws": 16,
+      "target": 46,
+      "actual": 46,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 14.64978
+    },
+    {
+      "gesture": 21,
+      "draws": 16,
+      "target": 712,
+      "actual": 712,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 14.405616
+    },
+    {
+      "gesture": 22,
+      "draws": 16,
+      "target": 479,
+      "actual": 479,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 27.224172
+    },
+    {
+      "gesture": 23,
+      "draws": 16,
+      "target": 246,
+      "actual": 246,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 13.88677
+    },
+    {
+      "gesture": 24,
+      "draws": 17,
+      "target": 13,
+      "actual": 13,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 19.929803
+    },
+    {
+      "gesture": 25,
+      "draws": 17,
+      "target": 678,
+      "actual": 678,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 13.825729
+    },
+    {
+      "gesture": 26,
+      "draws": 17,
+      "target": 445,
+      "actual": 445,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 24.233175
+    },
+    {
+      "gesture": 27,
+      "draws": 17,
+      "target": 212,
+      "actual": 212,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 23.74485
+    },
+    {
+      "gesture": 28,
+      "draws": 16,
+      "target": 878,
+      "actual": 878,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 12.940637
+    },
+    {
+      "gesture": 29,
+      "draws": 17,
+      "target": 645,
+      "actual": 645,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 24.752022
+    },
+    {
+      "gesture": 30,
+      "draws": 16,
+      "target": 412,
+      "actual": 412,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 14.954982
+    },
+    {
+      "gesture": 31,
+      "draws": 16,
+      "target": 179,
+      "actual": 179,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 26.094918
+    },
+    {
+      "gesture": 32,
+      "draws": 17,
+      "target": 844,
+      "actual": 844,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 24.813063
+    },
+    {
+      "gesture": 33,
+      "draws": 17,
+      "target": 611,
+      "actual": 611,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 15.138104
+    },
+    {
+      "gesture": 34,
+      "draws": 16,
+      "target": 378,
+      "actual": 378,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 15.412788
+    },
+    {
+      "gesture": 35,
+      "draws": 16,
+      "target": 145,
+      "actual": 145,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 21.211659
+    },
+    {
+      "gesture": 36,
+      "draws": 16,
+      "target": 811,
+      "actual": 811,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 14.222494
+    },
+    {
+      "gesture": 37,
+      "draws": 16,
+      "target": 578,
+      "actual": 578,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 32.626278
+    },
+    {
+      "gesture": 38,
+      "draws": 17,
+      "target": 345,
+      "actual": 345,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 27.07157
+    },
+    {
+      "gesture": 39,
+      "draws": 16,
+      "target": 112,
+      "actual": 112,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 13.612086
+    },
+    {
+      "gesture": 40,
+      "draws": 16,
+      "target": 777,
+      "actual": 777,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 25.850756
+    },
+    {
+      "gesture": 41,
+      "draws": 16,
+      "target": 544,
+      "actual": 544,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 14.222493
+    },
+    {
+      "gesture": 42,
+      "draws": 16,
+      "target": 311,
+      "actual": 311,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 13.97833
+    },
+    {
+      "gesture": 43,
+      "draws": 17,
+      "target": 78,
+      "actual": 78,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 14.893941
+    },
+    {
+      "gesture": 44,
+      "draws": 17,
+      "target": 744,
+      "actual": 744,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 26.125438
+    },
+    {
+      "gesture": 45,
+      "draws": 17,
+      "target": 511,
+      "actual": 511,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 26.125438
+    },
+    {
+      "gesture": 46,
+      "draws": 17,
+      "target": 278,
+      "actual": 278,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 27.437815
+    },
+    {
+      "gesture": 47,
+      "draws": 17,
+      "target": 45,
+      "actual": 45,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 23.653288
+    },
+    {
+      "gesture": 48,
+      "draws": 16,
+      "target": 710,
+      "actual": 710,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 23.317564
+    },
+    {
+      "gesture": 49,
+      "draws": 16,
+      "target": 477,
+      "actual": 477,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 23.317564
+    },
+    {
+      "gesture": 50,
+      "draws": 16,
+      "target": 244,
+      "actual": 244,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 25.484511
+    },
+    {
+      "gesture": 51,
+      "draws": 17,
+      "target": 11,
+      "actual": 11,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 10.499008
+    },
+    {
+      "gesture": 52,
+      "draws": 17,
+      "target": 677,
+      "actual": 677,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 23.83641
+    },
+    {
+      "gesture": 53,
+      "draws": 17,
+      "target": 444,
+      "actual": 444,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 20.723333
+    },
+    {
+      "gesture": 54,
+      "draws": 16,
+      "target": 211,
+      "actual": 211,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 11.292538
+    },
+    {
+      "gesture": 55,
+      "draws": 16,
+      "target": 876,
+      "actual": 876,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 29.299557
+    },
+    {
+      "gesture": 56,
+      "draws": 16,
+      "target": 643,
+      "actual": 643,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 24.752023
+    },
+    {
+      "gesture": 57,
+      "draws": 17,
+      "target": 410,
+      "actual": 410,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 11.44514
+    },
+    {
+      "gesture": 58,
+      "draws": 17,
+      "target": 177,
+      "actual": 177,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 14.497178
+    },
+    {
+      "gesture": 59,
+      "draws": 16,
+      "target": 843,
+      "actual": 843,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 22.279871
+    },
+    {
+      "gesture": 60,
+      "draws": 17,
+      "target": 610,
+      "actual": 610,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 26.827407
+    },
+    {
+      "gesture": 61,
+      "draws": 17,
+      "target": 377,
+      "actual": 377,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 25.820235
+    },
+    {
+      "gesture": 62,
+      "draws": 17,
+      "target": 144,
+      "actual": 144,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 11.048375
+    },
+    {
+      "gesture": 63,
+      "draws": 17,
+      "target": 809,
+      "actual": 809,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 26.217001
+    },
+    {
+      "gesture": 64,
+      "draws": 16,
+      "target": 576,
+      "actual": 576,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 26.033877
+    },
+    {
+      "gesture": 65,
+      "draws": 17,
+      "target": 343,
+      "actual": 343,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 12.604914
+    },
+    {
+      "gesture": 66,
+      "draws": 17,
+      "target": 110,
+      "actual": 110,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 25.026705
+    },
+    {
+      "gesture": 67,
+      "draws": 16,
+      "target": 776,
+      "actual": 776,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 24.904624
+    },
+    {
+      "gesture": 68,
+      "draws": 16,
+      "target": 543,
+      "actual": 543,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 26.339082
+    },
+    {
+      "gesture": 69,
+      "draws": 17,
+      "target": 310,
+      "actual": 310,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 14.466657
+    },
+    {
+      "gesture": 70,
+      "draws": 17,
+      "target": 77,
+      "actual": 77,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 25.820234
+    },
+    {
+      "gesture": 71,
+      "draws": 16,
+      "target": 742,
+      "actual": 742,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 25.179306
+    },
+    {
+      "gesture": 72,
+      "draws": 17,
+      "target": 509,
+      "actual": 509,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 26.003357
+    },
+    {
+      "gesture": 73,
+      "draws": 16,
+      "target": 276,
+      "actual": 276,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 23.958492
+    },
+    {
+      "gesture": 74,
+      "draws": 16,
+      "target": 43,
+      "actual": 43,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 13.367923
+    },
+    {
+      "gesture": 75,
+      "draws": 16,
+      "target": 709,
+      "actual": 709,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 26.766367
+    },
+    {
+      "gesture": 76,
+      "draws": 16,
+      "target": 476,
+      "actual": 476,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 14.558218
+    },
+    {
+      "gesture": 77,
+      "draws": 16,
+      "target": 243,
+      "actual": 243,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 22.432473
+    },
+    {
+      "gesture": 78,
+      "draws": 16,
+      "target": 10,
+      "actual": 10,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 20.967496
+    },
+    {
+      "gesture": 79,
+      "draws": 16,
+      "target": 675,
+      "actual": 675,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 15.382267
+    },
+    {
+      "gesture": 80,
+      "draws": 17,
+      "target": 442,
+      "actual": 442,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 13.886771
+    },
+    {
+      "gesture": 81,
+      "draws": 16,
+      "target": 209,
+      "actual": 209,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 22.401954
+    },
+    {
+      "gesture": 82,
+      "draws": 17,
+      "target": 874,
+      "actual": 874,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 15.412788
+    },
+    {
+      "gesture": 83,
+      "draws": 16,
+      "target": 641,
+      "actual": 641,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 25.850756
+    },
+    {
+      "gesture": 84,
+      "draws": 17,
+      "target": 409,
+      "actual": 409,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 25.179307
+    },
+    {
+      "gesture": 85,
+      "draws": 16,
+      "target": 176,
+      "actual": 176,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 22.401954
+    },
+    {
+      "gesture": 86,
+      "draws": 16,
+      "target": 841,
+      "actual": 841,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 13.764687
+    },
+    {
+      "gesture": 87,
+      "draws": 17,
+      "target": 608,
+      "actual": 608,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 25.637113
+    },
+    {
+      "gesture": 88,
+      "draws": 16,
+      "target": 375,
+      "actual": 375,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 25.026706
+    },
+    {
+      "gesture": 89,
+      "draws": 17,
+      "target": 142,
+      "actual": 142,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 22.98184
+    },
+    {
+      "gesture": 90,
+      "draws": 17,
+      "target": 807,
+      "actual": 807,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 15.748513
+    },
+    {
+      "gesture": 91,
+      "draws": 16,
+      "target": 574,
+      "actual": 574,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 14.497176
+    },
+    {
+      "gesture": 92,
+      "draws": 17,
+      "target": 341,
+      "actual": 341,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 25.026705
+    },
+    {
+      "gesture": 93,
+      "draws": 16,
+      "target": 109,
+      "actual": 109,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 13.703647
+    },
+    {
+      "gesture": 94,
+      "draws": 16,
+      "target": 774,
+      "actual": 774,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 15.717992
+    },
+    {
+      "gesture": 95,
+      "draws": 17,
+      "target": 541,
+      "actual": 541,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 25.942316
+    },
+    {
+      "gesture": 96,
+      "draws": 17,
+      "target": 308,
+      "actual": 308,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 14.069891
+    },
+    {
+      "gesture": 97,
+      "draws": 16,
+      "target": 75,
+      "actual": 75,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 14.008851
+    },
+    {
+      "gesture": 98,
+      "draws": 16,
+      "target": 740,
+      "actual": 740,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 27.468336
+    },
+    {
+      "gesture": 99,
+      "draws": 16,
+      "target": 507,
+      "actual": 507,
+      "already_drawn": false,
+      "final_move_to_draw_ms": 14.497177
+    }
+  ],
+  "correct": 100,
+  "worst_final_move_to_draw_ms": 32.626278,
+  "drawn_updates": 1645,
+  "submitted_positions": 1700
+}

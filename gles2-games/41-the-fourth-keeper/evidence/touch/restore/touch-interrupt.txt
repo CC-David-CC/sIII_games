@@ -1,0 +1,8 @@
+228248998 launch page 8 floor 1 tick 0
+228249312 selected floor 12
+228249429 order A at 0
+228250244 order B at 0
+228251060 order C at 0
+228251847 order P at 0
+228256959 order D at 151
+228260270 pass interrupt
