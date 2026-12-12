@@ -1,0 +1,30 @@
+Golf    : fps=60 frames=108 over34ms=0 maxMs=25 hw=true
+Golf    : fps=60 frames=51 over34ms=0 maxMs=25 hw=true
+Golf    : fps=60 frames=43 over34ms=0 maxMs=20 hw=true
+Golf    : fps=60 frames=47 over34ms=0 maxMs=18 hw=true
+Golf    : fps=60 frames=44 over34ms=0 maxMs=22 hw=true
+Golf    : fps=60 frames=45 over34ms=0 maxMs=19 hw=true
+Golf    : fps=59 frames=45 over34ms=0 maxMs=23 hw=true
+Golf    : fps=59 frames=44 over34ms=0 maxMs=24 hw=true
+Golf    : fps=61 frames=45 over34ms=0 maxMs=18 hw=true
+Golf    : stage=1 practice=false hole=false shots=8 total=0 rebounds=1
+Golf    : fps=60 frames=94 over34ms=0 maxMs=18 hw=true
+Golf    : stage=1 practice=false hole=true shots=1 total=1 rebounds=0
+Golf    : fps=60 frames=127 over34ms=0 maxMs=19 hw=true
+Golf    : stage=2 practice=false hole=true shots=1 total=2 rebounds=2
+Golf    : fps=60 frames=80 over34ms=0 maxMs=20 hw=true
+Golf    : stage=3 practice=false hole=true shots=1 total=3 rebounds=0
+Golf    : fps=59 frames=88 over34ms=0 maxMs=27 hw=true
+Golf    : stage=4 practice=false hole=true shots=1 total=1 rebounds=0
+Golf    : fps=59 frames=89 over34ms=0 maxMs=23 hw=true
+Golf    : stage=5 practice=false hole=true shots=1 total=2 rebounds=0
+Golf    : fps=60 frames=113 over34ms=0 maxMs=23 hw=true
+Golf    : stage=6 practice=false hole=true shots=1 total=3 rebounds=2
+Golf    : fps=60 frames=124 over34ms=0 maxMs=21 hw=true
+Golf    : fps=60 frames=60 over34ms=0 maxMs=18 hw=true
+Golf    : stage=7 practice=false hole=true shots=2 total=2 rebounds=0
+Golf    : fps=60 frames=104 over34ms=0 maxMs=20 hw=true
+Golf    : fps=60 frames=68 over34ms=0 maxMs=20 hw=true
+Golf    : stage=8 practice=false hole=true shots=2 total=4 rebounds=0
+Golf    : fps=60 frames=129 over34ms=0 maxMs=22 hw=true
+Golf    : stage=9 practice=false hole=true shots=1 total=5 rebounds=1

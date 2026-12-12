@@ -1,0 +1,3 @@
+1797064150 temperature: 364
+1797064170 temperature: 362
+1797064191 temperature: 362
