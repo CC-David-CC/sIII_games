@@ -129,6 +129,21 @@ public class ShiftTour extends InstrumentationTestCase {
         shot("blocked");
         tap(50,453);until(city().tick+26);
         assertEquals(0,city().people[0].car);
+        if(marked("gear")){
+            Car car=city().cars[0];
+            tap(167,451);assertTrue(car.reverse);
+            shot("reverse");
+            send(DOWN,1,287,490);until(city().tick+48);send(UP,1,287,490);
+            assertTrue(car.speed()<-.5);
+            tap(167,451);
+            assertTrue(car.reverse&&drive.getInput().reverse&&car.brake==0);
+            send(DOWN,1,287,620);until(city().tick+100);send(UP,1,287,620);
+            assertTrue(car.reverse&&Math.abs(car.speed())<.3);
+            tap(328,40);tap(180,414);until(city().tick+20);
+            assertTrue(car.reverse);
+            tap(167,451);assertFalse(car.reverse);
+            return;
+        }
         shot("cab");
         send(DOWN,0,90,550);
         send(ADD,0,90,550,1,289,496);

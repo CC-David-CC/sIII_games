@@ -12,6 +12,12 @@ final class Controls {
     }
     void copy(Controls other){set(other.steer,other.gas,other.brake,other.hand,other.reverse,other.look);}
     void clear(){set(0,0,0,0,false,false);}
+    // Reject the tap before it enters the clock queue. Include sideways drift.
+    boolean shift(Car car){
+        if(car.vx*car.vx+car.vz*car.vz>=.3*.3)return false;
+        reverse=!reverse;
+        return true;
+    }
     void apply(Car c){
         c.steering=steer;c.gas=gas;c.brake=brake;c.hand=hand;
         if(c.reverse!=reverse){

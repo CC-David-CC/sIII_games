@@ -60,7 +60,7 @@ final class Drive implements FixedClock.Step {
         blend=1;
     }
     void page(int s){
-        screen=s;clock.reset();controls.clear();controls.reverse=player.reverse;blend=1;
+        screen=s;clock.reset();controls.clear();controls.reverse=clock.active.reverse=player.reverse;blend=1;
     }
     void remember(){
         Car copy=saved[head];

@@ -55,3 +55,18 @@ Tap Start, hold the top of Move until the compact blocks your path, release and 
 On a dedicated test phone with both Wi-Fi and mobile data turned off, run `tests/offline.sh "$(mktemp -d)"` to check the radio settings, both touch runs, force-stop, background death, Android SQL and the 12-shift control stream. This leaves the switches unchanged. Restore the original radio settings afterward.
 
 For the opt-in lesson demonstration first run the trainer. The command `tests/lesson.sh "$(mktemp -d)"` clears only the isolated tour app, exports a short officer history, retrains that subject on the host and compares both bundles. It transfers the update to the isolated app, advances to the next shift, then rolls back at the following boundary. It checks the committed SQLite generation after each cold restart. This exercise never touches the regular app.
+
+## Manual gear selection
+
+With both isolated APKs installed, repeat the [reverse test](../evidence/phone/gear.txt) on a test save. This clears the tour package only.
+
+```sh
+pkg=com.ksu.phonegames.secondshift.tour
+adb shell pm clear "$pkg"
+adb shell run-as "$pkg" mkdir -p cache
+adb shell run-as "$pkg" touch cache/gear
+adb shell am instrument -w -e class com.ksu.phonegames.game42.ShiftTour "$pkg.test/android.test.InstrumentationTestRunner"
+adb exec-out run-as "$pkg" cat cache/reverse.png > /tmp/reverse43.png
+```
+
+Injected touches select [reverse](../evidence/phone/reverse.png), accelerate, try to shift while moving, hold the brake, pause, resume and explicitly select drive. Both the speed badge and the selector show the current gear. Brake never selects a gear. Tap the selector below 0.30 m/s (about 1 km/h) to switch. The white reversing lights use the engaged gear. Existing long frame profiles predate this UI change.

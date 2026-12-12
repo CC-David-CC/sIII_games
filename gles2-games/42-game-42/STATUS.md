@@ -53,3 +53,5 @@ A separate 10.98-second Android screen recording is in the local build directory
 The [regular APK checksum](evidence/apk.sha256) matched the phone after installation. See the [launch capture](evidence/regular-launch.png) and [build notes](REVIEW.txt).
 
 An independent manual ADB check of the regular package used a held accelerator at the garage. [The car reached 42 km/h](evidence/phone/regular-drive.png) and [reopened stationary](evidence/phone/restore42.png) after force-stop. The regular package did not run the privileged test workload. Full performance equivalence between the regular and isolated APKs remains unverified.
+
+The [manual gear update](tests/README.md#manual-gear-selection) passed its [phone test](evidence/phone/gear.txt). The [current APK hash](evidence/apk.sha256) matched the installed package after an in-place update. Earlier performance captures and install logs describe the previous build.

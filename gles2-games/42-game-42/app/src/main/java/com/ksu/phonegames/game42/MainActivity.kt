@@ -279,7 +279,7 @@ internal class Dash(val host:MainActivity,val gl:GLSurfaceView,val d:Drive,val s
                     page(0)
                 }else {note("No safe spot yet");page(0)}
             }
-            5->pad.reverse=!pad.reverse
+            5->if(!pad.shift(d.player))note("Stop to shift")
             6->pad.look=false
             7->{d.race.invalidate("Inspection");diagnostics();page(2)}
             8->{d.advance(pad);d.blend=1.0;diagnostics()}
@@ -369,7 +369,7 @@ internal class Dash(val host:MainActivity,val gl:GLSurfaceView,val d:Drive,val s
     private fun Canvas.btn(n:Int,s:String,x:Int,y:Int,w:Int,h:Int,c:Int=navy){
         buttons[n].set(x.toFloat(),y.toFloat(),(x+w).toFloat(),(y+h).toFloat())
         rect(x,y,w,h,if(n==target)orange else c)
-        txt(s,x+w/2,y+h/2+5,15,if(c==mint||n==target)navy else cream)
+        txt(s,x+w/2,y+h/2+5,15,if(c==mint||c==orange||n==target)navy else cream)
     }
     private fun Canvas.data(){
         rect(8,71,344,77,navy)
@@ -410,7 +410,8 @@ internal class Dash(val host:MainActivity,val gl:GLSurfaceView,val d:Drive,val s
         if(d.screen==0){
             rect(9,12,101,48,navy)
             txt(speedText[(abs(p.speed())*3.6).roundToInt().coerceIn(0,219)],41,46,30)
-            txt("km/h",83,43,14,mint)
+            txt("km/h",83,51,12,mint)
+            txt(if(pad.reverse)"R" else "D",83,33,19,if(pad.reverse)orange else mint)
             btn(6,"Look back",125,12,108,48)
             btn(1,"Pause",258,12,94,48)
             if(lesson>=0){
@@ -449,7 +450,7 @@ internal class Dash(val host:MainActivity,val gl:GLSurfaceView,val d:Drive,val s
             val hx=if(mirror)153 else 207
             rect(hx-17,437,34,182,if(pad.hand>0)orange else fade)
             txt("H",hx,532,17)
-            btn(5,if(pad.reverse)"R  →  D" else "D  →  R",sx-48,433,96,48,if(pad.reverse)mint else navy)
+            btn(5,if(pad.reverse)"R • REV" else "D • DRIVE",sx-48,433,96,48,if(pad.reverse)orange else navy)
         }else if(d.screen==1){
             rect(15,28,330,580,navy,21f)
             txt(if(lesson==4)"Tap Recover" else "GAME 42",180,79,30,orange)

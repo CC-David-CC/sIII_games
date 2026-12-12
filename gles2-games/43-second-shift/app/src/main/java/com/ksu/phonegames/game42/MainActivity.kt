@@ -89,9 +89,11 @@ internal class Dash(val host:MainActivity,val gl:GLSurfaceView,val d:Shift,val s
         if(d.screen==0)show(1)
         d.persist()
     }
+    private var blockedUntil=0
     private fun cancel(){
+        blockedUntil=0
         grab=-1;gas=-1;orbit=-1;hand=-1;rear=-1;tap=-1;key=-1
-        d.input.clear();d.footX=0.0;d.footY=0.0
+        d.input.clear();d.input.reverse=d.driving&&d.player.reverse;d.footX=0.0;d.footY=0.0
         d.clock.input(System.nanoTime(),d.input)
     }
     private fun show(screen:Int){
@@ -217,6 +219,8 @@ internal class Dash(val host:MainActivity,val gl:GLSurfaceView,val d:Shift,val s
         btn(4,"$arrow  ${hypot(x,z).roundToInt()} m",7,80,86,42)
         if(v>=0){
             slab(261,80,92,42)
+            slab(217,80,40,42,if(d.player.reverse)orange else mint)
+            label(if(d.player.reverse)"R" else "D",237,108,21,navy)
             label("${(abs(d.player.speed())*3.6).roundToInt()} km/h",307,107,17)
         }
         if(c.player==3){
@@ -248,18 +252,19 @@ internal class Dash(val host:MainActivity,val gl:GLSurfaceView,val d:Shift,val s
             label(if(p.pace<3)"At destination  •  tap Act" else "Brake here",180,362,17,mint)
         }
         slab(14,390,332,33)
-        label(c.notice,180,412,15,cream,317)
+        if(d.driving&&c.tick<blockedUntil)label("Stop to shift",180,412,16,orange)
+        else label(c.notice,180,412,15,cream,317)
         btn(10,c.prompt(),9,431,92)
         btn(11,if(c.completed)"End shift" else if(c.player==3)"Desk • Act" else "Act • talk",233,431,118,43,mint)
         if(d.driving){
-            btn(12,if(d.input.reverse)"R • reverse" else "D • drive",108,431,118)
+            btn(12,if(d.player.reverse)"R • REVERSE" else "D • DRIVE",108,431,118,43,if(d.player.reverse)orange else dark)
             slab(9,502,162,90)
             label("‹    STEER    ›",90,529,15,mint)
             slab(20,552,140,5,cream);slab(84+(d.input.steer*63).toInt(),545,12,19,orange)
             btn(13,"Rear",9,598,162,37)
             btn(14,"Hold",178,484,51,146)
             slab(236,484,115,70,if(gas>=0&&d.input.gas>0)cream else mint)
-            label("GAS  ↑",293,524,18,navy)
+            label(if(d.player.reverse)"GAS • R" else "GAS  ↑",293,524,18,navy)
             slab(236,560,115,70,orange)
             label("BRAKE  ↓",293,601,18,navy)
         }else{
@@ -391,7 +396,7 @@ internal class Dash(val host:MainActivity,val gl:GLSurfaceView,val d:Shift,val s
             9->show(1)
             10->c.interact()
             11->if(c.completed)activate(6) else c.act()
-            12->d.input.reverse=!d.input.reverse
+            12->if(d.driving)blockedUntil=if(d.input.shift(d.player))0 else c.tick+90
             in 20..26->{
                 val who=if(id==26)min(63,d.selected) else intArrayOf(0,1,3)[(id-20)%3]
                 if(id in 23..25){

@@ -157,7 +157,7 @@ final class City {
         }
         if(p.id==player){
             controls.clear();controls.reverse=p.car>=0&&c.reverse;
-            notice=ok?(p.car<0?"On foot":p.seat==0?"Keys in • drive":"Riding along"):"Door blocked";
+            notice=ok?(p.car<0?"On foot":p.seat==0?"Stop and tap D or R to shift":"Riding along"):"Door blocked";
             if(ok&&p.car>=0&&p.seat==1){ride=v;rideStart=tick;hail=-1;p.rest=0;}
             if(ok&&p.car<0&&shift==5&&ride==v&&tick-rideStart<90){ride=-1;notice="Ride a little longer";}
             if(ok&&shift==9&&p.car==previous&&mission==2)finish(100);

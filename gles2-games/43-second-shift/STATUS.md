@@ -33,3 +33,5 @@ SurfaceFlinger recorded 27,181 distinct presentation timestamps over 900 seconds
 [Compare all runs](evidence/perf/comparison.csv) with the [base](evidence/phone/quality0.png), [shops](evidence/phone/quality1.png) and [finished](evidence/phone/quality2.png) views. The five short controls each cover one minute. The sparse control reduces occupied traffic. The simple control counts teacher evaluations in place of neural passes. Only the full run measures sustained play.
 
 The finished, flat, shops, sparse and teacher runs all averaged 30.18–30.22 FPS. Their p95 intervals were 49.69–49.72 ms. The finished renderer spent 18.59 ms at p95 in draw calls versus 15.93 ms for flat. Removing detail did not improve the observed frame spacing in this sample, so the normal build retains both art passes. These single trials cannot isolate the cause of the long tail.
+
+The [manual gear update](tests/README.md#manual-gear-selection) passed its [phone test](evidence/phone/gear.txt). The [current APK hash](evidence/apk.sha256) matched the installed package after an in-place update. Earlier performance captures and install logs describe the previous build.

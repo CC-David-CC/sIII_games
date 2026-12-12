@@ -163,9 +163,20 @@ public final class HandlingTest {
         for(int i=0;i<45;i++)step(city);
         assert c.yawRate<-.25;
         double before=c.speed();
+        assert !u.shift(c)&&u.reverse&&u.brake==0;
         u.reverse=false;
         step(city);
         assert before<-.5 && c.speed()<-.4 && c.reverse && c.brake>0;
+        u.set(0,0,1,0,true,false);
+        for(int i=0;i<240;i++)step(city);
+        assert abs(c.speed())<.01&&c.reverse;
+        assert u.shift(c)&&!u.reverse;
+        step(city);
+        assert !c.reverse;
+        c.vx=.31;c.vz=0;
+        assert !u.shift(c)&&!u.reverse;
+        c.vx=.29;
+        assert u.shift(c)&&u.reverse;
         System.out.printf(Locale.ROOT,
           "handling,%d,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.4f,%.4f,%.4f%n",
           c.model,zero,dist,diameter,top,reverse,coast,dirt,wet,split,error,free,swing,caught,lift,medium,power);

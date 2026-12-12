@@ -81,6 +81,22 @@ final class TouchTour {
         released();
         Log.i("RoadTest","lesson completed with two pointers and rear view");
     }
+    static void gears(RoadTour tour)throws Exception{new TouchTour(tour).gears();}
+    private void gears()throws Exception{
+        tap(90,452);
+        synchronized(d){assertTrue(d.player.reverse);}
+        tour.shot("reverse");
+        send(DOWN,1,286,449);SystemClock.sleep(800);send(UP,1,286,449);
+        synchronized(d){assertTrue(d.player.speed()<-.5);}
+        tap(90,452);
+        synchronized(d){assertTrue(d.player.reverse&&d.controls.reverse&&d.player.brake==0);}
+        send(DOWN,1,286,617);SystemClock.sleep(1600);send(UP,1,286,617);
+        synchronized(d){assertTrue(d.player.reverse&&abs(d.player.speed())<.3);}
+        tap(300,35);tap(180,122);
+        synchronized(d){assertTrue(d.player.reverse);}
+        tap(90,452);
+        synchronized(d){assertFalse(d.player.reverse);}
+    }
     private void fingers(){
         send(DOWN,1,72,529);send(ADD,1,72,529,7,280,453);
         send(MOVE,1,315,514,7,57,452);

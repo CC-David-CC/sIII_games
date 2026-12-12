@@ -74,10 +74,18 @@ internal class Shift(context:Context): FixedClock.Step {
     private var seat=-1
     private var lastSave=0
     init{ reset() }
+    private fun syncGear(){
+        input.reverse=driving&&city.cars[person.car].reverse
+        city.controls.reverse=input.reverse
+        clock.active.reverse=input.reverse
+        // A queued walking gesture cannot select a gear in the newly boarded car.
+        for(i in clock.read until clock.write)clock.commands[i and 255].reverse=input.reverse
+    }
     fun reset(){
         clock.reset()
         input.clear()
         city.controls.clear()
+        syncGear()
         footX=0.0;footY=0.0
         heading=0.0
         previous=-2
@@ -124,7 +132,9 @@ internal class Shift(context:Context): FixedClock.Step {
         city.walkX=footX*cos(heading)+footY*sin(heading)
         city.walkZ=footX*sin(heading)-footY*cos(heading)
         city.controls.copy(c)
+        val oldCar=person.car
         city.step()
+        if(oldCar!=person.car)syncGear()
         camera()
         if(city.ledger.pending()>0||city.tick-lastSave>=300||stage!=city.stage||seat!=person.car){
             persist();lastSave=city.tick;stage=city.stage;seat=person.car

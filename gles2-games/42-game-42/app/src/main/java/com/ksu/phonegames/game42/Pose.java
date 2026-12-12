@@ -62,7 +62,7 @@ final class Pose {
         for(int i=-1;i<=1;i+=2){
             b.panel(i*w*.33,belt-.16,back-.017,w*.26,.19,0x471732);
             b.panel(i*w*.34,belt-.147,back-.025,w*.204,.116,c.brake>.05||c.hand>.2?0xff5135:0xcb2432);
-            b.panel(i*w*.202,belt-.147,back-.025,w*.047,.11,c.reverse?0xffffff:0x718794);
+            b.panel(i*w*.194,belt-.147,back-.025,w*.075,.123,c.reverse?0xffffff:0x51616b);
             b.panel(i*w*.321,belt-.15,-back+.016,w*.263,.123,0xffedb1);
         }
         if(!near)return;

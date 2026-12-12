@@ -94,6 +94,7 @@ public class RoadTour extends InstrumentationTestCase {
         if(marked("touch")){TouchTour.run(this);return;}
         if(marked("restore")){TouchTour.verify(this);return;}
         tap(301,97);  // skip the first-drive banner
+        if(marked("gear")){TouchTour.gears(this);return;}
         boolean all=marked("campaign");
         tap(303,35);
         for(int i=0;i<4;i++)if(marked(Drive.MODES[i])){

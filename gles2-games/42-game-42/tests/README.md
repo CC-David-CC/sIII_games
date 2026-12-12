@@ -61,3 +61,18 @@ interval counter measures individual gaps above 1/24 s. At 60 Hz an interval
 of three refreshes is close to 50 ms and misses that tighter limit even when
 every one-second window contains at least 29 distinct buffers. The original
 30 FPS contract and its stricter percentiles stay in every pacing verdict.
+
+## Manual gear selection
+
+With both isolated APKs installed, repeat the [reverse test](../evidence/phone/gear.txt) on a test save. This clears the tour package only.
+
+```sh
+pkg=com.ksu.phonegames.game42.tour
+adb shell pm clear "$pkg"
+adb shell run-as "$pkg" mkdir -p cache
+adb shell run-as "$pkg" touch cache/gear
+adb shell am instrument -w -e class com.ksu.phonegames.game42.RoadTour "$pkg.test/android.test.InstrumentationTestRunner"
+adb exec-out run-as "$pkg" cat cache/reverse.png > /tmp/reverse42.png
+```
+
+Injected touches select [reverse](../evidence/phone/reverse.png), accelerate, try to shift while moving, hold the brake, pause, resume and explicitly select drive. Both the speed badge and the selector show the current gear. Brake never selects a gear. Tap the selector below 0.30 m/s (about 1 km/h) to switch. The white reversing lights use the engaged gear. Existing long frame profiles predate this UI change.
