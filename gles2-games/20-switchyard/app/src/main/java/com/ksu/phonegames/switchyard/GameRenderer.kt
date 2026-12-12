@@ -1,463 +1,403 @@
 package com.ksu.phonegames.switchyard
 
-import com.ksu.phonegames.core.Campaign
-import com.ksu.phonegames.core.Session
-import android.opengl.GLES20
-import android.opengl.GLSurfaceView
-import android.opengl.Matrix
+import android.content.Context
+import android.content.SharedPreferences
+import android.graphics.*
+import android.os.Bundle
 import android.util.Log
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.nio.FloatBuffer
-import javax.microedition.khronos.egl.EGLConfig
-import javax.microedition.khronos.opengles.GL10
-import kotlin.math.hypot
+import android.view.MotionEvent
+import com.ksu.phonegames.core.*
+import kotlin.math.*
 
-/**
- * 20 Switchyard: tap switches on the railway diagram to guide three trains to
- * depots with matching symbols. The railway is a graph of connected segments;
- * trains travel along those same segments so the displayed switch position
- * predicts the route. A junction locks while a train crosses it, and occupied
- * stretches of rail make a second entry a collision that ends the shift.
- */
-class GameRenderer(private val onHud: (String) -> Unit) : GLSurfaceView.Renderer, Session {
+@Suppress("DEPRECATION")
+internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
+    private val audio:GameAudio<Cue>,saved:Bundle?):ArcadeView(context,audio){
+    private enum class Page { MENU,PLAY,PAUSE,RESULT }
+    private var page=Page.valueOf(saved?.getString("page") ?: "MENU")
+    private var yard=(saved?.getSerializable("run") as? Yard) ?: Yard(0,false)
+    private var practice=saved?.getBoolean("practice") ?: false
+    private val names=arrayOf("Pine Valley","Summit Mail","Rush Hour","Copper Spur","Night Freight")
+    private val shapes=arrayOf("Circle","Square","Triangle","Diamond")
+    private val paint=intArrayOf(0xffff7362.toInt(),0xff75e0a3.toInt(),0xff81c4ff.toInt(),0xffffcf53.toInt())
+    private val ink=0xff102035.toInt()
+    private val slate=0xff253d55.toInt()
+    private val gold=0xffffc268.toInt()
+    private val paper=0xfffff7dd.toInt()
+    private val sea=0xff7bdfc0.toInt()
+    private val rail=0xffa9b9b8.toInt()
+    private val wood=0xff816250.toInt()
+    private val path=Path()
+    private val arrowHead=Path().apply{
+        moveTo(0f,-42f);lineTo(7f,-29f);lineTo(-7f,-29f);close()
+    }
+    private val triangleMark=Path().apply{
+        moveTo(0f,-10f);lineTo(10f,8.4f);lineTo(-10f,8.4f);close()
+    }
+    // Two native-resolution layers. Draw the occupied one only inside
+    // active track segments, keeping the same texture IDs as trains move.
+    private val scene=Bitmap.createBitmap(720,774,Bitmap.Config.ARGB_8888)
+    private val busy=Bitmap.createBitmap(720,774,Bitmap.Config.ARGB_8888)
+    private val area=Rect(0,96,360,483)
+    private var cachedSwitches=0
+    private val switchNames=arrayOf("","S1","S2","S3")
+    private val captions=arrayOf("","","","")
+    private var total=""
+    private var flipCount=""
+    private var guidance=""
+    private var finger=-1
+    private var selected=0
+    private var lastKey=-1
+    private var flash=0
+    private var until=0.0
+    private var par=yard.par()
+    override val measuring get()=page==Page.PLAY && yard.state==Yard.RUN
+    init{if(page==Page.PLAY)page=Page.PAUSE}
 
-    private val vertexShaderCode = """
-        uniform mat4 uMvp;
-        attribute vec2 vPosition;
-        attribute vec3 vColor;
-        varying vec3 vColorVar;
-        void main() {
-            vColorVar = vColor;
-            gl_Position = uMvp * vec4(vPosition, 0.0, 1.0);
+    override fun save(out:Bundle){
+        out.putString("page",page.name)
+        out.putSerializable("run",yard)
+        out.putBoolean("practice",practice)
+    }
+    private fun show(next:Page){
+        page=next
+        clearButtons()
+        finger=-1
+        selected=0
+        lastKey=-1
+        invalidate()
+    }
+    override fun pause(){if(page==Page.PLAY)show(Page.PAUSE)}
+    override fun back():Boolean{
+        when(page){
+            Page.MENU->return false
+            Page.PLAY->pause()
+            Page.PAUSE->show(Page.PLAY)
+            Page.RESULT->show(Page.MENU)
         }
-    """.trimIndent()
-
-    private val fragmentShaderCode = """
-        precision mediump float;
-        varying vec3 vColorVar;
-        void main() {
-            gl_FragColor = vec4(vColorVar, 1.0);
+        return true
+    }
+    private fun begin(i:Int){
+        yard=Yard(i,practice)
+        flash=0
+        par=yard.par()
+        show(Page.PLAY)
+    }
+    private fun flip(n:Int){
+        if(page!=Page.PLAY)return
+        if(yard.flip(n)){
+            audio.play(Cue.LEVER)
+            flash=0
+        }else{
+            audio.play(Cue.LOCK)
+            flash=n
+            until=yard.t+.85
+            Log.i("Yard","shift=${yard.index+1} blocked=$n time=${yard.t}")
         }
-    """.trimIndent()
-
-    private val S = floatArrayOf(-0.70f, -1.5f)
-    private val J1 = floatArrayOf(-0.70f, -0.7f)
-    private val J2 = floatArrayOf(-0.70f, 0.3f)
-    private val J3 = floatArrayOf(-0.70f, 1.2f)
-    private val D1 = floatArrayOf(0.6f, -0.7f)
-    private val D2 = floatArrayOf(0.6f, 0.3f)
-    private val D3 = floatArrayOf(0.6f, 1.2f)
-
-    // segments: e0 S->J1, e1 J1->D1, e2 J1->J2, e3 J2->D2, e4 J2->J3, e5 J3->D3
-    private val segs = listOf(
-        arrayOf(S, J1), arrayOf(J1, D1), arrayOf(J1, J2),
-        arrayOf(J2, D2), arrayOf(J2, J3), arrayOf(J3, D3),
-    )
-    private fun segLen(i: Int): Float =
-        hypot(segs[i][1][0] - segs[i][0][0], segs[i][1][1] - segs[i][0][1])
-
-    private class Train(val id: Int, val sym: Int, val speed: Float, val spawnT: Float) {
-        var spawned = false
-        var alive = true
-        var delivered = false
-        var edge = -1
-        var dist = 0f
     }
-
-    private class TrainSpec(val sym: Int, val speed: Float, val spawnT: Float)
-    private class Shift(val name: String, val specs: List<TrainSpec>,
-                        val sched: List<Triple<Float, Int, Int>>)
-
-    // Three distinct shifts (sched entries: time, switch, value for the
-    // reference autopilot). Every scheduled tap sits >= 1.0s before its
-    // junction locks, and arrival order matches spawn order in all shifts so
-    // the HUD queue is an honest arrival preview. Verified offline with
-    // /tmp/gs/yard20.py: all shifts complete, all deliveries MATCH.
-    private val SHIFTS = listOf(
-        Shift("generous windows",
-            listOf(TrainSpec(0, 0.22f, 0f), TrainSpec(1, 0.22f, 8f), TrainSpec(2, 0.22f, 16f)),
-            listOf(Triple(1.0f, 1, 1), Triple(9.0f, 1, 0), Triple(13.0f, 2, 1), Triple(21.0f, 2, 0))),
-        Shift("new order, closer trains",
-            listOf(TrainSpec(1, 0.30f, 0f), TrainSpec(0, 0.34f, 6f), TrainSpec(2, 0.34f, 11f)),
-            listOf(Triple(3.5f, 2, 1), Triple(6.0f, 1, 1), Triple(10.5f, 1, 0), Triple(12.0f, 2, 0))),
-        Shift("overlapping finale",
-            listOf(TrainSpec(1, 0.30f, 0f), TrainSpec(0, 0.30f, 5f), TrainSpec(2, 0.30f, 10f), TrainSpec(1, 0.30f, 15f)),
-            listOf(Triple(3.5f, 2, 1), Triple(5.5f, 1, 1), Triple(10.5f, 1, 0), Triple(13.5f, 2, 0), Triple(18.5f, 2, 1))),
-    )
-    private var trains: MutableList<Train> = mutableListOf()
-    private val syms = arrayOf("circle", "square", "triangle")
-    private var sw1 = 0   // 0 = up (e2), 1 = right (e1)
-    private var sw2 = 0   // 0 = up (e4), 1 = right (e3)
-    private var t = 0f
-    private var done = false
-    private enum class State { MENU, PLAY, END }
-    private var state = State.MENU
-    private var paused = false
-    override var pushEnd: ((String?) -> Unit)? = null
-    override val isPlaying: Boolean get() = state == State.PLAY && !paused
-    override val isPaused: Boolean get() = state == State.PLAY && paused
-    override val inMenu: Boolean get() = state == State.MENU
-
-    private val campaign = Campaign(3)
-    private var delivered = 0
-    var autoMode = false
-    var forceLevel = 0
-    private var autoIdx = 0
-
-    private fun currentShift(): Shift {
-        val lvl = if (forceLevel in 1..SHIFTS.size) forceLevel else campaign.level
-        return SHIFTS[(lvl - 1).coerceIn(0, SHIFTS.size - 1)]
-    }
-
-    private fun occupied(edge: Int, except: Train): Boolean =
-        trains.any { it.spawned && it.alive && it !== except && it.edge == edge }
-
-    private fun junctionLocked(node: FloatArray): Boolean =
-        trains.any { tr ->
-            tr.spawned && tr.alive && tr.edge >= 0 && nearNode(tr, node)
+    override fun activate(id:Int){
+        when(id){
+            in 1..3->flip(id)
+            4->{yard.start();audio.play(Cue.DEPART)}
+            5->pause()
+            6->show(Page.PLAY)
+            7->begin(yard.index)
+            8->show(Page.MENU)
+            9->begin((yard.index+1)%5)
+            in 10..14->begin(id-10)
+            15->practice=!practice
+            16->{audio.effects=!audio.effects;audio.play(Cue.LEVER)}
+            17->audio.music=!audio.music
         }
-
-    private fun nearNode(tr: Train, node: FloatArray): Boolean {
-        val (x, y) = posOn(tr.edge, tr.dist)
-        return hypot(x - node[0], y - node[1]) < 0.35f
     }
-
-    private fun posOn(edge: Int, dist: Float): Pair<Float, Float> {
-        val (a, b) = segs[edge]
-        val len = segLen(edge)
-        val f = (dist / len).coerceIn(0f, 1f)
-        return Pair(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f)
+    private fun at(x:Float,y:Float):Int{
+        for(n in 1..yard.switches)
+            if(abs(x-Yard.X[n])<36 && abs(y-Yard.Y[n])<36)return n
+        return 0
     }
-
-    fun screenTap(): Boolean {
-        when (state) {
-            State.MENU -> { startSeries(); return true }
-            State.END -> { if (campaign.campaignDone) showMenu() else startGame(); return true }
-            State.PLAY -> if (paused) {
-                paused = false
-                pushEnd?.invoke(null)
-                Log.i(TAG, "resume")
-                return true
+    override fun playTouch(e:MotionEvent,x:Float,y:Float){
+        if(page!=Page.PLAY)return
+        when(e.actionMasked){
+            MotionEvent.ACTION_DOWN->{
+                finger=e.getPointerId(0)
+                selected=at(x,y)
             }
-        }
-        return false
-    }
-
-    private fun startGame() {
-        restart()
-        state = State.PLAY
-        pushEnd?.invoke(null)
-        Log.i(TAG, "startGame shift ${campaign.level}/${campaign.maxLevel}" +
-            if (forceLevel > 0) " (forced $forceLevel)" else "")
-    }
-
-    private fun startSeries() {
-        campaign.reset()
-        startGame()
-    }
-
-    private fun endShift(win: Boolean, detail: String) {
-        done = true
-        state = State.END
-        pushEnd?.invoke(
-            if (!win) detail
-            else if (forceLevel > 0)
-                campaign.levelOverlay("SHIFT $forceLevel CLEAR", detail, "TAP TO RUN AGAIN")
-            else if (campaign.advance())
-                campaign.levelOverlay("SHIFT COMPLETE!", detail,
-                    "TAP FOR SHIFT $campaign.level/${campaign.maxLevel}")
-            else campaign.doneOverlay("CAMPAIGN COMPLETE!",
-                "all ${campaign.maxLevel} shifts cleared")
-        )
-        Log.i(TAG, "shift over (win=$win): $detail")
-    }
-
-    override fun togglePause() {
-        if (state != State.PLAY) return
-        paused = !paused
-        pushEnd?.invoke(if (paused) PAUSE_TEXT else null)
-        Log.i(TAG, if (paused) "pause" else "resume")
-    }
-
-    override fun showMenu() {
-        state = State.MENU
-        paused = false
-        restart()
-        pushEnd?.invoke(MENU_TEXT)
-        Log.i(TAG, "menu shown")
-    }
-
-    fun tapSwitch(which: Int) {
-        if (done) { restart(); return }
-        val node = if (which == 1) J1 else J2
-        if (junctionLocked(node)) {
-            Log.i(TAG, "switch S$which locked: train crossing; indicated route stays fixed")
-            return
-        }
-        if (which == 1) sw1 = 1 - sw1 else sw2 = 1 - sw2
-        val state = if (which == 1) sw1 else sw2
-        Log.i(TAG, "switch S$which set to ${if (state == 0) "up" else "right"}")
-        pushHud()
-    }
-
-    /** Reference-schedule autopilot: applies the current shift's planned taps.
-     *  A tap deferred by a locked junction retries on the next frame. */
-    private fun autoStep() {
-        if (!autoMode || done || state != State.PLAY) return
-        val sched = currentShift().sched
-        while (autoIdx < sched.size && t >= sched[autoIdx].first) {
-            val (schedT, which, value) = sched[autoIdx]
-            val node = if (which == 1) J1 else J2
-            if (junctionLocked(node)) {
-                Log.i(TAG, "auto: S$which deferred at t=${"%.2f".format(t)} (sched $schedT) - junction locked")
-                return
-            }
-            if (which == 1) sw1 = value else sw2 = value
-            autoIdx++
-            Log.i(TAG, "auto: S$which -> ${if (value == 0) "up" else "right"} at t=${"%.2f".format(t)} (sched $schedT)")
-            pushHud()
-        }
-    }
-
-    private fun update(dt: Float) {
-        if (done || paused || state != State.PLAY) return
-        t += dt
-        autoStep()
-        for (tr in trains) {
-            if (!tr.spawned) {
-                if (t >= tr.spawnT) {
-                    tr.spawned = true
-                    tr.edge = 0
-                    tr.dist = 0f
-                    Log.i(TAG, "train T${tr.id} (${syms[tr.sym]}) entered segment e0 from S")
-                }
-                continue
-            }
-            if (!tr.alive || tr.delivered) continue
-            tr.dist += tr.speed * dt
-            val len = segLen(tr.edge)
-            while (tr.dist >= len) {
-                // reached the far node of the current segment
-                val (nx, ny) = segs[tr.edge][1]
-                tr.dist -= len
-                val next = nextEdge(tr.edge)
-                if (next < 0) {
-                    // depot arrival
-                    tr.alive = false
-                    val depotSym = when (tr.edge) { 1 -> 0; 3 -> 1; else -> 2 }
-                    if (depotSym == tr.sym) {
-                        tr.delivered = true
-                        delivered++
-                        Log.i(TAG, "T${tr.id} (${syms[tr.sym]}) delivered to matching depot")
-                        if (delivered == trains.size) {
-                            endShift(true, "$delivered/${trains.size} trains delivered")
-                        }
-                    } else {
-                        endShift(false, "WRONG DELIVERY\n\nT${tr.id} reached the wrong depot\n\nTAP TO RETRY")
-                    }
-                    pushHud()
-                    return
-                }
-                if (occupied(next, tr)) {
-                    endShift(false, "COLLISION\n\ntrains met on the same track\n\nTAP TO RETRY")
-                    return
-                }
-                val nodeName = when (next) { 1 -> "J1"; 2 -> "J1"; 3 -> "J2"; 4 -> "J2"; 5 -> "J3"; else -> "?" }
-                Log.i(TAG, "T${tr.id} at $nodeName: switch route -> e$next")
-                tr.edge = next
+            MotionEvent.ACTION_CANCEL->{selected=0;finger=-1}
+            MotionEvent.ACTION_UP,MotionEvent.ACTION_POINTER_UP->if(e.getPointerId(e.actionIndex)==finger){
+                if(selected>0 && at(x,y)==selected)flip(selected)
+                selected=0
+                finger=-1
             }
         }
     }
-
-    /** Next segment at the far node of `edge`; -1 means a depot was reached. */
-    private fun nextEdge(edge: Int): Int = when (edge) {
-        0 -> if (sw1 == 0) 2 else 1
-        2 -> if (sw2 == 0) 4 else 3
-        4 -> 5
-        else -> -1
+    private fun title()=when{
+        page==Page.MENU->"Switchyard"
+        page==Page.PAUSE->"Paused"
+        yard.state==Yard.CLEAR->"Shift clear"
+        yard.state==Yard.WRONG->"Wrong depot"
+        yard.state==Yard.CRASH->"Track conflict"
+        yard.state==Yard.READY->"Ready"
+        else->"Running"
     }
-
-    private fun restart() {
-        val shift = currentShift()
-        trains = shift.specs.mapIndexed { i, sp -> Train(i + 1, sp.sym, sp.speed, sp.spawnT) }.toMutableList()
-        sw1 = 0; sw2 = 0; t = 0f; done = false; delivered = 0; autoIdx = 0
-        Log.i(TAG, "restart: shift '${shift.name}' - " +
-            trains.joinToString(", ") { "T${it.id}(${syms[it.sym]},v${it.speed}@${it.spawnT}s)" })
-        pushHud()
-    }
-
-    private fun pushHud() {
-        if (done) { onHud("Shift over - tap to continue"); return }
-        val queue = trains.filter { !it.delivered }.sortedBy { it.spawnT }
-            .joinToString(", ") { syms[it.sym] }
-        onHud("S1 ${if (sw1 == 0) "up" else "right"}  S2 ${if (sw2 == 0) "up" else "right"}" +
-            "  delivered $delivered/${trains.size}" +
-            if (queue.isEmpty()) "" else "\nqueue (arrival order): $queue")
-    }
-
-    private var lastNanos = 0L
-    private var program = 0
-    private var uMvp = 0
-    private var aPos = 0
-    private var aCol = 0
-    private val projectionM = FloatArray(16)
-    private var posBuffer: FloatBuffer? = null
-    private var colBuffer: FloatBuffer? = null
-    private val posV = ArrayList<Float>(4000)
-    private val colV = ArrayList<Float>(6000)
-
-    override fun onSurfaceCreated(gl: GL10, config: EGLConfig?) {
-        GLES20.glClearColor(0.10f, 0.11f, 0.13f, 1f)
-        program = buildProgram(vertexShaderCode, fragmentShaderCode)
-        uMvp = GLES20.glGetUniformLocation(program, "uMvp")
-        aPos = GLES20.glGetAttribLocation(program, "vPosition")
-        aCol = GLES20.glGetAttribLocation(program, "vColor")
-        GLES20.glEnableVertexAttribArray(aPos)
-        GLES20.glEnableVertexAttribArray(aCol)
-        Log.i(TAG, "depots D1 circle D2 square D3 triangle; HUD shows arrival-order queue")
-        pushHud()
-    }
-
-    override fun onSurfaceChanged(gl: GL10, width: Int, height: Int) {
-        GLES20.glViewport(0, 0, width, height)
-        val h = height.toFloat() / width.toFloat()
-        Matrix.orthoM(projectionM, 0, -1f, 1f, -h, h, -5f, 5f)
-    }
-
-    override fun onDrawFrame(gl: GL10?) {
-        val now = System.nanoTime()
-        val dt = if (lastNanos == 0L) 0f else minOf((now - lastNanos) / 1_000_000_000f, 0.05f)
-        lastNanos = now
-        update(dt)
-        draw()
-    }
-
-    private fun quad(cx: Float, cy: Float, hw: Float, hh: Float, r: Float, g: Float, b: Float) {
-        val xs = floatArrayOf(cx - hw, cx + hw, cx + hw, cx - hw, cx + hw, cx - hw)
-        val ys = floatArrayOf(cy - hh, cy - hh, cy + hh, cy - hh, cy + hh, cy + hh)
-        for (i in 0 until 6) {
-            posV.add(xs[i]); posV.add(ys[i])
-            colV.add(r); colV.add(g); colV.add(b)
-        }
-    }
-
-    private fun seg(cx0: Float, cy0: Float, cx1: Float, cy1: Float, hw: Float,
-                    r: Float, g: Float, b: Float) {
-        // thick line as a quad
-        val dx = cx1 - cx0
-        val dy = cy1 - cy0
-        val len = hypot(dx, dy).coerceAtLeast(1e-4f)
-        val px = -dy / len * hw
-        val py = dx / len * hw
-        posV.add(cx0 - px); posV.add(cy0 - py)
-        posV.add(cx1 - px); posV.add(cy1 - py)
-        posV.add(cx1 + px); posV.add(cy1 + py)
-        posV.add(cx0 - px); posV.add(cy0 - py)
-        posV.add(cx1 + px); posV.add(cy1 + py)
-        posV.add(cx0 + px); posV.add(cy0 + py)
-        for (k in 0 until 6) { colV.add(r); colV.add(g); colV.add(b) }
-    }
-
-    private fun tri(x0: Float, y0: Float, x1: Float, y1: Float, x2: Float, y2: Float,
-                    r: Float, g: Float, b: Float) {
-        posV.add(x0); posV.add(y0); posV.add(x1); posV.add(y1); posV.add(x2); posV.add(y2)
-        for (k in 0 until 3) { colV.add(r); colV.add(g); colV.add(b) }
-    }
-
-    private fun symbol(x: Float, y: Float, s: Float, sym: Int) {
-        val (r, g, b) = when (sym) { 0 -> Triple(0.9f, 0.3f, 0.3f); 1 -> Triple(0.3f, 0.85f, 0.4f); else -> Triple(0.35f, 0.5f, 0.95f) }
-        when (sym) {
-            0 -> {
-                // disc approximated by a hexagon fan center
-                for (i in 0 until 6) {
-                    val a0 = Math.PI.toFloat() * 2f * i / 6f
-                    val a1 = Math.PI.toFloat() * 2f * (i + 1) / 6f
-                    tri(x, y, x + s * kotlin.math.cos(a0), y + s * kotlin.math.sin(a0),
-                        x + s * kotlin.math.cos(a1), y + s * kotlin.math.sin(a1), r, g, b)
-                }
+    private fun update(dt:Double){
+        val y=yard
+        val before=y.delivered
+        y.advance(dt)
+        if(y.t>=until)flash=0
+        if(y.state>Yard.RUN){
+            val win=y.state==Yard.CLEAR
+            audio.play(if(win)Cue.CLEAR else Cue.HALT)
+            if(win && !practice){
+                val key="shift${y.index}"
+                prefs.edit().putInt(key,min(y.flips,prefs.getInt(key,Int.MAX_VALUE))).apply()
             }
-            1 -> quad(x, y, s * 0.8f, s * 0.8f, r, g, b)
-            else -> tri(x, y + s, x - s, y - s * 0.7f, x + s, y - s * 0.7f, r, g, b)
+            show(Page.RESULT)
+            Log.i("Yard","shift=${y.index+1} outcome=${title()} practice=$practice delivered=${y.delivered} flips=${y.flips} blocked=${y.blocked}")
+        }else if(y.delivered!=before)audio.play(Cue.BELL)
+    }
+    override fun drawScene(c:Canvas,dt:Double):Boolean=with(c){
+        drawColor(ink)
+        if(page==Page.PLAY)update(dt)
+        val y=yard
+        var key=y.state+8*y.delivered+64*flash+256*y.flips
+        for(n in 1..y.switches)if(y.locked(n))key+=1 shl (n+23)
+        if(key!=lastKey){
+            lastKey=key
+            var s="${title()} • ${names[y.index]} • ${y.delivered} delivered • ${y.flips} flips"
+            for(n in 1..y.switches)s+=" • S$n "+direction(n)+if(y.locked(n))" locked" else ""
+            if(flash!=0)s+=" • S$flash held"
+            contentDescription=s
+            total="${y.delivered} / ${y.cars.size} in"
+            flipCount="${y.flips} flips"
+            for(n in 1..y.switches)captions[n]="S$n   ${direction(n)}"
+            guidance=when{
+                flash!=0->"S$flash held   •   Wait for the train to clear"
+                y.index==0->"Tap a switch to change the arrow"
+                else->"One train per track   •   Aim for $par flips"
+            }
         }
-    }
-
-    private fun draw() {
-        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
-        posV.clear(); colV.clear()
-        // rails along the same segments trains travel
-        for (i in segs.indices) {
-            val (a, b) = segs[i]
-            seg(a[0], a[1], b[0], b[1], 0.045f, 0.45f, 0.45f, 0.5f)
-            seg(a[0], a[1], b[0], b[1], 0.015f, 0.75f, 0.75f, 0.8f)
+        if(page==Page.MENU)menu() else{
+            field()
+            if(page==Page.PLAY)controls() else overlay()
         }
-        // depots with matching symbols
-        symbol(D1[0], D1[1], 0.14f, 0)
-        symbol(D2[0], D2[1], 0.14f, 1)
-        symbol(D3[0], D3[1], 0.14f, 2)
-        // switch levers: displayed state predicts the route
-        quad(J1[0] - 0.12f, J1[1], 0.05f, 0.05f, 0.9f, 0.8f, 0.2f)
-        if (sw1 == 0) seg(J1[0] - 0.12f, J1[1], J1[0] - 0.12f, J1[1] + 0.14f, 0.02f, 0.3f, 0.9f, 0.5f)
-        else seg(J1[0] - 0.12f, J1[1], J1[0] + 0.14f, J1[1], 0.02f, 0.3f, 0.9f, 0.5f)
-        quad(J2[0] - 0.12f, J2[1], 0.05f, 0.05f, 0.9f, 0.8f, 0.2f)
-        if (sw2 == 0) seg(J2[0] - 0.12f, J2[1], J2[0] - 0.12f, J2[1] + 0.14f, 0.02f, 0.3f, 0.9f, 0.5f)
-        else seg(J2[0] - 0.12f, J2[1], J2[0] + 0.14f, J2[1], 0.02f, 0.3f, 0.9f, 0.5f)
-        // trains
-        for (tr in trains) {
-            if (!tr.spawned || !tr.alive || tr.edge < 0) continue
-            val (x, y) = posOn(tr.edge, tr.dist)
-            val (r, g, b) = when (tr.sym) { 0 -> Triple(0.9f, 0.3f, 0.3f); 1 -> Triple(0.3f, 0.85f, 0.4f); else -> Triple(0.35f, 0.5f, 0.95f) }
-            quad(x, y, 0.07f, 0.05f, r, g, b)
+        measuring
+    }
+
+    private fun Canvas.soundBar(y:Int){
+        button(16,if(audio.effects)"Sound on" else "Sound off",16,y,159,48,slate,paper)
+        button(17,if(audio.music)"Music on" else "Music off",185,y,159,48,slate,paper)
+    }
+    private fun Canvas.menu(){
+        label("SWITCHYARD",162,61,38,gold,slant,258)
+        train(311f,49f,0,0f)
+        label("Route each train to its matching symbol.",180,104,17,paper)
+        label("Tap a switch before the train locks it.",180,128,16,sea)
+        for(i in names.indices){
+            val top=150+i*67
+            val best=prefs.getInt("shift$i",0)
+            val fg=if(i==0)ink else paper
+            button(10+i,"",16,top,328,59,if(i==0)gold else slate,fg)
+            label("${i+1}",41,top+37,20,fg,heavy)
+            label(names[i],129,top+36,17,fg,heavy,132)
+            label(if(best>0 && !practice)"Best $best flips" else "${Yard.SHIFTS[i].length} trains",266,top+35,16,fg)
         }
-        uploadAndDraw()
+        button(15,if(practice)"Practice on  •  Slow trains" else "Practice off  •  Regular service",16,497,328,53,sea,ink)
+        soundBar(566)
     }
-
-    private fun uploadAndDraw() {
-        val pos = FloatArray(posV.size); for (i in pos.indices) pos[i] = posV[i]
-        val col = FloatArray(colV.size); for (i in col.indices) col[i] = colV[i]
-        if (posBuffer == null || posBuffer!!.capacity() < pos.size) {
-            posBuffer = ByteBuffer.allocateDirect(pos.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
-            colBuffer = ByteBuffer.allocateDirect(col.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
+    private fun Canvas.overlay(){
+        panel(0,0,360,640,0x99000000.toInt(),0f)
+        panel(11,95,338,454,ink,26f)
+        val y=yard
+        val pause=page==Page.PAUSE
+        val win=y.state==Yard.CLEAR
+        label(title(),180,161,32,if(win || pause)gold else paint[0],heavy)
+        label("${names[y.index]}   •   ${y.delivered} / ${y.cars.size} delivered",180,202,18,paper)
+        label(when{
+            pause->"Arrows show where each switch leads."
+            win && y.flips==par->"Perfect routing!  $par flips"
+            win->"${y.flips} flips   •   Aim for $par next time"
+            y.state==Yard.WRONG->"${shapes[y.cars[y.failedTrain].shape]} train at the ${shapes[y.failedTrack-4]} depot"
+            else->"Two trains entered the same track."
+        },180,239,17,sea,body,309)
+        label(when{
+            pause->"Striped rails are occupied."
+            win && practice->"Practice   •   No score saved"
+            win->"Personal best   •   ${prefs.getInt("shift${y.index}",0)} flips"
+            else->"Check the points before train ${y.failedTrain+1} arrives."
+        },180,267,16,paper,body,310)
+        when{
+            pause->button(6,"Resume",23,295,314,60,gold,ink)
+            win->button(9,if(y.index==4)"First shift" else "Next shift",23,295,314,60,gold,ink)
+            else->button(7,"Try again",23,295,314,60,gold,ink)
         }
-        val pb = posBuffer!!; val cb = colBuffer!!
-        pb.clear(); pb.put(pos); pb.position(0)
-        cb.clear(); cb.put(col); cb.position(0)
-        GLES20.glUseProgram(program)
-        GLES20.glUniformMatrix4fv(uMvp, 1, false, projectionM, 0)
-        GLES20.glVertexAttribPointer(aPos, 2, GLES20.GL_FLOAT, false, 0, pb)
-        GLES20.glVertexAttribPointer(aCol, 3, GLES20.GL_FLOAT, false, 0, cb)
-        GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, posV.size / 2)
+        if(pause || win)button(7,if(pause)"Restart" else "Replay",23,372,150,54,slate,paper)
+        else button(15,if(practice)"Practice on" else "Practice off",23,372,150,54,slate,paper)
+        button(8,"Shifts",187,372,150,54,slate,paper)
+        soundBar(466)
+    }
+    private fun direction(n:Int)=when(yard.target(n,yard.branch[n])){
+        2,6,7->"Up"
+        5->"Left"
+        else->"Right"
+    }
+    private fun Canvas.controls(){
+        val y=yard
+        button(5,"Pause",272,11,78,46,slate,paper)
+        val w=336/y.switches
+        for(n in 1..y.switches){
+            val locked=y.locked(n)
+            val x=15+(n-1)*w
+            button(n,captions[n],x,549,w-6,71,if(locked)paint[0] else gold,ink,18)
+            if(locked)label("LOCKED",x+w/2-3,612,11,ink,heavy)
+        }
+        if(y.state==Yard.READY)button(4,"Dispatch trains",14,488,332,50,sea,ink,18)
+        else label(guidance,180,523,17,if(flash==0)paper else paint[0])
     }
 
-    private fun buildProgram(vs: String, fs: String): Int {
-        val v = loadShader(GLES20.GL_VERTEX_SHADER, vs)
-        val f = loadShader(GLES20.GL_FRAGMENT_SHADER, fs)
-        val p = GLES20.glCreateProgram()
-        GLES20.glAttachShader(p, v); GLES20.glAttachShader(p, f)
-        GLES20.glLinkProgram(p)
-        GLES20.glDeleteShader(v); GLES20.glDeleteShader(f)
-        return p
+    private fun Canvas.triangle(x:Float,y:Float,r:Float,c:Int){
+        path.reset()
+        path.moveTo(x,y-r)
+        path.lineTo(x+r,y+r*.84f)
+        path.lineTo(x-r,y+r*.84f)
+        path.close()
+        brush.color=c
+        drawPath(path,brush)
     }
-
-    private fun loadShader(type: Int, code: String): Int {
-        val s = GLES20.glCreateShader(type)
-        GLES20.glShaderSource(s, code)
-        GLES20.glCompileShader(s)
-        return s
+    private fun Canvas.badge(x:Int,y:Int,i:Int,s:Float){
+        save()
+        translate(x.toFloat(),y.toFloat())
+        scale(s,s)
+        dot(0f,0f,15f,ink)
+        when(i){
+            0->dot(0f,0f,9f,paint[0])
+            1->panel(-8,-8,16,16,paint[1],2f)
+            2->{brush.color=paint[2];drawPath(triangleMark,brush)}
+            else->{rotate(45f);panel(-8,-8,16,16,paint[3],2f)}
+        }
+        restore()
     }
-
-    fun resetClock() { lastNanos = 0L }
-
-    companion object {
-        const val TAG = "Switchyard"
-        val MENU_TEXT = "SWITCHYARD\n\n" +
-            "tap the junctions to flip switches\n" +
-            "guide every train to its matching depot\n" +
-            "the HUD queue lists depots in arrival\n" +
-            "order - plan your flips ahead\n" +
-            "wrong delivery or collision\n" +
-            "ends the shift\n\n" +
-            "TAP TO START"
-        val PAUSE_TEXT = "PAUSED\n\ntap or BACK to resume"
+    private fun Canvas.depot(i:Int){
+        val x=Yard.X[i+4]
+        val y=Yard.Y[i+4]
+        panel(x-27,y-19,54,43,ink,6f)
+        panel(x-24,y-14,48,33,wood,5f)
+        panel(x-25,y+14,50,6,paper)
+        panel(x-21,y-9,42,16,gold,2f)
+        panel(x+9,y-31,8,18,ink)
+        panel(x-30,y-23,60,13,paint[i],4f)
+        panel(x-29,y-13,58,3,ink)
+        badge(x,y,i,1.16f)
+    }
+    private fun Canvas.train(x:Float,y:Float,i:Int,angle:Float){
+        save();translate(x,y);rotate(angle)
+        for(j in 0..2){
+            val p=((yard.t*1.45+j/3.0)%1).toFloat()
+            dot(6*p,15+24*p,3+6*p,0x60ffffff)
+        }
+        panel(-17,-17,34,34,ink,5f)
+        panel(-14,-22,28,44,paint[i],6f)
+        panel(-11,-20,22,4,ink)
+        panel(-6,-23,12,5,paper)
+        panel(-9,16,18,4,ink)
+        rotate(-angle)
+        badge(0,0,i,.91f)
+        restore()
+    }
+    private fun Canvas.track(from:Int,to:Int,used:Boolean){
+        val x=Yard.X[from]
+        val y=Yard.Y[from]
+        val dx=Yard.X[to]-x
+        val dy=Yard.Y[to]-y
+        val l=abs(dx)+abs(dy)
+        save()
+        translate(x.toFloat(),y.toFloat())
+        rotate(if(dx>0)90f else if(dx<0)-90f else 0f)
+        panel(-10,-l,20,l,ink,1f)
+        for(d in 5 until l step 10)panel(-12,-d,24,4,if(used)gold else wood,1f)
+        panel(-8,-l,3,l,rail,1f)
+        panel(5,-l,3,l,rail,1f)
+        restore()
+    }
+    private fun Canvas.arrow(n:Int){
+        val x=Yard.X[n]
+        val to=yard.target(n,yard.branch[n])
+        save()
+        translate(x.toFloat(),Yard.Y[n].toFloat())
+        rotate(if(Yard.X[to]>x)90f else if(Yard.X[to]<x)-90f else 0f)
+        panel(-3,-32,6,32,sea)
+        brush.color=sea
+        drawPath(arrowHead,brush)
+        restore()
+    }
+    private fun Canvas.renderTerrain(used:Boolean){
+        val y=yard
+        scale(2f,2f)
+        translate(0f,-96f)
+        panel(0,96,360,398,slate,0f)
+        dot(305f,142f,32f,0xfff5c487.toInt())
+        for(i in 0..4){
+            val x=i*105f
+            triangle(x,205f,83f,0xff3b586b.toInt())
+            triangle(x,141f,19f,rail)
+        }
+        panel(0,225,360,270,0xff224747.toInt(),0f)
+        for(i in 0..26){
+            val x=(i*71%356).toFloat()
+            val v=(i*53%236+244).toFloat()
+            triangle(x,v,14f,0xff18363e.toInt())
+            triangle(x,v-10,10f,0xff31625a.toInt())
+        }
+        track(0,1,used)
+        for(n in 1..y.switches){
+            track(n,y.target(n,false),used)
+            track(n,y.target(n,true),used)
+        }
+        for(i in 0..y.switches)depot(i)
+    }
+    private fun Canvas.field(){
+        val y=yard
+        label(names[y.index],78,31,18,gold,heavy,148)
+        label(total,210,31,17,paper)
+        label(if(practice)"Practice" else "Queue",43,76,15,sea)
+        for(i in y.cars.indices){
+            val x=103+i*36
+            val car=y.cars[i]
+            if(car.active())dot(x.toFloat(),71f,16f,paper)
+            if(car.to!=0)badge(x,71,car.shape,1f)
+            else label("✓",x,77,19,sea,heavy)
+        }
+        save()
+        clipRect(0,96,360,483)
+        if(cachedSwitches!=y.switches){
+            Canvas(scene).renderTerrain(false)
+            Canvas(busy).renderTerrain(true)
+            cachedSwitches=y.switches
+        }
+        drawBitmap(scene,null,area,null)
+        for(car in y.cars)if(car.active()){
+            val x=Yard.X[car.from]
+            val y0=Yard.Y[car.from]
+            val x1=Yard.X[car.to]
+            val y1=Yard.Y[car.to]
+            save()
+            clipRect(min(x,x1)-13,min(y0,y1)-13,max(x,x1)+13,max(y0,y1)+13)
+            drawBitmap(busy,null,area,null)
+            restore()
+        }
+        for(n in 1..y.switches)arrow(n)
+        for(n in 1..y.switches){
+            val x=Yard.X[n]
+            val v=Yard.Y[n]
+            val bg=if(y.locked(n))paint[0] else if(selected==n)paper else gold
+            dot(x.toFloat(),v.toFloat(),23f,ink)
+            dot(x.toFloat(),v.toFloat(),19f,bg)
+            label(switchNames[n],x,v+5,15,ink,heavy)
+        }
+        if(y.state==Yard.READY)train(130f,464f,y.cars[0].shape,0f)
+        for(car in y.cars)if(car.active()){
+            val dx=Yard.X[car.to]-Yard.X[car.from]
+            train(car.x().toFloat(),car.y().toFloat(),car.shape,if(dx==0)0f else if(dx>0)90f else -90f)
+        }
+        restore()
+        label(flipCount,292,466,15,paper)
     }
 }

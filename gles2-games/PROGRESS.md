@@ -28,7 +28,7 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [17-beat-lanes](17-beat-lanes/GOALS.txt) | Device tested | Rushed opener, conflicting clocks, false finale | Count-in, rehearsal, lesson, linked notes, backing and timing | All eight tracks plus failure, calibration and practice | 60.0–60.5 FPS | Listening, soak and human comfort | [a496bfd](https://github.com/CC-David-CC/sIII_games/commit/a496bfd) |
 | [18-shadow-patrol](18-shadow-patrol/GOALS.txt) | Device tested | [Audit and plan](18-shadow-patrol/tests/AUDIT.md) | Owls and light cones, six galleries, optional seals and original score | See results below | 57.5–59.8 FPS | Soak and human testing | [b3dd643](https://github.com/CC-David-CC/sIII_games/commit/b3dd643) |
 | [19-pocket-pet](19-pocket-pet/GOALS.txt) | Device tested | See audit below | New kitten sprite sheet, snack and yarn games, room palettes and purr cues | See results below | 60.0–60.5 FPS | Soak and human testing | [5acf6a6](https://github.com/CC-David-CC/sIII_games/commit/5acf6a6) |
-| [20-switchyard](20-switchyard/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [20-switchyard](20-switchyard/GOALS.txt) | Device tested | [Audit and plan](20-switchyard/tests/AUDIT.md) | Illustrated mountain railway, symbol-coded trains, switch locks, sounds and slower practice | See results below | 60.2–60.5 FPS | Soak and human testing | Rebuild pending |
 | [21-garden-defense](21-garden-defense/GOALS.txt) | Device tested | [Audit and plan](21-garden-defense/tests/AUDIT.md) | Three gardens, range preview, rain, beetle art and spray effects | See results below | 60.0–60.4 FPS | Soak and human testing | [a873833](https://github.com/CC-David-CC/sIII_games/commit/a873833) |
 | [22-island-tactics](22-island-tactics/GOALS.txt) | Device tested | [Audit and plan](22-island-tactics/tests/AUDIT.md) | Six maps, terrain art, local cup and sound cues | See results below | 59.8–60.4 FPS | Soak and human testing | [568f19a](https://github.com/CC-David-CC/sIII_games/commit/568f19a) |
 | [23-lantern-dungeon](23-lantern-dungeon/GOALS.txt) | Device tested | See audit below | Six seeds, ghost previews, treasure, torchlight and chamber music | See results below | 57.3–60.2 FPS | Soak and human testing | [e278115](https://github.com/CC-David-CC/sIII_games/commit/e278115) |
@@ -45,7 +45,7 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [37-moon-bounce](37-moon-bounce/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
 | [38-parade-pals](38-parade-pals/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
 | [39-tinker-treehouse](39-tinker-treehouse/GOALS.txt) | Queued | New game | Original family game | Pending | Unmeasured | Build and test | New |
-| [40-firefly-choir](40-firefly-choir/GOALS.txt) | Device tested | [Audit and plan](40-firefly-choir/tests/AUDIT.md) | Four animated singers, free recording, duet, two speeds and untimed pattern play | See results below | 60.2–60.5 FPS | Soak and human testing | Rebuild pending |
+| [40-firefly-choir](40-firefly-choir/GOALS.txt) | Device tested | [Audit and plan](40-firefly-choir/tests/AUDIT.md) | Four animated singers, free recording, duet, two speeds and untimed pattern play | See results below | 60.2–60.5 FPS | Soak and human testing | [2ebb2e4](https://github.com/CC-David-CC/sIII_games/commit/2ebb2e4) |
 
 ## 31 · Kart Time Trial
 
@@ -410,3 +410,7 @@ The explorer turns on a successful step, keeps facing the same way on a wait or 
 ## 40 · Firefly Choir
 
 [Audit, plan and changes](40-firefly-choir/tests/AUDIT.md) and [checks](40-firefly-choir/tests/README.md). A disconnected Android automation session interrupted the first attempt. A clean scripted run recorded and replayed a tune, paused, recovered from a wrong answer, completed a duet, used the slower replay and completed all 15 echoes and 15 missing notes. [Device telemetry](40-firefly-choir/evidence/telemetry.txt). 60.2–60.5 FPS during active gameplay. Longest sampled frame 35 ms. PSS samples 38,801–40,104 KiB. Extended soak and human playtesting remain open.
+
+## 20 · Switchyard
+
+[Audit, plan and changes](20-switchyard/tests/AUDIT.md) and [checks](20-switchyard/tests/README.md). Scripted taps cleared all five shifts including seven deliveries in Night Freight, rejected a late switch, produced a track conflict and a wrong depot, and completed slow practice. [Before caching](20-switchyard/evidence/before-cache.txt), redrawing sleepers and scenery fell to 25 FPS. Cached scenery retained the animated trains and lights. [Device telemetry](20-switchyard/evidence/telemetry.txt). 60.2–60.5 FPS during active gameplay. Longest sampled frame 35 ms. PSS samples 34,806–35,289 KiB. Extended soak and human playtesting remain open.

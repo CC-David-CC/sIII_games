@@ -1,0 +1,37 @@
+Yard    : shift=1 blocked=1 time=2.66666666666666
+Arcade  : fps=33.8 frames=169 over34ms=26 maxMs=120 hw=true
+Arcade  : fps=29.6 frames=149 over34ms=52 maxMs=103 hw=true
+Arcade  : fps=28.7 frames=144 over34ms=69 maxMs=45 hw=true
+Arcade  : fps=29.1 frames=146 over34ms=59 maxMs=57 hw=true
+Yard    : shift=1 outcome=Shift clear practice=false delivered=3 flips=4 blocked=1
+Arcade  : fps=29.0 frames=146 over34ms=64 maxMs=55 hw=true
+Arcade  : fps=28.6 frames=143 over34ms=70 maxMs=52 hw=true
+Arcade  : fps=28.1 frames=141 over34ms=82 maxMs=52 hw=true
+Yard    : shift=2 outcome=Shift clear practice=false delivered=3 flips=4 blocked=0
+Arcade  : fps=27.2 frames=137 over34ms=99 maxMs=69 hw=true
+Arcade  : fps=27.9 frames=140 over34ms=83 maxMs=61 hw=true
+Arcade  : fps=26.8 frames=134 over34ms=104 maxMs=62 hw=true
+Yard    : shift=3 outcome=Shift clear practice=false delivered=4 flips=5 blocked=0
+Arcade  : fps=25.9 frames=130 over34ms=114 maxMs=50 hw=true
+Arcade  : fps=25.1 frames=126 over34ms=121 maxMs=66 hw=true
+Arcade  : fps=24.9 frames=125 over34ms=119 maxMs=60 hw=true
+Arcade  : fps=25.4 frames=128 over34ms=124 maxMs=71 hw=true
+Yard    : shift=4 outcome=Shift clear practice=false delivered=5 flips=7 blocked=0
+Arcade  : fps=25.4 frames=127 over34ms=119 maxMs=51 hw=true
+Arcade  : fps=24.5 frames=123 over34ms=116 maxMs=60 hw=true
+Arcade  : fps=24.9 frames=125 over34ms=111 maxMs=65 hw=true
+Arcade  : fps=24.8 frames=125 over34ms=119 maxMs=52 hw=true
+Arcade  : fps=25.0 frames=125 over34ms=118 maxMs=58 hw=true
+Yard    : shift=5 outcome=Shift clear practice=false delivered=7 flips=9 blocked=0
+Arcade  : fps=26.6 frames=134 over34ms=113 maxMs=73 hw=true
+Yard    : shift=3 outcome=Track conflict practice=false delivered=0 flips=1 blocked=0
+Arcade  : fps=25.8 frames=130 over34ms=114 maxMs=76 hw=true
+Yard    : shift=1 outcome=Wrong depot practice=false delivered=0 flips=0 blocked=0
+Arcade  : fps=26.3 frames=132 over34ms=112 maxMs=52 hw=true
+Arcade  : fps=25.8 frames=129 over34ms=118 maxMs=57 hw=true
+Arcade  : fps=25.8 frames=129 over34ms=111 maxMs=73 hw=true
+Arcade  : fps=26.3 frames=132 over34ms=114 maxMs=49 hw=true
+Arcade  : fps=26.4 frames=132 over34ms=115 maxMs=54 hw=true
+Arcade  : fps=25.3 frames=127 over34ms=121 maxMs=65 hw=true
+Arcade  : fps=26.2 frames=131 over34ms=116 maxMs=47 hw=true
+Yard    : shift=1 outcome=Shift clear practice=true delivered=3 flips=4 blocked=0
