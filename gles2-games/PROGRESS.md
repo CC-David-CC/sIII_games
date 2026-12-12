@@ -10,8 +10,8 @@ Target device SPH-L710, Android 7.1.2, GLES 2.0, 720 × 1280. Baseline [881f807]
 | [32-thermal-glider](32-thermal-glider/GOALS.txt) | In progress | See audit below | New routes, stick, sailplane, sound | Six flights twice via touch | 58.2–60.5 FPS | Soak, process death, human feedback | [e5ddf01](https://github.com/CC-David-CC/sIII_games/commit/e5ddf01) |
 | [01-tap-to-dodge](01-tap-to-dodge/GOALS.txt) | Device tested | See audit below | Courier runs, trains, drones, practice, audio | 3 routes plus endless sample | 59.6–60.5 FPS | Soak, restoration, human feedback | [c51c6c1](https://github.com/CC-David-CC/sIII_games/commit/c51c6c1) |
 | [02-clockwork-workshop](02-clockwork-workshop/GOALS.txt) | Device tested | See audit below | Assembly, timed crafting, brass workshop, audio | 5 shifts and time trial | 59.8–60.5 FPS production | Soak and human feedback | [a5fb59d](https://github.com/CC-David-CC/sIII_games/commit/a5fb59d) |
-| [03-paddle-duel](03-paddle-duel/GOALS.txt) | Device tested | See audit below | Serve and rebound physics, opponents, Cup, audio | Three opponents, Cup and practice loss | 59.6–60.5 FPS | Soak and human feedback | Rebuild pending |
-| [04-orchard-snake](04-orchard-snake/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
+| [03-paddle-duel](03-paddle-duel/GOALS.txt) | Device tested | See audit below | Serve and rebound physics, opponents, Cup, audio | Three opponents, Cup and practice loss | 59.6–60.5 FPS | Soak and human feedback | [350d081](https://github.com/CC-David-CC/sIII_games/commit/350d081) |
+| [04-orchard-snake](04-orchard-snake/GOALS.txt) | Device tested | See audit below | Swipe, keys, routes, shuffle, new art and audio | Three rounds plus loss | 60.2–60.4 FPS | Soak, randomized mode, human feedback | Rebuild pending |
 | [05-memory-pairs](05-memory-pairs/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [06-brick-breaker](06-brick-breaker/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
 | [07-sliding-picture](07-sliding-picture/GOALS.txt) | Queued | Independent audit pending | Baseline | Smoke only | Unmeasured | Full qualification | 881f807 |
@@ -132,3 +132,31 @@ Replaced the serve slope mismatch with a shared trajectory projection. Added a c
 [Desktop checks](03-paddle-duel/tests/README.md) covered 1,000 serve trajectories, centered and edge hits, missed shots, single score accounting, 300 unattended losses and 120 wins with 200–322 ms input intervals. The [touchscreen Cup](03-paddle-duel/evidence/cup.txt) finished 2–1 including an intentional loss to play the decider. Longest rally was 25. PSS samples of 28,490 KiB in Cup and 27,912 KiB in solo. The test harness had to clear the previous foreground task between cases and wait for the accessible pause label.
 
 [Phone retests](03-paddle-duel/evidence/rivals.txt) also beat each solo rival with public drags, paused, resumed and missed five consecutive practice serves for one 0–5 loss. Draw rates 59.6–60.5 FPS across the measured five-second windows. These are separate automated cases, with the corrected pause test rerun independently. Check [screenshots](03-paddle-duel/evidence/) for the Cup, practice, loss and gameplay. Longer soak and human difficulty feedback remain open.
+
+## 04 · Orchard Snake
+
+### Audit and plan
+
+The existing 9 × 9 game has three disconnected-looking squares and a square apple, no cell lines or indication of a queued turn. The side fence is partly outside the viewport. The head starts moving immediately. A rightward swipe on the S III continued into the fence. Failure reports the apple count but gives no cause. A pending turn can be overwritten on release, and forced head and level extras can bypass normal play.
+
+1. Preserve the three orchard concepts and 8 / 10 / 12 targets. Add learnable fruit routes with a few obvious opening moves, an optional shuffle challenge and a slower practice mode. Measure personal bests in moves. Keep tail-vacating logic, check spawn clearance and prove each route by legal swipes.
+2. Add a visible field, wooden fencing, orchard trees, rounded snake, fruit, step indicator, clear queued-turn feedback and big direction keys. Accept swipes immediately on a movement threshold, at most one turn per tick. Preserve records. Add individual selection, pause, retry, saved preferences, music and effects.
+3. Exercise eating, reversal, rapid turn inputs, tail, body, fences, every orchard and return to menu on the phone. Record timings and evidence.
+
+### Orchard rebuild
+
+Shaped snake and apples, checkerboard cells, blush-colored blossom trees, visible boundaries and timing bar. Both key presses and threshold swipes lock one turn per tick. Slow practice, optional shuffled fruit, saved best move counts and preserved win/loss totals. Original chimes and music. Removed forced intents.
+
+The [JVM tests](04-orchard-snake/tests/README.md) cover legal fruit paths, growth, spawn clearance, reversal, competing inputs, body, tail, trees and fences. [First S III run](04-orchard-snake/evidence/tour.txt) ate one apple and hit a fence after an attempted reversal, then retried, paused, resumed and won all three rounds with 8 / 10 / 12 apples and 11 / 13 / 15 segments. Swipes on rounds one and three, direction keys on two. 60.2–60.4 FPS across five-second draw windows. Replaced dark green trees after a screenshot showed they resembled body segments. Longer soak, human testing and randomized mode coverage remain open.
+
+[Repeat tour](04-orchard-snake/evidence/telemetry.txt) with the new art passed in 57 seconds at 60.0–60.4 FPS. The longest sampled frame took 33 ms. Battery temperature rose from 32.8 to 33.2 °C. PSS sample 29,609 KiB.
+
+## 05 · Memory Pairs
+
+### Audit and plan
+
+The S III first board is clustered near the top with an empty lower half. The red circle is an oval, and the triangle points down because texture coordinates flip the atlas. A mismatch showed both cards for two seconds. There is no flip animation, matched status, board selection, sound or saved streak. Hidden symbols are logged on every shuffle. Input and the reveal timer mutate the same state across threads.
+
+1. Preserve three sizes and per-board personal bests. Use a centered four-column layout, equal aspect artwork from one atlas, hand-drawn themed icons and decorative backs. Add clear matched feedback, smooth flips, soft card sounds, optional music, practice and a replay challenge.
+2. Put input and time on the same thread. Guard face-up, matched and pending pairs. Preserve in-progress turns over pauses and Android recreation. Add a board picker and meaningful campaign result.
+3. Test every size, rapid third taps, mismatch delay, pause, replay, completion and saved scores with simulated taps and physical S III instrumentation using only visible faces.

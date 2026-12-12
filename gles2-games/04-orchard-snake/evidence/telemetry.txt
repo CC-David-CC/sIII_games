@@ -1,0 +1,12 @@
+Orchard : round=0 apples=1 size=4 moves=5 won=false practice=false
+Arcade  : fps=60.4 frames=303 over34ms=0 maxMs=21 hw=true
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=29 hw=true
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=28 hw=true
+Orchard : round=0 apples=8 size=11 moves=34 won=true practice=false
+Arcade  : fps=60.4 frames=302 over34ms=0 maxMs=26 hw=true
+Arcade  : fps=60.3 frames=302 over34ms=0 maxMs=32 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=31 hw=true
+Orchard : round=1 apples=10 size=13 moves=34 won=true practice=false
+Arcade  : fps=60.0 frames=301 over34ms=0 maxMs=33 hw=true
+Arcade  : fps=60.2 frames=302 over34ms=0 maxMs=32 hw=true
+Orchard : round=2 apples=12 size=15 moves=36 won=true practice=false
