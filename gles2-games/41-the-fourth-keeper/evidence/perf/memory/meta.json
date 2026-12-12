@@ -1,0 +1,43 @@
+{
+  "package": "com.ksu.phonegames.keeper41.tour",
+  "apk_sha256": "662b2e25bc1fda9fa8046b33681ef4aa705d407d4ea8ca1e1ff39111726f422d",
+  "revision": "3fcd66361c035c58e05b28cefdecb0eb664817b5e105aaf60107ec66d08dc1f2",
+  "dirty": false,
+  "mode": "memory",
+  "warmup": 120,
+  "seconds": 600,
+  "label": "full",
+  "layer": "com.ksu.phonegames.keeper41.tour/com.ksu.phonegames.keeper41.MainActivity",
+  "model": "SPH-L710",
+  "os": "7.1.2",
+  "sdk": "25",
+  "wm": "Physical size: 720x1280",
+  "display": "DisplayDeviceInfo{\"Built-in Screen\": uniqueId=\"local:0\", 720 x 1280, modeId 1, defaultModeId 1, supportedModes [{id=1, width=720, height=1280, fps=60.0}], colorMode 0, supportedColorModes [0], HdrCapabilities android.view.Display$HdrCapabilities@a69d6308, density 320, 304.799 x 303.85 dpi, appVsyncOff 1000000, presDeadline 16666667, touch INTERNAL, rotation 0, type BUILT_IN, state ON, FLAG_DEFAULT_DISPLAY, FLAG_ROTATES_WITH_CONTENT, FLAG_SECURE, FLAG_SUPPORTS_PROTECTED_BUFFERS}",
+  "compositor": "GLES: Qualcomm, Adreno (TM) 225, OpenGL ES 2.0 V@45.0 AU@04.04.00.007.018 (CL@3869936)",
+  "initial_battery": {
+    "AC powered": "false",
+    "USB powered": "true",
+    "Wireless powered": "false",
+    "status": 2,
+    "health": 2,
+    "level": 70,
+    "scale": 100,
+    "temperature": 339
+  },
+  "utc": "2026-12-12T11:22:37.123666+00:00",
+  "pid": 18795,
+  "start_ns": 231839194961665,
+  "end_ns": 231977668088461,
+  "final_battery": {
+    "AC powered": "false",
+    "USB powered": "true",
+    "Wireless powered": "false",
+    "status": 2,
+    "health": 2,
+    "level": 70,
+    "scale": 100,
+    "temperature": 339
+  },
+  "driver_status": 0,
+  "complete": true
+}

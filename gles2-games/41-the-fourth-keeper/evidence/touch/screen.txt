@@ -1,0 +1,6 @@
+232228213 launch page 8 floor 1 tick 0
+232228537 selected floor 2
+232228657 order W at 0
+232232573 Home and return paused at 44
+232243406 display off and on paused at 80
+232243875 pass screen

@@ -48,3 +48,9 @@ Two fresh automated touchscreen tours passed on the finished build. See [run one
 | Revisit the failed run at tick 105 | [Review and edit](evidence/touch/02-repair.png) |
 | Hold the four final inputs and leave once the ring locks | [Charging](evidence/touch/12-hold.png), [latched](evidence/touch/12-lit.png), [coast](evidence/touch/12-return.png) |
 | Scrub the successful loop or return after activity recreation | [Review](evidence/touch/12-review.png), [restored](evidence/touch/12-restored.png) |
+
+The [complete touchscreen campaign](evidence/touch/campaign.txt) finished all twelve floors in order, including First Light at tick 613 with three echoes. The [100-cycle memory measurement](evidence/perf/memory/summary.json) completed. Each cycle records, seeks, branches, retries and resets. Process PSS grew from 30,536 to 34,318 KiB. Allocated heap grew 334 KiB, including 13 KiB of managed heap. EGL and graphics PSS were unchanged. The two samples do not establish long-term leak freedom. Room history is bounded at four 900-tick rows.
+
+The [regular APK checksum](evidence/apk.sha256) matched the phone after installation. See the [launch capture](evidence/regular-launch.png) and [build notes](REVIEW.txt).
+
+[Home and display sleep](evidence/touch/screen.txt) passed on the isolated build. The first two runs timed out when the phone's swipe screen kept focus. For the successful run, an external swipe on the unsecured lock screen returned focus after wakeup. The game stayed paused at 44 and 80 ticks respectively. No lock settings changed.

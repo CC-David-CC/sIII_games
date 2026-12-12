@@ -43,3 +43,11 @@ p50 / p95 / p99 / max were 33.08 / 49.66 / 66.17 / 82.98 ms. No gap
 exceeded 100 ms. 2,942 intervals exceeded 1/24 second. Sustained throughput
 passed the revised floor. The original p95 and p99 pacing targets failed.
 The complete untrimmed trace lives in evidence/perf/full.
+
+Regular build
+Run ./gradlew :app:assembleDebug in this directory without -PtourTest.
+Install with adb install -r app/build/outputs/apk/debug/app-debug.apk.
+The installed package hash and the local APK matched on the SPH-L710.
+Verify this artifact locally with sha256sum -c evidence/apk.sha256.
+APK hashes can change with the debug signing key or a local rebuild.
+56eb53688568b439ad3c48ffda4386af3acea3fd073a4e470bee0a414c9aec83  app/build/outputs/apk/debug/app-debug.apk

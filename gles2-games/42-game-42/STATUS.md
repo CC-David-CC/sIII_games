@@ -47,3 +47,9 @@ The [renderer notes](tests/RENDER.md) cover spatial bounds, textures, splats and
 | [Light](evidence/render/light/perf/summary.json) | [Garage](evidence/render/light/rest.png) | [41 km/h](evidence/render/light/motion.png) | 44,274 |
 | [Trim](evidence/render/trim/perf/summary.json) | [Garage](evidence/render/trim/rest.png) | [Drive](evidence/render/trim/motion.png) | 40,613 |
 | [Asphalt](evidence/render/asphalt/perf/summary.json) | [Van](evidence/render/asphalt/van-rest.png) | [Drive](evidence/render/asphalt/van-motion.png) | 40,454 |
+
+A separate 10.98-second Android screen recording is in the local build directory at `build/evidence/harbor.mp4`. [Capture metadata](evidence/phone/harbor.json) and [SHA-256](evidence/phone/video.sha256) identify it. The recorder downscaled the screen to 432 × 768. The game surface remained native. The captured video may contain duplicates and capture-induced slowdowns. It was excluded from all timings.
+
+The [regular APK checksum](evidence/apk.sha256) matched the phone after installation. See the [launch capture](evidence/regular-launch.png) and [build notes](REVIEW.txt).
+
+An independent manual ADB check of the regular package used a held accelerator at the garage. [The car reached 42 km/h](evidence/phone/regular-drive.png) and [reopened stationary](evidence/phone/restore42.png) after force-stop. The regular package did not run the privileged test workload. Full performance equivalence between the regular and isolated APKs remains unverified.

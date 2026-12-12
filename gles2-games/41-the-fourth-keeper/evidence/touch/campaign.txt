@@ -1,0 +1,66 @@
+231635319 launch page 8 floor 1 tick 0
+231635584 selected floor 1
+231635700 order W at 0
+231639752 order X at 121
+231641337 win floor 1 tick 169 echoes 0
+231642356 selected floor 2
+231642479 order W at 0
+231648729 order P at 91
+231650760 order X at 151
+231652662 win floor 2 tick 211 echoes 1
+231653653 selected floor 3
+231653766 order P at 0
+231655987 order X at 0
+231662009 win floor 3 tick 180 echoes 1
+231662997 selected floor 4
+231663110 order W at 0
+231666291 order P at 0
+231672380 order X at 181
+231674691 win floor 4 tick 253 echoes 1
+231675682 selected floor 5
+231675795 order W at 0
+231679652 order X at 0
+231690078 win floor 5 tick 312 echoes 1
+231691088 selected floor 6
+231691200 order A at 0
+231696303 order B at 151
+231698425 order X at 0
+231707442 win floor 6 tick 271 echoes 1
+231708446 selected floor 7
+231708560 order P at 0
+231710784 order W at 0
+231715854 order X at 151
+231718372 win floor 7 tick 228 echoes 1
+231719381 selected floor 8
+231719493 order A at 0
+231727586 order B at 241
+231728725 order P at 0
+231740798 order X at 361
+231742786 win floor 8 tick 421 echoes 1
+231743764 selected floor 9
+231743878 order W at 0
+231751967 order P at 241
+231758950 order X at 451
+231761332 win floor 9 tick 523 echoes 0
+231762320 selected floor 10
+231762434 order A at 0
+231765619 order B at 0
+231768803 order C at 0
+231775897 order X at 211
+231777887 win floor 10 tick 271 echoes 2
+231778917 selected floor 11
+231779030 order A at 0
+231781195 order B at 0
+231783402 order C at 0
+231785593 order P at 0
+231791681 order X at 181
+231794429 win floor 11 tick 265 echoes 3
+231795465 selected floor 12
+231795581 order A at 0
+231797785 order B at 0
+231800010 order C at 0
+231802191 order P at 0
+231807306 order D at 151
+231822287 order X at 601
+231822668 win floor 12 tick 613 echoes 3
+231823405 pass campaign

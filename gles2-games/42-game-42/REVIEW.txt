@@ -51,3 +51,11 @@ A new driver still needs to judge comfort, route discovery and replay value.
 Starting revision a07c70339656f8c4dda08d7c54c326c9e1ca49f3259ed72f15fcb4c6a027606c.
 No shared runtime changes. Game 31 provided a local GLES integration precedent.
 Game 36 uses the shared Canvas view.
+
+Regular build
+Run ./gradlew :app:assembleDebug in this directory without -PtourTest.
+Install with adb install -r app/build/outputs/apk/debug/app-debug.apk.
+The installed package hash and the local APK matched on the SPH-L710.
+Verify this artifact locally with sha256sum -c evidence/apk.sha256.
+APK hashes can change with the debug signing key or a local rebuild.
+61b3eb476e9686a88d7d15e4d5b391fce6221b83277ac0b6158b1a2680082233  app/build/outputs/apk/debug/app-debug.apk
