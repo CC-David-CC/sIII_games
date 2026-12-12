@@ -23,10 +23,42 @@ internal class GameRenderer:GLSurfaceView.Renderer {
         0.6f, 0.6f, 0.6f, 0.6f, 0.6f, 0.6f, 0.6f, 0.6f, 0.6f, 0.6f, 0.6f, 0.6f,
         0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f
     )
+    // Fixed orthographic camera always sees top, +Z and +X.
     private val cubeI = shortArrayOf(
-        0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6, 8, 9, 10, 8, 10, 11,
-        12, 13, 14, 12, 14, 15, 16, 17, 18, 16, 18, 19, 20, 22, 21, 20, 23, 22
+        0, 1, 2, 0, 2, 3, 8, 9, 10, 8, 10, 11, 12, 13, 14, 12, 14, 15
     )
+
+    // Generate a small repeating facade once per GL context. RGB adds light,
+    // alpha scales the underlying wall. All three styles use the same draw.
+    private fun windows(){
+        val pixels=ByteBuffer.allocateDirect(128*256*4)
+        for(y in 0..255)for(x in 0..127){
+            val row=y-8
+            val cell=x/16
+            val u=x%16
+            val rgb=when{
+                // 21 storeys of cool office windows, eight columns per repeat.
+                row in 0..167 && row%8 in 2..4 && u in 4..11 &&
+                    (cell*3+row/8*5)%8>=3 -> 0x374557a8
+                // Warm windows and the seam below the next playable floor.
+                y in 201..230 && u in 3..12 -> 0xd4ba7d2b.toInt()
+                y in 238..248 -> 0x00000085
+                else -> 0x000000ff
+            }
+            pixels.put((rgb ushr 24).toByte()).put((rgb ushr 16).toByte())
+                  .put((rgb ushr 8).toByte()).put(rgb.toByte())
+        }
+        pixels.position(0)
+        val handle=IntArray(1)
+        glGenTextures(1,handle,0)
+        glActiveTexture(GL_TEXTURE0)
+        glBindTexture(GL_TEXTURE_2D,handle[0])
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR)
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR)
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_REPEAT)
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE)
+        glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA,128,256,0,GL_RGBA,GL_UNSIGNED_BYTE,pixels)
+    }
 
     private fun FloatArray.buffer()=ByteBuffer.allocateDirect(size*4).order(ByteOrder.nativeOrder())
         .asFloatBuffer().apply{put(this@buffer);position(0)}
@@ -74,36 +106,28 @@ internal class GameRenderer:GLSurfaceView.Renderer {
         val vs=shader(GL_VERTEX_SHADER,"""
             attribute vec3 P,L;
             uniform mat4 PV;
-            uniform vec3 center,size;
-            varying mediump vec3 face;
+            uniform vec3 center,size,color;
+            varying mediump vec2 uv;
+            varying lowp vec3 wall;
             void main(){
                 gl_Position=PV*vec4(P*size+center,1.);
-                face=vec3(dot(P.xz,size.xz),P.y,size.y>2.?-L.x:L.x);
+                wall=color*L.x;
+                float x=dot(P.xz,size.xz);
+                uv=vec2(0.,.01);
+                if(L.x<.95){
+                    if(size.y<=2.) uv=vec2(x*1.7/8.,(216.+P.y*64.)/256.);
+                    else if(color.b>.46) uv=vec2(x*2.85/8.,(92.+P.y*168.)/256.);
+                }
             }
         """)
         val fs=shader(GL_FRAGMENT_SHADER,"""
             precision mediump float;
-            varying vec3 face;
-            uniform vec3 color;
+            varying mediump vec2 uv;
+            varying lowp vec3 wall;
+            uniform sampler2D facade;
             void main(){
-                vec3 base=color*abs(face.z);
-                // Rows of office lights on the background silhouettes. Leave
-                // the plinth dark so its windows cannot be counted as floors.
-                if(face.z<-.42 && face.z>-.95 && color.b>.46){
-                    vec2 cell=vec2(face.x*2.85,face.y*21.);
-                    vec2 uv=fract(cell);
-                    if(uv.x>.28 && uv.x<.75 && uv.y>.28 && uv.y<.57){
-                        float bank=fract(dot(floor(cell),vec2(.43,.19)));
-                        if(bank>.42)base=mix(base,vec3(.63,.80,1.),.34);
-                    }
-                }
-                if(face.z>0. && face.z<.95){
-                    float row=fract(face.x*1.7);
-                    if(abs(face.y)<.23 && row>.16 && row<.77)
-                        base=mix(base,vec3(1.,.88,.59),.83);
-                    if(face.y>.34) base*=.52;
-                }
-                gl_FragColor=vec4(base,1.);
+                lowp vec4 lamp=texture2D(facade,uv);
+                gl_FragColor=vec4(wall*lamp.a+lamp.rgb,1.);
             }
         """)
         glAttachShader(program,vs);glAttachShader(program,fs)
@@ -115,6 +139,8 @@ internal class GameRenderer:GLSurfaceView.Renderer {
         check(ok[0]!=0){glGetProgramInfoLog(program)}
         glDeleteShader(vs);glDeleteShader(fs)
         glUseProgram(program)
+        windows()
+        glUniform1i(glGetUniformLocation(program,"facade"),0)
         matrix=glGetUniformLocation(program,"PV")
         center=glGetUniformLocation(program,"center")
         size=glGetUniformLocation(program,"size")
