@@ -99,3 +99,35 @@ are preserved in the compressed log and ring files.
 ## Collection pass
 
 Both harbor games use the same static ferries and water glints, facade windows and awnings, bridge marker lamps, sky and car bodies. The compact's two roof stripes follow the tilted body frame. Driving in free mode reads the road name and material from a supported wheel. The bridge and quay beneath it use different labels. The host ShowcaseTest builds each detail and sign inside the spare chunk capacity, validates finite vertex positions and index ranges and measures both sky palettes. Old profile tables describe the earlier scene. See the collection run for the new artwork.
+
+### Distant windows
+
+From the garage, look along the sides of the sheds as you steer toward the bridge.
+The previous version layered glass 35 mm outside the wall and added projecting
+thin mullions. Grazing camera angles could reduce these to alternating bright
+and dark slivers. Games 42 and 43 now draw each large wall once. A 20 m by 12 m
+repeating pattern uses the three spare channels of the same 128 by 128 grain
+texture. Filtered mip levels average the glass, trim and lit panes as they shrink.
+Road grain still reads the red channel. Storey height and orientation are encoded
+per face. The untextured road test, collision geometry and car roof remain unchanged.
+
+Run `python3 check_models.py 42 43 -v` from the collection. ShowcaseTest rejects
+exposed near-wall sheets and checks the orientation tags, wall coverage masks and
+return to flat shading on the following object. Compare the same moving view
+on the phone before signing off. The host test cannot measure shimmer.
+
+### Signs and painted lines
+
+All nine signs use a single painted layer per side. The letters and border
+occupy adjacent rectangles and blend into the sign color as the five-row
+lettering shrinks. The SAIL sign previously had separate planes at 60, 71
+and 94 mm from the center. ShowcaseTest measures every vertex on both faces.
+
+The finished view projects each stripe's width perpendicular to the road
+direction. The fragment shader softens the two edges over a pixel and the
+vertex shader fades paint below readable width. This targets distant bays,
+bridge dashes and transverse lines seen almost edge-on. The 1,360 source
+strips still supply the opaque diagnostic mesh. Both games use the same
+static buffer layout and draw the filtered paint in a single depth-tested
+pass without writing into the depth buffer. Retest the reversing bays,
+the quay approach and the upper and lower roads in motion.

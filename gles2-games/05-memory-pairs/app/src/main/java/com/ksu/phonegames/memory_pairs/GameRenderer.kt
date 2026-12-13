@@ -256,7 +256,9 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                 label(title,180,87,33,gold,heavy)
                 art.card(this,if(paused)8 else if(b.won)4 else 2,180,159)
                 label(names[b.level]+"   •   "+modes[b.mode],180,246,18,mint)
-                label("${b.pairs} pairs in ${b.turns} turns",180,285,24,pale,heavy)
+                val pairs=if(b.pairs==1)"1 pair" else "${b.pairs} pairs"
+                val turns=if(b.turns==1)"1 turn" else "${b.turns} turns"
+                label("$pairs in $turns",180,285,24,pale,heavy)
                 label(if(!b.won && !paused)"Try practice to study the shells." else
                     "Longest streak ${b.longest}"+if(b.mode==1)"" else "    •    Best "+best(b.level,b.mode),180,316,16,pale)
                 if(paused)button(23,"Resume",40,354,280,51,mint,navy)

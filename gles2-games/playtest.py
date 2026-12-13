@@ -60,6 +60,7 @@ def check_result(folder, logs):
     require(
         row["tour"]
         and row["restore"]
+        and row.get("persistence", True)
         and not row["changed"]
         and row["inputs"] == digest(folder),
         "Repeat isolated tour and restore for " + folder.name,
@@ -133,7 +134,7 @@ def validate(out, logs):
     return rows
 
 
-def upgrade(out, rows, serial, baseline, add_new=False, preserve=False):
+def upgrade(out, rows, serial, baseline, add_new=False, preserve=False, checkpoints=None):
     # Only replace recognized regular packages. Compare every entry
     # against the original signed inventory before writing the first APK.
     def adb(*args):
@@ -199,6 +200,19 @@ def upgrade(out, rows, serial, baseline, add_new=False, preserve=False):
             and before.get(pkg) in (g["sha"], original[pkg]["APK SHA-256"]),
             "Unrecognized installed build " + pkg,
         )
+    guards = {}
+    if checkpoints is not None:
+        from checks.save_guard import GameSave
+        store = checkpoints.resolve()
+        require(not store.is_relative_to(out.resolve()), "Keep saves outside the kit")
+        require(not store.exists(), "Use a fresh private directory and check any interrupted upgrade first")
+        for g in rows:
+            pkg = g["pkg"]
+            if pkg in before and before[pkg] != g["sha"]:
+                guard = GameSave(serial, pkg, store)
+                count = guard.checkpoint(before[pkg], g["sha"])
+                guards[pkg] = guard
+                print("Checkpointed", g["folder"], count, "files", guard.index_hash, flush=True)
     for g in rows:
         if g["pkg"] not in before:
             print("Adding", g["folder"], flush=True)
@@ -207,12 +221,19 @@ def upgrade(out, rows, serial, baseline, add_new=False, preserve=False):
                 g["folder"],
             )
         elif before[g["pkg"]] != g["sha"]:
+            guard = guards.get(g["pkg"])
+            if guard:
+                guard.verify()
             print("Updating", g["folder"], flush=True)
             require(
                 "Success"
                 in adb("install", "-r", out / "apks" / (g["folder"] + ".apk")),
                 g["folder"],
             )
+            if guard:
+                require(inventory()[g["pkg"]] == g["sha"], "Unexpected installed APK")
+                restored = guard.verify(restore=True)
+                print("Save verified", g["folder"], restored, "files recovered", flush=True)
     after = inventory()
     report = []
     for g in rows:
@@ -269,9 +290,9 @@ main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,238px),1
 article{border-top:1px solid #496675;padding-top:.7rem}h2{font-size:1.15rem;margin:0 0 .75rem;min-height:3.4rem}
 img{width:100%;height:auto;display:block;margin-bottom:.75rem;border-radius:.5rem}summary{cursor:pointer}
 nav{display:flex;flex-wrap:wrap;gap:1rem}a{color:#ffb773}footer{margin-top:2em}
-</style><header id="top"><b>S III ARCADE &nbsp; / &nbsp; 50 GAMES</b>
+</style><header id="top"><b>S III ARCADE &nbsp; / &nbsp; 51 GAMES</b>
 <h1>Field guide</h1><p>Galaxy S III captures from the test builds. Save the challenge for after your first play. Tap a picture to see the full screen.</p>
-<nav><a href="#01">01–10</a><a href="#11">11–20</a><a href="#21">21–30</a><a href="#31">31–40</a><a href="#41">41–50</a></nav></header><main>"""
+<nav><a href="#01">01–10</a><a href="#11">11–20</a><a href="#21">21–30</a><a href="#31">31–40</a><a href="#41">41–51</a></nav></header><main>"""
     ]
     for i, g in enumerate(rows, 1):
         name = html.escape(g["title"])
@@ -284,9 +305,46 @@ nav{display:flex;flex-wrap:wrap;gap:1rem}a{color:#ffb773}footer{margin-top:2em}
     dest.write_text("\n".join(parts))
 
 
-def package(out, logs, rows, revision):
+def build_id(commit, rows):
+    """Keep local revisions distinguishable even when the Git HEAD hasn't moved."""
+    manifest = sorted(
+        (g["pkg"], g["inputs"], g["sha"], g["cert"]) for g in rows
+    )
+    data = json.dumps(manifest, separators=(",", ":")).encode()
+    return commit + "-" + hashlib.sha256(data).hexdigest()[:12]
+
+
+def player_guide(rows, revision, decisions):
+    """Only recommend exact builds reviewed for handoff. Keep live clearance separate."""
+    if decisions.is_file():
+        with decisions.open() as f:
+            audits = list(csv.DictReader(f))
+        require(len(audits) == len(rows), "Handoff decisions must cover every candidate")
+    else:
+        audits = []
+    approved = []
+    for g, audit in zip(rows, audits):
+        require(audit["Package"] == g["pkg"] and audit["APK SHA-256"] == g["sha"],
+                "Handoff review belongs to a different build")
+        require(audit["Handoff"] in {"Passed", "Review", "Blocked"}, "Invalid handoff decision")
+        if audit["Handoff"] == "Passed":
+            require(g["status"] == "Passed", "Resolve outstanding phone review first")
+            approved.append(g["label"])
+    schedule = []
+    for i in range(0, len(approved), 4):
+        schedule.append(f"Day {i//4+1:2}   " + "  /  ".join(approved[i:i+4]))
+    if not approved:
+        schedule.append("Owner copy only. No games cleared for handoff in this build.")
+    elif len(approved) < 49:
+        schedule.append("Use any remaining days for return visits.")
+    return ((CHECKS / "START-HERE.txt").read_text().replace("@REV@", revision)
+            .replace("@SCHEDULE@", "\n".join(schedule)))
+
+
+def package(out, logs, rows, revision, reviews=None):
     from checks.playbook import workbook
 
+    reviews = reviews or CHECKS / "showcase"
     installed = json.loads((out / "installed.json").read_text())
     prompts = (CHECKS / "challenges.txt").read_text().splitlines()
     name = "SIII-Playtest-" + revision
@@ -294,9 +352,6 @@ def package(out, logs, rows, revision):
     dest.mkdir()
     (dest / "screens").mkdir()
     (dest / "apks").mkdir()
-    (dest / "START-HERE.txt").write_text(
-        (CHECKS / "START-HERE.txt").read_text().replace("@REV@", revision)
-    )
     # Keep the family guide readable offline, including its individual age suggestions.
     guide = (
         (ROOT / "FAMILY.md").read_text().split("## Picture play and making things")[-1]
@@ -310,12 +365,12 @@ def package(out, logs, rows, revision):
         "Incomplete JVM results",
     )
     shutil.copyfile(models, dest / "Model-checks.txt")
-    with (CHECKS / "showcase/phones.csv").open() as f:
+    with (reviews / "phones.csv").open() as f:
         phones = list(csv.DictReader(f))
-    shutil.copyfile(CHECKS / "showcase/phones.csv", dest / "Phone-checks.csv")
+    shutil.copyfile(reviews / "phones.csv", dest / "Phone-checks.csv")
     samples = logs / "pace"
     if samples.is_dir():
-        measured = CHECKS / "showcase/picture"
+        measured = reviews / "picture"
         for n in range(44, 51):
             require(
                 sha(samples / f"{n}.json") == sha(measured / f"{n}.json"),
@@ -384,6 +439,9 @@ def package(out, logs, rows, revision):
                     else "current run",
                 ]
             )
+    (dest / "START-HERE.txt").write_text(
+        player_guide(rows, revision, reviews / "handoff.csv")
+    )
     workbook(dest / "Playtest.xlsx", rows, revision, prompts)
     gallery(dest / "Gallery.html", rows)
     files = sorted(p for p in dest.rglob("*") if p.is_file())
@@ -411,7 +469,15 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--logs", type=Path, required=True)
     parser.add_argument("--baseline", type=Path)
+    parser.add_argument(
+        "--reviews", type=Path,
+        help="Directory containing this run's phones.csv and picture/ reports",
+    )
     parser.add_argument("--serial")
+    parser.add_argument(
+        "--save-checkpoints", type=Path,
+        help="Fresh private location outside the kit for byte-verified pre-update saves",
+    )
     parser.add_argument(
         "--add-new",
         action="store_true",
@@ -426,8 +492,8 @@ if __name__ == "__main__":
     out = args.output.resolve()
     logs = args.logs.resolve()
     require(
-        [int(g.name[:2]) for g in GAMES] == list(range(1, 51)),
-        "Expected Games 01 through 50",
+        [int(g.name[:2]) for g in GAMES] == list(range(1, 52)),
+        "Expected Games 01 through 51",
     )
     if args.command == "build":
         build(out, logs)
@@ -443,8 +509,9 @@ if __name__ == "__main__":
             args.baseline,
             args.add_new,
             args.preserve_baseline,
+            args.save_checkpoints,
         )
     else:
-        package(
-            out, logs, validate(out, logs), run("git", "rev-parse", "--short=7", "HEAD")
-        )
+        rows = validate(out, logs)
+        revision = build_id(run("git", "rev-parse", "--short=7", "HEAD"), rows)
+        package(out, logs, rows, revision, args.reviews)

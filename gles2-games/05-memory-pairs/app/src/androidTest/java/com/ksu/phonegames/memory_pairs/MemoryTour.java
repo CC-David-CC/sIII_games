@@ -159,5 +159,29 @@ public class MemoryTour extends InstrumentationTestCase {
         tap(360,888);
         SystemClock.sleep(480);
         assertFalse("_".equals(cards()[0]));
+        // Learn the shuffled retry from the four-second visible preview.
+        for(int size=0;size<3;size++) {
+            if(size>0) {
+                tap(360,760);
+                SystemClock.sleep(480);
+            }
+            String[] retry=cards();
+            assertEquals(8+4*size,retry.length);
+            for(String visible:retry)assertFalse("_".equals(visible));
+            SystemClock.sleep(4200);
+            for(String visible:cards())assertEquals("_",visible);
+            for(int a=0;a<retry.length;a++){
+                for(int b=a+1;b<retry.length;b++)if(retry[a].equals(retry[b])){
+                    pick(a,size);
+                    SystemClock.sleep(170);
+                    assertEquals(retry[a],cards()[a]);
+                    pick(b,size);
+                    SystemClock.sleep(630);
+                }
+            }
+            String clear=size==2?"Deep sea cleared ":"Reef cleared ";
+            assertEquals(clear+(4+2*size),label());
+            capture(size==0?"airCleared":"airCleared"+size);
+        }
     }
 }

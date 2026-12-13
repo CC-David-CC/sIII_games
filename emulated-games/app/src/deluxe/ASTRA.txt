@@ -1,0 +1,18 @@
+Mario Bros. Deluxe
+Astra technical test · Galaxy S III SPH-L710
+
+This ROM is a random test sample. The device owner selected it to extend Astra's technical tests after Astra passed the earlier tests. The owner reports having purchased the game legitimately.
+
+Installation is limited to the owner's test and development Galaxy S III. No sale, redistribution or recreational play. Others must legally own the ROM and have permission to use that copy. This notice grants no rights to the game.
+
+Original source
+https://archive.org/download/super-mario-bros.-deluxe-usa-europe
+Super Mario Bros. Deluxe (USA, Europe).gbc
+
+ROM SHA-256
+af5a78f29f7e5e70bfe4d0122bdb99d5d0e38a3e8912ff49c2630c7d6be7db67
+
+Emulator
+Gambatte by Sindre Aamås and contributors, GPL version 2
+https://github.com/libretro/gambatte-libretro/tree/b14881d382d251c75dcf465ccc9e0f1e1bb39ca9
+The emulator license does not cover the game.

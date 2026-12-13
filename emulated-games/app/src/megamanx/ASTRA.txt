@@ -1,0 +1,19 @@
+Mega Man X · SNES
+Astra technical test · Galaxy S III SPH-L710
+
+This ROM is a random test sample. The owner chose it to extend Astra’s technical tests after it passed the previous tests. The owner reports having purchased the game legitimately.
+
+Only for the owner’s test and development Galaxy S III. No sale, redistribution or recreational play. Others must legally own the ROM and have permission to use that copy. This notice grants no rights to the game.
+
+Original source
+https://archive.org/details/nano-rom-pack_202506
+Nano ROM Pack.zip
+Nano ROM Pack/SNES/Mega Man X (Europe).sfc
+
+ROM SHA-256
+1c41bb11c9df5aa8a6ca98caa5215418f37025f7a5e88ff62188b257338af3ab
+
+Emulator
+Snes9x 2005 Plus · Libretro and upstream contributors
+https://github.com/libretro/snes9x2005/tree/a79dfe9
+The emulator and the game have separate rights holders.

@@ -1,0 +1,87 @@
+1	9–12	Map reading and item puzzles. Try save and restore inside a dungeon.
+2	9–12	Check diagonal aiming, backtracking and the password screen.
+3	6–8	Test run plus jump and switching between map and stage.
+4	6–8	Compare run and jump with Deluxe on GBC.
+5	9–12	Precise stair inputs and timed jumps matter.
+6	9–12	Check jumps while holding the action button.
+7	6–8	Test the pogo move on a touchscreen.
+8	6–8	Test picking up and throwing while moving.
+9	6–8	Check hit registration across the picture and near its edges.
+10	6–8	Strong touch candidate. Verify tap rotation and held movement.
+11	6–8	Check floating, copying and dropping a power.
+12	9–12	Map, inventory and diagonal movement are key.
+13	6–8	Check jumping and spinning while holding the run control.
+14	9–12	Check simultaneous movement, aim and action.
+15	6–8	Test DSP-assisted racing with several rivals.
+16	6–8	Check rolling directly into jumps.
+17	9–12	French cartridge. Check reading and high-resolution menus.
+18	6–8	Super FX effects and timed aiming deserve a longer run.
+19	6–8	Several games in one cartridge. Test each mode separately.
+20	9–12	Test steering while using the shoulder controls in a turn.
+21	9–12	Test rolling, riding and character switching.
+22	9–12	Check varied mechanics beyond the opening level.
+23	9–12	Dash, jump and charge need overlapping inputs.
+24	9–12	Timed menus and reading. Check save points.
+25	13+	Name entry showed a damaged lower edge on both capture sizes. Complex time loop, camera, masks and clock.
+26	9–12	The opening showed a damaged lower edge. Analog movement, camera and item shortcuts.
+27	6–8	File selection reached. Lower strip looked wrong. Start with running, long jumps and camera turns.
+28	13+	Logo visible. No mission confirmed. First-person action. Aim and movement compete for thumb space.
+29	6–8	Lap 1 confirmed with the race inputs. Eighth place against the barrier. Lower strip looked wrong. No full race tested.
+30	9–12	Lower strip looked wrong in the logo scene. Camera, analog movement and button combinations.
+31	9–12	Coin logo only. Large lower strip looked wrong. Check an open area with several characters.
+32	9–12	Opening starfield visible. Check steering, banking and effects-heavy scenes.
+33	13+	Text appeared displaced near the bottom on both capture sizes. Dense scenes and complex first-person controls.
+34	9–12	First run timed out. The alternate still had long stalls. Needs multi-character scenes and checks for short taps.
+35	4–5	First stage visible. Accessible movement. Check floating and switching between actions.
+36	9–12	Name entry visible. Reading and item puzzles. Save keys shortcut sends the four-button chord.
+37	9–12	Opening dialogue visible. Reading and turn-based choices. Separate progress from Red.
+38	9–12	Opening dialogue visible. Reading and turn-based choices. Separate progress from Blue.
+39	6–8	First stage visible. Six Golden Coins. Check run assist and jumping.
+40	6–8	World 1-1 paused. Precision jumps. No battery RAM, so bookmarks matter.
+41	9–12	Name entry visible. Check item switching and battery-backed save.
+42	9–12	Opening field visible. Test diagonal movement, jumping and navigation.
+43	9–12	Name entry visible. Reading, time switches and logic puzzles.
+44	9–12	Name entry visible. Reading, environmental puzzles and movement.
+45	9–12	Reading, menus and puzzle controls.
+46	9–12	Test movement, aiming and shoulder buttons together.
+47	9–12	Verify battery save and clock over a day boundary.
+48	9–12	Verify battery save and clock independently of Ruby.
+49	9–12	Test resizing effects and item shortcuts.
+50	13+	Opening movies do not establish battle speed.
+51	6–8	Measure full races. Test held acceleration and steering.
+52	9–12	Turn-based menus and unit selection suit touch input.
+53	13+	Check jumping while using abilities.
+54	9–12	Test shoulder aiming and fast scrolling.
+55	13+	Reading, party menus and active-time combat.
+56	9–12	Turn-based planning. Verify the tutorial and resuming a map.
+57	6–8	Fast horizontal scrolling. Check directional changes.
+58	9–12	Check crowded scenes and simultaneous button taps.
+59	13+	Test six-button controls before considering this usable.
+60	9–12	Test action with many moving objects.
+61	9–12	Measure busy sections with layered scrolling.
+62	6–8	Compare the larger-screen version with Game Gear.
+63	9–12	Directional swimming and puzzle navigation.
+64	9–12	Test crowded action and diagonal movement.
+65	9–12	Isometric movement makes diagonals important.
+66	9–12	Reading and turn-based menus. Verify save slots.
+67	9–12	Tactical planning. Check legibility of the map.
+68	6–8	Precision jumps and vehicle sections.
+69	6–8	English and French. Check object interactions.
+70	6–8	Master System version. Compare with the portable version.
+71	9–12	Fast movement and wall jumps.
+72	6–8	Test steering, gear changes and sustained acceleration.
+73	9–12	Reading, menus and first-person mazes.
+74	6–8	Inertia makes direction changes worth checking.
+75	9–12	Precision action and jumping between planes.
+76	6–8	Two-button movement. Check slopes and scrolling.
+77	9–12	Same ROM occurs twice. Check menu audio and game audio separately.
+78	6–8	Portable version. Check the reduced view.
+79	9–12	Tactics and unit selection.
+80	9–12	Reading, menus and turn-based play.
+81	9–12	Handheld edition. Test ability selection.
+82	6–8	Master System header inside the Game Gear folder.
+83	6–8	Check reaction time with the narrower view.
+84	9–12	Check diagonal movement in crowded scenes.
+85	6–8	Game Gear header despite .sms suffix. Verify the display mode.
+86	13+	Later sample had sound. No playable scene confirmed. N64 cartridge in the PS1 folder. Check video playback and transitions.
+87	6–8	First stage visible. Compare normal controls and run assist during jumps.

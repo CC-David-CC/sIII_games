@@ -30,6 +30,10 @@ final class Band implements Serializable {
         for(byte x:tracks)if(x>=0)n++;
         return n;
     }
+    boolean hasPart(int track){
+        for(int beat=0;beat<BEATS;beat++)if(note(track,beat)>=0)return true;
+        return false;
+    }
     String encode(){
         StringBuilder s=new StringBuilder("B1");
         for(byte x:tracks)s.append((char)('a'+1+x));
@@ -71,7 +75,7 @@ final class Band implements Serializable {
         stop();mode=STUDIO;cursor=0;armed=count()==0;
     }
     void pick(int track){
-        if(mode!=STUDIO||track<0||track>=TRACKS)return;
+        if(mode!=STUDIO||track<0||track>=TRACKS||track==voice)return;
         voice=track;
         if(!playing)cursor=0;
     }

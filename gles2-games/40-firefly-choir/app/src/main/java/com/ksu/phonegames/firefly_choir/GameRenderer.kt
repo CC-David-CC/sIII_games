@@ -119,7 +119,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private fun Canvas.menu(){
         panel(0,0,360,640,0xb6121b38.toInt(),0f)
         label("Firefly Choir",180,66,33,milk,heavy)
-        label("Play together • no timer",180,102,18,mint)
+        label("Listen and play • no timer",180,102,18,mint)
         button(1,"▶   Resume",18,133,324,59,mint,ink,21)
         button(2,"♫   Make a tune",18,205,324,59,gold,ink,20)
         button(3,"●   Copy the singers",18,277,324,59,art.colors[2],ink,19)
@@ -127,7 +127,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         button(7,if(c.slow)"Speed   •   Slow" else "Speed   •   Normal",18,443,324,57,blue,milk)
         button(5,"Sound "+if(audio.effects)"on" else "off",18,516,155,53,blue,milk)
         button(6,"Music "+if(audio.music)"on" else "off",187,516,155,53,blue,milk)
-        label("Hand the phone to a friend to try your tune",180,608,16,milk)
+        label("Can you play your tune from memory?",180,608,16,milk)
     }
     private fun Canvas.map(){
         panel(0,0,360,640,0xb615213e.toInt(),0f)
@@ -218,8 +218,8 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             if(s.isNotEmpty()){
                 button(10,"▶  Play",14,510,104,53,gold,ink)
                 button(8,"Undo",128,510,104,53,blue,milk)
-                button(9,"Pass it",242,510,104,53,art.colors[2],ink)
-            }else label("Make a tune, then pass it to a friend",180,543,17,mint)
+                button(9,"Echo it",242,510,104,53,art.colors[2],ink)
+            }else label("Make a tune, then try to echo it",180,543,17,mint)
             button(3,"Copy me",14,574,158,50,mint,ink)
             button(4,"Patterns",188,574,158,50,art.colors[3],ink)
         }else{

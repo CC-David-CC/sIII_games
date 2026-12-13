@@ -48,3 +48,4 @@ Give the elephant a snack, then share a later order. What happens when one frien
 Take the buggy out with a mismatched part. Try a repair and compare that trail with a new build. Can you reach home without jumping?
 Play two instruments, record a loop and add a beat. Interrupt playback, come back and play your creation again.
 Try a story on mute. Play a wrong note, recover and choose the other ending. Compare the two stamps on the map.
+Play a zero. Use Notes, Undo and Zoom on Hex. Leave a puzzle, reopen it and check that your marks are still there.

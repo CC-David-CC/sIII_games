@@ -1,0 +1,52 @@
+Game	Goal and finish	Failure and recovery	What must survive
+01	Switch lanes and deliver all three routes. Stay active in endless mode for 15 minutes.	Hold a tap as a train approaches, crash and retry with short presses.	Paused route, cleared obstacles, unlocks and endless best
+02	Build and deliver all five orders. Measure production across a timed interval.	Buy an unaffordable press and return to the correct bench.	Order, parts, balance and exactly one purchase or reward
+03	Win a Cup against all three rivals.	Lose a point while dragging, then aim away from the rival and recover.	Rival, match scores, serve and Cup results
+04	Collect the fruit in all three groves.	Queue two turns near a corner, hit a hazard and restart.	Body, fruit, heading and grove unlocks
+05	Match every card on each board size. Win the Air challenge after running out of air.	Tap a third card before the wrong pair turns back, then finish.	Card positions, matched pairs and remaining challenge time
+06	Clear five brick walls and finish practice.	Catch the ball on a paddle edge, miss and serve again.	Remaining bricks, lives, ball and wall record
+07	Restore all three pictures and view the completed image.	Move the wrong tile, preview, then undo or reverse it.	Tray order, moves, tile labels and completed pictures
+08	Deliver all crates in the nine rooms.	Push a crate against a dead wall, undo and change the route.	Player, crate positions, move history and room record
+09	Reveal all twelve pictures with correct rows and columns.	Mark the wrong square, cancel a stroke and correct it.	Marks, elapsed active time, help count and solved pictures
+10	Trace all 36 words and finish one practice round.	Branch to a wrong letter, backtrack one cell and release.	Board, found words, score and board records
+11	Clear all six golf hands. Finish an additional random deal.	Exhaust the stock, try an invalid rank and retry a stuck hand.	Exposed cards, stock, discard and hole record
+12	Meet each of the eight mine quotas.	Try an illegal swap and fail on the last move, then retry.	Gems, quota, remaining moves and best result
+13	Finish each of the six regular courses.	Jump too early, miss a ledge and retry at practice speed.	Course, runner position, suns and course result
+14	Clear all five waves.	Move into a hazard near a sprite edge, lose and retry.	Wave, hull, enemies and best score
+15	Reach all five flags.	Miss a moving log, lose a life and recover.	Position, moving platforms, collected flies and records
+16	Complete six drills and play both sides of a three-end match.	Abort a throw, release a short flick, then land a scoring stone.	Stones, turn, end score and drill bests
+17	Finish eight scores and replay part of a track in slow practice.	Miss a note, calibrate, pause during music and recover.	Chart time, count-in, calibration, audio switches and score
+18	Bring six seals to the exits.	Walk into the patrol cone, then use practice undo.	Guard phase, facing, collected seal and gallery stamps
+19	Care for Willow through six routines, choose a collectible and visit again.	Offer the wrong snack and try bedtime early.	Day, mood, album, selected bow and room palette
+20	Dispatch the trains over all five shifts.	Change a switch too late, hit a conflict and retry.	Signals, train progress, deliveries and shift result
+21	Protect the gardens through all twelve waves.	Spend the water budget on a poor layout, lose and rebuild.	Plant layout, water, wave and vault results
+22	Win six solo missions and finish the local cup playing both sides.	Lose an island and try another approach.	Terrain, unit positions, player turn and score
+23	Collect the crystal and escape every dungeon floor.	Swipe toward a wall, take damage, retry and find the exit.	Facing, explored cells, hearts, crystal and cleared floor
+24	Complete five town objectives and build freely.	Place a disconnected building, undo and recover before the deadline.	Tiles, coins, deadline, selected tool and completed towns
+25	Finish all six timed hill routes.	Release both pedals, roll over and retry with slower practice.	Route, vehicle, timer and best results
+26	Win on all five tables.	Hold both flippers, lose a ball and launch the next one.	Table, score, balls remaining and records
+27	Finish all five towers.	Drop beyond the edge, retry slowly and make a narrow landing.	Floor count, footprint, moving block and best tower
+28	Clear six mazes and compare tilt with touch control.	Calibrate at an angle, fall in a pit, recenter and recover.	Board, marble position, falls and steering choice
+29	Sink the ball on all nine holes and read the scorecard.	Cancel a pull, exceed the stroke limit and retry.	Course, hole, ball position, strokes and scorecard
+30	Collect the key and crystal and escape each of six maps.	Try the locked gate, rotate, change movement mode and return.	Heading, position, inventory, guide and level records
+31	Drive all three circuits for three laps each.	Approach the hairpin too fast, contact a rail and recover without clipping.	Circuit, checkpoint, lap, penalties and best time
+32	Complete six flights including controlled landings.	Miss a ring, lose altitude and try another approach.	Ring index, aircraft position, altitude and completed flights
+33	Solve all three cases with evidence and submit the proofs.	Make an unsupported accusation, inspect a clue and revise it.	Pinned evidence, current case, deductions, ending and choices
+34	Pick up passengers and reach all twelve exits.	Slide the wrong tile, undo and switch between tapping and dragging.	Track layout, moves, riders and stars
+35	Rescue ducklings on six runs and compare tilt with drag.	Miss a passenger, pause, change grip and resume or recenter.	Run, passengers, stars, steering and neutral setting
+36	Clear all sixteen lots and drive out of each.	Push across the wrong axis, try an occupied cell and undo.	Vehicle locations, move count and stars
+37	Complete the catches in six acts.	Move late, miss and recover after losing three hearts.	Act, hearts, catch count and record
+38	Complete all 64 notes across five songs.	Miss a cue, rehearse with shapes and return to normal play.	Song, beat, rehearsal choice, letters and best score
+39	Light the cottage in all ten puzzles. Save a free build and reopen it.	Build a broken chain, change one gadget and run it twice.	Gadgets, orientation, selected puzzle and stars
+40	Finish all fifteen echoes. Record, replay and reopen a tune.	Repeat a wrong note, listen slowly and try again.	Sequence, progress, saved tune and slow playback choice
+41	Complete all twelve floors and light the beacon.	Let an echo wait, rewind and change a later decision in review.	Floor, tick, tape identities, actions, assistance and records
+42	Complete the lesson and all six events. Drive freely for 15 active minutes.	Try reverse while moving, stop, change gear and return from the lower deck.	Vehicle selection, event records, ghost, lessons and audio options
+43	Complete all twelve shifts with persistent reports and return to free roam.	Leave an incident, change roles and compare the corrected account.	City tick, seats, vehicle state, messages, reports, duties and pending work
+44	Fit the shapes on all eighteen boards and visit the map.	Offer a wrong piece, cancel a drag and use the opposite tap order.	Fitted pieces, loose pieces, stage and island map
+45	Discover all four habitats and complete sound and picture challenges.	Choose a wrong animal and try the muted visual prompt.	Animals found, habitat, prompt and duet progress
+46	Create a painting, save it, reopen it and finish twelve recipes.	Try a wrong mix and correct it without replacing another painting.	Paint strokes, gallery slots, unlocked stamps and current mixture
+47	Serve all twenty picnics and a surprise meal.	Share unevenly, undo and try a different basket.	Served counts, tray, guests and passport
+48	Build a buggy, complete six trails, repair it and reopen the saved build.	Select a mismatched part and repair the stalled buggy.	Selected parts, paint, current trail and badges
+49	Record multiple musicians, replay, reopen the mix and complete all nine patterns.	Reselect the same player mid-recording, undo, change musician and enter a wrong note.	All three parts, beat, selected voice, tempo and medals
+50	Finish three stories with both endings and inspect the map.	Choose the wrong picture note, replay the melody and take another ending.	Page, treasures, tune and collected ending stamps
+51	Solve one board per size and difficulty. Validate every grid on the host.	Enter a conflicting zero, undo, add notes and reopen a solved board.	Ink, pencil marks, focus, history, active time, help and distinct solve counts

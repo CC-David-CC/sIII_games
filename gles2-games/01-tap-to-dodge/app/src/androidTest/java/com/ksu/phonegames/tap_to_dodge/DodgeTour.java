@@ -92,12 +92,29 @@ public class DodgeTour extends InstrumentationTestCase {
                 SystemClock.sleep(100);
             }
             Log.i("DodgeTour","stage="+stage+" presses="+taps+" end="+state);
-            SystemClock.sleep(600);
-            capture("stage"+stage);
             if(stage==3){
                 assertFalse(state.equals("Impact"));
                 assertTrue(taps>2);
+                // A player who leaves Night shift with a new high should not
+                // need to deliberately crash for their record to count.
+                tap(640,74);
+                SystemClock.sleep(250);
+                assertEquals("Paused",label());
+                // A capture can block steering for an entire obstacle interval.
+                capture("stage3");
+                android.content.SharedPreferences prefs=inst.getTargetContext()
+                    .getSharedPreferences("tap_dodge",0);
+                int best=prefs.getInt("record3",0);
+                assertTrue("Missing Night shift best after pause",best>0);
+                assertTrue("All-time score below route score",prefs.getInt("best",0)>=best);
+                tap(360,780);
+                SystemClock.sleep(280);
+                assertEquals("Route 4",label());
+                assertEquals(best,prefs.getInt("record3",0));
+                capture("savedEndless");
             } else {
+                SystemClock.sleep(600);
+                capture("stage"+stage);
                 assertEquals("Delivered",state);
                 tap(355,575);
                 SystemClock.sleep(550);

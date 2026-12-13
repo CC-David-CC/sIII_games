@@ -11,7 +11,7 @@ import com.ksu.phonegames.core.*
 @Suppress("DEPRECATION")
 internal class GameRenderer(context:Context, private val prefs:SharedPreferences,
     private val audio:GameAudio<Cue>, saved:Bundle?):ArcadeView(context,audio){
-    private enum class Page { MENU, PLAY, PAUSE, RESULT }
+    private enum class Page { MENU, PLAY, PAUSE, RESULT, CONFIRM }
     private var page=Page.valueOf(saved?.getString("page") ?: "MENU")
     private var town=saved?.getSerializable("town") as? Town ?: Town(0,false)
     private var practice=saved?.getBoolean("practice") ?: false
@@ -54,7 +54,7 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
     private var due=""
     private var selected=""
     override val measuring get()=page==Page.PLAY
-    init {if(page==Page.PLAY)page=Page.PAUSE}
+    init {if(page==Page.PLAY || page==Page.CONFIRM)page=Page.PAUSE}
     override fun save(out:Bundle){
         out.putSerializable("town",town)
         out.putString("page",page.name)
@@ -75,6 +75,7 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
             Page.MENU->return false
             Page.PLAY->if(cursor>=0){reset("");invalidate()}else pause()
             Page.PAUSE->show(Page.PLAY)
+            Page.CONFIRM->show(Page.PAUSE)
             Page.RESULT->show(Page.MENU)
         }
         return true
@@ -82,10 +83,18 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
     private fun reset(msg:String){
         message=msg;cursor=-1;preview=-1;dirty=true;pop=-1
     }
+    private fun saveDraft(){
+        if(town.practice)prefs.edit().putString("free${town.site}",town.draft(tool)).apply()
+    }
     private fun begin(i:Int){
-        town=Town(i,practice)
-        tool=Town.ROAD
-        reset("Tap a lot beside the hall, then Build")
+        val draft=if(practice)Town.openDraft(i,prefs.getString("free$i",null))else null
+        town=draft?.town ?: Town(i,practice)
+        tool=draft?.tool ?: Town.ROAD
+        reset(when {
+            draft!=null->"Town restored   •   Changes save automatically"
+            practice->"Build freely   •   Changes save automatically"
+            else->"Tap a lot beside the hall, then Build"
+        })
         show(Page.PLAY)
     }
     private fun reject(msg:String){
@@ -116,6 +125,7 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
     private fun build(){
         val k=cursor
         if(town.build(k,tool)){
+            saveDraft()
             reset(when{
                 tool==Town.HOME && !town.linked[k]->"No tax yet   •   Connect this home"
                 tool==Town.PARK && !town.linked[k]->"Place a connected home beside the park"
@@ -147,13 +157,17 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
     }
     override fun activate(id:Int){
         when(id){
-            in 1..3->{tool=id;reset(tools[id]+" • Dotted lots connect immediately")}
-            4->if(town.undo()){reset("Last action undone");audio.play(Cue.UNDO)}else reject("Nothing to undo")
+            in 1..3->{tool=id;saveDraft();reset(tools[id]+" • Dotted lots connect immediately")}
+            4->if(town.undo()){saveDraft();reset("Last action undone");audio.play(Cue.UNDO)}else reject("Nothing to undo")
             5->build()
             6->day()
             7->pause()
             8->show(Page.PLAY)
-            9->begin(town.site)
+            9->if(town.practice)show(Page.CONFIRM)else begin(town.site)
+            20->{
+                prefs.edit().remove("free${town.site}").apply()
+                begin(town.site)
+            }
             in 10..14->begin(id-10)
             15->show(Page.MENU)
             16->begin((town.site+1)%5)
@@ -205,6 +219,7 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
         val title=when(page){
             Page.MENU->"Tile Town"
             Page.PAUSE->"Paused"
+            Page.CONFIRM->"Clear this town?"
             Page.RESULT->if(y.state==Town.WON)"Town complete" else "Deadline"
             else->if(cursor>=0)"Preview" else "Building"
         }
@@ -238,13 +253,18 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
             label("${i+1}",41,y+37,22,fg,heavy)
             label(names[i],127,y+36,17,fg,heavy,133)
             label(when{
-                practice->"Free build"
+                practice->if(prefs.contains("free$i"))"Continue" else "Free build"
                 best==0->"${Town.CAP[i]} days"
                 best<=Town.PAR[i]->"★  $best days"
                 else->"Best $best days"
             },267,y+35,16,fg)
         }
-        button(17,if(practice)"Practice on   •   Unlimited building" else "Practice off   •   Four builds a day",16,497,328,53,mint,base)
+        val toggle=when{
+            practice->"Free build on   •   Tap for challenges"
+            names.indices.any{prefs.contains("free$it")}->"Free build   •   Open saved towns"
+            else->"Practice   •   Try free building"
+        }
+        button(17,toggle,16,497,328,53,mint,base)
         sounds(564)
     }
     private fun Canvas.controls(){
@@ -262,6 +282,14 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
     private fun Canvas.overlay(){
         panel(0,0,360,640,0x99000000.toInt(),0f)
         panel(10,76,340,488,base,22f)
+        if(page==Page.CONFIRM){
+            label("Clear this town?",180,163,28,yellow,heavy)
+            label(names[town.site],180,208,20,paper)
+            label("All your buildings here will be lost.",180,257,16,paper,body,310)
+            button(8,"Keep building",23,301,314,57,yellow,base)
+            button(20,"Clear this site",23,390,314,57,slate,paper)
+            return
+        }
         val pause=page==Page.PAUSE
         val y=town
         val won=y.state==Town.WON
@@ -269,6 +297,7 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
         label(if(pause)"Paused" else if(won)"Town complete" else "Deadline",180,138,30,if(pause || won)yellow else red,heavy)
         label(names[y.site],180,176,20,paper)
         label(when{
+            pause && practice->"Your buildings save automatically."
             pause->"Each connected home pays 6 coins a day."
             won->"Day ${y.days}   •   ${y.coins} coins   •   Best ${prefs.getInt("days${y.site}",0)} days"
             y.homes<y.need->"Connect ${y.need} homes to roads from the hall."
@@ -281,13 +310,13 @@ internal class GameRenderer(context:Context, private val prefs:SharedPreferences
             won->"For a star, finish in $par days."
             else->"Build near the hall first to earn tax early."
         },180,243,16,paper,body,311)
-        label(if(pause)"Undo reverses a build or a whole day." else hud,180,273,15,paper)
+        label(if(pause && practice)"Choose Free build to continue this site." else if(pause)"Undo reverses a build or a whole day." else hud,180,273,15,paper)
         when{
             pause->button(8,"Resume",23,301,314,57,yellow,base)
             won->button(16,if(y.site==4)"Return to Open Meadow" else "Next site",23,301,314,57,yellow,base)
             else->button(9,"Try again",23,301,314,57,yellow,base)
         }
-        if(pause || won)button(9,if(pause)"Restart" else "Replay",23,376,150,56,slate,paper)
+        if(pause || won)button(9,if(pause && practice)"Clear site" else if(pause)"Restart" else "Replay",23,376,150,56,slate,paper)
         button(15,"Sites",if(pause || won)187 else 23,376,if(pause || won)150 else 314,56,slate,paper)
         sounds(469)
     }

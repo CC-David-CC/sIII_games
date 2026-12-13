@@ -123,6 +123,8 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             27->audio.music=!audio.music
         }
     }
+    private fun moveCount(n:Int)=if(n==1)"1 move" else "$n moves"
+    private fun starCount(n:Int)=if(n==1)"1 star" else "$n stars"
     private fun award()=if(game.hints>0)1 else if(game.moves()==lot.par)3 else 2
     private fun finish(){
         val i=game.index
@@ -216,9 +218,9 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         contentDescription=when(page){
             Page.MENU->"Parking Picnic"
             Page.PAUSE->"Paused"
-            Page.END->"Picnic ${game.index+1}  ${award()} stars  ${game.moves()} moves"
+            Page.END->"Picnic ${game.index+1}  ${starCount(award())}  ${moveCount(game.moves())}"
             Page.DRIVE->"Driving"
-            else->"Lot ${game.index+1}  ${game.moves()} moves  $tip"
+            else->"Lot ${game.index+1}  ${moveCount(game.moves())}  $tip"
         }
     }
     override fun drawScene(c:Canvas,dt:Double):Boolean=with(c){
@@ -324,7 +326,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         label(if(pause)"Snack break" else "Picnic time!",180,151,31,ink,heavy)
         if(pause)label("Cars slide forward or backward.",180,213,18,ink)
         else label(stars[award()],180,215,41,red,heavy)
-        label(if(pause)"Tap a car to see its free spaces." else "Best ${best[game.index]} moves   •   Goal ${lot.par}",180,256,17,ink)
+        label(if(pause)"Tap a car to see its free spaces." else "Best ${moveCount(best[game.index])}   •   Goal ${lot.par}",180,256,17,ink)
         button(if(pause)3 else 8,if(pause)"▶   Resume" else if(game.index==15)"All lots" else "Next picnic   ▶",25,285,310,68,red,cream,21)
         if(!pause && game.index==15){
             button(4,"Restart",25,370,310,60,ink,cream)

@@ -141,5 +141,19 @@ public class ChoirTour extends InstrumentationTestCase {
         }
         await("Songbook");
         capture("patterns");
+        launch();
+        await("Free play");
+        tap(580,1070);
+        await("Your turn");
+        song("0231");
+        await("Finished");
+        tap(360,1070);
+        await("Free play");
+        song("2");
+        tap(580,1070);
+        await("Your turn");
+        song("02312");
+        await("Finished");
+        capture("longerTune");
     }
 }

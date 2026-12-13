@@ -1,0 +1,19 @@
+Golden Sun · GBA
+Astra technical test · Galaxy S III SPH-L710
+
+This ROM is a random test sample. The owner chose it to extend Astra’s technical tests after it passed the previous tests. The owner reports having purchased the game legitimately.
+
+Only for the owner’s test and development Galaxy S III. No sale, redistribution or recreational play. Others must legally own the ROM and have permission to use that copy. This notice grants no rights to the game.
+
+Original source
+https://archive.org/details/nano-rom-pack_202506
+Nano ROM Pack.zip
+Nano ROM Pack/GBA/! Golden Sun (USA, Europe).gba
+
+ROM SHA-256
+c14f1151897e8d73f25ffdd67e21eebb6dc57973ff2458872ee89fa9060aaca1
+
+Emulator
+gpSP · Libretro and upstream contributors
+https://github.com/libretro/gpsp/tree/5819380
+The emulator and the game have separate rights holders.

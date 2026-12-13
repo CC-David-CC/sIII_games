@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Galaxy S III · Astra cartridge tests</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ee;color:#192e34;font:16px/1.45 system-ui,sans-serif}main,header>div{max-width:1180px;margin:auto;padding:24px}header{background:#103942;color:#fbfbec}h1{font-size:clamp(30px,4vw,50px);line-height:1.08;letter-spacing:-.04em;margin:14px 0 10px}header p{margin:10px 0 16px;max-width:840px;color:#c2dcdc}b.eyebrow,thead{font:bold 12px/1.4 monospace;text-transform:uppercase;letter-spacing:1.3px}b.eyebrow{color:#f8ca70}.tags,form{display:flex;gap:10px;flex-wrap:wrap}button,input,select{font:inherit;border:1px solid #b6c7c5;background:white;border-radius:7px;padding:9px 12px;color:#153840;cursor:pointer}button{border:1px solid #63838a;background:#234952;color:white;font-size:14px}button b{margin-right:8px;font-size:18px}button:hover,button[aria-pressed=true]{color:#103942;background:#ffcf75;border-color:#ffcf75}input{flex:1 1 220px;cursor:text;min-width:0}label{font-size:12px}#status{display:flex;align-items:baseline;justify-content:space-between;font-weight:650;margin:20px 0 10px}#status span{color:#526968;font-weight:400;font-size:13px}table{width:100%;border-collapse:collapse;text-align:left;background:#fff;border-radius:8px;overflow:hidden}thead{color:#45706c;background:#e2e9e6}td,th{padding:12px;border-bottom:1px solid #dce4df}td{font-size:14px;vertical-align:top}td:first-child{width:29%}td:last-child{width:35%}td b{font-size:16px;display:block}small{font-size:13px;display:block;color:#526968}td i{font-style:normal;border-radius:4px;display:inline-block;padding:3px 8px;font-size:13px;font-weight:650;color:#095147;background:#d7f1e6;white-space:nowrap}i.r0{background:#d7e7ff;color:#154383}i.r2,i.r3{background:#fff0c9;color:#784712}i.r4,i.r5{background:#fee3de;color:#872f2d}.rate{font:700 16px/1.55 monospace;white-space:nowrap}td small{margin-top:4px}summary,a{color:#16625d;cursor:pointer}summary{font-size:13px;font-weight:600;margin-top:6px}details{overflow-wrap:anywhere;min-width:0;font-size:14px}details p{margin:6px 0}footer{font-size:14px;margin-top:24px;color:#395559}code{font-size:12px}#about{margin:0 0 18px;max-width:990px;color:#2a504e}#about summary{font-size:16px}#list{table-layout:fixed}th:first-child{width:28%}th:nth-child(2){width:17%}th:nth-child(3){width:16%}th:nth-child(4){width:39%}
+@media(max-width:800px){main,header>div{padding:16px}table,tbody{display:block}thead{display:none}tr{display:grid;grid-template-columns:55% 45%;border-bottom:1px solid #ccdcd8;padding:12px 0}td,td:first-child,td:last-child{display:block;width:auto;border:0;padding:5px 10px}td:first-child,td:last-child{grid-column:1/-1}#status span{display:none}.tags{gap:5px}button{padding:5px 8px}button b{font-size:15px}select{max-width:100%;flex:auto;font-size:14px}}
+</style>
+<header><div><b class="eyebrow">Astra · Development hardware only</b>
+<h1>Galaxy S III cartridge tests</h1>
+<p>SPH-L710 · Android 7.1.2 · ARMv7 · Adreno 225 · OpenGL ES 2.0<br>
+Compare measured emulator speed with the rate each core requests. At 1× the emulator alone uses the entire time budget. Open each row to see alternate settings and measured timing.</p>
+<div id="tags" class="tags"></div></div></header>
+<main>
+<details id="about"><summary>How to read the results</summary>
+<p><b>Astra apps</b> passed Android package, automated touch and restart checks. <b>Promising</b> means the core kept up in a short automated sample. <b>Check further</b> flags controls, audio, slow frames or high-risk graphics. <b>Experimental</b> means one N64 test with framebuffer emulation disabled reached real time on average. It can still have visual errors or long stalls. <b>Below target</b> missed real time with the tested settings. Each row shows the specific next check.</p>
+<p>The test sent a fixed sequence of controller commands through the opening. Software cores warmed for 360 calls and ran 900 more. Wonder Boy III received a longer audio check with 600 warmup and 2,400 timed calls. European NES cartridges were rechecked in PAL mode. The base N64 core rendered offscreen with GLES 2 at 320 × 240 for 180 warmup calls and 480 measured calls. Its timing includes periodic GPU synchronization and center sampling. For Mario Kart 64 and Super Mario 64 the later test measures another 1,500 calls after a 660-call warmup. The second Resident Evil 2 test runs 720 calls after a longer 600-call warmup. Slow frames include stalls. Video and sound generation stayed on. Measurements exclude screen presentation, a mixer, the Android app and human interaction.</p>
+<p>Age bands are estimates of reading and control difficulty, separate from official content ratings. These test copies are restricted to technical use. Timing compares measured and requested core updates per second. Unique displayed frames were outside this test. GB and GBC app samples cover about five seconds after reopening. GBA, NES and SNES app rates cover about three seconds at startup. For those three systems the underrun figure is the largest AudioTrack counter logged, including follow-ups. A passed Android test checks controls and saves. It does not certify a complete game. Each ROM has its own hash. Matching data is counted once.</p>
+</details>
+<form id="filters"><input id="query" type="search" placeholder="Find a title or platform" aria-label="Find a title or platform">
+<select id="system" aria-label="System"><option value="">All systems</option></select>
+<select id="age" aria-label="Difficulty"><option value="">All age bands</option></select>
+<select id="order" aria-label="Sorting"><option value="default">By support</option><option value="slow">Lowest margin first</option><option value="fast">Highest margin first</option><option value="title">Alphabetical</option></select></form>
+<div id="status"></div>
+<table id="list"><thead><tr><th>Title / age band</th><th>Assessment</th><th>Base speed</th><th>Test notes</th></tr></thead><tbody id="results"></tbody></table>
+<footer>
+<p>Test inventory from the owner’s local copies of <a href="https://archive.org/details/nano-rom-pack_202506">Nano ROM Pack</a> and <a href="https://archive.org/download/super-mario-bros.-deluxe-usa-europe">Super Mario Bros. Deluxe</a>. The PS1 folder contains an N64 cartridge. Wonder Boy III appeared twice. Castle of Illusion in the Game Gear folder has a Game Gear header. Sonic Chaos has a Master System header.</p>
+<p>Engine references include <a href="https://docs.libretro.com/library/gambatte/">Gambatte</a>, <a href="https://docs.libretro.com/library/fceumm/">FCEUmm</a>, <a href="https://docs.libretro.com/library/genesis_plus_gx/">Genesis Plus GX</a>, <a href="https://docs.libretro.com/library/gpsp/">gpSP</a>, <a href="https://docs.libretro.com/library/snes9x_2005/">Snes9x 2005</a> and <a href="https://docs.libretro.com/library/mupen64plus/">Mupen64Plus-Next GLES2</a>.</p>
+<p>Astra technical testing only. No sale, distribution or recreational use. The owner reports prior legitimate purchase. Others must legally own the ROM and have permission to use their copy. This report contains no game data.</p>
+</footer></main>
+<script>
+const games=/*ROWS*/[], $=id=>document.getElementById(id), ranks=['Astra apps','Promising','Check further','Experimental','Below target','Unverified'];
+let filter='';
+function safe(s){let el=document.createElement('span');el.textContent=s;return el.innerHTML}
+for(let id of ['system','age'])for(let s of [...new Set(games.map(g=>g[id]))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})))$(id).add(new Option(s,s));
+for(let item of ['',...ranks]){let n=games.filter(x=>!item||x.rank===item).length;if(!n)continue;
+let el=document.createElement('button');el.innerHTML='<b>'+n+'</b>'+(item||'All ROMs');el.dataset.value=item;
+el.onclick=()=>{filter=item;draw()};$('tags').append(el)}
+function draw(){
+for(let el of $('tags').children)el.setAttribute('aria-pressed',el.dataset.value===filter);
+let q=$('query').value.trim().toLowerCase();
+let view=games.filter(g=>(!filter||filter===g.rank)&&['age','system'].every(id=>!$(id).value||$(id).value===g[id])&&(g.title+' '+g.system+' '+g.entry).toLowerCase().includes(q));
+let o=$('order').value;view.sort((a,b)=>o==='slow'?(a.multiple||0)-(b.multiple||0):o==='fast'?(b.multiple||0)-(a.multiple||0):o==='title'?a.title.localeCompare(b.title):ranks.indexOf(a.rank)-ranks.indexOf(b.rank)||a.system.localeCompare(b.system)||a.title.localeCompare(b.title));
+$('status').innerHTML=view.length+' of '+games.length+' ROMs<span>Open a row’s details for timings, provenance and SHA-256.</span>';
+$('results').innerHTML=view.map(g=>`<tr><td><b>${safe(g.title)}</b><small>${g.system} · ${g.age}</small></td><td><i class="r${ranks.indexOf(g.rank)}">${g.rank}</i><small>${g.installed?'Installed':'Core test'}${g.touch?' · Touch checked':''}</small></td><td>${g.rate?'<span class="rate">'+g.multiple.toFixed(2)+'×</span><small>'+g.rate.toFixed(1)+' / '+g.target.toFixed(1)+' Hz</small>':'—'}</td><td>${safe(g.note)}
+${g.comparison?'<small>'+safe(g.comparison)+'</small>':''}
+${g.app_rate?'<small>App · '+g.app_rate.toFixed(2)+' emulated FPS · '+g.app_underruns+' audio underruns</small>':''}
+<details><summary>Details</summary><p>${g.rate?g.engine+' · '+g.video+'<br>Median '+g.p50+' ms · p95 '+g.p95+' ms<br>p99 '+g.p99+' ms · worst '+g.worst+' ms<br>Audio peak '+g.peak+' · '+g.calls+' video callbacks':''}</p>
+<p>${safe(g.apk||'No Android app for this sample')}</p><a href="${g.source}">${safe(g.archive)}</a><p>${safe(g.entry)}</p><p>${safe(g.copies)}</p><code>${g.sha256}</code></details></td></tr>`).join('');
+}
+$('filters').oninput=draw;$('filters').onsubmit=e=>e.preventDefault();draw();
+</script></html>

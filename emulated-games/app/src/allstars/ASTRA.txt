@@ -1,0 +1,19 @@
+Mario All-Stars · SNES
+Astra technical test · Galaxy S III SPH-L710
+
+This ROM is a random test sample. The owner chose it to extend Astra’s technical tests after it passed the previous tests. The owner reports having purchased the game legitimately.
+
+Only for the owner’s test and development Galaxy S III. No sale, redistribution or recreational play. Others must legally own the ROM and have permission to use that copy. This notice grants no rights to the game.
+
+Original source
+https://archive.org/details/nano-rom-pack_202506
+Nano ROM Pack.zip
+Nano ROM Pack/SNES/Super Mario All-Stars (Europe).sfc
+
+ROM SHA-256
+9760fb407282d91005044fb08f9c15dc3e0ae65063a02eedfbbd285566501fd0
+
+Emulator
+Snes9x 2005 Plus · Libretro and upstream contributors
+https://github.com/libretro/snes9x2005/tree/a79dfe9
+The emulator and the game have separate rights holders.

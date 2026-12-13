@@ -25,6 +25,37 @@ final class Harbor {
             for(int j=0;j<4;j++)b.box(i*(j+.5)*.48,.079,-j*.41,.49,.026,.4,0x67ffbd);
         }
     }
+    static boolean hasWindows(World.Solid s){
+        return s.kind==World.BUILDING&&!s.name.equals("Tower")&&!s.name.equals("Gantry");
+    }
+    static void shell(Batch b,World.Solid s){
+        if(hasWindows(s))b.building(s,paint(s));
+        else {
+            b.frame(s.x,s.bottom,s.z,s.yaw,0,0);
+            b.box(0,.5*(s.top-s.bottom),0,s.width,s.top-s.bottom,s.length,paint(s));
+        }
+    }
+
+    // One filtered lookup per fragment. R is the old asphalt grain. The
+    // three remaining channels are independent window, trim and lamp masks.
+    static java.nio.ByteBuffer materials(){
+        java.nio.ByteBuffer tile=Batch.buffer(128*128*4);
+        java.util.Random seed=new java.util.Random(42);
+        for(int y=0;y<128;y++)for(int x=0;x<128;x++){
+            int joint=x==0||y==0?23:x==1||y==1?-10:0;
+            int tracks=x>=12&&x<=19||x>=44&&x<=51||x>=76&&x<=83?9:0;
+            tile.put((byte)(111+seed.nextInt(43)-joint-tracks));
+            int u=x%32,v=y%32;
+            boolean trim=u<2;
+            boolean window=!trim&&v>=9&&v<=22;
+            boolean lamp=window&&(x/32+3*(y/32))%4==0&&u>=9&&u<=18&&v>=10&&v<=21;
+            tile.put((byte)(window&&!lamp?255:0));
+            tile.put((byte)(trim?255:0));
+            tile.put((byte)(lamp?255:0));
+        }
+        tile.position(0);
+        return tile;
+    }
     static void detail(Batch b,World.Solid s){
         b.frame(s.x,s.top,s.z,s.yaw,0,0);
         if(s.kind==World.BUILDING&&s.yaw==0){
@@ -66,24 +97,12 @@ final class Harbor {
             b.box(0,.19,0,w,.38,l,IVORY);
             b.box(w*.18,.79,0,min(9,w*.43),1.1,min(6,l*.48),0x759495);
             for(int i=-1;i<=1;i+=2){
-                for(int j=0;j<h-2;j+=3){
-                    int glass=(s.id+j)%3==0?0x27546d:0x31526a;
-                    b.panel(0,-1.55-j,i*(l*.5+.035),w*.93,1.38,glass);
-                    // Offsets keep the panes clear of the facade in a 16-bit depth buffer.
-                    for(int k=0;k<3;k++){
-                        double u=((s.id*29+j*7+k*31)%89/100.-.44)*w;
-                        b.panel(u,-1.55-j,i*(l*.5+.073),1.65,1.2,k==0?0xffcc7a:0x80b0bb);
-                    }
-                    b.box(i*(w*.5+.032),-1.55-j,0,.05,1.38,l*.93,0x406578);
-                }
                 // Painted ground-floor lintels and a different canopy per district.
                 if(h>4){
                     int stripe=s.z<-236?0x2a777d:s.z<-46?STEEL:0x187580;
                     b.box(0,-h+2.75,i*(l*.5+.16),w*.96,.44,.46,stripe);
-                    b.panel(0,-h+2.93,i*(l*.5+.41),w*.93,.09,IVORY);
+                    b.box(0,-h+3.03,i*(l*.5+.19),w*.96,.12,.56,IVORY);
                 }
-                for(double x=4;x<w-1;x+=5)b.panel(x-w/2,-h*.5,i*(l*.5+.089),.32,h,IVORY);
-                for(double z=4;z<l-1;z+=5)b.box(i*(w*.5+.098),-h*.5,z-l/2,.11,h,.27,IVORY);
             }
         }else if(s.name.equals("Sail rail")){
             double rise=3+10*sin(PI*(-s.z-60)/176);
@@ -106,20 +125,41 @@ final class Harbor {
     static final String[] FONT={"25755","65656","34443","65556","74647","74644","34553","55755",
         "72227","11152","55655","44447","57755","57555","25552","65644","25573","65655",
         "34216","72222","55557","55552","55775","55255","55222","71247"};
+    private static boolean letter(String text,int x,int row){
+        if(x<1 || (x-1)%4==3 || (x-1)/4>=text.length())return false;
+        String font=FONT[text.charAt((x-1)/4)-65];
+        return ((font.charAt(row)-48)&(4>>((x-1)%4)))!=0;
+    }
     static void sign(Batch b,World.Sign sign){
-        double step=.155, width=step*(sign.text.length()*4+1);
+        int columns=sign.text.length()*4+1;
+        int paint=sign.area==World.QUAY?0x145b77:sign.area==World.YARD?0x9b3f28:0x1a625a;
+        double step=.155,width=columns*step,h=.5*5*step,gap=.555-h;
         b.frame(sign.x,sign.y+3.34,sign.z,sign.yaw,0,0);
-        b.box(0,0,0,width+.18,1.26,.12,IVORY);
+        // Lay adjacent enamel runs into the sign face itself, never in
+        // front of another rectangle. Text reads correctly from both roads.
         for(int side=-1;side<=1;side+=2){
-            b.panel(0,0,side*.071,width,1.11,sign.area==World.QUAY?0x145b77:sign.area==World.YARD?0x9b3f28:0x1a625a);
-            for(int j=0;j<sign.text.length();j++){
-                String f=FONT[sign.text.charAt(j)-65];
-                for(int y=0;y<5;y++)for(int x=0;x<3;x++)if(((f.charAt(y)-48)&(4>>x))!=0){
-                    double u=(j*4+x+1.5)*step-width*.5;
-                    b.panel(-side*u,(2-y)*step,side*.094,step,step,IVORY);
+            double face=side*.06;
+            b.signFace(true);
+            for(int k=-1;k<=1;k+=2){
+                b.panel(0,k*.5925,face,width+.18,.075,paint);
+                b.panel(k*(width*.5+.045),0,face,.09,1.11,paint);
+            }
+            b.signFace(false);
+            for(int k=-1;k<=1;k+=2)b.panel(0,k*(h+gap*.5),face,width,gap,paint);
+            for(int y=0;y<5;y++){
+                for(int x=0;x<columns;){
+                    boolean ink=letter(sign.text,x,y);
+                    int end=x+1;
+                    while(end<columns && letter(sign.text,end,y)==ink)end++;
+                    b.signFace(ink);
+                    double u=(x+end)*.5*step-width*.5;
+                    b.panel(-side*u,(2-y)*step,face,(end-x)*step,step,paint);
+                    x=end;
                 }
             }
         }
+        b.signFace(false);
+        b.objects++;
     }
     /** Beyond the promenade railing. Kept in a static map chunk with the water. */
     static void harbor(Batch b){

@@ -48,3 +48,4 @@
 48 paddles Passed Honey Hill resumed in motion and reached the cave • exact tick unverified
 49 layers Review Playback resumed with the same loop • check a possible extra note at startup
 50 ending3 Passed Acorn Hollow reopened paused with the same one of three treasures collected
+51 deduction Passed Mini resumed with the inked 1, pencilled 0, selected cell and Notes mode intact

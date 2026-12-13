@@ -7,3 +7,36 @@ local.properties
 *.keystore
 /google-play-games.sqlite*
 __pycache__/
+
+# Private source archives for local Astra cartridge testing
+/GB,GBC.zip
+/GBA.zip
+/Nano ROM Pack.zip
+/Super Mario Bros. Deluxe (USA, Europe).gbc
+
+# Keep cartridges, saves and Android packages private in every directory.
+*.[aA][pP][kK]
+*.[aA][aA][bB]
+*.[aA][pP][kK][sS]
+*.[xX][aA][pP][kK]
+*.[rR][oO][mM]
+*.[gG][bB]
+*.[gG][bB][cC]
+*.[gG][bB][aA]
+*.[nN][eE][sS]
+*.[sS][fF][cC]
+*.[sS][mM][cC]
+*.[nN]64
+*.[zZ]64
+*.[sS][mM][sS]
+*.[gG][gG]
+*.[sS][aA][vV]
+
+# Raw downloads and captures at the root stay local.
+/*.gz
+/*.png
+/*.jpg
+/*.jpeg
+/*.webp
+/*.bmp
+/*.mp4

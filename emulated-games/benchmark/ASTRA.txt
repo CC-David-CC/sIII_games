@@ -1,0 +1,6 @@
+Astra technical testing only
+The random ROM samples were supplied by the owner for testing after Astra passed earlier tests. The owner reports prior legitimate purchase. Only the owner's development Galaxy S III is an installation target. No sale, public distribution or recreational play. Others must legally own the ROM and have permission to use their copy.
+
+The inventory records each source, archive entry and SHA-256. Local input sources
+https://archive.org/details/nano-rom-pack_202506
+https://archive.org/download/super-mario-bros.-deluxe-usa-europe

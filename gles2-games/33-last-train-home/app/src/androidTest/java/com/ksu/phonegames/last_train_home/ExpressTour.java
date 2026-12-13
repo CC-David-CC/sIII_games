@@ -38,7 +38,26 @@ public class ExpressTour extends InstrumentationTestCase {
         return "";
     }
 
+    // The mixed workload uses the same taps and assertions without image readback.
+    // Boundary timestamps are on the SurfaceFlinger monotonic clock.
+    private android.app.Activity launched;
+    private com.ksu.phonegames.probe.ScreenTrace screens;
+    private boolean timed;
+    private void beginTiming(){
+        java.io.File flag=new java.io.File(getInstrumentation().getTargetContext().getCacheDir(),"measure-session");
+        timed=flag.isFile();
+        if(timed)screens=com.ksu.phonegames.probe.ScreenTrace.attach(getInstrumentation(),launched);
+        mark("menu");
+    }
+    private void mark(String scene){
+        if(!timed)return;
+        android.os.Bundle result=new android.os.Bundle();
+        result.putString("arcadeBoundary",System.nanoTime()+" "+scene);
+        getInstrumentation().sendStatus(2,result);
+    }
+
     private void capture(String name) throws java.io.IOException {
+        if(timed)return;
         Instrumentation inst = getInstrumentation();
         android.graphics.Bitmap screen = inst.getUiAutomation().takeScreenshot();
         java.io.File target = new java.io.File(inst.getTargetContext().getCacheDir(), name + ".png");
@@ -63,7 +82,7 @@ public class ExpressTour extends InstrumentationTestCase {
         Intent intent=inst.getTargetContext().getPackageManager()
             .getLaunchIntentForPackage(inst.getTargetContext().getPackageName());
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
-        inst.startActivitySync(intent);
+        launched=inst.startActivitySync(intent);
         SystemClock.sleep(1200);
     }
 
@@ -111,8 +130,10 @@ public class ExpressTour extends InstrumentationTestCase {
         String[][] pairs={{"23","25","01","67"},{"34","25","01","78"},{"34","25","17","67"}};
         int[][] answers={{1,2,2,1},{0,1,2,0},{0,2,1,1}};
         launch();
+        beginTiming();
         capture("menu");
         for(int i=0;i<3;i++){
+            mark("case"+i);
             open(i);
             capture("brief"+i);
             touch(180,510);
@@ -127,8 +148,8 @@ public class ExpressTour extends InstrumentationTestCase {
                 touch(180,510);see("No match");
                 capture("wrong");
                 touch(180,510);
-                touch(310,33);see("PAUSE");
-                touch(180,360);see("Notebook 1");
+                touch(310,33);see("PAUSE");mark("pause");
+                mark("resume"+i);touch(180,360);see("Notebook 1");
             }
             if(i==1){
                 touch(289,583);see("HINT");
@@ -179,6 +200,7 @@ public class ExpressTour extends InstrumentationTestCase {
                     touch(180,526);see("CHOICE");
                     touch(180,508+(i%2)*77);
                     see(i==1?"Assisted":"Unassisted");
+                    mark("result");
                     capture("ending"+i);
                     touch(88,581);
                     see("Last Train");
@@ -188,5 +210,6 @@ public class ExpressTour extends InstrumentationTestCase {
         capture("return");
         touch(180,313);
         see("Solved");
+        if(timed)screens.finish(getInstrumentation());
     }
 }

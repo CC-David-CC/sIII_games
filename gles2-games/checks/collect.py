@@ -3,6 +3,7 @@
 
 import argparse
 import csv
+import json
 import re
 import shutil
 import sys
@@ -12,6 +13,36 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from playtest import GAMES, check_result, require, sha
 from verify_restore import RESUME
 from verify_tour import valid_capture
+
+
+def collect_pace(samples, output):
+    """Keep opening-scene measurements attached to the reviewed run."""
+    if not samples.is_dir():
+        return
+    output.mkdir(exist_ok=True, parents=True)
+    scenes = [
+        "Beacon Bay with the first shape fitted",
+        "Clover Farm with two animals revealed",
+        "First recipe with red selected",
+        "First fruit served to the elephant",
+        "Honey Hill with the default build",
+        "Two notes in an eight-beat loop",
+        "Acorn Hollow with one acorn collected",
+    ]
+    with (output / "display.csv").open("w") as f:
+        table = csv.writer(f, lineterminator="\n")
+        table.writerow(["Game", "Scene", "Seconds", "Presented FPS", "Lowest sliding second",
+                        "p95 ms", "p99 ms", "Max ms", "Warnings"])
+        for n, scene in enumerate(scenes, 44):
+            source = samples / f"{n}.json"
+            data = json.loads(source.read_text())
+            require(data["game"] == n and data["app"].endswith(".tour"), str(source))
+            display = data["display"]
+            ms = display["interval_ms"]
+            table.writerow([n, scene, (data["hi"]-data["lo"])/1e9, display["fps"],
+                            display["min_sliding_1s"], ms["p95"], ms["p99"], ms["max"],
+                            " | ".join(map(str, data["checks"]["warnings"])) or "None"])
+            shutil.copyfile(source, output / source.name)
 
 
 def collect(logs, reviews, output):
@@ -47,7 +78,7 @@ def collect(logs, reviews, output):
         tests = sum(map(int, re.findall(r"OK \((\d+) tests?\)", reports)))
         require(tests > 0 and "FAILURES" not in reports, code + " instrumentation")
         if n in RESUME:
-            evidence = output / "picture"
+            evidence = output / ("picture" if n in range(44, 51) else game.name)
             evidence.mkdir(exist_ok=True)
             for name in ["before", "resumed"]:
                 frame = run / f"restore/{n}/{name}.png"
@@ -109,6 +140,7 @@ def collect(logs, reviews, output):
             ]
         )
         w.writerows(rows)
+    collect_pace(logs / "pace", output / "picture")
 
 
 if __name__ == "__main__":

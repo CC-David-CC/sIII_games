@@ -22,6 +22,9 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     private var paused=saved!=null
     private val wins=IntArray(9){prefs.getInt("song$it",0)}
     private val names=arrayOf("Bells","Drums","Horns")
+    private val invitations=arrayOf("+ Bells","+ Drums","+ Horns")
+    private val soloTips=arrayOf("Tap Drums or Horns to join Bells",
+        "Tap Bells or Horns to join Drums","Tap Bells or Drums to join Horns")
     private val speeds=arrayOf("Slow","Easy","Quick")
     private val samples=Cue.values()
     private val fingers=IntArray(32){-1}
@@ -43,10 +46,14 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             b.mode==Band.SHOW->"Watch the song"
             b.mode==Band.COPY->"Your turn • follow the ring"
             b.mode==Band.BOW->if(b.medal()==2)"Encore!  ★" else "You did it!"
-            b.playing&&b.armed->"Layer notes on the moving beat"
-            b.playing->"Jam along • tap Record to add a layer"
-            b.armed->"Tap a shape to add a note"
-            else->"Play for fun or tap a beat to edit"
+            b.count()==0 && b.armed->"Tap a shape to play ${names[b.voice]}"
+            b.armed&&b.playing->"Tap shapes to record ${names[b.voice]} in time"
+            !b.hasPart(b.voice)&&!b.armed->"Tap Record to add ${names[b.voice]}"
+            !b.hasPart(b.voice)->"Tap a shape to add ${names[b.voice]}"
+            b.count()>=2&&!b.hasPart((b.voice+1)%3)&&!b.hasPart((b.voice+2)%3)->soloTips[b.voice]
+            b.playing->"Tap Record to add more ${names[b.voice]}"
+            b.armed->"Recording ${names[b.voice]} • tap another shape"
+            else->"Play along or tap a beat to edit"
         }
         contentDescription=when{
             paused->"Paused ${b.count()} notes"
@@ -56,7 +63,7 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             b.mode==Band.SHOW->"Listen ${b.lesson+1}"
             b.mode==Band.COPY->"Repeat ${b.lesson+1} pad ${b.wanted()+1}"
             b.mode==Band.BOW->"Solved ${b.lesson+1} medal ${b.medal()}"
-            else->"Studio ${names[b.voice]} ${b.count()} notes ${if(b.playing)"Loop" else "Stop"} ${if(b.armed)"Record" else "Jam"}"
+            else->"Studio ${names[b.voice]} ${b.count()} notes ${if(b.playing)"Loop" else "Stop"} ${if(b.armed)"Record" else "Jam"}. $message"
         }
         invalidate()
     }
@@ -204,7 +211,8 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
                 art.shape(this,n,u,y,10f,art.colors[n])
             }
             panel(x-47,164,94,27,if(front)art.players[i] else deep,14f)
-            label(names[i],x,183,15,if(front)deep else foam,heavy,83)
+            val add=studio&&!front&&!b.hasPart(i)
+            label(if(add)invitations[i] else names[i],x,183,15,if(front)deep else if(add)gold else foam,heavy,83)
         }
     }
     private fun Canvas.score(){

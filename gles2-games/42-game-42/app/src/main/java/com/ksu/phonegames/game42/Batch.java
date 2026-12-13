@@ -8,6 +8,9 @@ final class Batch {
     final java.nio.ShortBuffer faces,lines;
     int nv,nf,nl,objects;
     boolean detail;
+    void signFace(boolean lettering){
+        surfaceAlpha=lettering?0xc8000000:0xff000000;
+    }
     private int surfaceAlpha=0xff000000;
     float xMin=Float.MAX_VALUE,zMin=Float.MAX_VALUE,xMax=-Float.MAX_VALUE,zMax=-Float.MAX_VALUE;
     boolean visible(float[] m){
@@ -100,10 +103,21 @@ final class Batch {
         corner(2,x+w*.5,y+h*.5,f);corner(3,x-w*.5,y+h*.5,f);
         quad(0,1,2,3,color);
     }
-    void block(int c){
+    void block(int c){block(c,0);}
+    void building(World.Solid s,int paint){
+        frame(s.x,s.bottom,s.z,s.yaw,0,0);
+        for(int i=0;i<8;i++)corner(i,((i&1)-.5)*s.width,((i>>1)&1)*(s.top-s.bottom),(i/4-.5)*s.length);
+        // The wall pattern repeats every four storeys. Store the top phase in
+        // quarter metres, leaving 0 for asphalt and 255 for plain surfaces.
+        block(paint,1+(int)round(4*s.top)%48);
+    }
+    private void block(int c,int wall){
         quad(2,3,7,6,c);
+        if(wall!=0)surfaceAlpha=wall<<24;
         quad(0,1,3,2,shade(c,202));quad(4,5,7,6,shade(c,182));
+        if(wall!=0)surfaceAlpha=(128+wall)<<24;
         quad(1,5,7,3,shade(c,158));quad(0,4,6,2,shade(c,226));
+        surfaceAlpha=0xff000000;
         quad(0,1,5,4,shade(c,106));objects++;
     }
     void wheel(double r,double spin,int steps){

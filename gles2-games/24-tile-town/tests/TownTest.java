@@ -101,6 +101,20 @@ public class TownTest{
                 p=new Town(i,true);
                 for(int k=0;k<90;k++)p.build(k,1+rand.nextInt(3));
                 verify(p);
+                int tool=1+trial%3;
+                String value=p.draft(tool);
+                Town.Draft saved=Town.openDraft(i,value);
+                check(saved!=null && saved.tool==tool && saved.town.practice);
+                check(value.equals(saved.town.draft(tool)));
+                check(Town.openDraft((i+1)%5,value)==null);
+                check(Town.openDraft(i,value.substring(0,value.length()-1))==null);
+                check(Town.openDraft(i,"2"+value.substring(1))==null);
+                do {
+                    check(snapshot(p).equals(snapshot(saved.town)));
+                    boolean changed=p.undo();
+                    check(saved.town.undo()==changed);
+                    if(!changed)break;
+                }while(true);
             }
             random(i);
         }

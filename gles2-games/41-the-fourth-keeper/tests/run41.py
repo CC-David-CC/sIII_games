@@ -10,6 +10,9 @@ import subprocess as sp
 import sys
 
 GAME = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(GAME.parent))
+from verify_tour import valid_capture
+
 APP = "com.ksu.phonegames.keeper41.tour"
 RUNNER = APP + ".test/android.test.InstrumentationTestRunner"
 MEASURE = {"pace", "seek", "memory"}
@@ -18,6 +21,17 @@ ASSETS = GAME/"app/build/outputs/apk"
 
 def run(*cmd):
     return sp.check_output(cmd, text=True, cwd=GAME).strip()
+
+
+def read_artifact(adb, name):
+    # exec-out can exit successfully despite a truncated USB transfer. Read
+    # the very same cached image again before the next workload clears it.
+    cmd = [*adb, "exec-out", "run-as", APP, "cat", "cache/" + name]
+    for _ in range(3):
+        raw = sp.check_output(cmd, timeout=30)
+        if raw and (not name.endswith(".png") or valid_capture(raw)):
+            return raw
+    raise RuntimeError("Incomplete device evidence " + name)
 
 
 def drags(out):
@@ -110,8 +124,11 @@ def main():
     def collect():
         for name in run(*sandbox, "ls", "cache").split():
             if re.fullmatch(r"([A-Za-z0-9_-]+\.png|touch-[a-z]+\.txt)", name):
-                raw = sp.check_output([*adb, "exec-out", "run-as", APP, "cat", "cache/"+name])
-                (out/name).write_bytes(raw)
+                (out/name).write_bytes(read_artifact(adb, name))
+        if a.mode == "campaign":
+            for floor in range(1, 13):
+                if not (out / f"won-{floor}.png").is_file():
+                    raise RuntimeError(f"Missing floor {floor} completion image")
 
     if a.quality != "full":
         config(a.quality, 1)

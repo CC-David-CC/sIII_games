@@ -156,5 +156,39 @@ public class FairwayTour extends InstrumentationTestCase {
         tap(360,841);
         waitFor(original);
         capture("retry");
+        finishShuffle();
+    }
+    private boolean terminal(String text){
+        return text.startsWith("No moves|")||text.startsWith("Cleared|0|");
+    }
+    private void finishShuffle() throws Exception{
+        // A shuffle can be unwinnable. Try exposed cards in order, then draw.
+        // Read only public card counts, without peeking at the hidden columns.
+        int[] height={5,5,5,5,5,5,5};
+        int left=35;
+        for(int move=0;move<52;move++){
+            String status=label();
+            if(terminal(status))break;
+            assertTrue(status,status.startsWith(left+" cards|"));
+            boolean played=false;
+            for(int col=0;col<7;col++)if(height[col]>0){
+                tap(60+100*col,314+84*(height[col]-1));
+                SystemClock.sleep(105);
+                String next=label();
+                if(terminal(next)||next.startsWith((left-1)+" cards|")){
+                    height[col]--;left--;played=true;
+                    break;
+                }
+                assertTrue(next,next.startsWith(left+" cards|"));
+            }
+            if(!played){
+                tap(94,883);
+                SystemClock.sleep(105);
+            }
+        }
+        String result=label();
+        assertTrue(result,terminal(result));
+        assertTrue(result,result.split("[|]")[1].equals(Integer.toString(left)));
+        capture("shuffleEnd");
     }
 }

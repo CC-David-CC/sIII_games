@@ -1,0 +1,19 @@
+Super Metroid · SNES
+Astra technical test · Galaxy S III SPH-L710
+
+This ROM is a random test sample. The owner chose it to extend Astra’s technical tests after it passed the previous tests. The owner reports having purchased the game legitimately.
+
+Only for the owner’s test and development Galaxy S III. No sale, redistribution or recreational play. Others must legally own the ROM and have permission to use that copy. This notice grants no rights to the game.
+
+Original source
+https://archive.org/details/nano-rom-pack_202506
+Nano ROM Pack.zip
+Nano ROM Pack/SNES/! Super Metroid (Europe) (En,Fr,De).sfc
+
+ROM SHA-256
+640acb63dae038ad6f0ae65e103416f5a1f84d4a37ddaeeab5046122def774d5
+
+Emulator
+Snes9x 2005 Plus · Libretro and upstream contributors
+https://github.com/libretro/snes9x2005/tree/a79dfe9
+The emulator and the game have separate rights holders.

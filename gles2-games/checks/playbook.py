@@ -1,4 +1,4 @@
-"""Offline team workbook. Only entered sessions can earn play credit."""
+"""Optional single-player workbook. Only entered sessions can earn play credit."""
 
 from openpyxl import Workbook, load_workbook
 from openpyxl.formatting.rule import CellIsRule
@@ -116,7 +116,7 @@ def workbook(path, rows, revision, prompts):
             "ID",
             "Game",
             "Phone checks",
-            "First players",
+            "First play",
             "Deep goal (min)",
             "Deep visits",
             "Resume OK",
@@ -130,7 +130,7 @@ def workbook(path, rows, revision, prompts):
             "All open",
             "Lead",
             "Decision notes",
-            "Showcase",
+            "Playtest",
         ],
         [7, 32, 23, 12, 12, 11, 12, 11, 13, 11, 11, 13, 11, 12, 10, 16, 40, 20],
         count,
@@ -302,7 +302,7 @@ def workbook(path, rows, revision, prompts):
         dashboard.cell(
             i,
             18,
-            f'=IF(OR(N{i}>0,P{i}="Hold",C{i}="Blocked"),"Hold",IF(OR(D{i}<2,F{i}<1,G{i}<1,COUNT(I{i}:M{i})<5),"Needs play",IF(OR(O{i}>0,P{i}<>"Approved",AND(OR(C{i}<>"Passed",MIN(I{i}:K{i},M{i})<3),Q{i}="")),"Review","Ready")))',
+            f'=IF(OR(N{i}>0,P{i}="Hold",C{i}="Blocked"),"Hold",IF(OR(D{i}<1,F{i}<1,G{i}<1,COUNT(I{i}:M{i})<5),"Needs play",IF(OR(O{i}>0,P{i}<>"Approved",AND(OR(C{i}<>"Passed",MIN(I{i}:K{i},M{i})<3),Q{i}="")),"Review","Ready")))',
         )
     for value, color in [
         ("Hold", "FFC6AD"),

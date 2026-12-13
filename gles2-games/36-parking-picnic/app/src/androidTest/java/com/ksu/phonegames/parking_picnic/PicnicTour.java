@@ -124,7 +124,7 @@ public class PicnicTour extends InstrumentationTestCase {
             }else{
                 if(i==1){
                     drag("3331");
-                    see("1 moves");
+                    see("1 move  ");
                     touch(92,567);
                     see("0 moves");
                     touch(257,568);
@@ -142,7 +142,7 @@ public class PicnicTour extends InstrumentationTestCase {
                 }
                 if(i==2){
                     drag("0242");
-                    see("1 moves");
+                    see("1 move  ");
                     drag("2242");
                     see("Blocked");
                     capture("blocked");
@@ -155,7 +155,7 @@ public class PicnicTour extends InstrumentationTestCase {
             if(i==0)capture("leaving");
             SystemClock.sleep(1330);
             see("Picnic "+(i+1)+"  ");
-            see(i==1?"1 stars":"3 stars");
+            see(i==1?"1 star  ":"3 stars  ");
             capture("win"+i);
             touch(180,319);
         }

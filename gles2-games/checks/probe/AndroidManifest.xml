@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.ksu.arcade.playcheck">
+    <uses-sdk android:minSdkVersion="25" android:targetSdkVersion="25"/>
+    <application android:allowBackup="false" android:label="S III input checks" android:debuggable="true"/>
+    <instrumentation android:name=".Probe" android:targetPackage="com.ksu.arcade.playcheck"/>
+</manifest>

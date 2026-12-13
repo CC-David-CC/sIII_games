@@ -8,6 +8,10 @@ from pathlib import Path
 import re
 import struct
 import subprocess
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from verify_tour import valid_capture
 
 PKG = 'com.ksu.phonegames.game42.tour'
 SCENES = ('upper', 'lower', 'landing', 'scrape')
@@ -42,7 +46,7 @@ def verify(path):
         hashes = set()
         for view in VIEWS:
             png = (path/f'survey-{scene}-{view}.png').read_bytes()
-            if not png.startswith(b'\x89PNG\r\n\x1a\n') or png[-8:-4] != b'IEND' or \
+            if not valid_capture(png) or \
                struct.unpack('>II', png[16:24]) != (720,1280):
                 raise ValueError(f'Invalid image {scene}/{view}')
             hashes.add(hashlib.sha256(png).digest())
@@ -80,7 +84,13 @@ def collect(args):
             raise RuntimeError(log)
         files = ['survey.csv'] + [f'survey-{s}-{v}.png' for s in SCENES for v in VIEWS]
         for name in files:
-            (path/name).write_bytes(command('exec-out','run-as',PKG,'cat','cache/'+name))
+            for _ in range(3):
+                raw = command('exec-out', 'run-as', PKG, 'cat', 'cache/'+name)
+                if raw and (not name.endswith('.png') or valid_capture(raw)):
+                    (path/name).write_bytes(raw)
+                    break
+            else:
+                raise RuntimeError('Incomplete survey transfer ' + name)
     finally:
         caller('rm','-f','cache/survey')
 

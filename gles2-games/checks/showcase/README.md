@@ -1,6 +1,6 @@
 # Galaxy S III playtest results
 
-This is a candidate for a two-week human playtest. No game has independent first-player acceptance yet. The first 43 games were checked at the previous handoff, `72e95d1`. The seven new games were added in `86101aa`. The test phone was an SPH-L710 with Android 7.1.2, a 720 × 1280 display and Adreno 225 graphics.
+This is a candidate for a two-week human playtest. No game has independent first-player acceptance yet. The first 43 games were checked at the previous handoff, `72e95d1`. Games 44–50 were added in `86101aa`. Game 51 was added to the `92f38ad` handoff and is identified by its input and APK hashes in the inventory. The test phone was an SPH-L710 with Android 7.1.2, a 720 × 1280 display and Adreno 225 graphics.
 
 [Per-game phone results](phones.csv)  ·  [Source and test instructions](../README.md)  ·  [Workbook guide](../START-HERE.txt)  ·  [JVM results](models.txt)
 
@@ -12,17 +12,19 @@ This is a candidate for a two-week human playtest. No game has independent first
 - [Game 42](../../42-game-42/tests/RENDER.md) and [Game 43](../../43-second-shift/tests/CITY.md) share new harbor detail and car paint. Free drive identifies the road and surface. Second Shift improves pedestrian routing, arrival prompts and replay accuracy.
 - [Games 44–50](../../FAMILY.md#picture-play-and-making-things) add shape sorting, animal calls, painting, counting, a vehicle workshop, a musical playground and three illustrated stories.
 
+- [Game 51](../../51-sudoku/GOALS.txt) adds 270 Sudoku puzzles. The two clean touch runs and the qualification run each completed the first Gentle board at all three sizes. See [the library](51-sudoku/menu.png), [enlarged pencil marks](51-sudoku/zoom.png), [a Hex win](51-sudoku/hexwin.png) and [the restoration check](51-sudoku/51.txt).
+
 ## Evidence and limits
 
 | Check | Result | Scope |
 |---|---|---|
-| Production models | Passed | 72 checks across all 50 games, including randomized and scripted cases. |
-| Android instrumentation | Passed, 59 methods across 50 titles | The isolated test package for each game used automated controls. Some tests read screen labels, use memorized input or play model recordings. |
-| Process recreation | Passed, 50/50 | A separate pass opened each isolated game, tapped into play, sent it Home, killed that UID's background process and relaunched. We compared the two captures. This tests a specific early state per title. |
-| Regular apps | 50 installed hashes, seven new launches and 43 prior launches | See the [APK inventory](builds.csv). The expansion checked the prior signed inventory before adding any apps. |
+| Production models | Passed | 74 checks across all 51 games, including randomized and scripted cases. |
+| Android instrumentation | Passed, 60 methods across 51 titles | The isolated test package for each game used automated controls. Some tests read screen labels, use memorized input or play model recordings. |
+| Process recreation | Passed, 51/51 | A separate pass opened each isolated game, tapped into play, sent it Home, killed that UID's background process and relaunched. We compared the two captures. This tests a specific early state per title. |
+| Regular apps | 51 installed hashes, one new launch and 50 prior launches | See the [APK inventory](builds.csv). The expansion checked the prior signed inventory before adding any apps. |
 | Human testing | Pending | First impressions, enjoyment, accessibility, speaker latency, real tilt, multi-day progress and live presentation need people. The workbook begins with zero human credits. |
 
-The 50-game host suite ran together. The Android tours, process checks and extended timing evidence for Games 01–43 come from the previous run. Their source fingerprints and regular APK hashes still match. The expansion kept those 43 apps closed. Games 44–50 received new isolated tours, process replacement checks including a press of Resume, and regular APK launches. See the [new game evidence](picture/README.md).
+The 51-game host suite ran together. Games 01–50 retain earlier isolated tours and process checks. The Sudoku handoff verified their input fingerprints and hashes and left their saves alone. See the [picture game evidence](picture/README.md) and [Sudoku review](../../51-sudoku/REVIEW.txt). The workbook is optional for a single tester.
 
 The phone table marks **Review** for follow-up even when the automated route passed. The time column counts Android test execution and excludes builds and process checks. FPS samples in that file come from individual games' own logs. They can include pauses or menus. They do not measure unique screen presentations. Blank fields mean no sample. The captures included here and in the gallery were taken on the physical S III in isolated packages.
 
@@ -86,4 +88,4 @@ The [workload checklist](extended/completed.txt) records whether a test finished
 
 <table><tr><td><a href="44.png"><img src="44.png" width="145" alt="Shape Harbor" /></a><br/>44 · Shape Harbor</td><td><a href="45.png"><img src="45.png" width="145" alt="Hide and Peep" /></a><br/>45 · Hide and Peep</td><td><a href="46.png"><img src="46.png" width="145" alt="Paint Puddle" /></a><br/>46 · Paint Puddle</td><td><a href="47.png"><img src="47.png" width="145" alt="Snack Safari" /></a><br/>47 · Snack Safari</td></tr></table>
 
-<table><tr><td><a href="48.png"><img src="48.png" width="145" alt="Button Buggy" /></a><br/>48 · Button Buggy</td><td><a href="49.png"><img src="49.png" width="145" alt="Pocket Band" /></a><br/>49 · Pocket Band</td><td><a href="50.png"><img src="50.png" width="145" alt="The Lantern Map" /></a><br/>50 · The Lantern Map</td></tr></table>
+<table><tr><td><a href="48.png"><img src="48.png" width="145" alt="Button Buggy" /></a><br/>48 · Button Buggy</td><td><a href="49.png"><img src="49.png" width="145" alt="Pocket Band" /></a><br/>49 · Pocket Band</td><td><a href="50.png"><img src="50.png" width="145" alt="The Lantern Map" /></a><br/>50 · The Lantern Map</td><td><a href="51.png"><img src="51.png" width="145" alt="Sudoku" /></a><br/>51 · Sudoku</td></tr></table>

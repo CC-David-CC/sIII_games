@@ -24,7 +24,7 @@ def digest(folder):
     return h.hexdigest()
 
 
-def exercise(n, dest, serial, offline=True):
+def exercise(n, dest, serial, offline=True, persistence=False):
     (folder,) = ROOT.glob(f"{n:02d}-*")
     dest.mkdir(parents=True, exist_ok=False)
     result = {"game": n, "inputs": digest(folder), "started": int(time.time())}
@@ -34,6 +34,7 @@ def exercise(n, dest, serial, offline=True):
             ["verify_tour.py", f"{n:02d}", "--fresh"]
             + (["--offline"] if offline else []),
         ),
+        *([("persistence", ["checks/persist.py", str(n)])] if persistence else []),
         ("restore", ["verify_restore.py", str(n)]),
     ]:
         with (dest / (test + ".log")).open("w") as log:
@@ -46,7 +47,7 @@ def exercise(n, dest, serial, offline=True):
     result["finished"] = int(time.time())
     result["changed"] = result["inputs"] != digest(folder)
     (dest / "result.json").write_text(json.dumps(result, indent=2) + "\n")
-    return result["tour"] and result["restore"] and not result["changed"]
+    return result["tour"] and result["restore"] and result.get("persistence", True) and not result["changed"]
 
 
 if __name__ == "__main__":
@@ -59,8 +60,10 @@ if __name__ == "__main__":
     )
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--serial", required=True)
+    p.add_argument("--persistence", action="store_true",
+                   help="Compare post-tour preferences and capture a cold launch before reset")
     args = p.parse_args()
     ok = True
     for n in args.games:
-        ok = exercise(n, args.output.resolve() / f"{n:02d}", args.serial) and ok
+        ok = exercise(n, args.output.resolve() / f"{n:02d}", args.serial, persistence=args.persistence) and ok
     sys.exit(0 if ok else 1)

@@ -1,0 +1,20 @@
+Mario Land 2
+Astra technical test · Galaxy S III SPH-L710
+
+This ROM is a random test sample. The device owner selected it to extend Astra's technical tests after Astra passed the earlier tests. The owner reports having purchased the game legitimately.
+
+Installation is limited to the owner's test and development Galaxy S III. No sale, redistribution or recreational play. Others must legally own the ROM and have permission to use that copy. This notice grants no rights to the game.
+
+Original source
+https://archive.org/details/nano-rom-pack_202506
+Nano ROM Pack.zip
+Nano ROM Pack/GB,GBC/Super Mario Land 2 - 6 Golden Coins (USA, Europe).gb
+Identical copy in GB,GBC.zip / GB,GBC/Super Mario Land 2 - 6 Golden Coins (USA, Europe).gb
+
+ROM SHA-256
+5450dce1bd0c073964c374b5b5b5729dce8d00f2e807892c34af32b8bce1392e
+
+Emulator
+Gambatte by Sindre Aamås and contributors, GPL version 2
+https://github.com/libretro/gambatte-libretro/tree/b14881d382d251c75dcf465ccc9e0f1e1bb39ca9
+The emulator license does not cover the game.

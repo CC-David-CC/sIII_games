@@ -378,8 +378,11 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
     }
     private fun Canvas.menu(){
         scenery(0)
-        label("MOUNTAIN MAIL",180,52,35,ink,slant)
-        label("One-Button Platformer",180,81,17,ink,heavy)
+        // Keep the lettering legible against every course, including the night sky.
+        panel(21,12,318,82,mint,14f)
+        panel(23,14,314,78,ink,12f)
+        label("MOUNTAIN MAIL",180,52,35,cream,slant)
+        label("One-Button Platformer",180,81,17,gold,heavy)
         panda(165f,191f,3.1f,false)
         panel(0,191,360,449,ink,0f)
         panel(0,191,360,6,mint,0f)

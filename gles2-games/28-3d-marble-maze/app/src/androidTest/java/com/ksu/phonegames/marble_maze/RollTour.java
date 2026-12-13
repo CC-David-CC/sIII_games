@@ -38,7 +38,43 @@ public class RollTour extends InstrumentationTestCase {
         return "";
     }
 
+    // The mixed workload uses the same taps and assertions without image readback.
+    // Boundary timestamps are on the SurfaceFlinger monotonic clock.
+    private boolean timed;
+    private android.app.Activity launched;
+    private final StringBuilder draws = new StringBuilder();
+    private int previous = -1;
+
+    // The GL surface stops drawing after a result. Record its HUD state
+    // independently of the test driver's remaining press and settle time.
+    private void traceHud() {
+        getInstrumentation().runOnMainSync(() -> {
+            android.view.ViewGroup content = launched.findViewById(android.R.id.content);
+            MazeHud hud = (MazeHud) content.getChildAt(1);
+            android.os.Bundle state = new android.os.Bundle();
+            hud.getViewTreeObserver().addOnDrawListener(() -> {
+                hud.save(state);
+                int page = state.getInt("page");
+                if (page == previous) return;
+                previous = page;
+                draws.append(System.nanoTime()).append(page == 1 ? " ROLL," : " STILL,");
+            });
+        });
+    }
+    private void beginTiming(){
+        java.io.File flag=new java.io.File(getInstrumentation().getTargetContext().getCacheDir(),"measure-session");
+        timed=flag.isFile();
+        mark("menu");
+    }
+    private void mark(String scene){
+        if(!timed)return;
+        android.os.Bundle result=new android.os.Bundle();
+        result.putString("arcadeBoundary",System.nanoTime()+" "+scene);
+        getInstrumentation().sendStatus(2,result);
+    }
+
     private void capture(String name) throws java.io.IOException {
+        if(timed)return;
         Instrumentation inst = getInstrumentation();
         android.graphics.Bitmap screen = inst.getUiAutomation().takeScreenshot();
         java.io.File target = new java.io.File(inst.getTargetContext().getCacheDir(), name + ".png");
@@ -63,7 +99,7 @@ public class RollTour extends InstrumentationTestCase {
         Intent intent=inst.getTargetContext().getPackageManager()
             .getLaunchIntentForPackage(inst.getTargetContext().getPackageName());
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
-        inst.startActivitySync(intent);
+        launched = inst.startActivitySync(intent);
         SystemClock.sleep(1200);
     }
 
@@ -75,6 +111,7 @@ public class RollTour extends InstrumentationTestCase {
     }
     public void testTour()throws Exception{
         launch();
+        beginTiming();
         tap(162,277);
         tap(180,820);
         capture("menu");
@@ -91,6 +128,8 @@ public class RollTour extends InstrumentationTestCase {
         tap(530,820);
         tap(176,968);
         SystemClock.sleep(450);
+        if (timed) traceHud();
+        mark("fall");
         for(int j=0;j<3;j++){
             press(490,1112,435);
             SystemClock.sleep(950);
@@ -98,17 +137,20 @@ public class RollTour extends InstrumentationTestCase {
             if(j==0)capture("pit");
             SystemClock.sleep(1100);
         }
+        mark("result");
         assertEquals("Three falls",label());
         capture("loss");
         tap(360,640);
         SystemClock.sleep(350);
         String[] routes={"RU","RuLUR","UrDRU","RUL","Rul","RULdr"};
         for(int i=0;i<6;i++){
+            mark("maze"+i);
             String r=routes[i];
             for(int k=0;k<r.length();k++){
                 steer(r.charAt(k));
                 if(k==0)capture("maze"+i);
             }
+            mark("result");
             assertEquals("maze "+i,"Cleared",label());
             capture("won"+i);
             if(i<5)tap(360,640);
@@ -118,9 +160,17 @@ public class RollTour extends InstrumentationTestCase {
         tap(526,394);
         tap(530,976);
         SystemClock.sleep(300);
+        mark("shortcut");
         press(360,982,3390);
         SystemClock.sleep(400);
         assertEquals("Cleared",label());
+        mark("result");
         capture("shortcut");
+        if (timed) {
+            android.os.Bundle result = new android.os.Bundle();
+            getInstrumentation().runOnMainSync(() -> result.putString("arcadeDraws", draws.toString()));
+            getInstrumentation().sendStatus(2, result);
+            SystemClock.sleep(1200);
+        }
     }
 }

@@ -39,8 +39,15 @@ START = {
     48: [(360, 1182)],
     49: [(130, 724), (590, 898), (298, 1060)],
     50: [(340, 714), (134, 494)],
+    51: [(310, 618), (420, 234), (190, 1140), (528, 460), (490, 978), (80, 1140)],
 }
 
+
+# On a moving board, pause before taking the first screenshot in a second trial.
+PAUSE = {
+    3: (624, 72), 4: (642, 85), 13: (625, 70), 14: (640, 70), 20: (626, 66),
+    27: (620, 82), 38: (615, 70), 48: (644, 72),
+}
 
 # Open the bookmark after capturing the pause screen for visual comparison.
 RESUME = {
@@ -51,10 +58,11 @@ RESUME = {
     48: (360, 510),
     49: (360, 752),
     50: (360, 449),
+    51: (360, 529),
 }
 
 
-def exercise(number, out, adb):
+def exercise(number, out, adb, pause_after=None):
     folder, = ROOT.glob(f"{number:02d}-*")
     config = (folder / "app/build.gradle.kts").read_text()
     package = re.search(r'applicationId = "([a-z0-9._]+)"', config)[1]
@@ -89,6 +97,17 @@ def exercise(number, out, adb):
     for x, y in START[number]:
         shell("input", "tap", str(x), str(y))
         time.sleep(.35)
+    if pause_after is not None:
+        # A separate frozen comparison removes the interval spent encoding
+        # a moving screen before Home. Keep the ordinary active run as well.
+        if number not in PAUSE:
+            raise ValueError("No verified pause target for this game")
+        time.sleep(pause_after)
+        if app+"/" not in shell("dumpsys window windows | grep mCurrentFocus"):
+            raise RuntimeError("Unexpected focus before pause")
+        x,y=PAUSE[number]
+        shell("input","tap",str(x),str(y))
+        time.sleep(.55)
     snapshot("before")
     old = shell("pidof", app)
     shell("input", "keyevent", "HOME")
@@ -125,9 +144,14 @@ if __name__ == "__main__":
     parser.add_argument("numbers", nargs="+", type=int, choices=START)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--serial")
+    parser.add_argument("--pause-after",type=float,metavar="SECONDS",
+                        help="Extra trial only. Pause play before the first capture.")
     args = parser.parse_args()
+    if args.pause_after is not None and (not 0<=args.pause_after<=30 or
+                                         any(n not in PAUSE for n in args.numbers)):
+        parser.error("Use a verified pause target and a delay from 0 to 30 seconds")
     adb = ["adb"] + (["-s", args.serial] if args.serial else [])
     if "720x1280" not in run(*adb, "shell", "wm", "size"):
         parser.error("Requires the 720 x 1280 S III")
     for n in args.numbers:
-        exercise(n, args.output / str(n), adb)
+        exercise(n, args.output / str(n), adb, args.pause_after)

@@ -1,0 +1,26 @@
+51. Sudoku
+==========
+
+A one-player number puzzle for the Galaxy S III. Start anywhere in the book,
+leave a puzzle half finished and come back offline. There is no time limit.
+
+Mini       6 × 6    2 rows by 3 columns per box    0–5
+Decimal   10 × 10   2 rows by 5 columns per box    0–9
+Hex       16 × 16   4 rows by 4 columns per box    0–9 and A–F
+
+Use each symbol once in each row, column and box. In Hex, A through F mean
+10 through 15. Zero belongs on the board. Tap an empty cell or slide to
+select one, then use the keypad. Dark printed clues stay fixed. Entries
+have a small dot. An underline flags a repeated digit. Check finds entries
+that disagree with the solution. Hint explains a deduction before you choose
+Apply. Either request marks this attempt as assisted.
+
+Tap Notes to pencil in possibilities. Pause opens Fill notes, which writes
+every currently possible candidate. Undo can reverse that action and bring
+back marks removed by placing a digit. Zoom enlarges one box and keeps its
+row and column numbers visible. Prev and Next move between boxes.
+
+Tap the small grid beside each size to choose a puzzle. Each of three
+difficulties offers 30 puzzles per size. A gold dot means started and a
+check mark means solved. Play again preserves the best assisted and solo
+times. No second player, internet connection or account is needed.

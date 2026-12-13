@@ -1,6 +1,8 @@
 # Galaxy S III arcade
 
-Fifty independent portrait Android games for a Samsung Galaxy S III SPH-L710 running Android 7.1.2. Pick a game from the [catalog](gles2-games/README.md), see [what was tested on the phone](gles2-games/PROGRESS.md) or try [playing together](gles2-games/FAMILY.md).
+Fifty-one independent portrait Android games for a Samsung Galaxy S III SPH-L710 running Android 7.1.2. Pick a game from the [catalog](gles2-games/README.md), see [what was tested on the phone](gles2-games/PROGRESS.md) or try [playing together](gles2-games/FAMILY.md).
+
+The [Astra catalog](emulated-games/APPS.md) adds 49 independent emulator test apps. The repository contains Android frontend source, per-app configuration and selected Galaxy S III screenshots. All 49 ROMs are missing from the checkout by design. No game APKs are included.
 
 See the [latest S III test results](gles2-games/checks/showcase/README.md) and [two-week playtest guide](gles2-games/checks/README.md) for current builds, phone captures and open checks.
 
@@ -45,6 +47,14 @@ Start with a tune in Firefly Choir or a one-move puzzle in Whistle Woods. For a 
 </p>
 
 Match shapes, discover animal calls, mix paint, share a picnic, build a buggy, record a tune or choose an ending in a picture book. [Find a first activity](gles2-games/FAMILY.md#picture-play-and-making-things) for players from about two to twelve. The suggested ages are estimates for playing together.
+
+## Game 51 · Sudoku
+
+[Sudoku](gles2-games/51-sudoku/GOALS.txt) has 270 puzzles. Start with 0–5 in Mini, try 0–9 in Decimal or use 0–9 and A–F in Hex. Zoom enlarges one box. Each puzzle keeps its own progress. [View the phone capture](gles2-games/checks/showcase/51.png).
+
+## Live wallpaper
+
+[Keeper’s Harbor](live-wallpaper/README.md) adds a lighthouse at dusk, passing boats and drifting clouds to the home screen. It installs separately from all 51 games.
 
 ## Play one game
 

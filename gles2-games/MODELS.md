@@ -25,3 +25,7 @@ Run `python3 check_models.py 43 -v`. The [campaign controller](43-second-shift/t
 ## Games 44–50
 
 Use `python3 check_models.py 44 45 46 47 48 49 50 -v` for the seven additions. The production models cover shape matching, animal discovery, drawing and color recipes, sharing, vehicle trials, music loops and story choices. See each game's tests/README.md for touch coverage and the limits of the host tests.
+
+## Game 51
+
+Run `python3 check_models.py 51 -v` for the independent exact-cover solution counts, hints, edits, bounded history and save corruption checks. [Sudoku tests](51-sudoku/tests/README.md) also cover book generation and phone replay.

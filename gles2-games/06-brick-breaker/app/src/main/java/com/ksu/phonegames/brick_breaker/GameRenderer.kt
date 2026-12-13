@@ -225,9 +225,15 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         button(6,"Practice   •   Slower, unlimited lives",20,473,320,54,blue,ice)
         settings()
     }
+    private fun tiles()=if(w.left==1)"1 tile" else "${w.left} tiles"
     private fun Canvas.field(){
         if(update){
-            readout="${w.left} tiles     ${w.score} pts     "+if(w.practice)"Practice" else "${w.lives} lives"
+            val supply=when {
+                w.practice->"Practice"
+                w.lives==1->"1 life"
+                else->"${w.lives} lives"
+            }
+            readout="${tiles()}     ${w.score} pts     $supply"
         }
         label(names[level],139,31,22,ice,heavy)
         label(readout,139,57,16,aqua)
@@ -305,7 +311,8 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         label(names[level],180,92,22,aqua)
         label(title,180,165,36,ice,heavy)
         label("${w.score} pts",180,225,29,gold,heavy)
-        label("${w.returns} returns   •   ${w.left} tiles left",180,261,18,ice)
+        val returns=if(w.returns==1)"1 return" else "${w.returns} returns"
+        label("$returns   •   ${tiles()} left",180,261,18,ice)
         label(if(w.practice)"Practice   •   Unranked" else "Best clear   ${best(level)} pts",180,300,16,aqua)
         if(paused)button(8,"Resume",34,346,292,51,aqua,dark)
         else if(won && level<4)button(11,"Next   •   "+names[level+1],34,346,292,51,aqua,dark)

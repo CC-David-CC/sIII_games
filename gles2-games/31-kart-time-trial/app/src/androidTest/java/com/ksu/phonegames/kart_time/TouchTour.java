@@ -81,7 +81,23 @@ public class TouchTour extends InstrumentationTestCase {
         return "";
     }
 
+    // The mixed workload uses the same taps and assertions without image readback.
+    // Boundary timestamps are on the SurfaceFlinger monotonic clock.
+    private boolean timed;
+    private void beginTiming(){
+        java.io.File flag=new java.io.File(getInstrumentation().getTargetContext().getCacheDir(),"measure-session");
+        timed=flag.isFile();
+        mark("menu");
+    }
+    private void mark(String scene){
+        if(!timed)return;
+        android.os.Bundle result=new android.os.Bundle();
+        result.putString("arcadeBoundary",System.nanoTime()+" "+scene);
+        getInstrumentation().sendStatus(2,result);
+    }
+
     private void capture(String name) throws java.io.IOException {
+        if(timed)return;
         Instrumentation inst = getInstrumentation();
         android.graphics.Bitmap screen = inst.getUiAutomation().takeScreenshot();
         java.io.File target = new java.io.File(inst.getTargetContext().getCacheDir(), name + ".png");
@@ -98,8 +114,10 @@ public class TouchTour extends InstrumentationTestCase {
             .getLaunchIntentForPackage(inst.getTargetContext().getPackageName());
         inst.startActivitySync(intent);
         SystemClock.sleep(1500);
+        beginTiming();
         capture("garage");
         for (int course = 0; course < 3; course++) {
+            mark("track"+course);
             tap(360,980);
             SystemClock.sleep(2800);
             long until = SystemClock.uptimeMillis()+95000;
@@ -120,6 +138,7 @@ public class TouchTour extends InstrumentationTestCase {
                 drive(0);
             }
             Log.i("TourInput","samples="+samples+" simultaneous="+combined+" final="+label);
+            mark("result");
             assertEquals("RESULTS", label);
             SystemClock.sleep(1800);
             capture("finish"+course);

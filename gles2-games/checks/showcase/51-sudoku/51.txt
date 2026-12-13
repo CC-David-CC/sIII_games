@@ -1,0 +1,7 @@
+com.ksu.phonegames.sudoku.tour 25328 -> 25548
+
+com.ksu.phonegames.sudoku.SudokuTour:.
+Test results for InstrumentationTestRunner=.
+Time: 39.34
+
+OK (1 test)

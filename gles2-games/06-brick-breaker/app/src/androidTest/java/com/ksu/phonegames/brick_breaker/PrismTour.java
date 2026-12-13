@@ -122,34 +122,7 @@ public class PrismTour extends InstrumentationTestCase {
                 capture("pause");
                 tap(340,746);
             }
-            long limit=clock()+100000;
-            int aimed=-1;
-            int at=360;
-            boolean snapped=false;
-            while(clock()<limit){
-                String s=label();
-                if(s.startsWith("Wall cleared"))break;
-                if(s.contains("Serve")){
-                    tap(360,1170);
-                }else if(s.contains("Catch ")){
-                    int goal=Integer.parseInt(s.substring(s.lastIndexOf(' ')+1))*2;
-                    if(goal!=aimed){
-                        SystemClock.sleep(135);
-                        drag(at,goal);
-                        at=goal;
-                        aimed=goal;
-                    }
-                }else if(s.contains("flight")){
-                    if(!snapped && aimed>=0){
-                        capture("rally"+stage);
-                        snapped=true;
-                    }
-                    aimed=-1;
-                }
-                SystemClock.sleep(40);
-            }
-            waitFor("Wall cleared");
-            capture("clear"+stage);
+            finishWall(stage);
             if(stage<5)tap(360,743);
         }
         tap(360,998);
@@ -158,5 +131,36 @@ public class PrismTour extends InstrumentationTestCase {
         loseBall();
         waitFor("Serve");
         capture("practice");
+        finishWall(0);
+    }
+    private void finishWall(int stage) throws Exception {
+        long limit=clock()+(stage==0?160000:100000);
+        int aimed=-1;
+        int at=360;
+        boolean snapped=false;
+        while(clock()<limit){
+            String s=label();
+            if(s.startsWith("Wall cleared"))break;
+            if(s.contains("Serve")){
+                tap(360,1170);
+            }else if(s.contains("Catch ")){
+                int goal=Integer.parseInt(s.substring(s.lastIndexOf(' ')+1))*2;
+                if(goal!=aimed){
+                    SystemClock.sleep(135);
+                    drag(at,goal);
+                    at=goal;
+                    aimed=goal;
+                }
+            }else if(s.contains("flight")){
+                if(!snapped && aimed>=0){
+                    capture("rally"+stage);
+                    snapped=true;
+                }
+                aimed=-1;
+            }
+            SystemClock.sleep(40);
+        }
+        waitFor("Wall cleared");
+        capture(stage==0?"practiceClear":"clear"+stage);
     }
 }

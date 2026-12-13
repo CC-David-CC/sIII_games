@@ -152,5 +152,12 @@ public class PaintTour extends InstrumentationTestCase {
         tap(360,640);
         await("Paint 5");
         capture("heart");
+        launch();
+        await("Paused");
+        tap(360,635);
+        await("Paint 5");
+        tap(360,562);
+        await("Paint 6");
+        capture("continued");
     }
 }

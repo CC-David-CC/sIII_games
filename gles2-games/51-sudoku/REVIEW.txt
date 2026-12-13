@@ -1,0 +1,35 @@
+51 · Sudoku   /   1.0
+=====================
+
+The S III has a 720 × 1280 display. At full size each Hex cell spans
+42 pixels. Sliding the selection previews its coordinates. Zoom expands
+a 4 × 4 box to 106 pixels per cell with numbered rows and columns. The
+six, ten and sixteen symbol keypads all fit without scrolling. Try Hex in
+Zoom before judging how easy it is to make pencil marks with one thumb.
+
+Host checks passed
+All 270 bundled grids differ. An independent exact-cover counter found
+one solution for each grid. All 16,140 missing positions were filled
+through the hint engine. The book generator reproduced identical bytes.
+The edit tests cover 15,000 seeded actions, corrupted or truncated data,
+branching through Undo, clue protection and notes. Bookmarks keep one
+base state and up to 512 actions, including pending redo. A checksum and
+a puzzle fingerprint guard each save. An older bookmark is available if
+the current one fails validation.
+
+Physical phone checks passed
+On the SPH-L710 running Android 7.1.2, two clean isolated touch runs
+passed in 39.595 and 39.489 seconds. A third run in the collection suite
+passed in 39.34 seconds. Each played the first Gentle puzzle at all three
+sizes using recorded screen taps. A separate process replacement restored
+Mini paused. Resume preserved a placed 1, a pencilled 0, the selected
+square and Notes mode. The normal build launched and its installed hash
+matched the kit. The tests did not write play results into the normal app.
+
+Remaining checks
+A player should judge the difficulty curve, the legibility of Hex notes,
+audio and long-term progress. The automated touches knew the solutions.
+The app uses a custom touch surface with a spoken status summary. Individual
+cells are not separate accessibility targets. Android lint had zero errors
+and four warnings covering portrait layout, view construction and touch
+accessibility. No public showcase recommendation has been recorded.

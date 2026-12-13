@@ -70,8 +70,11 @@ public class BandTour extends InstrumentationTestCase {
         }
         tap(65,111);see("Studio Bells 0 notes");
         capture("studio");
-        play("01234532");see("Bells 8 notes Loop");capture("bells");
-        tap(180,124);see("Drums 8 notes Loop");
+        play("0");see("Bells 1 notes Stop");
+        tap(65,111);
+        play("1");see("Bells 2 notes Stop");see("Tap Drums or Horns to join Bells");
+        play("234532");see("Bells 8 notes Loop");capture("bells");
+        tap(180,124);see("Drums 8 notes Loop");see("Tap Record to add Drums");
         tap(60,247);see("Drums 8 notes Stop Record");
         play("120210");
         see("Drums 14 notes");capture("drums");

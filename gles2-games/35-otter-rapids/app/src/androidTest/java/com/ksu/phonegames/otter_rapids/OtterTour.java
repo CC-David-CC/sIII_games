@@ -38,7 +38,23 @@ public class OtterTour extends InstrumentationTestCase {
         return "";
     }
 
+    // The mixed workload uses the same taps and assertions without image readback.
+    // Boundary timestamps are on the SurfaceFlinger monotonic clock.
+    private boolean timed;
+    private void beginTiming(){
+        java.io.File flag=new java.io.File(getInstrumentation().getTargetContext().getCacheDir(),"measure-session");
+        timed=flag.isFile();
+        mark("menu");
+    }
+    private void mark(String scene){
+        if(!timed)return;
+        android.os.Bundle result=new android.os.Bundle();
+        result.putString("arcadeBoundary",System.nanoTime()+" "+scene);
+        getInstrumentation().sendStatus(2,result);
+    }
+
     private void capture(String name) throws java.io.IOException {
+        if(timed)return;
         Instrumentation inst = getInstrumentation();
         android.graphics.Bitmap screen = inst.getUiAutomation().takeScreenshot();
         java.io.File target = new java.io.File(inst.getTargetContext().getCacheDir(), name + ".png");
@@ -94,6 +110,7 @@ public class OtterTour extends InstrumentationTestCase {
         String path=route[n];
         expect("Ready.");
         long start=SystemClock.uptimeMillis();
+        mark(gentle?"gentle":"river"+n);
         int p=gentle?2120:period[n];
         int last=path.charAt(0)-'0';
         tap(136+112*last,1167);
@@ -108,11 +125,13 @@ public class OtterTour extends InstrumentationTestCase {
             last=lane;
         }
         expect("Home.");
+        mark("result");
         expect("3 stars");
         capture(gentle?"reunion":"home"+n);
     }
     public void testRapids()throws Exception{
         launch();
+        beginTiming();
         expect("Otter Rapids");
         capture("map");
         tap(120,1190);
@@ -148,10 +167,12 @@ public class OtterTour extends InstrumentationTestCase {
         trip(0,true);
         tap(210,1020);
         expect("Otter Rapids");
+        mark("miss");
         tap(410,921);
         expect("Ready.");
         tap(136,1167);
         expect("Retry.");
+        mark("result");
         capture("retry");
         tap(360,850);
         for(int n=0;n<6;n++){

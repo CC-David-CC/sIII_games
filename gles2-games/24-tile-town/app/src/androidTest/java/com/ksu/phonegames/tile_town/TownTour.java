@@ -12,11 +12,26 @@ import android.util.Log;
 /** S III end-to-end run. Reads the same prompts as a screen reader and
  * sends ordinary presses at the visible controls. */
 public class TownTour extends InstrumentationTestCase {
+    private void requireTown(){
+        Instrumentation inst=getInstrumentation();
+        long until=SystemClock.uptimeMillis()+4500;
+        while(SystemClock.uptimeMillis()<until){
+            AccessibilityNodeInfo root=inst.getUiAutomation().getRootInActiveWindow();
+            if(root!=null){
+                boolean active=inst.getTargetContext().getPackageName().equals(root.getPackageName());
+                root.recycle();
+                if(active)return;
+            }
+            SystemClock.sleep(100);
+        }
+        fail("Tile Town lost focus");
+    }
     private void tap(int px,int py) {
         press(px,py,70);
     }
 
     private void press(int px,int py,long duration) {
+        requireTown();
         long t = SystemClock.uptimeMillis();
         for (int action : new int[]{MotionEvent.ACTION_DOWN,MotionEvent.ACTION_UP}) {
             MotionEvent e = MotionEvent.obtain(t,SystemClock.uptimeMillis(),action,px,py,0);
@@ -40,6 +55,7 @@ public class TownTour extends InstrumentationTestCase {
 
     private void capture(String name) throws java.io.IOException {
         Instrumentation inst = getInstrumentation();
+        requireTown();
         android.graphics.Bitmap screen = inst.getUiAutomation().takeScreenshot();
         java.io.File target = new java.io.File(inst.getTargetContext().getCacheDir(), name + ".png");
         try (java.io.FileOutputStream out = new java.io.FileOutputStream(target)) {
@@ -168,5 +184,30 @@ public class TownTour extends InstrumentationTestCase {
         capture("sandbox");
         touch(313,33);see("Paused");
         touch(180,330);see("Building");
+        // Clear the task to require a disk-backed save, not an activity Bundle.
+        launch();
+        see("Tile Town");
+        touch(180,522);
+        select(2);
+        lot(1,5);
+        see("Home");
+        see("Needs a connected road");
+        capture("reopened");
+        touch(54,607);
+        see("Last action undone");
+        act("P15");
+        touch(290,608);
+        see("Tile Town");
+        select(1);
+        lot(1,5);see("Preview");
+        touch(290,608);
+        touch(290,608);see("Tile Town");
+        select(2);
+        lot(1,5);see("Park");
+        touch(313,33);see("Paused");
+        touch(98,405);see("Clear");
+        touch(180,330);see("Building");
+        lot(1,5);see("Park");
+        capture("continued");
     }
 }

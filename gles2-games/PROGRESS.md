@@ -2,7 +2,11 @@
 
 ## Collection update
 
-The [50-game device report](checks/showcase/README.md) supersedes older results for the current builds. It separates the physical S III test runs, measured pacing and remaining checks for human players. The [two-week playtest kit](checks/README.md) includes individual challenges and a fresh coverage sheet. Earlier evidence below records prior versions.
+The [51-game device report](checks/showcase/README.md) supersedes older results for the current builds. It separates the physical S III test runs, measured pacing and remaining checks for human players. The [two-week playtest kit](checks/README.md) is set up for one person to play and return the phone. Its workbook is optional. Earlier evidence below records prior versions.
+
+## 51 · Sudoku
+
+The [Sudoku review](51-sudoku/REVIEW.txt) covers all 270 solution counts, 16,140 forced entries, two fresh touch replays and a qualification replay. On the SPH-L710 the interrupted board [before backgrounding](checks/showcase/51-sudoku/51-before.png) matched the [resumed board](checks/showcase/51-sudoku/51-resumed.png) after process replacement. The regular build was added to Ages 13+ after rechecking all 50 existing packages. Long sessions and human comfort with the [magnified Hex controls](checks/showcase/51-sudoku/zoom.png) remain open.
 
 ## Earlier qualifications
 

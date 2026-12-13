@@ -246,7 +246,13 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             }
             flash(chart.lanes[lost],false,"Miss")
         }
-        if(pos>=chart.end){finish();return}
+        if(pos>=chart.end){
+            finish()
+            // drawScene already cleared the lanes. Fill this same frame,
+            // even when Android defers the next invalidation.
+            report()
+            return
+        }
         val beatTime=chart.chartTime(pos)
         val count=max(0,4-max(0,beatTime)/chart.beat)
         val pulse=1f-max(0,beatTime)%chart.beat/chart.beat.toFloat()

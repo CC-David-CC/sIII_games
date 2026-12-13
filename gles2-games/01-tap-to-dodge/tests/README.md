@@ -21,3 +21,7 @@ adb logcat -d -s Arcade:I Dodge:I DodgeTour:I
 ```
 
 The test holds through one switch, misses the next, retries, pauses, resumes, follows visible switch prompts through all three routes and samples endless mode. It uses normal touchscreen events. Timing measures Android draw callbacks during play and excludes menus and countdowns.
+
+On a fresh tour the final flight must set a positive Night shift record
+when paused. Check the overall best covers that score and the same record
+survives returning to Routes. Practice never awards a record or an unlock.

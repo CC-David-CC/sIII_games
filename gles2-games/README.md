@@ -1,6 +1,6 @@
 # Galaxy S III arcade
 
-The [latest phone run](checks/showcase/README.md) covers Games 01–50. Use the [playtest guide](checks/README.md) to build the tester archive or reproduce the checks.
+The [latest phone run](checks/showcase/README.md) covers Games 01–51. Use the [playtest guide](checks/README.md) to build the tester archive or reproduce the checks.
 
 Each numbered directory is an Android project. Keep the sibling `core` library in place when building. The [qualification tracker](PROGRESS.md) lists the current status, known issues, device measurements and evidence for each game. The game links below open the original design briefs.
 
@@ -136,3 +136,9 @@ The [family guide](FAMILY.md) includes age suggestions and ways to play together
 | [48. Button Buggy](48-button-buggy/GOALS.txt) | Test a custom buggy on six trails. Adjust the parts if it stalls. | Pick parts in the workshop, then ride. |
 | [49. Pocket Band](49-pocket-band/GOALS.txt) | Experiment with instruments and record a loop. | Tap a pad to play. |
 | [50. The Lantern Map](50-the-lantern-map/GOALS.txt) | Help a fox find six endings in three picture stories. | Pick a friend and find three glowing objects. |
+
+## 51 · Sudoku
+
+| Game | What you do | Controls |
+| --- | --- | --- |
+| [51. Sudoku](51-sudoku/GOALS.txt) | Solve 270 puzzles on 6 × 6, 10 × 10 and 16 × 16 grids. Every grid uses zero. | Tap or slide to a cell. Use Notes, Zoom or a two-stage hint. |

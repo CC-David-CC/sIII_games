@@ -71,6 +71,8 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         timer=1.6
     }
     override fun pause(){
+        // Night shift has no finish line. Keep a new best on Back, Home or Retry.
+        if(page==Page.RUN && stage==3 && run.score>best)saveRecord()
         if(page==Page.RUN || page==Page.READY)change(Page.PAUSE)
     }
     override fun save(out:Bundle){
@@ -107,13 +109,16 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
             if(run.crashed)finish() else audio.play(Cue.SHIFT)
         }else if(page==Page.REPORT && run.crashed && timer>.42)start(run.practice)
     }
-    private fun finish(){
+    private fun saveRecord(){
         if(!run.practice){
             val edit=prefs.edit().putInt("record$stage",max(best,run.score))
             if(run.score>prefs.getInt("best",0))edit.putInt("best",run.score)
             if(run.won)edit.putInt("open",max(open,min(stage+1,3)))
             edit.apply()
         }
+    }
+    private fun finish(){
+        saveRecord()
         audio.play(if(run.won)Cue.CLEAR else Cue.CRASH)
         Log.i("Dodge","route=$stage practice=${run.practice} score=${run.score} won=${run.won} switches=${run.switches}")
         change(Page.REPORT)

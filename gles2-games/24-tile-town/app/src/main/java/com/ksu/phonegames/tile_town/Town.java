@@ -137,4 +137,37 @@ final class Town implements Serializable {
         recompute();
         return true;
     }
+
+    // A free build has no day endings or demolition. Replaying the at most
+    // 89 placements also restores Undo and derives links from the actual map.
+    String draft(int tool){
+        if(!practice || tool<ROAD || tool>PARK)throw new IllegalArgumentException();
+        StringBuilder raw=new StringBuilder("1").append(site).append(tool);
+        for(int k:log)raw.append(k/10).append(k%10).append(grid[k]);
+        return raw+"."+checksum(raw.toString());
+    }
+    private static String checksum(String raw){
+        java.util.zip.CRC32 crc=new java.util.zip.CRC32();
+        crc.update(raw.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+        return Long.toHexString(crc.getValue());
+    }
+    static final class Draft {
+        final Town town;
+        final int tool;
+        Draft(Town town,int tool){this.town=town;this.tool=tool;}
+    }
+    static Draft openDraft(int site,String value){
+        if(value==null||site<0||site>=HALLS.length||value.length()>279)return null;
+        int dot=value.indexOf('.');
+        if(dot<3||dot%3!=0||!value.substring(dot+1).equals(checksum(value.substring(0,dot))))return null;
+        for(int i=0;i<dot;i++)if(value.charAt(i)<'0'||value.charAt(i)>'9')return null;
+        int tool=value.charAt(2)-'0';
+        if(value.charAt(0)!='1'||value.charAt(1)-'0'!=site||tool<ROAD||tool>PARK)return null;
+        Town t=new Town(site,true);
+        for(int i=3;i<dot;i+=3){
+            int k=(value.charAt(i)-'0')*10+value.charAt(i+1)-'0';
+            if(!t.build(k,value.charAt(i+2)-'0'))return null;
+        }
+        return new Draft(t,tool);
+    }
 }

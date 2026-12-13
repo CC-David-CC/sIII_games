@@ -88,5 +88,23 @@ public class BuggyTour extends InstrumentationTestCase {
         see("Driving 3");SystemClock.sleep(2400);capture("balloon");
         see("Arrived 3 stars 0 repairs 0");
         launch();see("Workshop 3 221");capture("return");
+        // Choose each remaining trail from its visible tab. No mid-run repair
+        // is needed for a correct build, even if a child never uses the jump.
+        String[] builds={"022","101","210"};
+        for(int i=0;i<builds.length;i++){
+            int course=i+4;
+            tap(37+57*(course-1),302);
+            for(int row=0;row<3;row++){
+                int column=builds[i].charAt(row)-'0';
+                tap(65+115*column,396+row*59);
+            }
+            see("Workshop "+course+" "+builds[i]);
+            tap(180,589);
+            for(int stretch=1;stretch<=3;stretch++)see("Driving "+stretch);
+            see("Arrived "+course+" stars 0 repairs 0");
+            capture("finish"+course);
+            tap(180,581);see("Workshop "+course);
+        }
+        launch();see("Workshop 6 210");capture("lastBuild");
     }
 }

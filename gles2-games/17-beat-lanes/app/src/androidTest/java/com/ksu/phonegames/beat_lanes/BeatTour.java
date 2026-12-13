@@ -38,7 +38,26 @@ public class BeatTour extends InstrumentationTestCase {
         return "";
     }
 
+    // The mixed workload uses the same taps and assertions without image readback.
+    // Boundary timestamps are on the SurfaceFlinger monotonic clock.
+    private android.app.Activity launched;
+    private com.ksu.phonegames.probe.ScreenTrace screens;
+    private boolean timed;
+    private void beginTiming(){
+        java.io.File flag=new java.io.File(getInstrumentation().getTargetContext().getCacheDir(),"measure-session");
+        timed=flag.isFile();
+        if(timed)screens=com.ksu.phonegames.probe.ScreenTrace.attach(getInstrumentation(),launched);
+        mark("menu");
+    }
+    private void mark(String scene){
+        if(!timed)return;
+        android.os.Bundle result=new android.os.Bundle();
+        result.putString("arcadeBoundary",System.nanoTime()+" "+scene);
+        getInstrumentation().sendStatus(2,result);
+    }
+
     private void capture(String name) throws java.io.IOException {
+        if(timed)return;
         Instrumentation inst = getInstrumentation();
         android.graphics.Bitmap screen = inst.getUiAutomation().takeScreenshot();
         java.io.File target = new java.io.File(inst.getTargetContext().getCacheDir(), name + ".png");
@@ -63,7 +82,7 @@ public class BeatTour extends InstrumentationTestCase {
         Intent intent=inst.getTargetContext().getPackageManager()
             .getLaunchIntentForPackage(inst.getTargetContext().getPackageName());
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
-        inst.startActivitySync(intent);
+        launched=inst.startActivitySync(intent);
         SystemClock.sleep(1200);
     }
 
@@ -121,24 +140,48 @@ public class BeatTour extends InstrumentationTestCase {
     }
     public void testTour()throws Exception{
         launch();
+        beginTiming();
         tap(112,500);
         capture("menu");
+        mark("song0");
         tap(360,932);
         for(int i=0;i<8;i++){
             perform(SCORE[i],BEAT[i],i==0?"ready":null);
+            mark("result");
             String result=label();
             assertTrue(result,result.contains("clear"));
             capture("clear"+i);
-            if(i<7)tap(360,745);
+            if(i<7){mark("song"+(i+1));tap(360,745);}
         }
         tap(360,1000);
+        mark("miss");
         tap(360,930);
         SystemClock.sleep(17500);
+        mark("result");
         assertTrue(label(),label().startsWith("Try again"));
         capture("retry");
+        if(timed)screens.finish(getInstrumentation());
+    }
+    private volatile String firstReport;
+    private void watchFirstReport(){
+        getInstrumentation().runOnMainSync(()->{
+            android.view.ViewGroup root=launched.findViewById(android.R.id.content);
+            GameRenderer game=(GameRenderer)root.getChildAt(0);
+            android.os.Bundle state=new android.os.Bundle();
+            // The next draw must already have a recap from the frame
+            // that finished the lesson. A later screenshot misses a flash.
+            game.getViewTreeObserver().addOnDrawListener(()->{
+                if(firstReport!=null)return;
+                game.save(state);
+                if("RESULT".equals(state.getString("page"))){
+                    firstReport=String.valueOf(game.getContentDescription());
+                }
+            });
+        });
     }
     public void testWarmup()throws Exception{
         launch();
+        watchFirstReport();
         // Learning always starts at track one, even after selecting the finale.
         tap(604,612);
         assertTrue(label(),label().contains("Night train"));
@@ -155,6 +198,8 @@ public class BeatTour extends InstrumentationTestCase {
         SystemClock.sleep(975);tap(630,1150);
         SystemClock.sleep(1600);
         assertTrue(label(),label().contains("2 / 4 hits"));
+        assertTrue("Missing first recap frame: "+firstReport,
+                firstReport!=null && firstReport.startsWith("Lesson recap"));
         capture("recap");
         tap(360,1000);
         assertTrue(label(),label().contains("First steps"));

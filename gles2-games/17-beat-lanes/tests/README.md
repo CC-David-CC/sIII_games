@@ -18,3 +18,9 @@ Listening with the actual speaker and testing comfort with different thumb reach
 The follow-up suite checks all 361 signed millisecond settings from −180 through +180 against the displayed beat, both lanes of a missed chord, and a failed track with every note hit 100 ms late. Learn starts on track one even after selecting Night train. The tour checks this path, calibrates with taps roughly 100 ms after the sound schedule, plays First steps against the shifted count-in and resets timing.
 
 Sync uses four lead-in clicks, then ten taps with no moving notes. Its median measures the combined delay between the playback head and the player's usual response to a sound. It cannot isolate speaker latency. The music continues on the original clock. Falling notes, rings, count-in and scoring share the same signed shift. Players following the picture can therefore still hit the visible line. Press Reset timing during or after Sync to return to zero.
+
+The lesson also inspects the transition to its recap. On the first draw
+after the lesson finishes, the recap must already have been drawn in the
+preceding frame. Waiting for a settled screenshot would miss a blank frame.
+The mixed performance test keeps the full press-to-result intervals and
+also measures animated sections using test-only screen state timestamps.

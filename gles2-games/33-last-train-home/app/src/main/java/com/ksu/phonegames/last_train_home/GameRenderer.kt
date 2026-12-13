@@ -436,6 +436,23 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         path.reset();path.moveTo(x,y);path.lineTo(x+w,y+h);path.lineTo(x-w,y+h);path.close()
         brush.color=c;drawPath(path,brush)
     }
+    // The pattern repeats every three objects. Keep it in local coordinates
+    // so moving the camera does not rebuild every silhouette on every draw.
+    private fun Path.peak(x:Float,y:Float,w:Float,h:Float){
+        moveTo(x,y);lineTo(x+w,y+h);lineTo(x-w,y+h);close()
+    }
+    private val mountains=Path().apply{
+        for(k in 0..7)peak(k*98f,42f+k%3*12,84f,99f)
+    }
+    private val snow=Path().apply{
+        for(k in 0..7)peak(k*98f,42f+k%3*12,17f,20f)
+    }
+    private val firs=Path().apply{
+        for(k in 0..10){
+            peak(k*58f,80f+k%3*5,22f,49f)
+            peak(k*58f,98f+k%3*5,27f,48f)
+        }
+    }
     private fun Canvas.window(top:Int,h:Int){
         save()
         translate(0f,top.toFloat())
@@ -444,24 +461,28 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         for(k in 0..20)dot((k*87%357).toFloat(),(k*17%88).toFloat(),if(k%3==0)1.4f else .7f,cream)
         dot(296f,44f,27f,cream)
         dot(286f,38f,22f,panelInk)
-        for(k in 0..5){
-            val x=(k*98-t*6%98).toFloat()
-            tri(x,42f+k%3*12,84f,99f,0xff3c5366.toInt())
-            tri(x,42f+k%3*12,17f,20f,muted)
-        }
+        save()
+        translate(-(t*6%(98*3)).toFloat(),0f)
+        brush.color=0xff3c5366.toInt()
+        drawPath(mountains,brush)
+        brush.color=muted
+        drawPath(snow,brush)
+        restore()
         panel(0,107,360,h-100,0xff385c70.toInt(),0f)
         // Moonlight on the passing water, with the distant lamps moving
         // more slowly than trees at the window.
-        for(k in 0..9){
-            val x=(k*43-t*9%43).toInt()
+        for(k in 0..11){
+            val x=k*43-(t*9%(43*3)).toInt()
             panel(x,103-k%3*3,4,4,gold,1f)
+        }
+        for(k in 0..9){
             panel(288+(kotlin.math.sin(t*1.6+k)*9).toInt()-k,109+k*6,8+k*2,2,0x99ffdfa4.toInt(),1f)
         }
-        for(k in 0..8){
-            val x=(k*58-t*25%58).toFloat()
-            tri(x,80f+(k%3)*5,22f,49f,night)
-            tri(x,98f+(k%3)*5,27f,48f,night)
-        }
+        save()
+        translate(-(t*25%(58*3)).toFloat(),0f)
+        brush.color=night
+        drawPath(firs,brush)
+        restore()
         panel(0,h-17,360,17,night,1f)
         for(x in 8..355 step 340)panel(x,0,4,h,0xff89624e.toInt())
         restore()

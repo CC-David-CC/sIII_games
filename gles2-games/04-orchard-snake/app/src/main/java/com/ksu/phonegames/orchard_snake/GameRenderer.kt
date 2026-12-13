@@ -326,7 +326,8 @@ internal class GameRenderer(context:Context,private val prefs:SharedPreferences,
         panel(16,67,328,476,cream,22f)
         head(180f,143f,0,2f)
         label(if(paused)"PAUSED" else if(success)"HARVEST!" else "ROUND OVER",180,223,27,green,heavy)
-        label("${g.count} / ${g.goal()} apples    •    ${g.moves} moves",180,265,18,green)
+        val moves=if(g.moves==1)"1 move" else "${g.moves} moves"
+        label("${g.count} / ${g.goal()} apples    •    $moves",180,265,18,green)
         label(when{
             paused->if(g.queued>=0)"Your planned turns are saved." else "Get ready to turn when you resume."
             !success->g.reason

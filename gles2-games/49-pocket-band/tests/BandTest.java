@@ -18,6 +18,19 @@ public class BandTest {
         return events;
     }
     public static void main(String[] args)throws Exception{
+        Band duet=new Band();
+        duet.press(3);
+        duet.pick(0);
+        duet.press(1);
+        check(duet.count()==2 && duet.note(0,0)==3 && duet.note(0,1)==1,
+                "Tapping the current player must not overwrite the first beat");
+        duet.pick(1);
+        duet.press(4);
+        check(duet.note(1,0)==4 && duet.count()==3,"Second player starts on beat one");
+        duet.pick(2);
+        duet.play();
+        check(duet.advance(0)==(Band.bit(0,3)|Band.bit(1,4)),"Silent player waits");
+        check(duet.advance(duet.beatMs())==Band.bit(0,1),"Only Bells play on beat two");
         Band b=new Band();
         check(!b.load("")&&!b.load(null),"invalid");
         for(int voice=0;voice<3;voice++){
